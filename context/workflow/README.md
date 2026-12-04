@@ -35,7 +35,7 @@ domain READMEs, which the project's `CLAUDE.md` routes to.
 - `design/layers.md`: [responsibilities] [gateways] [business] [data] [dependencies] [ownership] [readmes] [add-layer] [external-tools] [verify]
 - `design/logging.md`: [rules] [levels] [correlation] [structured-output] [never-log] [log-lines-are-an] [verify]
 - `design/patterns.md`: [choose] [table] [smells] [verify]
-- `design/principles.md`: [use] [single-responsibility] [open-closed] [liskov] [interface-segregation] [dependency-inversion] [kiss] [reuse] [one-owner] [conflicts] [verify]
+- `design/principles.md`: [use] [single-responsibility] [open-closed] [liskov] [interface-segregation] [dependency-inversion] [kiss] [functional] [reuse] [one-owner] [conflicts] [verify] [sources]
 - `design/service-exposure.md`: [boundary-rule] [controllers] [status-codes] [response-shape] [serialisation-format] [urls] [conditional-reads] [description] [verify] [sources]
 - `design/service-interaction.md`: [circular-dependencies] [where-logic-belongs] [transaction-and-consistency-boundary] [cross-aggregate-reads] [verify]
 - `design/timers.md`: [no-tick] [client-time] [display] [units] [verify] [sources]

@@ -32,8 +32,8 @@ see the PR description rules in the tracker folder.
 Every change meets these, read from the files the router names for the stack:
 
 - Framework first and reuse first: `[reuse]` in `design/principles.md`.
-- SOLID and KISS: `design/principles.md`. Patterns only where they solve a named problem:
-  `design/patterns.md`.
+- SOLID, KISS and functional first: `design/principles.md`. Patterns only where they solve a
+  named problem: `design/patterns.md`.
 - Layers never mix: `design/layers.md`.
 - Every change to stored state states its guarantee: `design/acid.md`.
 - The language and framework standards, and the scaffold: `[layering]` in the workflow README.
