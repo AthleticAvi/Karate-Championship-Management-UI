@@ -1,0 +1,93 @@
+# Karate Championship Management UI
+
+The web UI for a WKF Kumite bout system: a control window for the scorekeeper or admin, and a
+display window, the audience scoreboard. Built into static files and served by the Spring Boot
+backend from the same address as its API.
+
+This file is a router. Pick up context before anything else, and make no assumptions.
+
+**Start with `context/workflow/README.md`.** It covers how to classify work, modes, how to look
+things up, and where knowledge belongs. Generic how-to lives there. Project facts live in the
+root `README.md` for now, and in domain READMEs once code exists.
+
+**Told to work a milestone or a parent issue autonomously?** You are the orchestrator: read
+`context/workflow/delivery/agent-runs/orchestrated.md` and follow it.
+
+## Technologies
+
+None installed yet. The setup milestone adds the TypeScript and React technology folders under
+`context/workflow/`, then lists them here and in `context/workflow.json`.
+
+Technology folders not named here do not apply. The workflow copy also holds `languages/java`,
+`web-frameworks/spring-boot` and `databases/mongodb`: they belong to the backend and do not
+apply to this repo.
+
+## Route by domain
+
+No code folders exist yet, so every fact lives in a tagged section of the root `README.md`.
+Domain READMEs under `src/` arrive with the code; each gets a row here.
+
+| Need | Read |
+|------|------|
+| Why the app exists, who uses it, the first real date | `[mission]` in `README.md` |
+| Requirements, packaging, UI approach, data flow, ruled-out options | `[stack]` in `README.md` |
+| Addresses, routes, endpoints, live updates, ending, versions, warnings | `[backend-contract]` in `README.md` |
+| Roles, windows, the target machine, what the display shows | `[scope]` in `README.md` |
+| What is still undecided | `[open]` in `README.md` |
+
+Files use `## [tag] Title` sections and an `## Index`. Grep the tag and read that section:
+`grep -n "^## \[" <file>`.
+
+## Stack
+
+Not scaffolded yet. Decided: React, built ahead of time into static files that the backend
+serves. Libraries for styling, animation, i18n and fonts are open. See `[stack]` in `README.md`.
+
+## Commands
+
+Only the context checks exist so far. Run them from the repo root with Node 24 or later.
+
+```
+node context/tools/index.ts           regenerate indexes, then report structure problems
+node context/tools/index.ts --check   change nothing; fail on a stale index or a problem
+node context/tools/terms.ts           fail on a project term in the workflow, or a stack
+                                      term outside a technology folder
+```
+
+## Hard rules
+
+1. **Reuse first, framework first.** If the framework or the platform already does it, use it.
+   A hand-rolled equivalent is rejected regardless of quality. See `[reuse]` in
+   `context/workflow/design/principles.md`.
+2. **Every finding goes to the engineer**, not to a file and not to the tracker. Bugs, missing
+   features, refactors, enhancements: surface them and stop. The engineer decides on an issue.
+3. **No session artefacts.** No plan, handoff, next-session prompt or notes files. Markdown is
+   for domain READMEs, `context/workflow/` and root docs only.
+4. **Architecture and scope decisions are made by the engineer**, outside Claude Code. Implement
+   the decision; do not make it.
+5. **One thing at a time**, confirmed working and signed off before the next starts.
+6. **Design deliberately.** Answer the design check in `context/workflow/delivery/planning.md`.
+   SOLID, KISS, reuse and patterns are in `context/workflow/design/`.
+7. **Gateways, business and data never mix.** See `context/workflow/design/layers.md`.
+8. **`context/workflow/` stays generic:** project agnostic everywhere, and stack agnostic outside
+   its technology folders. `node context/tools/terms.ts` checks for known terms.
+9. **Record knowledge last.** Before every PR, ask what a future agent would not know.
+10. **The backend contract is fixed.** Build on `[backend-contract]` in `README.md` as it is. A
+    change the UI needs goes to the engineer for the backend repo; never work around it here.
+11. **Always `127.0.0.1`, never `localhost`.** The backend listens on IPv4 only.
+12. **A new client route needs a backend security row.** Anything outside the listed routes is
+    denied by the backend.
+13. **No SSR.** The UI is a static build served by Spring Boot; no server of its own.
+14. **Design comes from the engineer.** Colors, typography, texts and animations are decided
+    outside the repo. Never invent them; ask when one is missing.
+
+**Exception for orchestrated runs** (`context/workflow/delivery/agent-runs/orchestrated.md`),
+granted by the engineer, for that run only:
+
+- Rule 2: findings go to the run issue, the engineer's review point for the run.
+- Rule 5: the engineer's instruction to run is the sign-off to merge each PR that passes the
+  merge gate, and to start the next issue.
+- Rule 4 still holds. An agent never makes an architecture or scope decision. When the work
+  needs one, it opens a draft PR with the options and its recommendation, and records it in the
+  run issue. The orchestrator leaves that PR unmerged and carries on with issues that do not
+  depend on it.
