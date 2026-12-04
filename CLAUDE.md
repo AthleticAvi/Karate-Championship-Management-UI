@@ -52,16 +52,24 @@ installed, at exact versions. Libraries for styling, animation, i18n and fonts a
 Run them from the repo root with Node 24 or later; `npm install` refuses an older one.
 
 ```
-npm install                           install the locked dependencies
+npm install                           install the locked dependencies, and point git at hooks/
+npm run verify                        the gate, as CI runs it: type check, format check, lint,
+                                      unit tests with the coverage floor, build, context checks
 npm run dev                           dev server on 127.0.0.1:5173, /api proxied to the backend
-npm run typecheck                     tsc -b: type-check the app and the Vite config
+npm run typecheck                     tsc -b: type-check the app, the configs and scripts/
+npm run format                        format every file; format:check only reports
+npm run lint                          ESLint, failing on any warning
+npm test                              the unit suite; test:coverage adds the coverage floor
 npm run build                         type-check, then build into dist/
 npm run preview                       serve dist/ locally; not how the backend serves it
+npm run audit                         fail on a high or critical advisory; not part of verify
 node context/tools/index.ts           regenerate indexes, then report structure problems
 node context/tools/index.ts --check   change nothing; fail on a stale index or a problem
 node context/tools/terms.ts           fail on a project term in the workflow, or a stack
                                       term outside a technology folder
 ```
+
+Hooks: `commit-msg` checks the message, `pre-push` checks formatting. CI runs both checks too.
 
 ## Hard rules
 

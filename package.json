@@ -16,6 +16,8 @@
     "lint": "eslint --max-warnings 0",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "verify": "npm run typecheck && npm run format:check && npm run lint && npm run test:coverage && npm run build && node context/tools/index.ts --check && node context/tools/terms.ts",
+    "audit": "npm audit --audit-level=high",
     "prepare": "git config core.hooksPath hooks"
   },
   "dependencies": {
