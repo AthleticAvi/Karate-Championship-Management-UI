@@ -1,5 +1,8 @@
 // Runs the commit message check on a message file. The commit-msg hook and CI both call it:
-//   node scripts/checkCommitMessage.ts [--reject-autosquash] MESSAGE_FILE
+//   node scripts/checkCommitMessage.js [--reject-autosquash] MESSAGE_FILE
+//
+// Plain JavaScript: the runtime's types package is not a dependency, and this thin shell is all
+// that touches the runtime. The rules live in commitMessage.ts, which is type-checked and tested.
 
 import { readFileSync } from "node:fs";
 import { problems } from "./commitMessage.ts";
@@ -8,7 +11,7 @@ const args = process.argv.slice(2);
 const messageFile = args.at(-1);
 if (messageFile === undefined) {
   throw new Error(
-    "usage: node scripts/checkCommitMessage.ts [--reject-autosquash] MESSAGE_FILE",
+    "usage: node scripts/checkCommitMessage.js [--reject-autosquash] MESSAGE_FILE",
   );
 }
 

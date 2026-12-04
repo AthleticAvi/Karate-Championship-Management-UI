@@ -12,4 +12,4 @@ if [ "${major:-0}" -lt 24 ]; then
   exit 0
 fi
 
-exec node scripts/checkCommitMessage.ts "$1"
+exec node scripts/checkCommitMessage.js "$1"

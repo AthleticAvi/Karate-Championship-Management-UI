@@ -6,13 +6,17 @@ import js from "@eslint/js";
 import prettier from "eslint-config-prettier/flat";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 import reactHooks from "eslint-plugin-react-hooks";
-import { defineConfig, globalIgnores } from "eslint/config";
+import { defineConfig, globalIgnores, includeIgnoreFile } from "eslint/config";
 import globals from "globals";
+import { fileURLToPath } from "node:url";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
-  // context/ belongs to the workflow library; dist/ and coverage/ are generated.
-  globalIgnores(["context/", "dist/", "coverage/"]),
+  // What git ignores, such as dist/ and coverage/, and context/, which the workflow library owns.
+  includeIgnoreFile(fileURLToPath(new URL(".gitignore", import.meta.url)), {
+    gitignoreResolution: true,
+  }),
+  globalIgnores(["context/"]),
 
   js.configs.recommended,
 
@@ -20,8 +24,11 @@ export default defineConfig([
     files: ["**/*.{ts,tsx}"],
     extends: [tseslint.configs.strictTypeChecked],
     languageOptions: {
-      // tsconfigRootDir defaults to this file's folder.
-      parserOptions: { projectService: true },
+      // Set, not left to its default: the default is lost when the parser is installed twice.
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
     },
     rules: {
       // [naming] and the owner's house style: no _ prefix or suffix anywhere.
@@ -33,7 +40,8 @@ export default defineConfig([
           leadingUnderscore: "forbid",
           trailingUnderscore: "forbid",
         },
-        // Components are PascalCase functions; an import keeps the name its module gives it.
+        // Components are PascalCase functions, and so are a module-level lazy component or
+        // context used as a JSX tag. An import keeps the name its module gives it.
         {
           selector: ["function", "import"],
           format: ["camelCase", "PascalCase"],
@@ -41,12 +49,21 @@ export default defineConfig([
           trailingUnderscore: "forbid",
         },
         {
-          selector: "typeLike",
-          format: ["PascalCase"],
+          selector: "variable",
+          modifiers: ["const", "global"],
+          format: ["camelCase", "PascalCase"],
           leadingUnderscore: "forbid",
           trailingUnderscore: "forbid",
         },
-        // A key that needs quotes, such as a path, is data, not a name.
+        {
+          selector: "typeLike",
+          format: ["PascalCase"],
+          // No I prefix.
+          custom: { regex: "^I[A-Z]", match: false },
+          leadingUnderscore: "forbid",
+          trailingUnderscore: "forbid",
+        },
+        // A key that needs quotes, such as a path, is data, not a name, so it is not checked.
         { selector: "property", modifiers: ["requiresQuotes"], format: null },
       ],
       // House style: type, not interface.
@@ -116,7 +133,7 @@ export default defineConfig([
     extends: [reactHooks.configs.flat.recommended, jsxA11y.flatConfigs.strict],
   },
 
-  // This file runs in Node and is not in a tsconfig, so it is linted without type information.
+  // These run in Node and are in no tsconfig, so they are linted without type information.
   {
     files: ["**/*.js"],
     extends: [tseslint.configs.disableTypeChecked],

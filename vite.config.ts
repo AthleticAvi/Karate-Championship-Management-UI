@@ -29,10 +29,10 @@ export default defineConfig(({ mode }) => ({
       thresholds: {
         // The floor only rises: Vitest raises these when coverage beats them.
         autoUpdate: (threshold: number) => Math.floor(threshold),
-        lines: 78,
+        lines: 100,
         functions: 100,
-        branches: 78,
-        statements: 82,
+        branches: 94,
+        statements: 100,
       },
     },
   },

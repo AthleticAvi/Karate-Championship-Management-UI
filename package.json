@@ -18,7 +18,7 @@
     "test:coverage": "vitest run --coverage",
     "verify": "npm run typecheck && npm run format:check && npm run lint && npm run test:coverage && npm run build && node context/tools/index.ts --check && node context/tools/terms.ts",
     "audit": "npm audit --audit-level=high",
-    "prepare": "git config core.hooksPath hooks"
+    "prepare": "git config core.hooksPath hooks || exit 0"
   },
   "dependencies": {
     "react": "19.3.1",
@@ -29,7 +29,6 @@
     "@eslint/js": "10.0.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@typescript/native": "npm:typescript@7.0.2",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.16.0",
@@ -40,6 +39,7 @@
     "prettier": "3.10.2",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "typescript-eslint": "8.74.0",
+    "typescript7": "npm:typescript@7.0.2",
     "vite": "8.4.1",
     "vitest": "5.1.2"
   },
