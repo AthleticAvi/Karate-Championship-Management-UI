@@ -45,6 +45,11 @@ export const STACK_TERMS = [
   "prettier",
   "playwright",
   "stryker",
+  "tsx",
+  "jsx",
+  "npm",
+  "msw",
+  "dependency-cruiser",
 ];
 
 /** The terms found in the text, matched as whole words. */

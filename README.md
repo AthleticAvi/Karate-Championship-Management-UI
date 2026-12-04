@@ -2,7 +2,8 @@
 
 The web UI for a WKF Kumite bout system: a control window for the scorekeeper or admin and a
 display window for the audience. It builds into static files that the Spring Boot backend
-serves. No code yet: until it exists, the project's facts live in the sections below.
+serves. Only the app shell exists so far: until domains arrive, the project's facts live in the
+sections below.
 
 ## Index
 
@@ -35,7 +36,8 @@ makes the date.
 ## [stack] Stack
 
 Decided at the architecture level on 2026-12-01; the backend contract was built on
-2026-12-04; the frontend libraries are open.
+2026-12-04; the app was scaffolded in issue #1. Styling, animation, i18n and font libraries are
+open.
 
 **Requirements (2026-11-30).**
 
@@ -48,6 +50,19 @@ Decided at the architecture level on 2026-12-01; the backend contract was built 
 **UI.** React, chosen for its libraries. Built ahead of time into static files and served
 by Spring Boot from the same address as the API, so no CORS. Not SSR. No desktop framework:
 Edge is the browser.
+
+**The scaffold (issue #1).**
+
+- Vite, React, TypeScript, and React Router in declarative mode. Only the dependencies an issue
+  approves are installed, at exact versions, with a lock file. Node 24 or later.
+- TypeScript strict, plus `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
+  `verbatimModuleSyntax` and `erasableSyntaxOnly`. `tsc -b` checks `src/` and `vite.config.ts`.
+- Routes: `/control` and `/display`. `/` redirects to `/control` in the client. No other route:
+  the backend denies any path it does not list.
+- Dev: the Vite server on `127.0.0.1:5173`, failing if the port is taken. It proxies `/api` to
+  `BACKEND_URL` from `.env.local`, default `http://127.0.0.1:8787`.
+- The client has no settings: same origin, relative paths. `npm run build` writes `dist/`, with
+  `assets/`; the backend serves it from `UI_LOCATION=file:<absolute path to dist>/`.
 
 **Repos stay separate.** This repo builds the static files and stays as lightweight as
 possible. They are combined with the backend only at packaging.

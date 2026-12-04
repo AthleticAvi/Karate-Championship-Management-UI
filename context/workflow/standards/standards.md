@@ -34,7 +34,8 @@ Scope: every language. Each language adds its own file under `languages/`.
 ## [functions] Functions
 
 - One job, one level of abstraction.
-- Pure where possible. Push I/O to the edges, so logic tests without files or processes.
+- Pure where possible. Push I/O to the edges, so logic tests without files or processes: see
+  `[functional]` in `design/principles.md`.
 - Pass what a function needs, not a whole configuration or context object.
 - Return early. Deep nesting hides the main path.
 - Few parameters. Several that travel together are a type waiting to be named.
@@ -43,7 +44,8 @@ Scope: every language. Each language adds its own file under `languages/`.
 
 - Model the domain. A named type beats a string or a bare map at any boundary.
 - Make illegal states unrepresentable where the language allows it.
-- Immutable by default. Mutation is a claim that something needs to change.
+- Immutable by default. Mutation is a claim that something needs to change: see `[functional]`
+  in `design/principles.md`.
 - No sentinel strings for absent state. Use the language's absence, or an enumeration.
 
 ## [errors] Errors

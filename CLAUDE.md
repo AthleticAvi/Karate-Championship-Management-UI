@@ -15,8 +15,10 @@ root `README.md` for now, and in domain READMEs once code exists.
 
 ## Technologies
 
-None installed yet. The setup milestone adds the TypeScript and React technology folders under
-`context/workflow/`, then lists them here and in `context/workflow.json`.
+These apply, and are listed in `context/workflow.json`:
+
+- `languages/typescript`: standards, and the Vite how-to under `tooling/`.
+- `web-frameworks/react`: standards for components, Hooks and StrictMode.
 
 Technology folders not named here do not apply. The workflow copy also holds `languages/java`,
 `web-frameworks/spring-boot` and `databases/mongodb`: they belong to the backend and do not
@@ -24,8 +26,8 @@ apply to this repo.
 
 ## Route by domain
 
-No code folders exist yet, so every fact lives in a tagged section of the root `README.md`.
-Domain READMEs under `src/` arrive with the code; each gets a row here.
+`src/` holds only the app shell, with no domain yet, so every fact lives in a tagged section of
+the root `README.md`. Domain READMEs under `src/` arrive with the domains; each gets a row here.
 
 | Need | Read |
 |------|------|
@@ -40,14 +42,21 @@ Files use `## [tag] Title` sections and an `## Index`. Grep the tag and read tha
 
 ## Stack
 
-Not scaffolded yet. Decided: React, built ahead of time into static files that the backend
-serves. Libraries for styling, animation, i18n and fonts are open. See `[stack]` in `README.md`.
+Vite, React and TypeScript, with React Router in declarative mode. `npm run build` writes the
+static files to `dist/`, which the backend serves. Only the dependencies an issue approves are
+installed, at exact versions. Libraries for styling, animation, i18n and fonts are open. See
+`[stack]` in `README.md`.
 
 ## Commands
 
-Only the context checks exist so far. Run them from the repo root with Node 24 or later.
+Run them from the repo root with Node 24 or later; `npm install` refuses an older one.
 
 ```
+npm install                           install the locked dependencies
+npm run dev                           dev server on 127.0.0.1:5173, /api proxied to the backend
+npm run typecheck                     tsc -b: type-check the app and the Vite config
+npm run build                         type-check, then build into dist/
+npm run preview                       serve dist/ locally; not how the backend serves it
 node context/tools/index.ts           regenerate indexes, then report structure problems
 node context/tools/index.ts --check   change nothing; fail on a stale index or a problem
 node context/tools/terms.ts           fail on a project term in the workflow, or a stack
