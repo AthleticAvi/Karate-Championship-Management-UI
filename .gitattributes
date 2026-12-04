@@ -1,0 +1,2 @@
+* text=auto eol=lf
+hooks/** text eol=lf
