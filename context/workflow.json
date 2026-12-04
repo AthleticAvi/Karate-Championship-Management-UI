@@ -17,5 +17,8 @@
     "senshu",
     "kiken"
   ],
-  "technologies": []
+  "technologies": [
+    "languages/typescript",
+    "web-frameworks/react"
+  ]
 }
