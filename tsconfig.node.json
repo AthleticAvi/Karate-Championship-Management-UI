@@ -6,7 +6,7 @@
     "types": [],
     "skipLibCheck": true,
 
-    /* Node ESM mode: vite.config.ts runs in Node */
+    /* Node ESM mode: vite.config.ts and scripts/ run in Node */
     "module": "nodenext",
     "allowImportingTsExtensions": true,
     "isolatedModules": true,
@@ -21,5 +21,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts"]
+  "include": ["vite.config.ts", "scripts"]
 }
