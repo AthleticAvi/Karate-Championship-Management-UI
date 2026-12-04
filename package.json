@@ -15,7 +15,8 @@
     "format:check": "prettier --check .",
     "lint": "eslint --max-warnings 0",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "prepare": "git config core.hooksPath hooks"
   },
   "dependencies": {
     "react": "19.3.1",

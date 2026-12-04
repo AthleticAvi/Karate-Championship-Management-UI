@@ -1,0 +1,36 @@
+#!/bin/sh
+#
+# Checks formatting before anything leaves the machine.
+#
+# A convenience, not a gate: CI runs `npm run verify`'s checks on every pull request. Only the
+# formatter runs here, because its failure has an automatic fix.
+#
+# Pre-push, not pre-commit: a pre-commit hook that formats has to stage files mid-commit, which
+# commits unstaged edits in those files too. This one only reports.
+#
+# It reads the working tree, not the commits being pushed. Commit what it fixes.
+#
+# To skip it once:            git push --no-verify
+# To stop using hooks at all: git config --unset core.hooksPath
+
+# Nothing being pushed: git sends no lines on stdin.
+if [ ! -t 0 ] && [ -z "$(cat)" ]; then
+  exit 0
+fi
+
+echo "pre-push: checking formatting..."
+
+if npm run --silent format:check; then
+  exit 0
+fi
+
+cat >&2 <<'MESSAGE'
+
+pre-push: formatting differs, see above. Nothing has been pushed.
+
+  Fix it:  npm run format
+  Then:    commit the files it changed
+
+To push anyway: git push --no-verify
+MESSAGE
+exit 1

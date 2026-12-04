@@ -1,0 +1,15 @@
+#!/bin/sh
+#
+# Checks the commit message against context/workflow/git/commits.md.
+#
+# A convenience, not a gate: CI runs the same check on every commit in a pull request. So a
+# machine without Node 24 gets a warning, not a blocked commit.
+
+major=$(node --version 2>/dev/null | sed -n 's/^v\([0-9]*\)\..*/\1/p')
+
+if [ "${major:-0}" -lt 24 ]; then
+  echo "commit-msg: no Node 24 or later found, skipping the message check. CI will still run it." >&2
+  exit 0
+fi
+
+exec node scripts/checkCommitMessage.ts "$1"
