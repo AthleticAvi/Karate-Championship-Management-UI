@@ -16,7 +16,8 @@ export default defineConfig(({ mode }) => {
       host: "127.0.0.1",
       strictPort: true,
       proxy: {
-        "/api": backendUrl,
+        // Only the API tree, so a client path that merely starts with "api" is not forwarded.
+        "/api/": backendUrl,
       },
     },
   };

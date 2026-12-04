@@ -6,7 +6,7 @@
     "types": [],
     "skipLibCheck": true,
 
-    /* Bundler mode */
+    /* Node ESM mode: vite.config.ts runs in Node */
     "module": "nodenext",
     "allowImportingTsExtensions": true,
     "isolatedModules": true,

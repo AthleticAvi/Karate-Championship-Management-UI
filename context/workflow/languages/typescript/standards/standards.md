@@ -60,11 +60,12 @@ Every tsconfig that type-checks source sets these. Checked by: tsc.
 
 ## [style] Style the compiler decides
 
-Checked by: tsc, under the flags above.
+Checked by: tsc, under the flags above, except where marked.
 
 - A type-only import says so: `import type { T }`, or `import { type T }`.
 - Import paths carry the file extension, `.ts` or `.tsx`, where `allowImportingTsExtensions` is
-  set for a bundler.
+  set for a bundler. Review-only: under `moduleResolution` `bundler` tsc allows the extension but
+  does not require it.
 - A `catch` variable is `unknown`. Narrow it, for example with `instanceof Error`, before reading
   from it.
 - A switch over a union is exhaustive: its `default` assigns the value to `never`, so a new member
