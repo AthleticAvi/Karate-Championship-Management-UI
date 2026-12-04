@@ -29,13 +29,13 @@ apply to this repo.
 `src/` holds only the app shell, with no domain yet, so every fact lives in a tagged section of
 the root `README.md`. Domain READMEs under `src/` arrive with the domains; each gets a row here.
 
-| Need | Read |
-|------|------|
-| Why the app exists, who uses it, the first real date | `[mission]` in `README.md` |
-| Requirements, packaging, UI approach, data flow, ruled-out options | `[stack]` in `README.md` |
+| Need                                                                   | Read                                |
+| ---------------------------------------------------------------------- | ----------------------------------- |
+| Why the app exists, who uses it, the first real date                   | `[mission]` in `README.md`          |
+| Requirements, packaging, UI approach, data flow, ruled-out options     | `[stack]` in `README.md`            |
 | Addresses, routes, endpoints, live updates, ending, versions, warnings | `[backend-contract]` in `README.md` |
-| Roles, windows, the target machine, what the display shows | `[scope]` in `README.md` |
-| What is still undecided | `[open]` in `README.md` |
+| Roles, windows, the target machine, what the display shows             | `[scope]` in `README.md`            |
+| What is still undecided                                                | `[open]` in `README.md`             |
 
 Files use `## [tag] Title` sections and an `## Index`. Grep the tag and read that section:
 `grep -n "^## \[" <file>`.
