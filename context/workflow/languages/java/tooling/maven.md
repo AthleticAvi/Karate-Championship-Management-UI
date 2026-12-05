@@ -32,9 +32,7 @@ Builds on: `tooling/static-analysis.md`
 ## [hooks] Hooks from the build
 
 - `git-build-hook-maven-plugin` sets `core.hooksPath` to a versioned folder on the first build.
-- Pin the folder to LF in `.gitattributes`. A CRLF in the shebang breaks the hook on Windows.
-- Prefer pre-push to pre-commit for formatters. A formatter in pre-commit has to stage files
-  mid-commit, which silently commits unstaged edits in those files.
+- The folder, line endings and pre-push: see `git/hooks.md`.
 
 ## [single-file-tools] Repo tools as single-file programs
 

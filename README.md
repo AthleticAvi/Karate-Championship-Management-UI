@@ -64,6 +64,17 @@ Edge is the browser.
 - The client has no settings: same origin, relative paths. `npm run build` writes `dist/`, with
   `assets/`; the backend serves it from `UI_LOCATION=file:<absolute path to dist>/`.
 
+**The gate (issue #2).**
+
+- `npm run verify` is the gate, and CI runs its parts as separate jobs plus a commit message
+  check and an audit; `CI passed` is the one check to require. Node 24.2 or later.
+- TypeScript 7 is installed as the alias `typescript7` and run by its path; `typescript` is the
+  TypeScript 6 API package typescript-eslint needs. ESLint 10, with an npm override for
+  `eslint-plugin-jsx-a11y`, whose peer range stops at ESLint 9.
+- Unit tests are Vitest in Node, `*.test.ts`. Coverage measures `.ts` files only, with a floor
+  that only rises; components (`.tsx`) are left to the end-to-end tests of issue #4.
+- `scripts/commitMessage.ts` ports the backend's commit message check; keep the two in step.
+
 **Repos stay separate.** This repo builds the static files and stays as lightweight as
 possible. They are combined with the backend only at packaging.
 

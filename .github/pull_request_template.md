@@ -17,8 +17,7 @@ once. No blocks of text. -->
 State the command you ran and what happened, in one line. "Tests attempted" is not a result. Link
 one PR comment for any further evidence.
 
-- [ ] `npm run build` passes
-- [ ] `node context/tools/index.ts --check` and `node context/tools/terms.ts` pass
+- [ ] `npm run verify` passes
 - [ ] Each new test was proven to fail when its behaviour breaks
 - [ ] `/code-review` run, findings handled
 - [ ] `/security-review` run, findings handled
