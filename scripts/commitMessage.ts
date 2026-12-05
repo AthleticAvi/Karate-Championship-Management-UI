@@ -12,6 +12,7 @@ const generatedSubjects = [
   "Merge remote-tracking branch ",
   "Merge tag ",
   'Revert "',
+  'Reapply "',
 ];
 
 const verbs: readonly string[] = [

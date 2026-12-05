@@ -82,6 +82,7 @@ test.each([
   "Merge pull request #11 from owner/chore/1-scaffold-the-vite-react-and-typescript-app",
   "fixup! add form.",
   `Revert "${"x".repeat(70)}"`,
+  `Reapply "${"x".repeat(70)}"`,
 ])("problems_skipsSubjectsGitGenerates: %s", (subject) => {
   expect(problems(subject)).toEqual([]);
 });

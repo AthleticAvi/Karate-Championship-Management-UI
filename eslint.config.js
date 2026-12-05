@@ -70,6 +70,8 @@ export default defineConfig([
       "@typescript-eslint/consistent-type-definitions": ["error", "type"],
       // [style]: a switch over a union handles every member.
       "@typescript-eslint/switch-exhaustiveness-check": "error",
+      // verbatimModuleSyntax keeps `import { type A } from "m"` as a side-effect import.
+      "@typescript-eslint/no-import-type-side-effects": "error",
       // tsc owns fallthrough: noFallthroughCasesInSwitch.
       "no-fallthrough": "off",
     },
@@ -106,6 +108,8 @@ export default defineConfig([
             "Functions and plain data, not classes. A class only where an API requires one, such as an error type.",
         },
       ],
+      // const bindings; set here so .js files get it too, not only the TypeScript preset's files.
+      "prefer-const": "error",
       // Arrow functions for callbacks.
       "prefer-arrow-callback": "error",
       // Return a new value instead of changing an argument.

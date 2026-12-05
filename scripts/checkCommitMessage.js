@@ -8,8 +8,9 @@ import { readFileSync } from "node:fs";
 import { problems } from "./commitMessage.ts";
 
 const args = process.argv.slice(2);
-const messageFile = args.at(-1);
-if (messageFile === undefined) {
+const files = args.filter((arg) => !arg.startsWith("--"));
+const messageFile = files[0];
+if (files.length !== 1 || messageFile === undefined) {
   throw new Error(
     "usage: node scripts/checkCommitMessage.js [--reject-autosquash] MESSAGE_FILE",
   );
