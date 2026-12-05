@@ -1,0 +1,108 @@
+// The architecture test: what each layer may depend on. `npm run arch` runs it.
+// https://github.com/sverweij/dependency-cruiser/blob/main/doc/rules-reference.md
+//
+// `allowed` is the `[may-call]` matrix of the layer READMEs under src/, and nothing else: a
+// dependency no row names fails. A file in no row fails when it depends on anything or anything
+// depends on it, and `no-orphans` catches the one that does neither. Keep this file and the
+// READMEs in step.
+
+/** @type {import("dependency-cruiser").IConfiguration} */
+export default {
+  forbidden: [
+    {
+      name: "no-circular",
+      severity: "error",
+      comment:
+        "No cycles, between layers or inside one: context/workflow/design/layers.md [dependencies].",
+      from: {},
+      to: { circular: true },
+    },
+    {
+      name: "no-orphans",
+      severity: "error",
+      comment:
+        "A module nothing uses and that uses nothing is dead code, or a file in no layer. A dot file at the root, such as this config, is loaded by its tool.",
+      from: { orphan: true, pathNot: ["^[.][^/]+[.]js$"] },
+      to: {},
+    },
+    {
+      name: "not-to-unresolvable",
+      severity: "error",
+      comment:
+        "An import that resolves to no file. Without this rule it fails as not-in-allowed, which points at the matrix instead of the import.",
+      from: {},
+      to: { couldNotResolve: true },
+    },
+  ],
+
+  allowedSeverity: "error",
+  allowed: [
+    // src/app/README.md: the composition root wires every layer, and may use any runtime
+    // dependency in package.json.
+    {
+      from: { path: "^src/app/" },
+      to: { path: "^src/(app|screens|gateways|business|data)/" },
+    },
+    { from: { path: "^src/app/" }, to: { dependencyTypes: ["npm"] } },
+
+    // A layer uses its own files.
+    {
+      from: { path: "^src/(screens|gateways|business|data)/" },
+      to: { path: "^src/$1/" },
+    },
+
+    // src/screens/README.md
+    { from: { path: "^src/screens/" }, to: { path: "^src/(business|data)/" } },
+    {
+      from: { path: "^src/screens/" },
+      to: { path: "^node_modules/(react|react-router)/" },
+    },
+
+    // src/gateways/README.md: business types only, and the HTTP client.
+    {
+      from: { path: "^src/gateways/" },
+      // "type-import" is a type written as import("..").T.
+      to: {
+        path: "^src/business/",
+        dependencyTypes: ["type-only", "type-import"],
+      },
+    },
+    {
+      from: { path: "^src/gateways/" },
+      to: { path: "^node_modules/openapi-fetch/" },
+    },
+
+    // src/data/README.md
+    { from: { path: "^src/data/" }, to: { path: "^src/business/" } },
+
+    // A unit test in any layer uses the test runner.
+    {
+      from: { path: "^src/.+[.]test[.]tsx?$" },
+      to: { path: "^node_modules/vitest/" },
+    },
+
+    // Tooling outside the layers: config files and repo scripts use packages, the runtime and
+    // each other's scripts, never src/.
+    {
+      from: { path: ["^scripts/", "^[^/]+[.]config[.](js|ts)$"] },
+      to: { dependencyTypes: ["npm-dev", "core"] },
+    },
+    { from: { path: "^scripts/" }, to: { path: "^scripts/" } },
+  ],
+
+  options: {
+    // Build output and the library-owned context/ stay out. Packages stay in, unfollowed, so a
+    // rule can name them: excluding them would drop every dependency on them unseen.
+    exclude: { path: "^(dist|coverage|context)/" },
+    doNotFollow: { path: "^node_modules/" },
+    // Resolve packages through their "exports", as the bundler and Node do. Without it a
+    // package with only "exports" stays unresolved, and its path names no package.
+    enhancedResolveOptions: {
+      exportsFields: ["exports"],
+      conditionNames: ["import", "types", "default"],
+    },
+    // Type-only imports count: a layer that imports a type from another depends on it.
+    tsPreCompilationDeps: true,
+    skipAnalysisNotInRules: true,
+  },
+};
