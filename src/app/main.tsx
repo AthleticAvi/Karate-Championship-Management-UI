@@ -19,8 +19,8 @@ function loadMotionFeatures() {
   );
 }
 
-// strict: a `motion` component inside throws, in development only; the lint rule against
-// importing one holds in every build. Only `m` components keep the features lazy.
+// Only `m` components keep the features lazy. strict throws on a `motion` component only where a
+// `process` global exists, never in the page: the lint rule against importing one is the check.
 createRoot(root).render(
   <StrictMode>
     <LazyMotion features={loadMotionFeatures} strict>
