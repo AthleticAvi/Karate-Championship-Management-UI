@@ -64,6 +64,7 @@ domain READMEs, which the project's `CLAUDE.md` routes to.
 - `tooling/static-analysis.md`: [principle] [gate-order] [adoption-sequence] [required-build-settings] [what-each-analyser-is] [one-job-per-tool] [vendor-the-ruleset] [suppression-policy] [architecture-rules] [ci] [review-only-rules] [verify]
 - `web-frameworks/react/design/layers.md`: [mapping] [state] [effects] [verify] [sources]
 - `web-frameworks/react/design/styling.md`: [tokens] [css-modules] [rtl] [motion] [verify] [sources]
+- `web-frameworks/react/design/translation.md`: [layers] [start] [direction] [typed-keys] [plurals] [literals] [verify] [sources]
 - `web-frameworks/react/standards/standards.md`: [checks] [framework-first] [pure] [hooks] [strict-mode] [components] [verify] [sources]
 - `web-frameworks/spring-boot/design/auth.md`: [shape] [rules] [401-versus-403] [management-endpoints] [cors] [testing] [verify]
 - `web-frameworks/spring-boot/design/configuration.md`: [rules] [profiles] [request-limits] [secrets] [precedence] [local-development] [verify] [sources]

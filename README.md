@@ -110,6 +110,16 @@ Edge is the browser.
 - No CSS linter yet (approval pending), so logical properties, raw values only in `base.css`,
   and the naming pattern are review-only.
 
+**The texts (issue #10).**
+
+- i18next with react-i18next, started in `src/app/` before the first render. The texts are
+  TypeScript modules bundled with the build, one per language, empty until the design hand-off.
+- Arabic is the default and the fallback; English is switched to at runtime. `<html lang dir>`
+  starts as Arabic, right to left, in `index.html` and follows the language from then on.
+- Keys are typed from the Arabic texts: see `src/app/README.md`.
+- No lint rule for literal labels yet (approval pending), so "every label from the translation
+  files" is review-only.
+
 **Repos stay separate.** This repo builds the static files and stays as lightweight as
 possible. They are combined with the backend only at packaging.
 
@@ -198,6 +208,8 @@ Motion and feedback: when something moves, flashes or sounds, and why.
 
 - Which screens inside the control window: scorekeeping, admin setup?
 - One mat or several?
+- The language: does the display window follow the control window's, and does the choice
+  survive a reload? Today each window starts in Arabic on its own.
 - What is out of scope for 2026-12-26?
 - Design values (colors, typography scale, layout, animation specifics) and the label texts
   are being decided outside the repo and stay open until the owner hands them over. Until
