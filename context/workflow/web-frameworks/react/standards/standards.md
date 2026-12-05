@@ -1,6 +1,6 @@
 # React standards
 
-Applies when: writing or reviewing a React component or Hook; StrictMode; an effect or request running twice in development; side effects in render; useEffect; resetting state; subscribing to an outside store; an error boundary; list keys; naming a component or Hook; typing props
+Applies when: writing or reviewing a React component or Hook; a react-hooks or jsx-a11y lint error; lazy with a named export; StrictMode; an effect or request running twice in development; side effects in render; useEffect; resetting state; subscribing to an outside store; an error boundary; list keys; naming a component or Hook; typing props
 Status: enforced
 Scope: framework level only. Language rules live with the language.
 Builds on: `languages/typescript/standards/standards.md`
@@ -18,8 +18,15 @@ Builds on: `languages/typescript/standards/standards.md`
 
 ## [checks] What checks each rule
 
-- **Review-only:** every rule in this file, until a linter for the Rules of React owns them. When
-  one does, name it here.
+Each rule below says "Checked by:" with the lint rule that refuses it, or "Review-only".
+
+- **`eslint-plugin-react-hooks`, its `recommended` flat config,** on every source file, `.ts`
+  included, so custom Hooks are checked too. Keep the whole preset: new recommended rules arrive
+  with an upgrade. `exhaustive-deps`, `incompatible-library` and `unsupported-syntax` are set to
+  warn, and fail only under `--max-warnings 0`.
+- **`eslint-plugin-jsx-a11y`, its `strict` flat config:** accessibility in JSX, such as an image
+  without `alt`. Version 6.10.2 declares ESLint 9 as its highest peer: see `[peers]` in
+  `languages/typescript/tooling/npm.md`.
 - StrictMode is a development aid, not a check: it exposes an impure render or a missing cleanup
   only on the screens someone opens. See `[strict-mode]`.
 
@@ -28,7 +35,8 @@ Builds on: `languages/typescript/standards/standards.md`
 - Before writing a component or Hook, look for one in React and in the installed libraries. A
   library component that already does the job is used, not rewritten with an Effect.
 - A side effect belongs in an event handler. An Effect is the last resort, for synchronising with
-  something outside React when no event causes the change.
+  something outside React when no event causes the change. Checked by: `set-state-in-effect`,
+  which refuses calling `setState` synchronously in an Effect; the rest is review-only.
 
 | Need | Use this | Never hand-roll |
 |---|---|---|
@@ -37,23 +45,32 @@ Builds on: `languages/typescript/standards/standards.md`
 | Read an outside store that changes | `useSyncExternalStore` | an Effect that subscribes and copies into state |
 | Identify list items | a stable `key` from the data | the array index, when items move, insert or delete |
 
+The table is review-only.
+
 ## [pure] Components and Hooks are pure
 
 The Rules of React, the framework form of `[functional]` in `design/principles.md`.
 
 - The same props, state and context give the same output. Render reads no clock, random value or
-  global that can change.
+  global that can change. Checked by: `purity`, for functions it knows are impure, such as a clock
+  or a random value. Reading a global is review-only.
 - No side effect during render: no request, subscription, timer or write outside the component.
+  Checked by: `globals` for a write to a global, `refs` for reading or writing a ref, and
+  `set-state-in-render` for setting state. A request, subscription or timer is review-only.
 - Props, state, Hook arguments and Hook results are immutable: never change them, build a new
-  value. A value passed to JSX is never changed afterwards.
+  value. A value passed to JSX is never changed afterwards. Checked by: `immutability`.
 - Changing a value created during the same render is fine: no caller sees it.
 
 ## [hooks] Rules of Hooks
 
 - Call Hooks only at the top level of a component or custom Hook, before any early return. Never
-  in a loop, condition or nested function.
-- Call Hooks only from components and custom Hooks.
+  in a loop, condition or nested function. Checked by: `rules-of-hooks`.
+- Call Hooks only from components and custom Hooks. Checked by: `rules-of-hooks`, which tells
+  them apart by name.
 - Use a component only in JSX, never call it as a function. Never pass a Hook around as a value.
+  Review-only.
+- Declare a component at module level, never inside another, which would recreate it on every
+  render. Checked by: `static-components`.
 
 ## [strict-mode] StrictMode wraps the whole app
 
@@ -69,12 +86,17 @@ The Rules of React, the framework form of `[functional]` in `design/principles.m
 ## [components] Components and Hooks
 
 - Function components only. The one exception is an error boundary, which React can only write as
-  a class: use a single one, or a library's.
+  a class: use a single one, or a library's. Review-only. A child's error is caught by an error
+  boundary, not `try`/`catch`: checked by `error-boundaries`.
 - A component name starts with a capital letter; React treats a lowercase tag as an HTML element.
+  Review-only.
 - A Hook name is `use` followed by a capital letter, and only a function that calls a Hook gets
-  it. A function that calls none is a plain function: `getSorted`, not `useSorted`.
-- Props are an object type, declared with `type` or `interface`. Children are `ReactNode`, or
-  `ReactElement` where only elements are allowed.
+  it. A function that calls none is a plain function: `getSorted`, not `useSorted`. Review-only.
+- Props are an object type, declared with `type`: see `[house-style]` in
+  `languages/typescript/standards/standards.md`. Children are `ReactNode`, or `ReactElement` where
+  only elements are allowed.
+- **`lazy` with named exports.** `lazy` loads an object whose `default` is the component. Map a
+  named export to it: `lazy(() => import("./Page.tsx").then((m) => ({ default: m.Page })))`.
 
 ## [verify] Verify
 
@@ -96,3 +118,6 @@ The Rules of React, the framework form of `[functional]` in `design/principles.m
   component and Hook naming.
 - react.dev/reference/react/Component: functions over classes, and error boundaries.
 - react.dev/learn/typescript: typing props and children.
+- react.dev/reference/eslint-plugin-react-hooks and the plugin's README: the flat config and its
+  rules. The jsx-a11y README: the `recommended` and `strict` flat configs.
+- react.dev/reference/react/lazy: `load` resolves to an object whose `default` is the component.

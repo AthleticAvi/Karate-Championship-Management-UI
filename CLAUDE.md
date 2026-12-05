@@ -17,7 +17,8 @@ root `README.md` for now, and in domain READMEs once code exists.
 
 These apply, and are listed in `context/workflow.json`:
 
-- `languages/typescript`: standards, and the Vite how-to under `tooling/`.
+- `languages/typescript`: standards; Vite, npm and static analysis under `tooling/`; unit tests
+  under `testing/`.
 - `web-frameworks/react`: standards for components, Hooks and StrictMode.
 
 Technology folders not named here do not apply. The workflow copy also holds `languages/java`,
@@ -49,7 +50,7 @@ installed, at exact versions. Libraries for styling, animation, i18n and fonts a
 
 ## Commands
 
-Run them from the repo root with Node 24 or later; `npm install` refuses an older one.
+Run them from the repo root with Node 24.2 or later; `npm install` refuses an older one.
 
 ```
 npm install                           install the locked dependencies, and point git at hooks/
