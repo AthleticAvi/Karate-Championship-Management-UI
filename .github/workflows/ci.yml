@@ -51,6 +51,9 @@ jobs:
       - name: Check the architecture
         run: npm run arch
 
+      - name: Check the design system names no project term
+        run: npm run check:generic
+
   unit:
     name: Unit tests
     runs-on: ubuntu-24.04

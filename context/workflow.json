@@ -14,7 +14,9 @@
     "yuko",
     "hansoku",
     "senshu",
-    "kiken"
+    "kiken",
+    "aka",
+    "ao"
   ],
   "technologies": [
     "languages/typescript",
