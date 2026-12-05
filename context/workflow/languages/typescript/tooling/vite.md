@@ -1,6 +1,6 @@
 # Vite
 
-Applies when: a Vite dev server or build, vite.config, a dev proxy to a backend, env variables or .env files, VITE_ prefix, loadEnv, import.meta.env untyped, a dev server on the wrong address or port, a backend unreachable at localhost, a static build served by another server, a client route that works in dev but not behind the real server, a second dev server refused, a mode named local
+Applies when: a Vite dev server or build, vite.config, a dev proxy to a backend, env variables or .env files, VITE_ prefix, loadEnv, import.meta.env untyped, a dev server on the wrong address or port, a backend unreachable at localhost, a static build served by another server, a client route that works in dev but not behind the real server, a second dev server refused, a mode named local, CSS Modules types, a class name typo that compiles, localsConvention, @import of a package stylesheet, font files in the build, Fontsource subsets
 Status: enforced
 Builds on: `tooling/static-analysis.md`
 
@@ -12,6 +12,7 @@ Builds on: `tooling/static-analysis.md`
 - [host] The host trap: localhost is not one address
 - [lock] A second dev server is refused
 - [static-build] The static build
+- [css] CSS: modules, imports and fonts
 - [verify] Verify
 - [sources] Sources
 
@@ -86,6 +87,30 @@ Builds on: `tooling/static-analysis.md`
 - `vite preview` serves the build for a local check only. It is not a production server and does
   not prove how the real server routes paths.
 
+## [css] CSS: modules, imports and fonts
+
+- **CSS Modules are built in.** A `.module.css` file is a module; `css.modules` configures it.
+  `localsConvention: "camelCaseOnly"` exports a kebab-case class as a camelCase key only, so
+  `.main-title` reads as `classes.mainTitle`.
+- **The types are loose.** `vite/client` types a `.module.css` import as a default export,
+  `{ readonly [key: string]: string }`. A misspelt class compiles, and with
+  `noUncheckedIndexedAccess` each class is `string | undefined`. The named imports that
+  `camelCaseOnly` allows at run time have no types at all: use the default import. `vite/client`
+  has no types per class.
+- `@import` is inlined, and every `url()` is rebased to the file that wrote it. A bare package
+  path, such as `@import "<package>/file.css"`, resolves too.
+- A file a `url()` names is emitted to `assetsDir` with a hash, or inlined below
+  `build.assetsInlineLimit`. It is emitted whether the page uses it or not: every font subset
+  file lands in the build.
+- **Fontsource variable packages.** Import the axis file, such as `wght.css`, once. Each face
+  covers one subset by `unicode-range`, so the browser fetches only the subsets the page uses,
+  but the build emits every subset's file. The package docs: subset imports are "not available
+  for variable fonts"; choosing subsets takes the Sass faces mixin, which needs Sass and a helper
+  package.
+- **A script's font may lack the digits.** A subset holds only its `unicode-range`: read the
+  package's `unicode.json` to see which subset holds `0-9`, and prove in the browser which font
+  drew a glyph, for example with the debugging protocol's `CSS.getPlatformFontsForNode`.
+
 ## [verify] Verify
 
 - `tsc -b && vite build` passes, and `dist/` holds `index.html`, `assets/` and the files from
@@ -94,6 +119,8 @@ Builds on: `tooling/static-analysis.md`
 - A proxied request reaches the target, or fails with the target's address in the error.
 - Each client route loads by its full address from the real server, not only by navigation.
 - No secret is in a `VITE_` variable, and `.env.local` is ignored by git.
+- `dist/assets/` holds the font files, and the built page draws each sample text in the intended
+  font.
 
 ## [sources] Sources
 
@@ -104,4 +131,12 @@ Builds on: `tooling/static-analysis.md`
 - vite.dev/config/server-options: `server.host`, `strictPort`, `proxy`.
 - vite.dev/config/build-options: `outDir`, `assetsDir`, `emptyOutDir`, `build.target`.
 - vite.dev/guide/static-deploy: `dist`, `base`, `vite preview`.
+- vite.dev/guide/features, "CSS": `@import` inlining, `url()` rebasing, CSS Modules,
+  `localsConvention`. The postcss-modules README: `camelCaseOnly`. vite.dev/guide/assets:
+  hashed assets, `assetsInlineLimit`. The `vite/client` types, version 8: the `.module.css`
+  declaration.
+- fontsource.org/docs: "Install", "Variable Fonts", "Subsets" (not available for variable fonts),
+  the Vite guide (hashed assets, no extra configuration), the Faces mixin.
 - The CLI's own errors, version 8: the command lock and the `local` mode name.
+- Learned in practice, version 8: a bare package path in a CSS `@import` resolved; every subset
+  file emitted; a font's digits found by `CSS.getPlatformFontsForNode` in headless Edge.

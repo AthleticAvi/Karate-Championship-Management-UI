@@ -1,0 +1,24 @@
+/*
+ * Base values: the raw values every other token points at. The only file where a raw color,
+ * size, duration or easing is written. Values arrive with the design hand-off; until then only
+ * the font families are set.
+ *
+ * Groups, one prefix each:
+ *   --color-*        the palette
+ *   --size-*         size steps
+ *   --duration-*     durations
+ *   --easing-*       easing curves
+ *   --font-family-*  font families
+ */
+
+/* The variable fonts, self-hosted. Each face lists its subsets with unicode-range, so the
+   browser fetches only the subsets the page uses. */
+@import "@fontsource-variable/noto-sans-arabic/wght.css";
+@import "@fontsource-variable/noto-sans/wght.css";
+
+:root {
+  /* Arabic script, and Western and Eastern Arabic digits: its latin subset holds 0-9. */
+  --font-family-arabic: "Noto Sans Arabic Variable";
+  /* Latin script. */
+  --font-family-latin: "Noto Sans Variable";
+}

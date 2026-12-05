@@ -95,6 +95,21 @@ Edge is the browser.
 - The API types are generated from `api/openapi.yaml`, a copy of the backend's spec, by
   openapi-typescript; calls go through openapi-fetch. See `src/gateways/README.md`.
 
+**The styling (issue #9).**
+
+- A generic design system in `src/design-system/`: base values and roles as CSS custom
+  properties, and the two fonts. The app's theme, `src/app/theme.css`, maps the app's names onto
+  it; components use those names through CSS Modules. Values arrive with the design hand-off.
+- CSS Modules are Vite's own, with `localsConvention: "camelCaseOnly"`: kebab-case classes in
+  CSS, camelCase properties on the default import.
+- Fonts: the Fontsource variable packages, `wght` axis (100 to 900). Every subset is emitted to
+  `dist/assets/`; the browser fetches only those the page uses. Noto Sans Arabic draws both
+  Western and Eastern Arabic digits: its latin subset holds 0-9.
+- Motion: `LazyMotion` with `strict` at the composition root, the `domAnimation` features in a
+  chunk of their own, `m` components only. A lint rule refuses the eager `motion` component.
+- No CSS linter yet (approval pending), so logical properties, raw values only in `base.css`,
+  and the naming pattern are review-only.
+
 **Repos stay separate.** This repo builds the static files and stays as lightweight as
 possible. They are combined with the backend only at packaging.
 

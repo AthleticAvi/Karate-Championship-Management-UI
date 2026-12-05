@@ -57,13 +57,15 @@ export default {
     // dependency in package.json.
     {
       from: { path: "^src/app/" },
-      to: { path: "^src/(app|screens|gateways|business|data)/" },
+      to: { path: "^src/(app|screens|gateways|business|data|design-system)/" },
     },
     { from: { path: "^src/app/" }, to: { dependencyTypes: ["npm"] } },
 
-    // A layer uses its own files.
+    // A layer uses its own files. src/design-system/README.md: nothing else, so it stays generic
+    // and can move out of the app. dependency-cruiser does not read CSS: npm run check:generic
+    // checks the CSS paths.
     {
-      from: { path: "^src/(screens|gateways|business|data)/" },
+      from: { path: "^src/(screens|gateways|business|data|design-system)/" },
       to: { path: "^src/$1/" },
     },
 
@@ -71,7 +73,7 @@ export default {
     { from: { path: "^src/screens/" }, to: { path: "^src/(business|data)/" } },
     {
       from: { path: "^src/screens/" },
-      to: { path: "^node_modules/(react|react-router)/" },
+      to: { path: "^node_modules/(react|react-router|motion)/" },
     },
 
     // src/gateways/README.md: business types only, and the HTTP client.

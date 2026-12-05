@@ -40,6 +40,7 @@ no layer owns stay in the root `README.md`.
 | Addresses, endpoints, auth, live updates, ending, versions, warnings | `[backend-contract]` in `src/gateways/README.md` |
 | Rules and domain types                                               | `src/business/README.md`                         |
 | The store a screen reads                                             | `src/data/README.md`                             |
+| Design tokens, fonts, the generic check, what the theme maps         | `src/design-system/README.md`                    |
 | Why the app exists, who uses it, the first real date                 | `[mission]` in `README.md`                       |
 | Requirements, packaging, UI approach, data flow, ruled-out options   | `[stack]` in `README.md`                         |
 | Roles, windows, the target machine, what the display shows           | `[scope]` in `README.md`                         |
@@ -66,13 +67,16 @@ Run them from the repo root with Node 24.2 or later; `npm install` refuses an ol
 ```
 npm install                           install the locked dependencies, and point git at hooks/
 npm run verify                        the gate, as CI runs it: API types check, type check,
-                                      format check, lint, architecture test, unit tests with the
+                                      format check, lint, architecture test, generic check, unit
+                                      tests with the
                                       coverage floor, build, context checks
 npm run dev                           dev server on 127.0.0.1:5173, /api proxied to the backend
 npm run typecheck                     tsc -b: type-check the app, the configs and scripts/
 npm run format                        format every file; format:check only reports
 npm run lint                          ESLint, failing on any warning
 npm run arch                          the architecture test: what each layer may depend on
+npm run check:generic                 fail on a project term, or a CSS path into the app, in
+                                      src/design-system/
 npm run api:check                     fail when the generated API types or, with BACKEND_DIR
                                       set, the spec copy are stale
 npm run api:refresh                   copy the backend's spec from BACKEND_DIR, regenerate types

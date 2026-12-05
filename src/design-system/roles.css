@@ -1,0 +1,5 @@
+/*
+ * Roles: what a value is for, such as primary, surface or focus, each pointing at a base value
+ * with var(), never a raw value. Named --role-*. The roles and their values arrive with the
+ * design hand-off.
+ */

@@ -108,6 +108,13 @@ export default defineConfig([
           message:
             "Functions and plain data, not classes. A class only where an API requires one, such as an error type.",
         },
+        {
+          // no-restricted-imports below sees static imports only.
+          selector:
+            "ImportExpression[source.value=/^(motion\\u002F(react|react-client|react-sync|remix)|framer-motion)(\\u002F|$)/]",
+          message:
+            "Import Motion statically: a dynamic import of this entry can reach the eager `motion` component. The features load through src/app/motionFeatures.ts.",
+        },
       ],
       // const bindings; set here so .js files get it too, not only the TypeScript preset's files.
       "prefer-const": "error",
@@ -136,6 +143,39 @@ export default defineConfig([
   {
     files: ["src/**/*.{ts,tsx}"],
     extends: [reactHooks.configs.flat.recommended, jsxA11y.flatConfigs.strict],
+    rules: {
+      // Motion stays lazy: `m` components inside the LazyMotion of src/app/main.tsx. A `motion`
+      // component loads its features eagerly. LazyMotion's strict mode throws on one in
+      // development only, so this rule is the check that holds in every build.
+      // https://motion.dev/docs/react-reduce-bundle-size
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "motion/react",
+              importNames: ["motion", "Reorder"],
+              message:
+                'Use `m`, or `Reorder`, from "motion/react-m": these render `motion` components, which load every feature eagerly.',
+            },
+            ...["motion/react-client", "motion/react-sync", "motion/remix"].map(
+              (name) => ({
+                name,
+                message:
+                  'Use `m` from "motion/react-m": this entry exports `motion` components, which load every feature eagerly.',
+              }),
+            ),
+          ],
+          patterns: [
+            {
+              group: ["framer-motion", "framer-motion/*"],
+              message:
+                'Import from "motion", the approved dependency, never the package it is built on.',
+            },
+          ],
+        },
+      ],
+    },
   },
 
   // These run in Node and are in no tsconfig, so they are linted without type information.

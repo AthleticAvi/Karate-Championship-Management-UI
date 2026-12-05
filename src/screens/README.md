@@ -32,13 +32,20 @@ screen decides nothing: a rule it needs lives in business (review-only).
 
 ## [may-call] May call
 
-`business`, `data`, its own files, and the packages `react` and `react-router`. Checked by the
-`allowed` rules in `.dependency-cruiser.js`, run by `npm run arch`. A UI library a later issue
-approves gets its own row there and here.
+`business`, `data`, its own files, and the packages `react`, `react-router` and `motion`.
+Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch`. A UI library a
+later issue approves gets its own row there and here.
 
 ## [facts] Facts
 
 - No text, colors, typography or animation without the engineer's design: `CLAUDE.md` hard
   rule 14.
+- **Styles are CSS Modules** next to the component, `<Name>.module.css`, imported as the default
+  export: `classes.camelCase` for a kebab-case class. They use the theme's names from
+  `src/app/theme.css` through `var()`, never a design-system name or a raw value, and logical
+  properties only (`margin-inline-start`, not `margin-left`). Review-only until a CSS linter is
+  approved.
+- **Motion through `m` only:** `import * as m from "motion/react-m"`, inside the app's
+  `LazyMotion`. Checked by `no-restricted-imports` in `eslint.config.js`.
 - The control window opens the display window and tells it which game to show: `[scope]` in
   `README.md`.
