@@ -43,6 +43,8 @@ no layer owns stay in the root `README.md`.
 | Why the app exists, who uses it, the first real date                 | `[mission]` in `README.md`                       |
 | Requirements, packaging, UI approach, data flow, ruled-out options   | `[stack]` in `README.md`                         |
 | Roles, windows, the target machine, what the display shows           | `[scope]` in `README.md`                         |
+| Languages, the translation library, labels, digits                   | `[texts]` in `README.md`                         |
+| Keyframes, Motion overlays, the winner animation, sound, RTL         | `[animations]` in `README.md`                    |
 | What is still undecided                                              | `[open]` in `README.md`                          |
 
 Files use `## [tag] Title` sections and an `## Index`. Grep the tag and read that section:
@@ -52,8 +54,10 @@ Files use `## [tag] Title` sections and an `## Index`. Grep the tag and read tha
 
 Vite, React and TypeScript, with React Router in declarative mode. `npm run build` writes the
 static files to `dist/`, which the backend serves. Only the dependencies an issue approves are
-installed, at exact versions. Libraries for styling, animation, i18n and fonts are open. See
-`[stack]` in `README.md`.
+installed, at exact versions. UI libraries, decided 2026-12-05: CSS Modules and CSS custom
+properties for styling and tokens, CSS keyframes and Motion for animation, the Web Audio API for
+sound, i18next with react-i18next for English and Arabic, Noto Sans Arabic and Noto Sans
+self-hosted via Fontsource. See `[stack]` in `README.md`.
 
 ## Commands
 

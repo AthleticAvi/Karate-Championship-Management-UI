@@ -33,6 +33,8 @@ Answer these in the plan, in a line each:
 4. **Pattern:** if a pattern is used, which problem does it solve? See `design/patterns.md`.
 5. **State:** a line per operation that changes stored state, in the form `[contract]` in
    `design/acid.md` gives.
+6. **Functional:** is the logic pure, with effects at the edges? See `[functional]` in
+   `design/principles.md`.
 
 ## [challenge] Challenging a plan
 
