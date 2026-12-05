@@ -69,7 +69,7 @@ Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
   throws there. The real check is a lint rule: `no-restricted-imports` refusing `motion` and
   `Reorder` from `motion/react`, the entries `motion/react-client`, `motion/react-sync` and
   `motion/remix`, and the underlying `framer-motion` package and its subpaths. `Reorder` also
-  comes from `motion/react-m`, built on `m`.
+  comes from `motion/react-m`, built on `m`. The rule sees static imports only: refuse a dynamic `import()` of the same entries with `no-restricted-syntax` on `ImportExpression`.
 - The composition root wires `LazyMotion`; a screen only renders `m` components. The layer
   matrix names the package in both rows.
 

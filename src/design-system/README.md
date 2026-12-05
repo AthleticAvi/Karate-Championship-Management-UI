@@ -41,14 +41,15 @@ these docs.
 Nothing in the app, and only the font packages from outside. Checked by:
 
 - `.dependency-cruiser.js`, run by `npm run arch`, for a script file here: its own files only.
-- `npm run check:generic`, for CSS, which dependency-cruiser does not read: a relative path in
-  `url()`, `@import` or `composes` that resolves outside this folder fails.
+- `npm run check:generic`, for CSS, which dependency-cruiser does not read: a path in `url()`,
+  `@import` or `composes ... from` that resolves outside this folder fails, relative or from the
+  root (`/src/...`). Comments are skipped.
 
 ## [facts] Facts
 
 - **Generic is checked.** `npm run check:generic` (`scripts/checkGeneric.js`) fails on a project
-  term from `projectTerms` in `context/workflow.json` in any file name or content here, camelCase
-  split into words. It reuses the matcher of `context/tools/terms.ts`.
+  term from `projectTerms` in `context/workflow.json` in any file name or content here, split
+  into words at camelCase, acronyms, digits and underscores. It reuses the matcher of `context/tools/terms.ts`.
 - **Review-only words.** Everyday words that also have a domain sense, such as `band`, `ladder`
   and `display`, cannot be banned: a reviewer checks that they mean the everyday thing here.
 - **Review-only until a CSS linter is approved:** logical properties only, such as

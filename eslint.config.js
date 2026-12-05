@@ -108,6 +108,13 @@ export default defineConfig([
           message:
             "Functions and plain data, not classes. A class only where an API requires one, such as an error type.",
         },
+        {
+          // no-restricted-imports below sees static imports only.
+          selector:
+            "ImportExpression[source.value=/^(motion\\u002F(react|react-client|react-sync|remix)|framer-motion)(\\u002F|$)/]",
+          message:
+            "Import Motion statically: a dynamic import of this entry can reach the eager `motion` component. The features load through src/app/motionFeatures.ts.",
+        },
       ],
       // const bindings; set here so .js files get it too, not only the TypeScript preset's files.
       "prefer-const": "error",

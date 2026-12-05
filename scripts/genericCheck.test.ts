@@ -1,11 +1,13 @@
 import { expect, test } from "vitest";
 import { problems } from "./genericCheck.ts";
 
-// Stand in for the library's whole-word matcher and the runtime's path resolution, which
-// type-checking cannot reach without the runtime's types. The real ones run in
+// Stand in for the library's whole-word matcher, with its pattern, and the runtime's path
+// resolution, which type-checking cannot reach without the runtime's types. The real ones run in
 // npm run check:generic.
 function words(terms: string[], text: string): string[] {
-  return terms.filter((term) => text.split(/[^a-z]+/).includes(term));
+  return terms.filter((term) =>
+    new RegExp(`(?<![\\w])${term}(?![\\w])`).test(text),
+  );
 }
 
 // Resolves against the file's folder, enough for the paths below.
@@ -58,6 +60,9 @@ test.each([
   ".acme-button {}",
   ".acmeButton {}",
   ":root { --colorAcme: red; }",
+  ":root { --ACMEColor: red; }",
+  ":root { --color_acme: red; }",
+  ":root { --acme2: red; }",
 ])("problems_whenTermInContent%#_reportsIt", (text) => {
   expect(problems([css("base.css", text)], terms, words, resolve)).toEqual([
     "src/design-system/base.css: names the project term 'acme'",
@@ -69,6 +74,10 @@ test.each([
   "@import '../../theme.css';",
   "a { background: url(../app/image.png); }",
   'a { composes: b from "./x/../../app/c.module.css"; }',
+  '@import "x/../../app/theme.css";',
+  "a { background: URL(../app/image.png); }",
+  '@import "/src/app/theme.css";',
+  'a { content: "/*"; } @import "../app/theme.css"; /* note */',
 ])("problems_whenCssPathLeavesTheFolder%#_reportsIt", (text) => {
   const found = problems([css("base.css", text)], terms, words, resolve);
 
@@ -82,6 +91,10 @@ test.each([
   '@import "./roles.css";',
   'a { background: url("./images/a.png"); }',
   '@import "@fontsource-variable/x/wght.css";',
+  '@import "/src/design-system/roles.css";',
+  'a { background: url("data:image/png;base64,AAAA"); }',
+  "a { background: url(#shape); }",
+  'a { content: "../app/theme.css"; }',
 ])("problems_whenCssPathStaysInside%#_findsNothing", (text) => {
   expect(problems([css("base.css", text)], terms, words, resolve)).toEqual([]);
 });

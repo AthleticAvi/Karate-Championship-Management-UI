@@ -13,11 +13,13 @@ export type Matcher = (terms: string[], text: string) => string[];
 /** A relative path written in a file, resolved from the repo root, with forward slashes. */
 export type Resolver = (file: string, path: string) => string;
 
-// CSS comments, which may quote a path that is not imported.
-const comment = /\/\*[\s\S]*?\*\//g;
+// A string or a comment. Comments go, since they may quote a path that is not imported; strings
+// stay, and a "/*" inside one starts no comment.
+const stringOrComment = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?\*\//g;
 
-// A relative path in CSS: in url(), or quoted, as @import and `composes: a from "./b.css"` write it.
-const relativePath = /(?:url\(\s*["']?|["'])(\.{1,2}\/[^"')\s]*)/g;
+// A path CSS loads: in url(), after @import, or after `from` in `composes: a from "./b.css"`.
+const loadedPath =
+  /url\(\s*["']?([^"')\s]+)["']?\s*\)|@import\s+["']([^"']+)["']|\bfrom\s+["']([^"']+)["']/gi;
 
 /** Every reason the design system is not generic. */
 export function problems(
@@ -40,19 +42,38 @@ export function problems(
   ]);
 }
 
-/** Lower case, with camelCase split into words, so `termColor` names `term` as `term-color` does. */
+/**
+ * Lower case, split into words at camelCase, acronyms, digits and underscores, so `termColor`,
+ * `TERMColor`, `term2` and `color_term` name `term` as `term-color` does.
+ */
 function words(text: string): string {
-  return text.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase();
+  return text
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .replace(/[\d_]+/g, " ")
+    .toLowerCase();
+}
+
+/** A path from the root, as the bundler reads `/src/...`, or else relative to the file. */
+function inside(path: string, file: string, resolve: Resolver): boolean {
+  const resolved = path.startsWith("/") ? path.slice(1) : resolve(file, path);
+  return resolved.startsWith(`${designSystem}/`);
 }
 
 function pathsOutside(file: SourceFile, resolve: Resolver): string[] {
   return (
-    [...file.text.replace(comment, "").matchAll(relativePath)]
-      // The one capture group: the path.
-      .flatMap((match) => match.slice(1))
-      .filter(
-        (path) => !resolve(file.path, path).startsWith(`${designSystem}/`),
+    [
+      ...file.text
+        .replace(stringOrComment, (token) =>
+          token.startsWith("/*") ? "" : token,
+        )
+        .matchAll(loadedPath),
+    ]
+      // Each match sets one of the three groups: the path.
+      .flatMap((match) =>
+        [match[1], match[2], match[3]].filter((path) => path !== undefined),
       )
+      .filter((path) => !inside(path, file.path, resolve))
       .map(
         (path) =>
           `${file.path}: '${path}' reaches outside ${designSystem}, which imports nothing from the app`,
