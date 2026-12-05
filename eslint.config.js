@@ -209,7 +209,12 @@ export default defineConfig([
 
   // The tools load these by their default export.
   {
-    files: ["eslint.config.js", "vite.config.ts", ".dependency-cruiser.js"],
+    files: [
+      "eslint.config.js",
+      "vite.config.ts",
+      "playwright.config.js",
+      ".dependency-cruiser.js",
+    ],
     rules: { "no-restricted-exports": "off" },
   },
 
