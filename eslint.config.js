@@ -11,6 +11,41 @@ import globals from "globals";
 import { fileURLToPath } from "node:url";
 import tseslint from "typescript-eslint";
 
+// [naming] and the owner's house style: no _ prefix or suffix anywhere.
+const naming = [
+  {
+    selector: "default",
+    format: ["camelCase"],
+    leadingUnderscore: "forbid",
+    trailingUnderscore: "forbid",
+  },
+  // Components are PascalCase functions, and so are a module-level lazy component or
+  // context used as a JSX tag. An import keeps the name its module gives it.
+  {
+    selector: ["function", "import"],
+    format: ["camelCase", "PascalCase"],
+    leadingUnderscore: "forbid",
+    trailingUnderscore: "forbid",
+  },
+  {
+    selector: "variable",
+    modifiers: ["const", "global"],
+    format: ["camelCase", "PascalCase"],
+    leadingUnderscore: "forbid",
+    trailingUnderscore: "forbid",
+  },
+  {
+    selector: "typeLike",
+    format: ["PascalCase"],
+    // No I prefix.
+    custom: { regex: "^I[A-Z]", match: false },
+    leadingUnderscore: "forbid",
+    trailingUnderscore: "forbid",
+  },
+  // A key that needs quotes, such as a path, is data, not a name, so it is not checked.
+  { selector: "property", modifiers: ["requiresQuotes"], format: null },
+];
+
 export default defineConfig([
   // What git ignores, such as dist/ and coverage/, and context/, which the workflow library owns.
   includeIgnoreFile(fileURLToPath(new URL(".gitignore", import.meta.url)), {
@@ -32,41 +67,7 @@ export default defineConfig([
       },
     },
     rules: {
-      // [naming] and the owner's house style: no _ prefix or suffix anywhere.
-      "@typescript-eslint/naming-convention": [
-        "error",
-        {
-          selector: "default",
-          format: ["camelCase"],
-          leadingUnderscore: "forbid",
-          trailingUnderscore: "forbid",
-        },
-        // Components are PascalCase functions, and so are a module-level lazy component or
-        // context used as a JSX tag. An import keeps the name its module gives it.
-        {
-          selector: ["function", "import"],
-          format: ["camelCase", "PascalCase"],
-          leadingUnderscore: "forbid",
-          trailingUnderscore: "forbid",
-        },
-        {
-          selector: "variable",
-          modifiers: ["const", "global"],
-          format: ["camelCase", "PascalCase"],
-          leadingUnderscore: "forbid",
-          trailingUnderscore: "forbid",
-        },
-        {
-          selector: "typeLike",
-          format: ["PascalCase"],
-          // No I prefix.
-          custom: { regex: "^I[A-Z]", match: false },
-          leadingUnderscore: "forbid",
-          trailingUnderscore: "forbid",
-        },
-        // A key that needs quotes, such as a path, is data, not a name, so it is not checked.
-        { selector: "property", modifiers: ["requiresQuotes"], format: null },
-      ],
+      "@typescript-eslint/naming-convention": ["error", ...naming],
       // House style: type, not interface.
       "@typescript-eslint/consistent-type-definitions": ["error", "type"],
       // [style]: a switch over a union handles every member.
@@ -75,6 +76,25 @@ export default defineConfig([
       "@typescript-eslint/no-import-type-side-effects": "error",
       // tsc owns fallthrough: noFallthroughCasesInSwitch.
       "no-fallthrough": "off",
+    },
+  },
+
+  // Translation keys: a plural form is the key plus the suffix i18next looks up for the language's
+  // Intl.PluralRules category. The key before it stays camelCase.
+  // https://www.i18next.com/translation-function/plurals
+  {
+    files: ["src/app/locales/*.ts"],
+    rules: {
+      "@typescript-eslint/naming-convention": [
+        "error",
+        ...naming,
+        {
+          selector: "objectLiteralProperty",
+          filter: { regex: "_(zero|one|two|few|many|other)$", match: true },
+          suffix: ["_zero", "_one", "_two", "_few", "_many", "_other"],
+          format: ["camelCase"],
+        },
+      ],
     },
   },
 

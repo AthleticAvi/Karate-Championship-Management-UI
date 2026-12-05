@@ -73,7 +73,7 @@ export default {
     { from: { path: "^src/screens/" }, to: { path: "^src/(business|data)/" } },
     {
       from: { path: "^src/screens/" },
-      to: { path: "^node_modules/(react|react-router|motion)/" },
+      to: { path: "^node_modules/(react|react-router|motion|react-i18next)/" },
     },
 
     // src/gateways/README.md: business types only, and the HTTP client.

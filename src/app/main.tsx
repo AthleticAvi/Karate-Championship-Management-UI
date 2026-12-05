@@ -6,6 +6,8 @@ import "../design-system/base.css";
 import "../design-system/roles.css";
 import "./theme.css";
 import { App } from "./App.tsx";
+import { followLanguage } from "./documentLanguage.ts";
+import { startI18n } from "./i18n.ts";
 
 const root = document.getElementById("root");
 if (root === null) {
@@ -18,6 +20,10 @@ function loadMotionFeatures() {
     (features) => features.domAnimation,
   );
 }
+
+// Once per page load, before the first render, so the first frame is already translated.
+// index.html starts as Arabic, right to left, for the paint before this runs.
+followLanguage(await startI18n(), document.documentElement);
 
 // Only `m` components keep the features lazy. strict throws on a `motion` component only where a
 // `process` global exists, never in the page: the lint rule against importing one is the check.
