@@ -9,6 +9,14 @@ import { randomUUID } from "node:crypto";
 // The backend's local profile: IPv4 only, so never "localhost".
 const backendUrl = "http://127.0.0.1:8787";
 
+// A backend already running is reused only when the environment names the database and Admin it
+// was started with. Read before the values below are generated.
+const reuse = Boolean(
+  process.env.E2E_DATABASE &&
+  process.env.E2E_ADMIN_USERNAME &&
+  process.env.E2E_ADMIN_PASSWORD,
+);
+
 const backendDir = process.env.BACKEND_DIR;
 if (!backendDir) {
   throw new Error(
@@ -27,7 +35,8 @@ export default defineConfig({
   testDir: "e2e",
   // The suffix selects the suite.
   testMatch: "**/*.e2e.ts",
-  forbidOnly: Boolean(process.env.CI),
+  // Always: the suite runs locally only, so a CI-only guard would never apply.
+  forbidOnly: true,
   use: {
     baseURL: backendUrl,
     // Read by the tests through the option in e2e/fixtures.ts.
@@ -49,8 +58,8 @@ export default defineConfig({
     command: `npm run build && mvn --quiet --file "${backendDir}" spring-boot:run -Dspring-boot.run.profiles=local`,
     // Answers 503 until the datastore is reachable, and the first Admin is created before that.
     url: `${backendUrl}/actuator/health/readiness`,
-    // A backend already running is used as it is: start it with the same settings.
-    reuseExistingServer: !process.env.CI,
+    // Otherwise a backend already listening fails the run: it was not started with these settings.
+    reuseExistingServer: reuse,
     // A cold build of both.
     timeout: 300_000,
     env: {

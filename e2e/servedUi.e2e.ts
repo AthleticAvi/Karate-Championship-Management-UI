@@ -60,9 +60,12 @@ test("me_suiteAdmin_answersTheAdmin", async ({
     },
   });
 
-  const response = await api.get("/api/v1/me");
+  try {
+    const response = await api.get("/api/v1/me");
 
-  expect(response.status()).toBe(200);
-  expect(await response.json()).toEqual({ username, role: "ADMIN" });
-  await api.dispose();
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toEqual({ username, role: "ADMIN" });
+  } finally {
+    await api.dispose();
+  }
 });

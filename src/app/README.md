@@ -33,7 +33,7 @@ view of its own.
 - `motionFeatures.ts`: the Motion features, `domAnimation`, which `LazyMotion` loads through a
   dynamic import, so the build puts them in a chunk of their own.
 - `testing/`: support for the integration suite only, in every layer. `renderWithTranslations`
-  renders with the app's translations started; `network.ts` gives `test` with MSW's worker as
+  renders with the app's translations started and `<html lang dir>` following them; `network.ts` gives `test` with MSW's worker as
   the `network` fixture; `cleanup.ts` unmounts after each test.
 
 ## [contract] Contract
