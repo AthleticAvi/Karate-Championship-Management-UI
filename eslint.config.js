@@ -93,6 +93,8 @@ export default defineConfig([
           filter: { regex: "_(zero|one|two|few|many|other)$", match: true },
           suffix: ["_zero", "_one", "_two", "_few", "_many", "_other"],
           format: ["camelCase"],
+          leadingUnderscore: "forbid",
+          trailingUnderscore: "forbid",
         },
       ],
     },
