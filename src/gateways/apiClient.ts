@@ -11,7 +11,7 @@ export function createApiClient(options: ClientOptions = {}): ApiClient {
 
 // RFC 7617: base64 of "username:password" in UTF-8, the charset the backend decodes with. btoa
 // alone throws on a character above U+00FF, so the UTF-8 bytes go through it one by one, as MDN
-// shows. Uint8Array's toBase64 would do it directly, but the ES2023 lib does not type it.
+// shows. Uint8Array's toBase64 would do it directly, but Node 24, which runs the unit tests, lacks it.
 export function basicAuthorization(credentials: Credentials): string {
   const bytes = new TextEncoder().encode(
     `${credentials.username}:${credentials.password}`,

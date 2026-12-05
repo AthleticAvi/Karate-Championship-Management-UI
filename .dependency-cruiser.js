@@ -26,6 +26,22 @@ export default {
       to: {},
     },
     {
+      name: "no-jsx-outside-ui",
+      severity: "error",
+      comment:
+        "JSX compiles to an import of react/jsx-runtime that no rule sees, so a .tsx file outside the composition root and screens would use React unseen. Only those two layers hold .tsx files.",
+      from: { path: "^src/(gateways|business|data)/.+[.]tsx$" },
+      to: {},
+    },
+    {
+      name: "no-jsx-outside-ui-imported",
+      severity: "error",
+      comment:
+        "The same, for a .tsx file that imports nothing but is imported.",
+      from: {},
+      to: { path: "^src/(gateways|business|data)/.+[.]tsx$" },
+    },
+    {
       name: "not-to-unresolvable",
       severity: "error",
       comment:
@@ -61,7 +77,9 @@ export default {
     // src/gateways/README.md: business types only, and the HTTP client.
     {
       from: { path: "^src/gateways/" },
-      // "type-import" is a type written as import("..").T.
+      // "type-import" is a type written as import("..").T. dependency-cruiser also reads
+      // `import f, { type T }` as type-only; business has no default export to import that way,
+      // because the lint rule no-restricted-exports refuses one.
       to: {
         path: "^src/business/",
         dependencyTypes: ["type-only", "type-import"],
