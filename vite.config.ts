@@ -1,5 +1,7 @@
 /// <reference types="vitest/config" />
 import react from "@vitejs/plugin-react";
+import { playwright } from "@vitest/browser-playwright";
+import { msw } from "msw/vite";
 import { defineConfig, loadEnv } from "vite";
 
 // https://vite.dev/config/
@@ -23,17 +25,47 @@ export default defineConfig(({ mode }) => ({
       "/api/": backendUrl(mode),
     },
   },
-  // https://vitest.dev/config/
+  // https://vitest.dev/config/ and https://vitest.dev/guide/projects
   test: {
-    // The unit suite: logic only, no DOM. The suffix selects the suite.
-    environment: "node",
-    include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
+    // The suffix selects the suite. Each project inherits the root config, plugins included.
+    projects: [
+      {
+        test: {
+          // The unit suite: logic only, no DOM.
+          name: "unit",
+          environment: "node",
+          include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
+          exclude: ["src/**/*.int.test.ts"],
+        },
+      },
+      {
+        // Serves MSW's worker script to the test page. Never in the root plugins: in this mode
+        // the plugin also writes the script into the build.
+        plugins: [msw({ mode: "worker-only" })],
+        test: {
+          // The integration suite: screens and gateways together in a real browser, the network
+          // mocked at its boundary by MSW.
+          name: "integration",
+          include: ["src/**/*.int.test.{ts,tsx}"],
+          setupFiles: ["src/app/testing/cleanup.ts"],
+          // https://vitest.dev/config/browser/playwright
+          browser: {
+            enabled: true,
+            headless: true,
+            // Edge, the target browser. Playwright drives the installed one.
+            provider: playwright({ launchOptions: { channel: "msedge" } }),
+            instances: [{ browser: "chromium" }],
+          },
+        },
+      },
+    ],
     coverage: {
       provider: "v8",
       // Without include, only files a test imports are measured, and an untested file is
-      // invisible. Components (.tsx) render, which a Node unit test cannot do.
+      // invisible. Components (.tsx) render, which a Node unit test cannot do: the integration
+      // suite runs them. Coverage measures the unit suite only, with its support code left out.
       include: ["src/**/*.ts", "scripts/**/*.ts"],
-      exclude: ["**/*.test.ts", "**/*.d.ts"],
+      exclude: ["**/*.test.ts", "**/*.d.ts", "src/app/testing/**"],
       thresholds: {
         // The floor only rises: Vitest raises these when coverage beats them.
         autoUpdate: (threshold: number) => Math.floor(threshold),

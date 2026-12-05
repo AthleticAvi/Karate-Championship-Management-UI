@@ -25,3 +25,9 @@ dist-ssr
 
 # Unit test coverage reports
 coverage
+
+# Browser test output: Vitest failure screenshots, Playwright results and reports
+.vitest
+test-results
+playwright-report
+blob-report
