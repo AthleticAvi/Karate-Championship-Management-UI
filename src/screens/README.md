@@ -32,7 +32,8 @@ screen decides nothing: a rule it needs lives in business (review-only).
 
 ## [may-call] May call
 
-`business`, `data`, its own files, and the packages `react`, `react-router` and `motion`.
+`business`, `data`, its own files, and the packages `react`, `react-router`, `motion` and
+`react-i18next`.
 Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch`. A UI library a
 later issue approves gets its own row there and here.
 
@@ -45,6 +46,9 @@ later issue approves gets its own row there and here.
   `src/app/theme.css` through `var()`, never a design-system name or a raw value, and logical
   properties only (`margin-inline-start`, not `margin-left`). Review-only until a CSS linter is
   approved.
+- **Every label from `t()`:** `const { t } = useTranslation()`, keys typed from the Arabic texts
+  in `src/app/locales/`. No literal text in JSX. Review-only until a lint rule is approved. A
+  language change is `i18n.changeLanguage` in an event handler, never an Effect.
 - **Motion through `m` only:** `import * as m from "motion/react-m"`, inside the app's
   `LazyMotion`. Checked by `no-restricted-imports` in `eslint.config.js`.
 - The control window opens the display window and tells it which game to show: `[scope]` in

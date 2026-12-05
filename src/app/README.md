@@ -18,11 +18,18 @@ view of its own.
 
 ## [owns] Owns
 
-- `main.tsx`: loads the stylesheets, then renders the app into `#root` of `index.html`, inside
-  `StrictMode`, `LazyMotion` and `BrowserRouter`.
+- `main.tsx`: loads the stylesheets, starts the translations and has `<html>` follow the
+  language, then renders the app into `#root` of `index.html`, inside `StrictMode`, `LazyMotion`
+  and `BrowserRouter`.
 - `App.tsx`: the routes.
 - `theme.css`: the app's theme, its own names mapped onto the design system's roles and base
   values. Empty until the design hand-off.
+- `i18n.ts`: starts i18next with react-i18next, Arabic first, English switchable, and types the
+  keys from the Arabic texts.
+- `locales/ar.ts`, `locales/en.ts`: the texts, one module per language, bundled with the build.
+  Empty until the design hand-off.
+- `documentLanguage.ts`: writes `lang` and `dir` on `<html>` from the active language, after the
+  start and on every change.
 - `motionFeatures.ts`: the Motion features, `domAnimation`, which `LazyMotion` loads through a
   dynamic import, so the build puts them in a chunk of their own.
 
@@ -30,7 +37,8 @@ view of its own.
 
 - Offers: the control window at `/control` and the display window at `/display`; `/`
   redirects to `/control` in the client.
-- Requires: an element with id `root` in `index.html`.
+- Requires: an element with id `root` in `index.html`, and `<html lang="ar" dir="rtl">` there, so
+  the first paint is right to left before the script runs.
 - Stylesheet order: `src/design-system/base.css`, `src/design-system/roles.css`, then
   `theme.css`, so each layer of tokens can point at the one before.
 
@@ -46,6 +54,18 @@ outside the layers: a file in `src/` that sits in no layer folder fails. Checked
 - **A new client route needs a backend security row.** The backend forwards `/control` and
   `/display` to `index.html` and serves `/`, `/index.html`, `/assets/**`, `/favicon.ico`,
   `/favicon.svg` and `/fonts/**`. It denies any other path.
+- **Arabic is the source language.** Its texts type every `t()` call: a key, a `{{variable}}` or a
+  plural's `count` it does not hold fails `tsc`. A text missing in English shows the Arabic one
+  (`fallbackLng`); nothing checks that the two files hold the same keys. A plural is one key per
+  form, `<key>_zero` to `<key>_other`, which a lint rule allows in `locales/` only; ordinal keys
+  (`_ordinal_one`) are not allowed yet. See
+  `context/workflow/web-frameworks/react/design/translation.md`.
+- **Each window starts its own instance,** in Arabic, so today a language change in one window
+  does not reach the other, and a reload returns to Arabic. Not decided: see `[open]` in
+  `README.md`.
+- **`lang` and `dir` are set here, not in a screen:** once per page load, outside React, as the
+  entry point's work. `followLanguage` takes the element as a parameter, so its unit test runs in
+  Node.
 - React Router in declarative mode: `<Routes>` and `<Route>` elements, not a route object.
 - **`LazyMotion` is `strict`, but that guards nothing in the page:** Motion's check runs only
   where a `process` global exists, which a browser page lacks. The lint rule
