@@ -54,10 +54,9 @@ Edge is the browser.
 
 - **Styling: CSS Modules and CSS custom properties.** No utility framework. The owner's reason:
   "It is portable and reusable and I can make my own custom configurable library for later
-  projects." Design tokens (colors, spacing, type, motion) are CSS variables, defined once;
-  components consume them through CSS Modules. Right-to-left through logical properties
-  (`margin-inline-start`, `inset-inline-end`).
-- **Tokens are CSS custom properties**, the base of a portable design system.
+  projects." Design tokens (colors, spacing, type, motion) are CSS variables, defined once,
+  the base of a portable design system; components consume them through CSS Modules.
+  Right-to-left through logical properties (`margin-inline-start`, `inset-inline-end`).
 - **Animation:** CSS keyframes for simple feedback; Motion for event overlays that enter and
   leave. See `[animations]`.
 - **Sound:** the Web Audio API, no library.
@@ -185,6 +184,6 @@ Motion and feedback: when something moves, flashes or sounds, and why.
 - Which screens inside the control window: scorekeeping, admin setup?
 - One mat or several?
 - What is out of scope for 2026-12-26?
-- Design values (colors, typography scale, layout, animation specifics) are being decided
-  outside the repo and stay open until the owner hands them over. Until then, build nothing
-  that depends on them.
+- Design values (colors, typography scale, layout, animation specifics) and the label texts
+  are being decided outside the repo and stay open until the owner hands them over. Until
+  then, build nothing that depends on them.
