@@ -16,11 +16,16 @@
     "lint": "eslint --max-warnings 0",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "verify": "npm run typecheck && npm run format:check && npm run lint && npm run test:coverage && npm run build && node context/tools/index.ts --check && node context/tools/terms.ts",
+    "api:generate": "openapi-typescript api/openapi.yaml -o src/gateways/apiSchema.ts",
+    "api:refresh": "node scripts/apiSpec.js refresh && npm run api:generate",
+    "api:check": "node scripts/apiSpec.js check && openapi-typescript api/openapi.yaml -o src/gateways/apiSchema.ts --check",
+    "arch": "depcruise .",
+    "verify": "npm run api:check && npm run typecheck && npm run format:check && npm run lint && npm run arch && npm run test:coverage && npm run build && node context/tools/index.ts --check && node context/tools/terms.ts",
     "audit": "npm audit --audit-level=high",
     "prepare": "git config core.hooksPath hooks || exit 0"
   },
   "dependencies": {
+    "openapi-fetch": "0.17.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router": "8.5.3"
@@ -31,11 +36,13 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "5.1.2",
+    "dependency-cruiser": "18.9.0",
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.1.9",
     "eslint-plugin-jsx-a11y": "6.10.2",
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.15.0",
+    "openapi-typescript": "7.13.0",
     "prettier": "3.10.2",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "typescript-eslint": "8.74.0",
@@ -46,6 +53,9 @@
   "overrides": {
     "eslint-plugin-jsx-a11y": {
       "eslint": "$eslint"
+    },
+    "openapi-typescript": {
+      "typescript": "$typescript"
     }
   }
 }

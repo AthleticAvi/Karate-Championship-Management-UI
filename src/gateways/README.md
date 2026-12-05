@@ -1,0 +1,89 @@
+# Gateways
+
+The outbound gateway: everything that crosses from the UI to the backend.
+
+## Index
+
+- [purpose] Purpose
+- [owns] Owns
+- [contract] Contract
+- [may-call] May call
+- [facts] Facts
+- [backend-contract] Backend contract
+
+## [purpose] Purpose
+
+Talks to the backend and translates its shapes into business types, so nothing outside this
+folder sees a backend type. It decides nothing: whether an operation is legal is the
+backend's call, and what an answer means is business's (review-only).
+
+## [owns] Owns
+
+- `apiClient.ts`: `createApiClient`, the openapi-fetch client typed with the generated
+  `paths`, and `basicAuthorization`, the HTTP Basic header value.
+- `account.ts`: `getAccount`, `GET /api/v1/me`.
+- `apiSchema.ts`: the API types, generated from `api/openapi.yaml` by openapi-typescript.
+  Never edit it by hand: `npm run api:generate` rewrites it.
+- `api/openapi.yaml` at the repo root: a copy of the backend's own `api/openapi.yaml`, and
+  `scripts/apiSpec.ts` with its shell `scripts/apiSpec.js`, which compare and refresh it.
+
+## [contract] Contract
+
+- `createApiClient(options?)`: the app calls it with no options, so every path stays
+  relative to the page's origin. A test passes `baseUrl` and `fetch`.
+- `getAccount(client, credentials)`: resolves to `{ kind: "found", account }`, or to
+  `{ kind: "unauthorized" }` on a 401. Any other answer, and a network failure, rejects; the
+  message names the status and the `X-Correlation-ID` the backend logged it under.
+- Requires: the caller's `Credentials`. Where they come from is not decided here.
+
+## [may-call] May call
+
+Business types only, through `import type`, its own files, and the package `openapi-fetch`.
+Live updates will use the platform's `EventSource`, which needs no row. Checked by the
+`allowed` rules in `.dependency-cruiser.js`, run by `npm run arch`.
+
+## [facts] Facts
+
+- **Never hand-write an API type.** They come from the backend's spec. When the backend's
+  spec changes: `BACKEND_DIR=<backend repo> npm run api:refresh` copies it and regenerates
+  `apiSchema.ts`. Commit both.
+- **`npm run api:check`, first in `npm run verify`:** fails when `apiSchema.ts` differs from
+  what the copy generates. With `BACKEND_DIR` set it also fails when the copy differs from
+  the backend's spec; without it, it says so and skips that comparison, as in CI.
+- The spec copy and `apiSchema.ts` are compared byte for byte, so Prettier and ESLint leave
+  them alone, and `.gitattributes` pins the copy to LF.
+- **HTTP Basic in UTF-8.** The header is base64 of `username:password` encoded as UTF-8, the
+  charset the backend decodes with, so Arabic credentials work.
+- Header names are written in lower case, `authorization`: HTTP header names are
+  case-insensitive, and the lint naming rule refuses a `PascalCase` key.
+
+## [backend-contract] Backend contract
+
+Built in backend milestone 5, "Frontend support and local installer" (#218 to #225, #237,
+#238; merged 2026-12-04). The UI builds on it as it is.
+
+- **Address:** `http://127.0.0.1:8787`. IPv4 only: use `127.0.0.1`, never `localhost`.
+- **Client routes:** see `[facts]` in `src/app/README.md`.
+- **Auth:** same origin, no CORS. The client sends HTTP Basic on every request; a 401
+  never raises the browser's login prompt.
+- **Who am I:** `GET /api/v1/me` returns username and role (Scorekeeper or Admin).
+- **Live updates:** `GET /api/v1/kumite-games/{gameId}/changes`, public SSE. Each event is
+  the public game view plus the last action (`kind`, `entryId`; none after a settings
+  change). Event id = game version. Reconnect resends via `Last-Event-ID`. Heartbeat 20s,
+  timeout 30 min.
+- **Client rules:** load over REST, then subscribe. Keep the highest version. Play each
+  animation once, keyed by `entryId`.
+- **Time up is not pushed.** It is derived on read. The display counts down from
+  `mainClock.remainingMs` and `serverTime` and detects zero itself.
+- **Ending:** `POST /api/v1/kumite-games/{gameId}/endings` does time up (if fighting),
+  result and APPROVE in one write; Scorekeeper or Admin; needs `expectedVersion`. It pushes
+  one event naming APPROVE only, so the winner animation keys off APPROVE, not time up or
+  the result.
+- **Absolute actions need `expectedVersion`.** A 409 carries `current`.
+- **Pause:** never refused; out-of-range time is clamped with a warning. Per-game setting
+  `kumite-game.rules.pause-delay-limit` (1s).
+- **START during time up:** warning `START_AFTER_TIME_UP`, clock stays at 0.
+- **Crash recovery (local):** a clock running at startup gets a PAUSE with
+  `CLOCK_INTERRUPTED`, shown in the scorekeeper's full view only; the public view shows a
+  paused clock. The scorekeeper confirms the time with SET_TIME.
+- **Not pushed:** renaming an athlete or referee.

@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from "react-router";
-import { ControlWindow } from "./ControlWindow.tsx";
-import { DisplayWindow } from "./DisplayWindow.tsx";
+import { ControlWindow } from "../screens/control/ControlWindow.tsx";
+import { DisplayWindow } from "../screens/display/DisplayWindow.tsx";
 
 // Every path here needs a matching row in the backend's security configuration, which denies
 // any other path.

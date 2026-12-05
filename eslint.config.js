@@ -16,7 +16,8 @@ export default defineConfig([
   includeIgnoreFile(fileURLToPath(new URL(".gitignore", import.meta.url)), {
     gitignoreResolution: true,
   }),
-  globalIgnores(["context/"]),
+  // Generated from the API spec copy by openapi-typescript; its --check compares it byte for byte.
+  globalIgnores(["context/", "src/gateways/apiSchema.ts"]),
 
   js.configs.recommended,
 
@@ -146,7 +147,7 @@ export default defineConfig([
 
   // The tools load these by their default export.
   {
-    files: ["eslint.config.js", "vite.config.ts"],
+    files: ["eslint.config.js", "vite.config.ts", ".dependency-cruiser.js"],
     rules: { "no-restricted-exports": "off" },
   },
 

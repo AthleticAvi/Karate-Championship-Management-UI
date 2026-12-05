@@ -1,2 +1,7 @@
 * text=auto eol=lf
 hooks/** text eol=lf
+
+# The backend's API spec, compared byte for byte with the backend's own copy, which is LF too.
+api/openapi.yaml text eol=lf
+# Generated with LF, and compared exactly by openapi-typescript --check.
+src/gateways/apiSchema.ts text eol=lf

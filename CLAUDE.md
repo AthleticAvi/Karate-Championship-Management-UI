@@ -8,7 +8,7 @@ This file is a router. Pick up context before anything else, and make no assumpt
 
 **Start with `context/workflow/README.md`.** It covers how to classify work, modes, how to look
 things up, and where knowledge belongs. Generic how-to lives there. Project facts live in the
-root `README.md` for now, and in domain READMEs once code exists.
+layer READMEs under `src/`, and in the root `README.md` where no layer owns them.
 
 **Told to work a milestone or a parent issue autonomously?** You are the orchestrator: read
 `context/workflow/delivery/agent-runs/orchestrated.md` and follow it.
@@ -17,9 +17,10 @@ root `README.md` for now, and in domain READMEs once code exists.
 
 These apply, and are listed in `context/workflow.json`:
 
-- `languages/typescript`: standards; Vite, npm and static analysis under `tooling/`; unit tests
-  under `testing/`.
-- `web-frameworks/react`: standards for components, Hooks and StrictMode.
+- `languages/typescript`: standards; Vite, npm, static analysis, the architecture test and the
+  typed API client under `tooling/`; unit tests under `testing/`.
+- `web-frameworks/react`: standards for components, Hooks and StrictMode; how the layers and
+  state map onto React under `design/`.
 
 Technology folders not named here do not apply. The workflow copy also holds `languages/java`,
 `web-frameworks/spring-boot` and `databases/mongodb`: they belong to the backend and do not
@@ -27,16 +28,22 @@ apply to this repo.
 
 ## Route by domain
 
-`src/` holds only the app shell, with no domain yet, so every fact lives in a tagged section of
-the root `README.md`. Domain READMEs under `src/` arrive with the domains; each gets a row here.
+`src/` is split into layers, each with a README: `[purpose]`, `[owns]`, `[contract]`,
+`[may-call]` and `[facts]`. What a layer may call is enforced by `.dependency-cruiser.js`. Facts
+no layer owns stay in the root `README.md`.
 
-| Need                                                                   | Read                                |
-| ---------------------------------------------------------------------- | ----------------------------------- |
-| Why the app exists, who uses it, the first real date                   | `[mission]` in `README.md`          |
-| Requirements, packaging, UI approach, data flow, ruled-out options     | `[stack]` in `README.md`            |
-| Addresses, routes, endpoints, live updates, ending, versions, warnings | `[backend-contract]` in `README.md` |
-| Roles, windows, the target machine, what the display shows             | `[scope]` in `README.md`            |
-| What is still undecided                                                | `[open]` in `README.md`             |
+| Need                                                                 | Read                                             |
+| -------------------------------------------------------------------- | ------------------------------------------------ |
+| Entry point, router, client routes, wiring the layers                | `src/app/README.md`                              |
+| The control and display windows                                      | `src/screens/README.md`                          |
+| Calls to the backend, the API spec copy and generated types          | `src/gateways/README.md`                         |
+| Addresses, endpoints, auth, live updates, ending, versions, warnings | `[backend-contract]` in `src/gateways/README.md` |
+| Rules and domain types                                               | `src/business/README.md`                         |
+| The store a screen reads                                             | `src/data/README.md`                             |
+| Why the app exists, who uses it, the first real date                 | `[mission]` in `README.md`                       |
+| Requirements, packaging, UI approach, data flow, ruled-out options   | `[stack]` in `README.md`                         |
+| Roles, windows, the target machine, what the display shows           | `[scope]` in `README.md`                         |
+| What is still undecided                                              | `[open]` in `README.md`                          |
 
 Files use `## [tag] Title` sections and an `## Index`. Grep the tag and read that section:
 `grep -n "^## \[" <file>`.
@@ -54,12 +61,18 @@ Run them from the repo root with Node 24.2 or later; `npm install` refuses an ol
 
 ```
 npm install                           install the locked dependencies, and point git at hooks/
-npm run verify                        the gate, as CI runs it: type check, format check, lint,
-                                      unit tests with the coverage floor, build, context checks
+npm run verify                        the gate, as CI runs it: API types check, type check,
+                                      format check, lint, architecture test, unit tests with the
+                                      coverage floor, build, context checks
 npm run dev                           dev server on 127.0.0.1:5173, /api proxied to the backend
 npm run typecheck                     tsc -b: type-check the app, the configs and scripts/
 npm run format                        format every file; format:check only reports
 npm run lint                          ESLint, failing on any warning
+npm run arch                          the architecture test: what each layer may depend on
+npm run api:check                     fail when the generated API types or, with BACKEND_DIR
+                                      set, the spec copy are stale
+npm run api:refresh                   copy the backend's spec from BACKEND_DIR, regenerate types
+npm run api:generate                  regenerate src/gateways/apiSchema.ts from api/openapi.yaml
 npm test                              the unit suite; test:coverage adds the coverage floor
 npm run build                         type-check, then build into dist/
 npm run preview                       serve dist/ locally; not how the backend serves it
@@ -90,8 +103,9 @@ Hooks: `commit-msg` checks the message, `pre-push` checks formatting. CI runs bo
 8. **`context/workflow/` stays generic:** project agnostic everywhere, and stack agnostic outside
    its technology folders. `node context/tools/terms.ts` checks for known terms.
 9. **Record knowledge last.** Before every PR, ask what a future agent would not know.
-10. **The backend contract is fixed.** Build on `[backend-contract]` in `README.md` as it is. A
-    change the UI needs goes to the engineer for the backend repo; never work around it here.
+10. **The backend contract is fixed.** Build on `[backend-contract]` in `src/gateways/README.md`
+    as it is. A change the UI needs goes to the engineer for the backend repo; never work around
+    it here.
 11. **Always `127.0.0.1`, never `localhost`.** The backend listens on IPv4 only.
 12. **A new client route needs a backend security row.** Anything outside the listed routes is
     denied by the backend.

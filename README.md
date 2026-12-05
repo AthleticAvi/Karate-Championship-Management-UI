@@ -2,14 +2,12 @@
 
 The web UI for a WKF Kumite bout system: a control window for the scorekeeper or admin and a
 display window for the audience. It builds into static files that the Spring Boot backend
-serves. Only the app shell exists so far: until domains arrive, the project's facts live in the
-sections below.
+serves. Facts a layer owns live in its README under `src/`; the sections below hold the rest.
 
 ## Index
 
 - [mission] Mission
 - [stack] Stack
-- [backend-contract] Backend contract
 - [scope] Scope
 - [open] Open questions
 
@@ -57,8 +55,7 @@ Edge is the browser.
   approves are installed, at exact versions, with a lock file. Node 24 or later.
 - TypeScript strict, plus `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
   `verbatimModuleSyntax` and `erasableSyntaxOnly`. `tsc -b` checks `src/` and `vite.config.ts`.
-- Routes: `/control` and `/display`. `/` redirects to `/control` in the client. No other route:
-  the backend denies any path it does not list.
+- Routes: `/control` and `/display`, with `/` redirecting to `/control`: see `src/app/README.md`.
 - Dev: the Vite server on `127.0.0.1:5173`, failing if the port is taken. It proxies `/api` to
   `BACKEND_URL` from `.env.local`, default `http://127.0.0.1:8787`.
 - The client has no settings: same origin, relative paths. `npm run build` writes `dist/`, with
@@ -74,6 +71,13 @@ Edge is the browser.
 - Unit tests are Vitest in Node, `*.test.ts`. Coverage measures `.ts` files only, with a floor
   that only rises; components (`.tsx`) are left to the end-to-end tests of issue #4.
 - `scripts/commitMessage.ts` ports the backend's commit message check; keep the two in step.
+
+**The layers (issue #3).**
+
+- `src/` is split into `app`, `screens`, `gateways`, `business` and `data`, each with a README
+  whose `[may-call]` row `.dependency-cruiser.js` enforces: `npm run arch`, part of the gate.
+- The API types are generated from `api/openapi.yaml`, a copy of the backend's spec, by
+  openapi-typescript; calls go through openapi-fetch. See `src/gateways/README.md`.
 
 **Repos stay separate.** This repo builds the static files and stays as lightweight as
 possible. They are combined with the backend only at packaging.
@@ -115,39 +119,6 @@ possible. They are combined with the backend only at packaging.
 - Flutter: multi-window is not on the stable release.
 - Compose Multiplatform: web in beta, Arabic issues reported.
 - PWA: no reliable window placement.
-
-## [backend-contract] Backend contract
-
-Built in backend milestone 5, "Frontend support and local installer" (#218 to #225, #237,
-#238; merged 2026-12-04). The UI builds on it as it is.
-
-- **Address:** `http://127.0.0.1:8787`. IPv4 only: use `127.0.0.1`, never `localhost`.
-- **Client routes:** `/control` and `/display` forward to `index.html`. Public static:
-  `/`, `/index.html`, `/assets/**`, `/favicon.ico`, `/favicon.svg`, `/fonts/**`. Anything
-  else is denied: **a new client route needs a backend security row.**
-- **Auth:** same origin, no CORS. The client sends HTTP Basic on every request; a 401
-  never raises the browser's login prompt.
-- **Who am I:** `GET /api/v1/me` returns username and role (Scorekeeper or Admin).
-- **Live updates:** `GET /api/v1/kumite-games/{gameId}/changes`, public SSE. Each event is
-  the public game view plus the last action (`kind`, `entryId`; none after a settings
-  change). Event id = game version. Reconnect resends via `Last-Event-ID`. Heartbeat 20s,
-  timeout 30 min.
-- **Client rules:** load over REST, then subscribe. Keep the highest version. Play each
-  animation once, keyed by `entryId`.
-- **Time up is not pushed.** It is derived on read. The display counts down from
-  `mainClock.remainingMs` and `serverTime` and detects zero itself.
-- **Ending:** `POST /api/v1/kumite-games/{gameId}/endings` does time up (if fighting),
-  result and APPROVE in one write; Scorekeeper or Admin; needs `expectedVersion`. It pushes
-  one event naming APPROVE only, so the winner animation keys off APPROVE, not time up or
-  the result.
-- **Absolute actions need `expectedVersion`.** A 409 carries `current`.
-- **Pause:** never refused; out-of-range time is clamped with a warning. Per-game setting
-  `kumite-game.rules.pause-delay-limit` (1s).
-- **START during time up:** warning `START_AFTER_TIME_UP`, clock stays at 0.
-- **Crash recovery (local):** a clock running at startup gets a PAUSE with
-  `CLOCK_INTERRUPTED`, shown in the scorekeeper's full view only; the public view shows a
-  paused clock. The scorekeeper confirms the time with SET_TIME.
-- **Not pushed:** renaming an athlete or referee.
 
 ## [scope] Scope
 

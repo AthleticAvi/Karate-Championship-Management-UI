@@ -1,2 +1,5 @@
 context/
 package-lock.json
+# The backend's spec, copied byte for byte, and the types openapi-typescript generates from it.
+api/
+src/gateways/apiSchema.ts

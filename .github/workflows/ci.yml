@@ -35,6 +35,10 @@ jobs:
       - name: Install the locked dependencies
         run: npm ci
 
+      # BACKEND_DIR is not set here, so only the generated types are compared with the spec copy.
+      - name: Check the generated API types
+        run: npm run api:check
+
       - name: Type check
         run: npm run typecheck
 
@@ -43,6 +47,9 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Check the architecture
+        run: npm run arch
 
   unit:
     name: Unit tests
