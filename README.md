@@ -9,6 +9,8 @@ serves. Facts a layer owns live in its README under `src/`; the sections below h
 - [mission] Mission
 - [stack] Stack
 - [scope] Scope
+- [texts] Texts
+- [animations] Animations
 - [open] Open questions
 
 ## [mission] Mission
@@ -34,8 +36,7 @@ makes the date.
 ## [stack] Stack
 
 Decided at the architecture level on 2026-12-01; the backend contract was built on
-2026-12-04; the app was scaffolded in issue #1. Styling, animation, i18n and font libraries are
-open.
+2026-12-04; the app was scaffolded in issue #1; the UI libraries were decided on 2026-12-05.
 
 **Requirements (2026-11-30).**
 
@@ -48,6 +49,22 @@ open.
 **UI.** React, chosen for its libraries. Built ahead of time into static files and served
 by Spring Boot from the same address as the API, so no CORS. Not SSR. No desktop framework:
 Edge is the browser.
+
+**UI libraries (2026-12-05).**
+
+- **Styling: CSS Modules and CSS custom properties.** No utility framework. The owner's reason:
+  "It is portable and reusable and I can make my own custom configurable library for later
+  projects." Design tokens (colors, spacing, type, motion) are CSS variables, defined once;
+  components consume them through CSS Modules. Right-to-left through logical properties
+  (`margin-inline-start`, `inset-inline-end`).
+- **Tokens are CSS custom properties**, the base of a portable design system.
+- **Animation:** CSS keyframes for simple feedback; Motion for event overlays that enter and
+  leave. See `[animations]`.
+- **Sound:** the Web Audio API, no library.
+- **i18n:** i18next with react-i18next: English and Arabic. See `[texts]`.
+- **Fonts:** Noto Sans Arabic for Arabic (verified: every digit the same width, Western and
+  Arabic-Indic, so the timer does not jitter) and Noto Sans for Latin text. Self-hosted via
+  Fontsource, offline.
 
 **The scaffold (issue #1).**
 
@@ -137,11 +154,37 @@ What the Kumite UI covers for 2026-12-26.
 - **Later, not for 2026-12-26:** the backend hosted, and the same UI opened from a link on
   phones and desktops.
 
+## [texts] Texts
+
+The UI languages and the wording of labels, messages and errors.
+
+- **Arabic is supported.** (2026-11-30)
+- **Languages: English and Arabic.** Go-live is in Arabic: Arabic is the default, English
+  switchable. (2026-12-05)
+- **Library: i18next with react-i18next.** Plurals (Arabic has six forms) and switching `dir`
+  at runtime. Every label comes from the translation files, none hard-coded. (2026-12-05)
+- **Digits are a setting:** Western (0-9) by default on the scoreboard, Eastern Arabic (٠-٩)
+  available, through `Intl.NumberFormat` (`ar-u-nu-latn`, `ar-u-nu-arab`). (2026-12-05)
+
+## [animations] Animations
+
+Motion and feedback: when something moves, flashes or sounds, and why.
+
+- **Simple feedback in CSS keyframes:** score flash, clock pulse, foul shake. Animate only
+  `transform` and `opacity`. (2026-12-05)
+- **Event overlays in Motion** (`AnimatePresence`): point, foul, Hajime, Yame, entering and
+  leaving. Loaded lazily where possible. (2026-12-05)
+- **Winner animation built with Motion** for 2026-12-26, no extra dependency. A designed Lottie
+  animation stays an option later. (2026-12-05)
+- **Sound through the Web Audio API**, no library, played from the control window after the
+  scorekeeper's first click (browsers block sound before one). (2026-12-05)
+- Under right-to-left, horizontal motion flips direction. (2026-12-05)
+
 ## [open] Open questions
 
 - Which screens inside the control window: scorekeeping, admin setup?
 - One mat or several?
 - What is out of scope for 2026-12-26?
-- Styling, animation, i18n and font libraries.
-- Design, colors, texts and animations are being decided outside the repo and will arrive
-  later. Until then, build nothing that depends on them.
+- Design values (colors, typography scale, layout, animation specifics) are being decided
+  outside the repo and stay open until the owner hands them over. Until then, build nothing
+  that depends on them.
