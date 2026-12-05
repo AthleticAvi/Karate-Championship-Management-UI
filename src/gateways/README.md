@@ -30,7 +30,8 @@ backend's call, and what an answer means is business's (review-only).
 ## [contract] Contract
 
 - `createApiClient(options?)`: the app calls it with no options, so every path stays
-  relative to the page's origin. A test passes `baseUrl` and `fetch`.
+  relative to the page's origin. A unit test passes `baseUrl` and `fetch`; an integration test
+  passes nothing, and MSW answers in the browser.
 - `getAccount(client, credentials)`: resolves to `{ kind: "found", account }`, or to
   `{ kind: "unauthorized" }` on a 401. Any other answer, and a network failure, rejects; the
   message names the status and the `X-Correlation-ID` the backend logged it under.
@@ -39,6 +40,7 @@ backend's call, and what an answer means is business's (review-only).
 ## [may-call] May call
 
 Business types only, through `import type`, its own files, and the package `openapi-fetch`.
+An integration test also the packages and support `[may-call]` in `src/app/README.md` names.
 Live updates will use the platform's `EventSource`, which needs no row. Checked by the
 `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch`.
 

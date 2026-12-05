@@ -28,8 +28,9 @@ transport, no storage: it runs and is tested in Node with nothing else.
 
 ## [may-call] May call
 
-Nothing but its own files. A unit test, `*.test.ts`, may import `vitest`. Checked by the
-`allowed` rules in `.dependency-cruiser.js`, run by `npm run arch`.
+Nothing but its own files. A unit test, `*.test.ts`, may import `vitest`; an
+integration test also the packages and support `[may-call]` in `src/app/README.md` names.
+Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch`.
 
 ## [facts] Facts
 

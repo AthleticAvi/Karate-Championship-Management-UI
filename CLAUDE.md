@@ -62,36 +62,24 @@ self-hosted via Fontsource. See `[stack]` in `README.md`.
 
 ## Commands
 
-Run them from the repo root with Node 24.2 or later; `npm install` refuses an older one.
+Run them from the repo root with Node 24.2 or later.
 
 ```
-npm install                           install the locked dependencies, and point git at hooks/
-npm run verify                        the gate, as CI runs it: API types check, type check,
-                                      format check, lint, architecture test, generic check, unit
-                                      tests with the
-                                      coverage floor, build, context checks
-npm run dev                           dev server on 127.0.0.1:5173, /api proxied to the backend
-npm run typecheck                     tsc -b: type-check the app, the configs and scripts/
-npm run format                        format every file; format:check only reports
-npm run lint                          ESLint, failing on any warning
-npm run arch                          the architecture test: what each layer may depend on
-npm run check:generic                 fail on a project term, or a CSS path into the app, in
-                                      src/design-system/
-npm run api:check                     fail when the generated API types or, with BACKEND_DIR
-                                      set, the spec copy are stale
-npm run api:refresh                   copy the backend's spec from BACKEND_DIR, regenerate types
-npm run api:generate                  regenerate src/gateways/apiSchema.ts from api/openapi.yaml
-npm test                              the unit suite; test:coverage adds the coverage floor
-npm run build                         type-check, then build into dist/
-npm run preview                       serve dist/ locally; not how the backend serves it
-npm run audit                         fail on a high or critical advisory; not part of verify
+npm run verify        the gate: static checks, the unit suite with coverage, the build and the
+                      context checks
+npm run test:int      the integration suite, Vitest browser mode in Edge; CI runs it too
+npm run test:e2e      the end-to-end suite, Playwright Test in Edge against the real backend
+npm run verify:all    every suite: the gate, then the two above
 node context/tools/index.ts           regenerate indexes, then report structure problems
 node context/tools/index.ts --check   change nothing; fail on a stale index or a problem
 node context/tools/terms.ts           fail on a project term in the workflow, or a stack
                                       term outside a technology folder
 ```
 
-Hooks: `commit-msg` checks the message, `pre-push` checks formatting. CI runs both checks too.
+**The end-to-end suite is local only** (CI cannot reach the backend). It needs `BACKEND_DIR` set
+to the backend repo, Maven and a JDK, and MongoDB as replica set `rs0` on `127.0.0.1:27027`. It
+builds the UI, starts the backend with the `local` profile on a fresh database with a generated
+Admin, and stops it afterwards. A backend already on `127.0.0.1:8787` is used as it is.
 
 ## Hard rules
 

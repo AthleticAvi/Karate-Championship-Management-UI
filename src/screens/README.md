@@ -33,8 +33,8 @@ screen decides nothing: a rule it needs lives in business (review-only).
 ## [may-call] May call
 
 `business`, `data`, its own files, and the packages `react`, `react-router`, `motion` and
-`react-i18next`.
-Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch`. A UI library a
+`react-i18next`. An integration test also the packages and support `[may-call]` in
+`src/app/README.md` names. Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch`. A UI library a
 later issue approves gets its own row there and here.
 
 ## [facts] Facts

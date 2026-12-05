@@ -85,7 +85,7 @@ Edge is the browser.
   TypeScript 6 API package typescript-eslint needs. ESLint 10, with an npm override for
   `eslint-plugin-jsx-a11y`, whose peer range stops at ESLint 9.
 - Unit tests are Vitest in Node, `*.test.ts`. Coverage measures `.ts` files only, with a floor
-  that only rises; components (`.tsx`) are left to the end-to-end tests of issue #4.
+  that only rises; components (`.tsx`) are left to the integration suite.
 - `scripts/commitMessage.ts` ports the backend's commit message check; keep the two in step.
 
 **The layers (issue #3).**
@@ -119,6 +119,20 @@ Edge is the browser.
 - Keys are typed from the Arabic texts: see `src/app/README.md`.
 - No lint rule for literal labels yet (approval pending), so "every label from the translation
   files" is review-only.
+
+**The test suites (issue #4).**
+
+- Three suites, picked by suffix. Unit: `*.test.ts`, Vitest in Node. Integration:
+  `*.int.test.ts(x)` in `src/`, Vitest browser mode in Edge, Testing Library to render, MSW at
+  the network boundary. End to end: `e2e/*.e2e.ts`, Playwright Test in Edge against the real
+  backend.
+- `npm run verify` runs the unit suite; `npm run verify:all` runs every suite. CI runs the unit
+  and integration suites. The end-to-end suite is local only: CI cannot reach the backend.
+- The end-to-end suite builds the UI and starts the backend from `BACKEND_DIR` with the `local`
+  profile, on a fresh database with a generated Admin, so it never touches anyone's data. It
+  needs MongoDB as replica set `rs0` on `127.0.0.1:27027`. Each run leaves its database,
+  `ui-e2e-<id>`, behind: nothing here drops it.
+- Shared integration support lives in `src/app/testing/`: see `src/app/README.md`.
 
 **Repos stay separate.** This repo builds the static files and stays as lightweight as
 possible. They are combined with the backend only at packaging.
