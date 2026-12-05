@@ -1,7 +1,6 @@
 {
   "name": "karate-ui",
-  "library": "F:/Dev/projects/context-workflow",
-  "base": "3d7666a7061b7e69b8c535d5c0d3882dc020edbe",
+  "base": "f5067ffbbf9b52c929f452899f013f0705306ced",
   "docRoots": [
     "src"
   ],
