@@ -1,0 +1,96 @@
+# Styling and motion in React
+
+Applies when: styling a component, CSS Modules, design tokens, CSS custom properties, a theme, a design system folder, where a stylesheet goes, right-to-left layout, logical properties, margin-left in a right-to-left page, Motion, LazyMotion, the m component, an animation library inflating the main bundle, "You have rendered a motion component within a LazyMotion component"
+Status: enforced
+Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
+
+## Index
+
+- [tokens] Tokens: base, roles, theme
+- [css-modules] One CSS Module per component
+- [rtl] Right to left: logical properties
+- [motion] Motion, loaded lazily
+- [verify] Verify
+- [sources] Sources
+
+## [tokens] Tokens: base, roles, theme
+
+| Layer | Holds | Lives in |
+|---|---|---|
+| Base values | Every raw value once: palette, size steps, durations, easing, font families | A design system folder that imports nothing from the app |
+| Roles | What a value is for, such as primary, surface or focus, each a `var()` of a base value | The same folder |
+| Theme | The app's own names, each a `var()` of a role or base value | The composition root |
+
+- Plain CSS, not React: it sits here while one stack uses it, and moves up when a second does
+  (`[layering]` in the workflow README).
+- Each token is a CSS custom property on `:root`. Custom properties inherit, so a component's
+  stylesheet reads one with `var()` and imports nothing. The exception is a property registered
+  with `@property` and `inherits: false`.
+- The entry point imports the stylesheets once, in order: base, roles, theme. The design system
+  never sees the app's names, so it can move out of the app unchanged. The layers and the order
+  are review-only.
+- **A script dependency checker does not read CSS.** An `@import` or `url()` from the design
+  system into the app passes the architecture test unseen. Check CSS paths with a tool that reads
+  them, or mark the rule review-only.
+- A raw value outside the base layer, and a component naming a base value or role instead of a
+  theme name: review-only, unless a CSS linter enforces it.
+
+## [css-modules] One CSS Module per component
+
+- A component's styles sit next to it, `<Component>.module.css`. Class names in a CSS Module are
+  scoped locally by default, so two components' classes never clash. Review-only.
+- A CSS Module is plain CSS: it reads tokens with `var()` and holds no raw value that has a token.
+  Review-only, unless a CSS linter enforces it.
+- The component imports the module and passes its classes to `className`. Which import form and
+  what types the bundler gives: see the bundler's how-to.
+
+## [rtl] Right to left: logical properties
+
+- Use logical properties and values, such as `margin-inline-start`, `padding-inline-end` and
+  `inset-inline-start`. Their physical meaning follows the writing mode and direction, so one
+  stylesheet serves both directions.
+- A physical property, such as `margin-left` or `left`, stays on the same side in a
+  right-to-left page. Review-only, unless a CSS linter refuses physical properties.
+
+## [motion] Motion, loaded lazily
+
+- `motion` components load their animation and gesture features at once. For a small first
+  load, render `m` components (`import * as m from "motion/react-m"`) inside one `LazyMotion` at
+  the composition root. Where `LazyMotion` sits is review-only.
+- Load the features with a function that returns a dynamic import of a module re-exporting the
+  bundle from `motion/react`. The features then load after the first render, and the bundler
+  emits them in a chunk of their own.
+- The bundles: `domAnimation` (animations, variants, exit animations, tap, hover and focus
+  gestures), `domDrag` (adds pan and drag), `domLayout` (adds layout animations) and `domMax`
+  (all of them). Take the smallest that covers the use. Review-only.
+- **`strict` does not guard the page.** It is meant to throw when a `motion` component renders
+  inside `LazyMotion`, but the check runs only where a `process` global exists, such as a test
+  in Node. A page served by the bundler has none, in development or in a build, so nothing
+  throws there. The real check is a lint rule: `no-restricted-imports` refusing `motion` and
+  `Reorder` from `motion/react`, the entries `motion/react-client`, `motion/react-sync` and
+  `motion/remix`, and the underlying `framer-motion` package and its subpaths. `Reorder` also
+  comes from `motion/react-m`, built on `m`.
+- The composition root wires `LazyMotion`; a screen only renders `m` components. The layer
+  matrix names the package in both rows.
+
+## [verify] Verify
+
+- The build emits the features in a chunk of their own, and the main chunk grows by about the
+  features' size when they are passed in synchronously instead.
+- A deliberate `motion` import fails the lint rule.
+- An `@import` from the design system into the app fails a check, or is listed as review-only.
+- The page renders the same in both directions: no physical property in the diff.
+
+## [sources] Sources
+
+- vite.dev/guide/features, "CSS Modules": the `.module.css` suffix, `css.modules`.
+- github.com/css-modules/css-modules: class names scoped locally by default.
+- developer.mozilla.org, "CSS logical properties and values": flow-relative properties, their
+  physical meaning set by the writing mode. "Using CSS custom properties": inheritance, `:root`.
+  "@property": `inherits`.
+- motion.dev/docs/react-reduce-bundle-size and /react-lazy-motion: `m`, `LazyMotion`, the
+  feature bundles and their contents, the dynamic import, `strict`.
+- Learned in practice, version 15 with a version 8 bundler: `invariant` in `motion-utils` is
+  guarded by `typeof process !== "undefined"`, which stays in the bundled dependency, so `strict`
+  never throws in the page; the features in a chunk of their own; the entries that export
+  `motion` components, read from the package's `exports`; `Reorder` in `motion/react-m`.
