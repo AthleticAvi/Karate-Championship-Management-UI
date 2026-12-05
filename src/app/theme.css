@@ -1,0 +1,5 @@
+/*
+ * The app's theme: the app's own names, each pointing at a role or base value of the design
+ * system. Components use these names through CSS Modules; the design system never sees them.
+ * The names and their mapping arrive with the design hand-off.
+ */

@@ -6,6 +6,14 @@ import { defineConfig, loadEnv } from "vite";
 // The arrow returns the object directly: Vitest's threshold update edits only that shape.
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
+  // https://vite.dev/guide/features#css-modules
+  css: {
+    modules: {
+      // Class names are kebab-case in CSS and read as camelCase properties of the default import,
+      // the import vite/client types. Only the camelCase name is exported.
+      localsConvention: "camelCaseOnly",
+    },
+  },
   server: {
     // The backend listens on IPv4 only, and "localhost" may resolve to IPv6 first.
     host: "127.0.0.1",
@@ -31,7 +39,7 @@ export default defineConfig(({ mode }) => ({
         autoUpdate: (threshold: number) => Math.floor(threshold),
         lines: 100,
         functions: 100,
-        branches: 96,
+        branches: 97,
         statements: 100,
       },
     },
