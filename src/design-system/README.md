@@ -23,16 +23,18 @@ these docs.
 
 - `base.css`: the base values, and the fonts. It imports the two variable font packages, whose
   faces each cover a subset by `unicode-range`, and names their families.
-- `roles.css`: the roles, each pointing at a base value with `var()`. Empty until the design
-  hand-off.
+- `roles.css`: the color roles, each pointing at a base value with `var()`: primary and
+  secondary, two equal accents; on-accent; surface and on-surface; warning; focus.
 
 ## [contract] Contract
 
-- Offers: custom properties on `:root`. Base values, one prefix per group: `--color-*`,
-  `--size-*`, `--duration-*`, `--easing-*`, `--font-family-*`. Roles: `--role-*`.
-- Set now: `--font-family-arabic` ("Noto Sans Arabic Variable": Arabic script and both Western
-  and Eastern Arabic digits) and `--font-family-latin` ("Noto Sans Variable"). Every other value
-  arrives with the design hand-off.
+- Offers: custom properties on `:root`. Base values are `--base-<group>-<name>`, the groups
+  `color`, `font`, `size`, `space`, `duration` and `easing`. Roles are `--role-<name>`.
+- The two prefixes are the design system's own: an app names nothing `--base-*` or `--role-*`,
+  so its names, such as `--color-*` or `--size-*`, never collide with one.
+- Fonts: `--base-font-family-arabic` ("Noto Sans Arabic Variable": Arabic script and both
+  Western and Eastern Arabic digits) and `--base-font-family-latin` ("Noto Sans Variable"), the
+  family names the variable packages register.
 - Requires: the importer loads `base.css`, then `roles.css`, before any stylesheet that uses
   them.
 
@@ -52,8 +54,18 @@ Nothing in the app, and only the font packages from outside. Checked by:
   into words at camelCase, acronyms, digits and underscores. It reuses the matcher of `context/tools/terms.ts`.
 - **Review-only words.** Everyday words that also have a domain sense, such as `band`, `ladder`
   and `display`, cannot be banned: a reviewer checks that they mean the everyday thing here.
+  `--base-size-display-*` is display type, large text read at a distance.
+- **Three tiers, each pointing at the one below:** base values hold the raw values; a role is
+  one `var()` of a base value; the app's theme is one `var()` of a role or base value.
+  `npm run check:theme` (`scripts/checkTheme.js`) fails on a raw value, a fallback or any other
+  target in a role or the theme, a base value that is a `var()`, a base name outside
+  `--base-*`, a role outside `--role-*`, a name declared twice, or a token declared outside
+  `:root`.
+- **A value is held once within its group.** Two groups may hold the same value, as a text size
+  and a space step do with 16px. `npm run check:theme` fails on a value repeated in one group,
+  case aside.
+- **No size here knows the screen.** A size is px, as the app uses it: the app decides whether a
+  window takes it as it is or scales a fixed stage holding it.
 - **Review-only until a CSS linter is approved:** logical properties only, such as
-  `margin-inline-start` and `inset-inline-end`, never physical ones; no raw color or size outside
-  `base.css`; one naming pattern for custom properties (the prefixes above) and kebab-case class
-  names.
-- Raw values live only in `base.css`. A role or a theme never holds a raw value.
+  `margin-inline-start` and `inset-inline-end`, never physical ones; no raw color or size in a
+  component stylesheet; kebab-case class names.

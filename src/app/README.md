@@ -22,8 +22,9 @@ view of its own.
   language, then renders the app into `#root` of `index.html`, inside `StrictMode`, `LazyMotion`
   and `BrowserRouter`.
 - `App.tsx`: the routes.
-- `theme.css`: the app's theme, its own names mapped onto the design system's roles and base
-  values. Empty until the design hand-off.
+- `theme.css`: the app's theme, every name in `[tokens]` of `README.md` and no other, each
+  mapped onto a role or base value of the design system. Display sizes are px on the
+  1920 × 1080 stage.
 - `i18n.ts`: starts i18next with react-i18next, Arabic first, English switchable, and types the
   keys from the Arabic texts.
 - `locales/ar.ts`, `locales/en.ts`: the texts, one module per language, bundled with the build.
@@ -75,6 +76,14 @@ it, so the build never holds the test packages.
 - **`lang` and `dir` are set here, not in a screen:** once per page load, outside React, as the
   entry point's work. `followLanguage` takes the element as a parameter, so its unit test runs in
   Node.
+- **The theme is checked against the record.** `npm run check:theme` fails when a `[tokens]`
+  name is missing from `theme.css` or another name is there, when one holds anything but a
+  `var()` of a role or base value, and when a name does not come to the value `[tokens]` gives.
+  A value change is made in `src/design-system/base.css` and in `[tokens]` together. Font
+  families compare by font: the variable packages add " Variable" to the name.
+- **Two names may share a base value and still change apart.** `--color-band` points at the base
+  near-black and `--color-surface` at the surface role, so the control's surface can change
+  without the clock's band; `--color-clock` and `--color-text` likewise.
 - React Router in declarative mode: `<Routes>` and `<Route>` elements, not a route object.
 - **A test reaches the translations through `testing/renderWithTranslations.tsx`,** never by
   importing `i18n.ts`: a screen may not import `src/app/`, and the helper starts them as the
