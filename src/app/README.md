@@ -33,8 +33,9 @@ view of its own.
 - `motionFeatures.ts`: the Motion features, `domAnimation`, which `LazyMotion` loads through a
   dynamic import, so the build puts them in a chunk of their own.
 - `testing/`: support for the integration suite only, in every layer. `renderWithTranslations`
-  renders with the app's translations started and `<html lang dir>` following them; `network.ts` gives `test` with MSW's worker as
-  the `network` fixture; `cleanup.ts` unmounts after each test.
+  renders with the app's translations started and `<html lang dir>` following them;
+  `network.ts` gives `test` with MSW's worker as the `network` fixture; `cleanup.ts` unmounts
+  after each test.
 
 ## [contract] Contract
 
@@ -54,8 +55,8 @@ outside the layers: a file in `src/` that sits in no layer folder fails. Checked
 
 **Integration tests, in any layer:** an `*.int.test.ts(x)` file, and `testing/`, may also
 import `vitest`, `@testing-library/react` and `msw`, and the test may import `testing/`. Nothing
-but a test may import `testing/`: the rule `no-test-support-outside-tests` refuses it, so the
-build never holds the test packages.
+but an integration test may import `testing/`: the rule `no-test-support-outside-tests` refuses
+it, so the build never holds the test packages.
 
 ## [facts] Facts
 

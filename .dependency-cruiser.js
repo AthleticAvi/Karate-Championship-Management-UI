@@ -45,8 +45,8 @@ export default {
       name: "no-test-support-outside-tests",
       severity: "error",
       comment:
-        "src/app/testing/ is for integration tests only. Imported by app code, it would ship the test packages in the build.",
-      from: { pathNot: ["[.]test[.]tsx?$", "^src/app/testing/"] },
+        "src/app/testing/ is for integration tests only. Imported by app code, it would ship the test packages in the build; a unit test runs in Node, without the browser it needs.",
+      from: { pathNot: ["[.]int[.]test[.]tsx?$", "^src/app/testing/"] },
       to: { path: "^src/app/testing/" },
     },
     {
