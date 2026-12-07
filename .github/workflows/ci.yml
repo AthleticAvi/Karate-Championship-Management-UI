@@ -141,6 +141,10 @@ jobs:
       - name: Build
         run: npm run build
 
+      # MSW's worker is for the integration suite only: the build must never hold it.
+      - name: Check the build holds no MSW worker
+        run: test ! -e dist/mockServiceWorker.js
+
   context:
     name: Context checks
     runs-on: ubuntu-24.04
