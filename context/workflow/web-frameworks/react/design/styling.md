@@ -36,9 +36,9 @@ Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
   no app name starts with. An app's names often take the obvious group prefixes (`--color-*`,
   `--size-*`), and a base value under the same prefix can be overwritten by a theme name or
   mistaken for one.
-- **A value once within its group, not once in the file.** A text size and a space step may hold
+- **A value once within its scale, not once in the file.** A text size and a space step may hold
   the same px and still change apart. Merging them into one token links what was never decided
-  together.
+  together. A palette is one scale: the same color twice is a mistake a check can catch.
 - **Two theme names with the same value may point at different tiers** (one at a role, one at the
   base value) when they must change apart. Pointing both at one role links them.
 - **Fixed-stage sizes against window sizes.** A screen designed on a fixed stage, scaled as one
@@ -52,7 +52,8 @@ Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
   refuse it, or read it on purpose.
 - **A variable font's package may register the family under another name,** such as the font's
   name with " Variable" added. A `font-family` with the font's own name then matches no face, and
-  the browser falls back without a word. Use the registered name.
+  the browser falls back without a word. Use the registered name, and check each family token
+  against the `font-family` of the `@font-face` rules the imported stylesheets declare.
 - A raw value outside the base layer, and a component naming a base value or role instead of a
   theme name: review-only, unless a CSS linter enforces it.
 

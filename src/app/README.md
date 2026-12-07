@@ -80,7 +80,8 @@ it, so the build never holds the test packages.
   name is missing from `theme.css` or another name is there, when one holds anything but a
   `var()` of a role or base value, and when a name does not come to the value `[tokens]` gives.
   A value change is made in `src/design-system/base.css` and in `[tokens]` together. Font
-  families compare by font: the variable packages add " Variable" to the name.
+  families compare by font: the variable packages add " Variable" to the name, and the check
+  reads the imported faces to hold the code to the registered one.
 - **Two names may share a base value and still change apart.** `--color-band` points at the base
   near-black and `--color-surface` at the surface role, so the control's surface can change
   without the clock's band; `--color-clock` and `--color-text` likewise.

@@ -58,14 +58,17 @@ Nothing in the app, and only the font packages from outside. Checked by:
 - **Three tiers, each pointing at the one below:** base values hold the raw values; a role is
   one `var()` of a base value; the app's theme is one `var()` of a role or base value.
   `npm run check:theme` (`scripts/checkTheme.js`) fails on a raw value, a fallback or any other
-  target in a role or the theme, a base value that is a `var()`, a base name outside
+  target in a role or the theme, a base value that uses `var()`, a base name outside
   `--base-*`, a role outside `--role-*`, a name declared twice, or a token declared outside
   `:root`.
-- **A value is held once within its group.** Two groups may hold the same value, as a text size
-  and a space step do with 16px. `npm run check:theme` fails on a value repeated in one group,
-  case aside.
+- **Each value once in its scale.** The palette holds each color once, checked, case aside. A
+  size may repeat across scales, as a text size and a space step do with 16px, so they change
+  apart; within one scale, a repeat is review-only.
+- **A font family is the name its package registers.** The variable packages add " Variable" to
+  the font's name, and a family no face registers falls back without a word. The theme check
+  reads the faces `base.css` imports and fails on such a family.
 - **No size here knows the screen.** A size is px, as the app uses it: the app decides whether a
   window takes it as it is or scales a fixed stage holding it.
 - **Review-only until a CSS linter is approved:** logical properties only, such as
-  `margin-inline-start` and `inset-inline-end`, never physical ones; no raw color or size in a
-  component stylesheet; kebab-case class names.
+  `margin-inline-start` and `inset-inline-end`, never physical ones; no raw color or size outside
+  `base.css`, which the check covers for roles and the theme only; kebab-case class names.
