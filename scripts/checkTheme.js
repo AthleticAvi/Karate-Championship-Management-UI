@@ -1,5 +1,5 @@
 // Fails when the app's theme differs from the [tokens] record in README.md, or a tier of tokens
-// holds a raw value or points anywhere but the tier below:
+// holds a raw value, points anywhere but the tier below, or names a font no imported face has:
 //   node scripts/checkTheme.js
 //
 // Plain JavaScript: the runtime's types package is not a dependency, and this thin shell is all
@@ -7,13 +7,17 @@
 
 import { join } from "node:path";
 import { read } from "../context/tools/lib.ts";
-import { problems, sources } from "./themeCheck.ts";
+import { packageImports, problems, sources } from "./themeCheck.ts";
 
 const root = process.cwd();
 const text = Object.fromEntries(
   Object.entries(sources).map(([key, path]) => [key, read(join(root, path))]),
 );
-const reasons = problems(text);
+// The font faces the base values import, as the bundler finds them in node_modules.
+const faces = packageImports(text.base).map((path) =>
+  read(join(root, "node_modules", path)),
+);
+const reasons = problems(text, faces);
 for (const reason of reasons) {
   console.error(reason);
 }

@@ -21,12 +21,32 @@ const rolePrefix = "--role-";
 // One var() of a custom property, with no fallback: a fallback would be a raw value.
 const reference = /^var\(\s*(--[\w-]+)\s*\)$/;
 
-/** Every reason the theme or the design system's tiers differ from the record and the rules. */
-export function problems(text: Sources): string[] {
+const paletteGroup = "--base-color-";
+const familyGroup = "--base-font-family-";
+
+// A string or a comment. Comments go; strings are set aside, so a brace or a semicolon in one
+// does not end a block or a declaration.
+const stringOrComment = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?\*\//g;
+// A string set aside, by its index, between two private-use characters no stylesheet holds.
+const setAside = /\d+/g;
+
+/** The packages the base values import from, such as font faces: bare paths, not relative. */
+export function packageImports(base: string): string[] {
+  return [
+    ...base
+      .replace(stringOrComment, (token) =>
+        token.startsWith("/*") ? "" : token,
+      )
+      .matchAll(/@import\s+["']([^"'./][^"']*)["']/g),
+  ].map((match) => String(match[1]));
+}
+
+/**
+ * Every reason the theme or the design system's tiers differ from the record and the rules.
+ * `faces` holds the text of each stylesheet `packageImports` names.
+ */
+export function problems(text: Sources, faces: readonly string[]): string[] {
   const record = recorded(text.record);
-  if (typeof record === "string") {
-    return [record];
-  }
   const parsed = {
     base: declarations(sources.base, text.base),
     roles: declarations(sources.roles, text.roles),
@@ -38,27 +58,39 @@ export function problems(text: Sources): string[] {
   return [
     ...record.problems,
     ...Object.values(parsed).flatMap((file) => file.problems),
+    ...unregistered(base, faces),
     ...duplicates([...base, ...roles, ...theme]),
     ...namedOutside(base, (name) => name.startsWith(basePrefix), "--base-*"),
     ...raw(base),
     ...namedOutside(roles, (name) => name.startsWith(rolePrefix), "--role-*"),
     ...pointing(roles, base, "a base value"),
     ...pointing(theme, [...base, ...roles], "a role or base value"),
-    ...names(record.tokens, theme),
-    ...values(record.tokens, [...base, ...roles, ...theme]),
     ...heldTwice(base),
+    // Without a record, the tiers are still checked; the names and values are not.
+    ...(record.tokens === undefined
+      ? []
+      : [
+          ...names(record.tokens, theme),
+          ...values(record.tokens, [...base, ...roles, ...theme]),
+        ]),
   ];
 }
 
-/** The tokens the [tokens] section lists, or why none could be read. */
-function recorded(
-  readme: string,
-): string | { tokens: Token[]; problems: string[] } {
+/** The tokens the [tokens] section lists, none when it cannot be read, and why. */
+function recorded(readme: string): {
+  tokens: Token[] | undefined;
+  problems: string[];
+} {
   const section = /^## \[tokens\][^\n]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(
     readme,
   );
   if (section?.[1] === undefined) {
-    return `${sources.record}: no [tokens] section, so nothing was checked`;
+    return {
+      tokens: undefined,
+      problems: [
+        `${sources.record}: no [tokens] section, so no name or value was checked`,
+      ],
+    };
   }
   const rows = section[1]
     .split("\n")
@@ -66,7 +98,12 @@ function recorded(
     // A token row starts with a backticked name; the settings table's rows do not.
     .filter(([, first]) => first?.startsWith("`--") === true);
   if (rows.length === 0) {
-    return `${sources.record}: the [tokens] section lists no token, so nothing was checked`;
+    return {
+      tokens: undefined,
+      problems: [
+        `${sources.record}: the [tokens] section lists no token, so no name or value was checked`,
+      ],
+    };
   }
   const read = rows.map(([, first = "", second = ""]) => row(first, second));
   return {
@@ -101,7 +138,14 @@ function declarations(
   file: string,
   css: string,
 ): { declared: Declaration[]; problems: string[] } {
-  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const strings: string[] = [];
+  const stripped = css.replace(stringOrComment, (token) => {
+    if (token.startsWith("/*")) {
+      return "";
+    }
+    strings.push(token);
+    return `${String(strings.length - 1)}`;
+  });
   // Each innermost block. One inside another, such as :root inside @media, is not on :root.
   const blocks = [...stripped.matchAll(/([^{};]*)\{([^{}]*)\}/g)].map(
     (match) => ({
@@ -118,7 +162,11 @@ function declarations(
                 {
                   file,
                   name: String(declaration[1]),
-                  value: String(declaration[2]).trim(),
+                  value: String(declaration[2])
+                    .trim()
+                    .replace(setAside, (token) =>
+                      String(strings[Number(token.slice(1, -1))]),
+                    ),
                 },
               ]
             : [];
@@ -171,7 +219,7 @@ function namedOutside(
 
 function raw(base: readonly Declaration[]): string[] {
   return base
-    .filter((declaration) => reference.test(declaration.value))
+    .filter((declaration) => /\bvar\(/i.test(declaration.value))
     .map(
       (declaration) =>
         `${declaration.file}: ${declaration.name} holds '${declaration.value}', but a base value is raw`,
@@ -254,25 +302,46 @@ function resolved(
     : resolved(target, declared, [...seen, name]);
 }
 
-/** A base value is held once within its group: the word after --base-. */
+/**
+ * A color is held once in the palette. Other groups may repeat a value across their scales, as a
+ * text size and a space step can; that is reviewed, not checked.
+ */
 function heldTwice(base: readonly Declaration[]): string[] {
-  return base.flatMap((declaration, index) => {
-    const first = base.find(
-      (other, before) =>
-        before < index &&
-        group(other.name) === group(declaration.name) &&
-        same(other.value, declaration.value),
+  const palette = base.filter((declaration) =>
+    declaration.name.startsWith(paletteGroup),
+  );
+  return palette.flatMap((declaration, index) => {
+    const first = palette.find(
+      (other, before) => before < index && same(other.value, declaration.value),
     );
     return first
       ? [
-          `${declaration.file}: ${declaration.name} holds the value of ${first.name}, in the same group`,
+          `${declaration.file}: ${declaration.name} holds the color of ${first.name}`,
         ]
       : [];
   });
 }
 
-function group(name: string): string {
-  return name.slice(basePrefix.length).replace(/-.*/s, "");
+/** Each font family names a face an imported stylesheet registers, or the browser falls back. */
+function unregistered(
+  base: readonly Declaration[],
+  faces: readonly string[],
+): string[] {
+  const registered = faces.flatMap((face) =>
+    [...face.matchAll(/font-family:\s*(["'])(.*?)\1/g)].map((match) =>
+      String(match[2]),
+    ),
+  );
+  return base
+    .filter((declaration) => declaration.name.startsWith(familyGroup))
+    .filter(
+      (declaration) =>
+        !registered.includes(declaration.value.replace(/^(["'])(.*)\1$/, "$2")),
+    )
+    .map(
+      (declaration) =>
+        `${declaration.file}: ${declaration.name} names ${declaration.value}, which no imported font face registers`,
+    );
 }
 
 /**
