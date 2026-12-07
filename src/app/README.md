@@ -32,6 +32,10 @@ view of its own.
   start and on every change.
 - `motionFeatures.ts`: the Motion features, `domAnimation`, which `LazyMotion` loads through a
   dynamic import, so the build puts them in a chunk of their own.
+- `testing/`: support for the integration suite only, in every layer. `renderWithTranslations`
+  renders with the app's translations started and `<html lang dir>` following them;
+  `network.ts` gives `test` with MSW's worker as the `network` fixture; `cleanup.ts` unmounts
+  after each test.
 
 ## [contract] Contract
 
@@ -48,6 +52,11 @@ Every layer (`screens`, `gateways`, `business`, `data`), the design system and a
 dependency in `package.json`, not a dev dependency. Nothing
 outside the layers: a file in `src/` that sits in no layer folder fails. Checked by the
 `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch`.
+
+**Integration tests, in any layer:** an `*.int.test.ts(x)` file, and `testing/`, may also
+import `vitest`, `@testing-library/react` and `msw`, and the test may import `testing/`. Nothing
+but an integration test may import `testing/`: the rule `no-test-support-outside-tests` refuses
+it, so the build never holds the test packages.
 
 ## [facts] Facts
 
@@ -67,6 +76,13 @@ outside the layers: a file in `src/` that sits in no layer folder fails. Checked
   entry point's work. `followLanguage` takes the element as a parameter, so its unit test runs in
   Node.
 - React Router in declarative mode: `<Routes>` and `<Route>` elements, not a route object.
+- **A test reaches the translations through `testing/renderWithTranslations.tsx`,** never by
+  importing `i18n.ts`: a screen may not import `src/app/`, and the helper starts them as the
+  entry point does. It starts a new instance per call, which becomes react-i18next's module-wide
+  one.
+- **The windows are empty `<main>`s until the design arrives,** so `App.int.test.tsx` replaces
+  each with a stand-in that names it. Once a window shows something of its own, test the real
+  one.
 - **`LazyMotion` is `strict`, but that guards nothing in the page:** Motion's check runs only
   where a `process` global exists, which a browser page lacks. The lint rule
   `no-restricted-imports` in `eslint.config.js` is the check: it refuses the eager `motion`

@@ -29,8 +29,9 @@ Nothing yet: no screen shows state so far.
 
 ## [may-call] May call
 
-`business` and its own files. A unit test, `*.test.ts`, may import `vitest`. Checked by the
-`allowed` rules in `.dependency-cruiser.js`, run by `npm run arch`.
+`business` and its own files. A unit test, `*.test.ts`, may import `vitest`; an
+integration test also the packages and support `[may-call]` in `src/app/README.md` names.
+Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch`.
 
 ## [facts] Facts
 

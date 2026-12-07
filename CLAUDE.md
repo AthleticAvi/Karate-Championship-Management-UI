@@ -82,6 +82,11 @@ npm run api:check                     fail when the generated API types or, with
 npm run api:refresh                   copy the backend's spec from BACKEND_DIR, regenerate types
 npm run api:generate                  regenerate src/gateways/apiSchema.ts from api/openapi.yaml
 npm test                              the unit suite; test:coverage adds the coverage floor
+npm run test:int                      the integration suite, Vitest browser mode in Edge; CI
+                                      runs it too
+npm run test:e2e                      the end-to-end suite, Playwright Test in Edge against the
+                                      real backend; local only, see below
+npm run verify:all                    every suite: verify, then test:int and test:e2e
 npm run build                         type-check, then build into dist/
 npm run preview                       serve dist/ locally; not how the backend serves it
 npm run audit                         fail on a high or critical advisory; not part of verify
@@ -92,6 +97,13 @@ node context/tools/terms.ts           fail on a project term in the workflow, or
 ```
 
 Hooks: `commit-msg` checks the message, `pre-push` checks formatting. CI runs both checks too.
+
+**The end-to-end suite is local only** (CI cannot reach the backend). It needs `BACKEND_DIR` set
+to the backend repo, Maven and a JDK, and MongoDB as replica set `rs0` on `127.0.0.1:27027`. It
+builds the UI, starts the backend with the `local` profile on a fresh database with a generated
+Admin, and stops it afterwards. To reuse a backend already running, start it with the suite's
+settings and export the same `E2E_DATABASE`, `E2E_ADMIN_USERNAME` and `E2E_ADMIN_PASSWORD`; with
+any of them unset, a backend already on `127.0.0.1:8787` fails the run instead.
 
 ## Hard rules
 

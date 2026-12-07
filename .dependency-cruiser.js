@@ -42,6 +42,14 @@ export default {
       to: { path: "^src/(gateways|business|data)/.+[.]tsx$" },
     },
     {
+      name: "no-test-support-outside-tests",
+      severity: "error",
+      comment:
+        "src/app/testing/ is for integration tests only. Imported by app code, it would ship the test packages in the build; a unit test runs in Node, without the browser it needs.",
+      from: { pathNot: ["[.]int[.]test[.]tsx?$", "^src/app/testing/"] },
+      to: { path: "^src/app/testing/" },
+    },
+    {
       name: "not-to-unresolvable",
       severity: "error",
       comment:
@@ -101,6 +109,18 @@ export default {
       to: { path: "^node_modules/vitest/" },
     },
 
+    // An integration test in any layer, and the shared support in src/app/testing/: the browser
+    // test packages, and that support, the one way such a test reaches the app's translations
+    // and the mocked network. src/app/README.md.
+    {
+      from: { path: ["^src/.+[.]int[.]test[.]tsx?$", "^src/app/testing/"] },
+      to: { path: "^node_modules/(vitest|@testing-library/react|msw)/" },
+    },
+    {
+      from: { path: "^src/.+[.]int[.]test[.]tsx?$" },
+      to: { path: "^src/app/testing/" },
+    },
+
     // Tooling outside the layers: config files and repo scripts use packages, the runtime and
     // each other's scripts, never src/.
     {
@@ -108,6 +128,11 @@ export default {
       to: { dependencyTypes: ["npm-dev", "core"] },
     },
     { from: { path: "^scripts/" }, to: { path: "^scripts/" } },
+
+    // The end-to-end suite drives the built UI from outside: the test runner and its own files,
+    // never src/.
+    { from: { path: "^e2e/" }, to: { dependencyTypes: ["npm-dev"] } },
+    { from: { path: "^e2e/" }, to: { path: "^e2e/" } },
   ],
 
   options: {
