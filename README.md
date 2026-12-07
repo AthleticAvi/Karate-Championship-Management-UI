@@ -9,6 +9,9 @@ serves. Facts a layer owns live in its README under `src/`; the sections below h
 - [mission] Mission
 - [stack] Stack
 - [scope] Scope
+- [design] Design
+- [colors] Colors
+- [tokens] Tokens
 - [texts] Texts
 - [animations] Animations
 - [open] Open questions
@@ -61,9 +64,7 @@ Edge is the browser.
   leave. See `[animations]`.
 - **Sound:** the Web Audio API, no library.
 - **i18n:** i18next with react-i18next: English and Arabic. See `[texts]`.
-- **Fonts:** Noto Sans Arabic for Arabic (verified: every digit the same width, Western and
-  Arabic-Indic, so the timer does not jitter) and Noto Sans for Latin text. Self-hosted via
-  Fontsource, offline.
+- **Fonts:** see `[design]`.
 
 **The scaffold (issue #1).**
 
@@ -99,7 +100,7 @@ Edge is the browser.
 
 - A generic design system in `src/design-system/`: base values and roles as CSS custom
   properties, and the two fonts. The app's theme, `src/app/theme.css`, maps the app's names onto
-  it; components use those names through CSS Modules. Values arrive with the design hand-off.
+  it; components use those names through CSS Modules. The values are in `[tokens]`.
 - CSS Modules are Vite's own, with `localsConvention: "camelCaseOnly"`: kebab-case classes in
   CSS, camelCase properties on the default import.
 - Fonts: the Fontsource variable packages, `wght` axis (100 to 900). Every subset is emitted to
@@ -185,12 +186,186 @@ What the Kumite UI covers for 2026-12-26.
 - **The target machine:** a Windows 11 laptop.
 - **Delivered as an installer**, with a hand setup on that laptop as the fallback.
 - **Placing the display:** both windows open on the laptop; the user moves the display
-  window to the projector and keeps the control window on the laptop.
+  window to the second monitor (24 inch, not a projector, 2026-12-05) and keeps the control
+  window on the laptop.
 - **The control window opens the display window** and tells it which game to show.
 - **The display shows** the running match timer and animates a point scored, a foul, match
   start, pause, resume, match end, and the winner.
+- **Admin setup is in the same UI app** as scorekeeping: accounts, athletes, referees,
+  creating a bout. His words: "Same UI app". The backend allows only `/control` and `/display`
+  as client routes, so admin screens live under `/control` (views inside it) unless the backend
+  adds a route. (2026-12-05)
+- **One mat** for 2026-12-26: "We will be testing on one mat." (2026-12-05)
+- **Out of scope for 2026-12-26:** brackets, divisions, printing results, the medical timer.
+  (2026-12-05)
 - **Later, not for 2026-12-26:** the backend hosted, and the same UI opened from a link on
   phones and desktops.
+
+## [design] Design
+
+Layout, screens, typography and the overall look. Decided 2026-12-05. The colors are in
+`[colors]`, the values in `[tokens]`.
+
+- **The design system's first copy lives inside the karate app**, generic in its variables,
+  names and classes, and is ported out once it is proven, as the context workflow was. His
+  words: "I want the first copy to live inside the karate app. But maintain the reuse and
+  generic approach with variables, names, classes etc.. Once it is proven and works. I'll
+  port it out if the karate app. Same thing I did for the context workflow." (2026-12-05)
+- **Where it lives:** `src/design-system/` holds the base values and generic roles, with no
+  project term; the app's theme, `src/app/theme.css`, maps the domain names onto it.
+  (2026-12-05, owner approved in run #7)
+- **Fonts:** Noto Sans Arabic for Arabic (verified: every digit the same width, Western and
+  Arabic-Indic, so the timer does not jitter) and Noto Sans for Latin text. Self-hosted via
+  Fontsource, offline. (2026-12-05)
+- **Input:** keyboard and mouse. (2026-12-05)
+- **Screens:** the control window on the laptop's 15.6 inch screen; the display window on a
+  24 inch monitor, not a projector. (2026-12-05)
+- **Style, his words:** "I prefer minimalist and informative. Meaning, whoever looks will
+  know and easily recognize. As for the control, same design and friendly to use."
+  (2026-12-05)
+
+**Display layout** (2026-12-05, from research, accepted):
+
+- Top band: the two names, Japanese with Arabic or English, at least 110 px, with club.
+- Middle: AO panel, clock, AKA panel. Clock and score digits 300 to 365 px.
+- Bottom: a penalty ladder per athlete, C1, C2, C3, HC, then H, at least 100 px tall, labels
+  at least 64 px. Senshu: a labeled badge at least 120 px beside the score.
+- No text under 64 px. Only the clock and scores read across the hall on 24 inch.
+- **Sides follow the mat, not the language:** AO left, AKA right by default, with a setup
+  switch to swap them. Arabic mirrors text blocks only; digits and the clock stay left to
+  right (`dir="ltr"`, `unicode-bidi: isolate`).
+- **Scoreboard digits:** Noto Sans Arabic at weight 800, `font-variant-numeric: tabular-nums`.
+
+**Control layout** (2026-12-05, from research, accepted):
+
+- Two halves mirroring the display's sides and colors, a live thumbnail of the display, a
+  timer strip across the top, an event log with undo at the bottom.
+- **Keyboard and mouse both:** every action has a clickable button, and the keyboard map for
+  speed: Space start or stop; A, S, D AO Yuko, Waza-ari, Ippon; J, K, L the same for AKA;
+  Z and M next warning step (Shift goes back); Q and P Senshu; Ctrl+Z undo. Bound by physical
+  key (`KeyboardEvent.code`), so an Arabic layout does not break it. No F5 or F11. His words:
+  "I like the keyboard options, we should also allow mouse clicks as well."
+- Undo and an editable event log instead of confirmation dialogs; confirm only ending the
+  bout and declaring the winner.
+- Targets at least 44 px. Always visible: running or paused, the current bout, and the
+  under-15-seconds state.
+- Admin separate from live scoring and locked while a bout runs. Admin is a view inside
+  `/control`: see `[scope]`.
+
+**Decided with the tokens** (2026-12-05; his words: "I agree with your recommendations." Values
+in `[tokens]`):
+
+- **The display scales as one stage:** designed on 1920 × 1080, sizes in px on that stage,
+  scaled to fill the window. A bigger TV changes nothing in the code.
+- **Exact sizes:** digits 340 px, names 110 px, labels 64 px.
+- **Penalty ladder:** white outlined steps on the athlete's color, filled white when given.
+- **Control window:** a dark surface with the same red and blue halves; text 16, 20, 24 and
+  32 px; spacing on an 8 px grid; corners 4 px; a 3 px white focus ring.
+
+## [colors] Colors
+
+The palette, and what each color means on screen. Decided 2026-12-05; the values are in
+`[tokens]`.
+
+- **The two athletes in WKF colors:** AKA red, AO blue. (2026-12-05)
+- **Theme: color fields.** Solid deep red (#C8102E, about 5.9:1 with white) and deep blue
+  (#0057B8, about 6.9:1) panels with white digits; the clock on a near-black center band.
+  Monitor matte where possible, full brightness. (2026-12-05, from research, accepted)
+- **Never color alone:** each side carries an AKA or AO label and its own marker shape (for
+  example AKA a filled circle, AO a filled square), for color-blind viewers.
+- **Marker shapes:** AKA a filled circle, AO a filled square. (2026-12-05)
+- **The clock:** white digits on a near-black band (`#121212`); under 15 seconds the digits
+  turn amber (`#FFB81C`), not red, which would read as AKA. (2026-12-05)
+- **The control window:** a dark surface (`#121212`) with the same red and blue halves.
+  (2026-12-05)
+- Values for every color are in `[tokens]`. His words: "I agree with your recommendations."
+  (2026-12-05)
+- Contrast at least 4.5:1 for text (3:1 large), 3:1 for non-text marks (WCAG 2.2).
+
+## [tokens] Tokens
+
+The design as CSS custom properties: the values for the token groups (color, typography,
+spacing, motion), and the settings the app changes at run time. The rules behind them stay in
+`[design]`, `[colors]`, `[texts]` and `[animations]`.
+
+Decided 2026-12-05. His words, on the recommended values: "I agree with your recommendations."
+
+**One owner.** Once filled, the code is the single owner of the values: the design system's
+base values in `src/design-system/`, with the theme, `src/app/theme.css`, mapping the names.
+This section is the record of the decision.
+
+**How sizes follow the screen.** The display is designed on a 1920 × 1080 stage: its sizes are
+px on that stage, and the stage scales to fill the window. A bigger TV or another resolution
+changes nothing in the code. The control window uses its sizes as they are (laptop, 15.6 inch).
+
+**Generic and app names.** The design system inside the app stays generic (see `[design]`):
+base values and roles with no project term. The names below with a domain term (`aka`, `ao`,
+`band`, `senshu`, `ladder`, `display`) belong to the app's theme, which maps them onto the
+generic tokens. The values hold either way.
+
+**Color**
+
+| Token              | Value     | Use                                                            |
+| ------------------ | --------- | -------------------------------------------------------------- |
+| `--color-aka`      | `#C8102E` | AKA panel, control's AKA half (5.9:1 with white)               |
+| `--color-ao`       | `#0057B8` | AO panel, control's AO half (6.9:1 with white)                 |
+| `--color-on-side`  | `#FFFFFF` | digits, names, marks and ladder steps on the AKA and AO panels |
+| `--color-band`     | `#121212` | the clock's center band; Hajime and Yame banners               |
+| `--color-clock`    | `#FFFFFF` | clock digits (18.7:1 on the band)                              |
+| `--color-near-end` | `#FFB81C` | clock digits under 15 s (10.8:1 on the band)                   |
+| `--color-surface`  | `#121212` | control window background                                      |
+| `--color-text`     | `#FFFFFF` | control window text                                            |
+| `--color-focus`    | `#FFFFFF` | control focus ring                                             |
+
+**Typography**
+
+| Token                   | Value                | Use                                                        |
+| ----------------------- | -------------------- | ---------------------------------------------------------- |
+| `--font-arabic`         | `"Noto Sans Arabic"` | Arabic text                                                |
+| `--font-latin`          | `"Noto Sans"`        | Latin text                                                 |
+| `--font-digits`         | `"Noto Sans Arabic"` | clock and scores                                           |
+| `--font-digits-weight`  | `800`                | clock and scores                                           |
+| `--font-digits-numeric` | `tabular-nums`       | `font-variant-numeric` for clock and scores                |
+| `--size-display-digits` | `340px`              | clock and scores (stage px; range 300 to 365)              |
+| `--size-display-names`  | `110px`              | names in the top band (stage px)                           |
+| `--size-display-label`  | `64px`               | ladder and Senshu labels; the smallest text on the display |
+| `--size-text-sm`        | `16px`               | control: body                                              |
+| `--size-text-md`        | `20px`               | control: buttons                                           |
+| `--size-text-lg`        | `24px`               | control: headings                                          |
+| `--size-text-xl`        | `32px`               | control: the timer strip and scores                        |
+
+**Spacing**
+
+| Token                      | Value                                         | Use                                         |
+| -------------------------- | --------------------------------------------- | ------------------------------------------- |
+| `--space-1` to `--space-6` | `8px`, `16px`, `24px`, `32px`, `48px`, `64px` | gaps and padding, an 8 px grid              |
+| `--size-ladder-height`     | `100px`                                       | penalty ladder per athlete (stage px)       |
+| `--size-senshu-badge`      | `120px`                                       | Senshu badge (stage px)                     |
+| `--size-target-min`        | `44px`                                        | smallest click target in the control window |
+| `--radius`                 | `4px`                                         | corners                                     |
+| `--focus-ring-width`       | `3px`                                         | control focus ring                          |
+
+**Motion**
+
+| Token                   | Value      | Use                                                        |
+| ----------------------- | ---------- | ---------------------------------------------------------- |
+| `--duration-fast`       | `100ms`    | shortest motion                                            |
+| `--duration-slow`       | `500ms`    | longest motion; a value between the two needs his sign-off |
+| `--duration-banner`     | `2500ms`   | how long an event banner stays                             |
+| `--flash-period-min`    | `333ms`    | at most 3 flashes a second                                 |
+| `--pulse-period-winner` | `1000ms`   | winner pulse, 1 Hz or slower                               |
+| `--ease-enter`          | `ease-out` | something entering                                         |
+| `--ease-exit`           | `ease-in`  | something leaving                                          |
+
+**Settings: changed at run time, not CSS.** App settings with their defaults.
+
+| Setting           | Default                                      | Options                                                               |
+| ----------------- | -------------------------------------------- | --------------------------------------------------------------------- |
+| Near-end warning  | 15 s                                         | configurable                                                          |
+| Sides             | AO left, AKA right                           | swap in setup, to match the mat                                       |
+| Language          | Arabic                                       | English                                                               |
+| Scoreboard digits | Western (0-9)                                | Eastern Arabic (٠-٩)                                                  |
+| Sound             | off until "enable sound" is clicked in setup | buzzer 500 to 1500 Hz: one short burst at the warning, two at time up |
 
 ## [texts] Texts
 
@@ -203,6 +378,10 @@ The UI languages and the wording of labels, messages and errors.
   at runtime. Every label comes from the translation files, none hard-coded. (2026-12-05)
 - **Digits are a setting:** Western (0-9) by default on the scoreboard, Eastern Arabic (٠-٩)
   available, through `Intl.NumberFormat` (`ar-u-nu-latn`, `ar-u-nu-arab`). (2026-12-05)
+- **Warning and penalty terms (current WKF):** CHUI (up to three), HANSOKU CHUI, then the
+  penalties HANSOKU and SHIKKAKU, as in the rules scaffold and the backend. (2026-12-05)
+- **Kumite terms in Japanese with a translation:** Japanese and Arabic in Arabic mode,
+  Japanese and English in English mode. (2026-12-05)
 
 ## [animations] Animations
 
@@ -217,14 +396,34 @@ Motion and feedback: when something moves, flashes or sounds, and why.
 - **Sound through the Web Audio API**, no library, played from the control window after the
   scorekeeper's first click (browsers block sound before one). (2026-12-05)
 - Under right-to-left, horizontal motion flips direction. (2026-12-05)
+- **The clock is central.** A point, a foul or the winner is noticed in its turn: one event
+  at a time holds attention, none competes with another. (2026-12-05)
+- **Timing and placement** (2026-12-05, from research, accepted): 100 to 500 ms of motion,
+  then a banner of about 2.5 s; next to the clock, never covering the clock or the scores. The
+  state updates at once; the animation plays around it. At most 3 flashes a second; the winner
+  pulse 1 Hz or slower. `prefers-reduced-motion`: a color hold instead of movement.
+- **Sound: clock sounds only:** a near-end warning and a time-up signal. (2026-12-05)
+- **The sound itself:** a rich buzzer at 500 to 1500 Hz, not a shrill beep; every sound has a
+  visual change; an "enable sound" click in setup. Loud enough for a hall needs a powered
+  speaker (availability unknown, see `[open]`).
+- **The warning is at 15 seconds to go,** per the WKF rulebook (Article 5: one short buzzer
+  burst at 15 seconds, two short bursts at time up), and configurable, not fixed in code.
+  His words: "15 seconds per the rulebook, keep it configurable." (2026-12-05)
+- **Event banner** (2026-12-05): the athlete's color with white text; Hajime and Yame on the
+  near-black band.
+- **Easing** (2026-12-05): ease-out when something enters, ease-in when it leaves. Durations
+  and easing are in `[tokens]`. His words: "I agree with your recommendations."
 
 ## [open] Open questions
 
-- Which screens inside the control window: scorekeeping, admin setup?
-- One mat or several?
 - The language: does the display window follow the control window's, and does the choice
   survive a reload? Today each window starts in Arabic on its own.
-- What is out of scope for 2026-12-26?
-- Design values (colors, typography scale, layout, animation specifics) and the label texts
-  are being decided outside the repo and stay open until the owner hands them over. Until
-  then, build nothing that depends on them.
+- The label texts: the wording of labels, messages and errors beyond the terms in `[texts]`.
+  Until the owner hands them over, build nothing that depends on them.
+- The Senshu badge's look: its colors and shape. The size is decided (`[tokens]`).
+- **Hardware, his words:** "I don't know if the speakers will be available, a bigger TV will
+  be checked."
+  - A bigger TV: a 43 to 55 inch TV on the same output doubles every size. The display scales
+    as one stage, so it changes nothing in the code.
+  - A powered speaker: needed for sound to carry in a hall.
+- Check the digits (1/7, 3/8, 6/9, the colon) on the real screen at distance.
