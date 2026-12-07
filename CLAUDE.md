@@ -44,7 +44,7 @@ no layer owns stay in the root `README.md`.
 | Why the app exists, who uses it, the first real date                 | `[mission]` in `README.md`                       |
 | Requirements, packaging, UI approach, data flow, ruled-out options   | `[stack]` in `README.md`                         |
 | Roles, windows, the target machine, what the display shows           | `[scope]` in `README.md`                         |
-| Design system placement, fonts, screens, style, layouts, key map     | `[design]` in `README.md`                        |
+| Design system placement, font choice, screens, style, layouts, keys  | `[design]` in `README.md`                        |
 | The palette, never color alone, marker shapes, the clock's colors    | `[colors]` in `README.md`                        |
 | Token values and uses, generic and app names, the app settings       | `[tokens]` in `README.md`                        |
 | Languages, the translation library, labels, digits, Kumite terms     | `[texts]` in `README.md`                         |
