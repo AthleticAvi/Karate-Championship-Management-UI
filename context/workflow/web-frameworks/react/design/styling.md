@@ -32,6 +32,28 @@ Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
 - **A script dependency checker does not read CSS.** An `@import` or `url()` from the design
   system into the app passes the architecture test unseen. Check CSS paths with a tool that reads
   them, or mark the rule review-only.
+- **Give the design system prefixes of its own,** one for base values and one for roles, that
+  no app name starts with. An app's names often take the obvious group prefixes (`--color-*`,
+  `--size-*`), and a base value under the same prefix can be overwritten by a theme name or
+  mistaken for one.
+- **A value once within its scale, not once in the file.** A text size and a space step may hold
+  the same px and still change apart. Merging them into one token links what was never decided
+  together. A palette is one scale: the same color twice is a mistake a check can catch.
+- **Two theme names with the same value may point at different tiers** (one at a role, one at the
+  base value) when they must change apart. Pointing both at one role links them.
+- **Fixed-stage sizes against window sizes.** A screen designed on a fixed stage, scaled as one
+  to fill the window, takes its sizes as px on that stage; another window takes px as they are.
+  The tokens stay plain px either way: the scaling belongs to the stage, not to the token. Say in
+  the theme which names are stage px.
+- **Check the tiers with a script, when no CSS linter is approved:** read the custom properties
+  on `:root` of each tier, and fail when a role or theme name holds anything but one `var()` of
+  a name the tier below declares (a fallback is a raw value), and when the theme's names differ
+  from the recorded list. A declaration inside `@media` or another block is a second definition:
+  refuse it, or read it on purpose.
+- **A variable font's package may register the family under another name,** such as the font's
+  name with " Variable" added. A `font-family` with the font's own name then matches no face, and
+  the browser falls back without a word. Use the registered name, and check each family token
+  against the `font-family` of the `@font-face` rules the imported stylesheets declare.
 - A raw value outside the base layer, and a component naming a base value or role instead of a
   theme name: review-only, unless a CSS linter enforces it.
 

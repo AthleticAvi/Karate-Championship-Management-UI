@@ -293,6 +293,8 @@ Decided 2026-12-05. His words, on the recommended values: "I agree with your rec
 **One owner.** Once filled, the code is the single owner of the values: the design system's
 base values in `src/design-system/`, with the theme, `src/app/theme.css`, mapping the names.
 This section is the record of the decision.
+`npm run check:theme` fails when the theme's names or the values they come to differ from the
+tables below, so a changed value changes here too.
 
 **How sizes follow the screen.** The display is designed on a 1920 × 1080 stage: its sizes are
 px on that stage, and the stage scales to fill the window. A bigger TV or another resolution

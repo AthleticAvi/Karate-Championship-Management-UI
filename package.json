@@ -23,7 +23,8 @@
     "api:check": "node scripts/apiSpec.js check && openapi-typescript api/openapi.yaml -o src/gateways/apiSchema.ts --check",
     "arch": "depcruise .",
     "check:generic": "node scripts/checkGeneric.js",
-    "verify": "npm run api:check && npm run typecheck && npm run format:check && npm run lint && npm run arch && npm run check:generic && npm run test:coverage && npm run build && node context/tools/index.ts --check && node context/tools/terms.ts",
+    "check:theme": "node scripts/checkTheme.js",
+    "verify": "npm run api:check && npm run typecheck && npm run format:check && npm run lint && npm run arch && npm run check:generic && npm run check:theme && npm run test:coverage && npm run build && node context/tools/index.ts --check && node context/tools/terms.ts",
     "verify:all": "npm run verify && npm run test:int && npm run test:e2e",
     "audit": "npm audit --audit-level=high",
     "prepare": "git config core.hooksPath hooks || exit 0"

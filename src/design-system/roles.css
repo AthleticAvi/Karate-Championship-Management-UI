@@ -1,5 +1,17 @@
 /*
- * Roles: what a value is for, such as primary, surface or focus, each pointing at a base value
- * with var(), never a raw value. Named --role-*. The roles and their values arrive with the
- * design hand-off.
+ * Roles: what a color is for, each pointing at a base value with var(), never a raw value.
+ * Named --role-<name>, so no app name can collide with one.
+ *
+ * Primary and secondary are two equal accents: neither ranks above the other.
  */
+
+:root {
+  --role-primary: var(--base-color-red);
+  --role-secondary: var(--base-color-blue);
+  /* Text and marks on either accent. */
+  --role-on-accent: var(--base-color-white);
+  --role-surface: var(--base-color-near-black);
+  --role-on-surface: var(--base-color-white);
+  --role-warning: var(--base-color-amber);
+  --role-focus: var(--base-color-white);
+}

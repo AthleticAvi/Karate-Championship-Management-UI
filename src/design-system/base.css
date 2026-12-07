@@ -1,14 +1,17 @@
 /*
  * Base values: the raw values every other token points at. The only file where a raw color,
- * size, duration or easing is written. Values arrive with the design hand-off; until then only
- * the font families are set.
+ * size, duration or easing is written.
  *
- * Groups, one prefix each:
- *   --color-*        the palette
- *   --size-*         size steps
- *   --duration-*     durations
- *   --easing-*       easing curves
- *   --font-family-*  font families
+ * Named --base-<group>-<name>, so no app name can collide with one. Groups:
+ *   color     the palette
+ *   font      families, weight and numeric style
+ *   size      text, display type, blocks, targets, corners and rings
+ *   space     gaps and padding, an 8px grid
+ *   duration  durations and periods
+ *   easing    easing curves
+ *
+ * A value is held once within its group; two groups may hold the same value, as a text size
+ * and a space step can.
  */
 
 /* The variable fonts, self-hosted. Each face lists its subsets with unicode-range, so the
@@ -17,8 +20,59 @@
 @import "@fontsource-variable/noto-sans/wght.css";
 
 :root {
+  /* Palette. */
+  --base-color-red: #c8102e;
+  --base-color-blue: #0057b8;
+  --base-color-white: #ffffff;
+  --base-color-near-black: #121212;
+  --base-color-amber: #ffb81c;
+
+  /* Font families, named as their packages register them: the variable faces add
+     " Variable" to the font's own name. */
   /* Arabic script, and Western and Eastern Arabic digits: its latin subset holds 0-9. */
-  --font-family-arabic: "Noto Sans Arabic Variable";
+  --base-font-family-arabic: "Noto Sans Arabic Variable";
   /* Latin script. */
-  --font-family-latin: "Noto Sans Variable";
+  --base-font-family-latin: "Noto Sans Variable";
+  --base-font-weight-extrabold: 800;
+  /* For font-variant-numeric: every digit the same width. */
+  --base-font-numeric-tabular: tabular-nums;
+
+  /* Text sizes. */
+  --base-size-text-sm: 16px;
+  --base-size-text-md: 20px;
+  --base-size-text-lg: 24px;
+  --base-size-text-xl: 32px;
+  /* Display type: large text read at a distance, not the window. */
+  --base-size-display-sm: 64px;
+  --base-size-display-md: 110px;
+  --base-size-display-lg: 340px;
+  /* Blocks: the block-size of a strip, or the side of a box. */
+  --base-size-block-sm: 100px;
+  --base-size-block-md: 120px;
+  /* The smallest click target. */
+  --base-size-target-min: 44px;
+  --base-size-radius: 4px;
+  --base-size-focus-ring: 3px;
+
+  /* Space steps. */
+  --base-space-1: 8px;
+  --base-space-2: 16px;
+  --base-space-3: 24px;
+  --base-space-4: 32px;
+  --base-space-5: 48px;
+  --base-space-6: 64px;
+
+  /* Durations. */
+  --base-duration-fast: 100ms;
+  --base-duration-slow: 500ms;
+  /* How long a message stays on screen. */
+  --base-duration-dwell: 2500ms;
+  /* The shortest time from one flash to the next. */
+  --base-duration-flash-period-min: 333ms;
+  /* The shortest period of a pulse. */
+  --base-duration-pulse-period-min: 1000ms;
+
+  /* Easing. */
+  --base-easing-out: ease-out;
+  --base-easing-in: ease-in;
 }
