@@ -1,5 +1,62 @@
 /*
- * The app's theme: the app's own names, each pointing at a role or base value of the design
- * system. Components use these names through CSS Modules; the design system never sees them.
- * The names and their mapping arrive with the design hand-off.
+ * The app's theme: the names in [tokens] of README.md, each pointing at a role or base value of
+ * the design system with var(), never a raw value. Components use these names through CSS
+ * Modules; the design system never sees them. Checked by npm run check:theme.
+ *
+ * Display sizes are px on the 1920 x 1080 stage, which scales to fill the display window. The
+ * control window uses its sizes as they are.
  */
+
+:root {
+  /* Color. */
+  --color-aka: var(--role-primary);
+  --color-ao: var(--role-secondary);
+  --color-on-side: var(--role-on-accent);
+  /* The base value, not the surface role: the band and the control surface change apart. */
+  --color-band: var(--base-color-near-black);
+  --color-clock: var(--base-color-white);
+  --color-near-end: var(--role-warning);
+  --color-surface: var(--role-surface);
+  --color-text: var(--role-on-surface);
+  --color-focus: var(--role-focus);
+
+  /* Typography. */
+  --font-arabic: var(--base-font-family-arabic);
+  --font-latin: var(--base-font-family-latin);
+  --font-digits: var(--base-font-family-arabic);
+  --font-digits-weight: var(--base-font-weight-extrabold);
+  --font-digits-numeric: var(--base-font-numeric-tabular);
+  /* Stage px. */
+  --size-display-digits: var(--base-size-display-lg);
+  --size-display-names: var(--base-size-display-md);
+  --size-display-label: var(--base-size-display-sm);
+  /* Control window. */
+  --size-text-sm: var(--base-size-text-sm);
+  --size-text-md: var(--base-size-text-md);
+  --size-text-lg: var(--base-size-text-lg);
+  --size-text-xl: var(--base-size-text-xl);
+
+  /* Spacing. */
+  --space-1: var(--base-space-1);
+  --space-2: var(--base-space-2);
+  --space-3: var(--base-space-3);
+  --space-4: var(--base-space-4);
+  --space-5: var(--base-space-5);
+  --space-6: var(--base-space-6);
+  /* Stage px. */
+  --size-ladder-height: var(--base-size-block-sm);
+  --size-senshu-badge: var(--base-size-block-md);
+  /* Control window. */
+  --size-target-min: var(--base-size-target-min);
+  --radius: var(--base-size-radius);
+  --focus-ring-width: var(--base-size-focus-ring);
+
+  /* Motion. */
+  --duration-fast: var(--base-duration-fast);
+  --duration-slow: var(--base-duration-slow);
+  --duration-banner: var(--base-duration-dwell);
+  --flash-period-min: var(--base-duration-flash-period-min);
+  --pulse-period-winner: var(--base-duration-pulse-period-min);
+  --ease-enter: var(--base-easing-out);
+  --ease-exit: var(--base-easing-in);
+}
