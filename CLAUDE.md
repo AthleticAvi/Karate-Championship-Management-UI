@@ -44,8 +44,11 @@ no layer owns stay in the root `README.md`.
 | Why the app exists, who uses it, the first real date                 | `[mission]` in `README.md`                       |
 | Requirements, packaging, UI approach, data flow, ruled-out options   | `[stack]` in `README.md`                         |
 | Roles, windows, the target machine, what the display shows           | `[scope]` in `README.md`                         |
-| Languages, the translation library, labels, digits                   | `[texts]` in `README.md`                         |
-| Keyframes, Motion overlays, the winner animation, sound, RTL         | `[animations]` in `README.md`                    |
+| Design system placement, font choice, screens, style, layouts, keys  | `[design]` in `README.md`                        |
+| The palette, never color alone, marker shapes, the clock's colors    | `[colors]` in `README.md`                        |
+| Token values and uses, generic and app names, the app settings       | `[tokens]` in `README.md`                        |
+| Languages, the translation library, labels, digits, Kumite terms     | `[texts]` in `README.md`                         |
+| Keyframes, Motion overlays, timing, sound, the banner, easing, RTL   | `[animations]` in `README.md`                    |
 | What is still undecided                                              | `[open]` in `README.md`                          |
 
 Files use `## [tag] Title` sections and an `## Index`. Grep the tag and read that section:
