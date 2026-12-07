@@ -72,7 +72,7 @@ export default defineConfig(({ mode }) => ({
         autoUpdate: (threshold: number) => Math.floor(threshold),
         lines: 100,
         functions: 100,
-        branches: 97,
+        branches: 98,
         statements: 100,
       },
     },

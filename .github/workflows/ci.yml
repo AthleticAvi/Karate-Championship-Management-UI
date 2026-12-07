@@ -55,6 +55,9 @@ jobs:
       - name: Check the design system names no project term
         run: npm run check:generic
 
+      - name: Check the theme against the decided tokens
+        run: npm run check:theme
+
   unit:
     name: Unit tests
     runs-on: ubuntu-24.04
