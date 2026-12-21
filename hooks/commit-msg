@@ -14,4 +14,4 @@ if [ "${major:-0}" -lt 24 ] || { [ "$major" -eq 24 ] && [ "${minor:-0}" -lt 2 ];
   exit 0
 fi
 
-exec node scripts/checkCommitMessage.js "$1"
+exec node scripts/checkCommitMessage.ts "$1"

@@ -74,6 +74,6 @@ Nothing in the app, and only the font packages from outside. Checked by:
   applies.
 - **No size here knows the screen.** Any other size is px, as the app uses it: the app decides whether a
   window takes it as it is or scales a fixed stage holding it.
-- **Review-only until a CSS linter is approved:** logical properties only, such as
-  `margin-inline-start` and `inset-inline-end`, never physical ones; no raw color or size outside
-  `base.css`, which the check covers for roles and the theme only; kebab-case class names.
+- **The CSS linter holds the rest.** `npm run lint:css` fails a physical property, value or
+  unit, a class that is not kebab-case, and, everywhere but `base.css`, a raw color or an
+  absolute or font-relative length.

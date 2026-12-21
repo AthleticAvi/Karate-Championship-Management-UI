@@ -9,6 +9,7 @@ Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
 - [tokens] Tokens: base, roles, theme
 - [css-modules] One CSS Module per component
 - [rtl] Right to left: logical properties
+- [lint] The CSS linter
 - [motion] Motion, loaded lazily
 - [verify] Verify
 - [sources] Sources
@@ -59,14 +60,14 @@ Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
   property passes the text on. It suits a mark sized by the text beside it. A property registered
   with `@property` as a length resolves on the element that declares it instead.
 - A raw value outside the base layer, and a component naming a base value or role instead of a
-  theme name: review-only, unless a CSS linter enforces it.
+  theme name: a CSS linter refuses the raw value (see `[lint]`); the wrong tier is review-only.
 
 ## [css-modules] One CSS Module per component
 
 - A component's styles sit next to it, `<Component>.module.css`. Class names in a CSS Module are
   scoped locally by default, so two components' classes never clash. Review-only.
 - A CSS Module is plain CSS: it reads tokens with `var()` and holds no raw value that has a token.
-  Review-only, unless a CSS linter enforces it.
+  Checked by: a CSS linter, see `[lint]`; a value with no rule there is review-only.
 - The component imports the module and passes its classes to `className`. Which import form and
   what types the bundler gives: see the bundler's how-to.
 
@@ -76,7 +77,23 @@ Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
   `inset-inline-start`. Their physical meaning follows the writing mode and direction, so one
   stylesheet serves both directions.
 - A physical property, such as `margin-left` or `left`, stays on the same side in a
-  right-to-left page. Review-only, unless a CSS linter refuses physical properties.
+  right-to-left page. Checked by: a CSS linter, see `[lint]`.
+
+## [lint] The CSS linter
+
+Stylelint, run over every stylesheet, in the gate with `--max-warnings 0`.
+
+- **Its Node floor moves with its major version.** Version 18 needs a newer Node 24 than version
+  17 does: check its `engines` against the repo's floor before choosing.
+- **Logical properties** come from a plugin, such as `stylelint-plugin-logical-css`, with its
+  three rules for properties, keywords and units.
+- **No raw value** needs no plugin: `color-no-hex`, `color-named: "never"`,
+  `function-disallowed-list` for the color functions, and `unit-disallowed-list` for absolute and
+  font-relative lengths, all four turned off in `overrides` for the base values file.
+  `unit-disallowed-list` also reaches media queries, where `var()` cannot be used.
+- **Class names:** `selector-class-pattern`.
+- It does not read `.gitignore` by itself: pass `--ignore-path .gitignore`, and quote the glob so
+  the shell does not expand it.
 
 ## [motion] Motion, loaded lazily
 

@@ -1,10 +1,7 @@
 // Compares the API spec copy with the backend's, or refreshes it from there:
-//   node scripts/apiSpec.js check     fails when the copy differs; skipped without BACKEND_DIR
-//   node scripts/apiSpec.js refresh   copies the backend's spec over the copy
+//   node scripts/syncApiSpec.ts check     fails when the copy differs; skipped without BACKEND_DIR
+//   node scripts/syncApiSpec.ts refresh   copies the backend's spec over the copy
 // BACKEND_DIR is the backend repo's folder.
-//
-// Plain JavaScript: the runtime's types package is not a dependency, and this thin shell is all
-// that touches the runtime. The decisions live in apiSpec.ts, which is type-checked and tested.
 
 import { copyFileSync, readFileSync } from "node:fs";
 import { backendSpec, compareSpecs, specCopy } from "./apiSpec.ts";
@@ -34,5 +31,5 @@ if (mode === "check") {
   copyFileSync(backend, specCopy);
   console.log(`${specCopy} refreshed from ${backend}`);
 } else {
-  throw new Error("usage: node scripts/apiSpec.js check|refresh");
+  throw new Error("usage: node scripts/syncApiSpec.ts check|refresh");
 }

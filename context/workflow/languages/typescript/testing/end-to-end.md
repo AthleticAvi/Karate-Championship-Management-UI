@@ -34,6 +34,9 @@ Builds on: `testing/testing.md`
 - **The config reads `process.env` and Node's modules.** Where the runtime's types package is not
   a dependency, write it as `playwright.config.js`: see `[single-file-tools]` in
   `languages/typescript/tooling/npm.md`. Lint it as a script with Node globals. Review-only.
+- **Where it is one,** write `playwright.config.ts` and check it in the tsconfig of the other Node
+  files, not the tests', so the tests still compile without Node's types. Name a custom option's
+  type on `defineConfig<Options>`, or `use` refuses the key. Checked by: the compiler.
 - The tests are TypeScript with a project of their own. **Its `lib` includes the DOM**: a
   callback passed to `page.evaluate` runs in the browser and uses `document`. Checked by: the
   compiler.
