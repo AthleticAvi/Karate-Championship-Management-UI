@@ -17,7 +17,10 @@ decided in business (review-only).
 
 ## [owns] Owns
 
-Nothing yet: no screen shows state so far.
+- `store.ts`: `createStore`, the subscribe and snapshot shape every store here has.
+- `liveGameStore.ts`: the live game, changed only by dispatching a `LiveGameEvent`.
+- `mainClockStore.ts`: the main clock, read again each frame while it runs. Paused or at zero, it
+  asks for no frame.
 
 ## [contract] Contract
 
@@ -37,3 +40,7 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
 
 - The backend owns the truth; a store holds only what the screen shows: `[stack]` in
   `README.md`, data flow.
+- **The clock store changes every frame while the clock runs,** so read it in the smallest
+  component that shows the time, not in a window's root.
+- **A hidden window gets no frames,** so its clock stands still until it shows again, and is right
+  from its first frame.

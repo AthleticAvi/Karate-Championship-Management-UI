@@ -1,0 +1,114 @@
+// A Kumite game as anyone may see it: what both windows show, and what changed it.
+
+export type SideName = "AKA" | "AO";
+
+export type GameStatus =
+  "NOT_STARTED" | "FIGHTING" | "TIME_UP" | "DECIDED" | "APPROVED" | "VOIDED";
+
+export type Athlete = {
+  readonly id: string;
+  /** Absent when the backend no longer knows the athlete. */
+  readonly name: string | undefined;
+};
+
+export type Score = {
+  readonly entryId: string;
+  readonly level: "IPPON" | "WAZA_ARI" | "YUKO";
+  readonly isCancelled: boolean;
+};
+
+export type Penalty = {
+  readonly entryId: string;
+  readonly level: "CHUI" | "HANSOKU_CHUI" | "HANSOKU" | "SHIKKAKU";
+  readonly isCancelled: boolean;
+};
+
+export type Side = {
+  readonly athlete: Athlete | undefined;
+  readonly total: number;
+  readonly hasSenshu: boolean;
+  readonly chuiCount: number;
+  readonly hansokuChuiCount: number;
+  readonly hansokuCount: number;
+  readonly shikkakuCount: number;
+  readonly isDisqualified: boolean;
+  readonly scores: readonly Score[];
+  readonly penalties: readonly Penalty[];
+};
+
+export type ClockAction = {
+  readonly entryId: string;
+  readonly timer: "MAIN" | "MEDICAL";
+  readonly action:
+    "START" | "PAUSE" | "RESTART" | "ADD_TIME" | "SET_TIME" | "TIME_UP";
+};
+
+export type StatusChange = {
+  readonly entryId: string;
+  readonly kind: "APPROVE" | "REOPEN" | "VOID";
+};
+
+export type Result = {
+  readonly outcome: "WIN" | "DRAW" | "NO_RESULT";
+  readonly winner: SideName | undefined;
+  readonly reason:
+    | "LEAD"
+    | "POINTS"
+    | "SENSHU"
+    | "IPPON"
+    | "WAZA_ARI"
+    | "HANTEI"
+    | "HIKIWAKE"
+    | "HANSOKU"
+    | "SHIKKAKU"
+    | "KIKEN"
+    | "DOUBLE_DISQUALIFICATION";
+  readonly isBothDisqualified: boolean;
+};
+
+export type Game = {
+  readonly id: string;
+  /** One higher after each write. */
+  readonly version: number;
+  /** When the backend read the game, in epoch milliseconds: `mainClock` was true then. */
+  readonly serverTimeMs: number;
+  readonly status: GameStatus;
+  readonly isMedalGame: boolean;
+  readonly isExtraGame: boolean;
+  readonly mainClock: {
+    readonly isRunning: boolean;
+    readonly remainingMs: number;
+  };
+  readonly aka: Side;
+  readonly ao: Side;
+  readonly clockActions: readonly ClockAction[];
+  readonly statusChanges: readonly StatusChange[];
+  readonly result: Result | undefined;
+  readonly suggestedResult: Result | undefined;
+  /** Every entry recorded on the game, of every kind. */
+  readonly entryIds: readonly string[];
+};
+
+/** The entry that changed a game. Its `entryId` finds it in the game's list of that kind. */
+export type GameAction = {
+  readonly kind:
+    | "SCORE"
+    | "PENALTY"
+    | "CLOCK_ACTION"
+    | "SENSHU_RECORD"
+    | "ASSIGNMENT"
+    | "AMENDMENT"
+    | "RESULT"
+    | "STATUS_CHANGE";
+  readonly entryId: string;
+};
+
+export type GameChange = {
+  readonly game: Game;
+  /** Absent after a settings change, which records no entry. */
+  readonly action: GameAction | undefined;
+};
+
+export type GameLookup =
+  | { readonly kind: "found"; readonly game: Game }
+  | { readonly kind: "notFound" };
