@@ -74,6 +74,11 @@ Live updates use the platform's `EventSource`, which needs no row. Checked by th
   body holds an old clock with its old server time.
 - **The browser reopens a stream that ended or lost its connection, but gives up on any answer that
   is not a 200 event stream.** `followGame` in business then connects again after a delay.
+- **After a reconnect with nothing missed, `open` can come up to a heartbeat (20 s) late:** seen
+  against the real backend, where the stream counted as open only once its first byte arrived. The
+  window reads `interrupted` until then; any change ends the wait at once.
+- **The Vite dev proxy hides a stopped backend:** the page's stream stayed open and silent. Check
+  a reconnect with the page served by the backend.
 - **The stream opens with the game as it stands,** naming its last action again, unless the browser
   sends that version as `Last-Event-ID`.
 

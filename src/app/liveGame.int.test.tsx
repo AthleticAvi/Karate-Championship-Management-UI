@@ -1,9 +1,8 @@
-import { render } from "@testing-library/react";
 import { http, HttpResponse } from "msw/http";
 import { sse } from "msw/sse";
 import { useSyncExternalStore } from "react";
 import { expect, onTestFinished } from "vitest";
-import { page } from "vitest/browser";
+import { render } from "vitest-browser-react";
 import { createApiClient } from "../gateways/apiClient.ts";
 import { aGameView, aSideView } from "../gateways/gameViewFixture.ts";
 import { openLiveGame, type OpenedGame } from "./liveGame.ts";
@@ -33,15 +32,15 @@ function Probe({ opened }: { readonly opened: OpenedGame }) {
   );
 }
 
-function show() {
+async function show() {
   const opened = openLiveGame(createApiClient(), "game-1");
   onTestFinished(opened.close);
-  render(<Probe opened={opened} />);
+  const screen = await render(<Probe opened={opened} />);
   return {
-    connection: page.getByTestId("connection"),
-    total: page.getByTestId("total"),
-    action: page.getByTestId("action"),
-    timeUp: page.getByTestId("time-up"),
+    connection: screen.getByTestId("connection"),
+    total: screen.getByTestId("total"),
+    action: screen.getByTestId("action"),
+    timeUp: screen.getByTestId("time-up"),
   };
 }
 
@@ -65,7 +64,7 @@ test("openLiveGame_streamOfChanges_updatesTheStore", async ({ network }) => {
       });
     }),
   );
-  const { connection, total, action } = show();
+  const { connection, total, action } = await show();
   await expect.element(connection).toHaveTextContent("live");
   await expect.element(total).toHaveTextContent("0");
 
@@ -95,7 +94,7 @@ test("openLiveGame_droppedConnection_reloadsOnceItIsBack", async ({
       });
     }),
   );
-  const { connection, total } = show();
+  const { connection, total } = await show();
   await expect.element(connection).toHaveTextContent("live");
   await expect.element(total).toHaveTextContent("5");
 
@@ -126,7 +125,7 @@ test("openLiveGame_clockRunsOut_countsToZeroInTheBrowser", async ({
     }),
     sse(changesUrl, () => undefined),
   );
-  const { timeUp } = show();
+  const { timeUp } = await show();
 
   await expect.element(timeUp).toHaveTextContent("false");
   await expect.element(timeUp).toHaveTextContent("true");
