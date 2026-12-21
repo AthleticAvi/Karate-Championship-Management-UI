@@ -19,6 +19,8 @@ transport, no storage: it runs and is tested in Node with nothing else.
 
 - `account.ts`: who the caller is. `Role`, `Account`, `Credentials`, and `AccountLookup`,
   the answer to "who am I": the account found, or the credentials refused.
+- `session.ts`: whether someone is signed in to the control window, how a sign-in ended, and
+  `controlViews`, the views a role may open.
 
 ## [contract] Contract
 

@@ -17,7 +17,8 @@ decided in business (review-only).
 
 ## [owns] Owns
 
-Nothing yet: no screen shows state so far.
+- `store.ts`: `createStore`, the one implementation of the contract below.
+- `sessionStore.ts`: who is signed in to the control window, and their credentials.
 
 ## [contract] Contract
 
@@ -37,3 +38,6 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
 
 - The backend owns the truth; a store holds only what the screen shows: `[stack]` in
   `README.md`, data flow.
+- **The credentials live in `sessionStore.ts` only,** in memory, behind `getCredentials` and never in
+  the snapshot a screen reads. Keeping them elsewhere is a change to that file. See `[stack]` in
+  `README.md`.

@@ -21,6 +21,8 @@ backend's call, and what an answer means is business's (review-only).
 
 - `apiClient.ts`: `createApiClient`, the openapi-fetch client typed with the generated
   `paths`, and `basicAuthorization`, the HTTP Basic header value.
+- `authorizedClient.ts`: `createAuthorizedClient`, a client whose requests carry the signed-in user's
+  credentials.
 - `account.ts`: `getAccount`, `GET /api/v1/me`.
 - `apiSchema.ts`: the API types, generated from `api/openapi.yaml` by openapi-typescript.
   Never edit it by hand: `npm run api:generate` rewrites it.
@@ -32,6 +34,9 @@ backend's call, and what an answer means is business's (review-only).
 - `createApiClient(options?)`: the app calls it with no options, so every path stays
   relative to the page's origin. A unit test passes `baseUrl` and `fetch`; an integration test
   passes nothing, and MSW answers in the browser.
+- `createAuthorizedClient(caller, options?)`: reads the credentials as each request is sent, and
+  calls `onRefused` on a 401 to the credentials still in use. A late 401 to an earlier session is
+  ignored, and a request that brings its own `authorization` keeps it.
 - `getAccount(client, credentials)`: resolves to `{ kind: "found", account }`, or to
   `{ kind: "unauthorized" }` on a 401. Any other answer, and a network failure, rejects; the
   message names the status and the `X-Correlation-ID` the backend logged it under.
