@@ -1,0 +1,11 @@
+.heading {
+  margin: 0;
+  font-size: var(--size-text-lg);
+  font-weight: var(--font-strong-weight);
+}
+
+.empty {
+  margin-block: var(--space-2) 0;
+  color: var(--color-text-muted);
+  font-size: var(--size-text-md);
+}

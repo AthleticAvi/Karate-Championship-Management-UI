@@ -34,7 +34,7 @@ test("fonts_everyFace_isServed", async ({ page }) => {
   });
   await page.goto("/control");
 
-  // The page has no text yet, so the browser fetches no font by itself: load every face.
+  // The browser fetches only the faces the page's text uses: load the rest too.
   const faces = await page.evaluate(async () => {
     const all = [...document.fonts];
     await Promise.allSettled(all.map((face) => face.load()));

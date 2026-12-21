@@ -18,7 +18,14 @@ screen decides nothing: a rule it needs lives in business (review-only).
 
 ## [owns] Owns
 
-- `control/ControlWindow.tsx`: the control window, empty so far.
+- `control/ControlWindow.tsx`: the control window: `SignIn` until someone is signed in, then
+  `ControlFrame` around the current view. The views themselves are empty so far.
+- `control/ControlFrame.tsx`: the bar with the views, the account and signing out, over the view.
+- The control window's shared parts, used by every view rather than styled again:
+  - `control/Button.tsx`: `look` is `primary`, for a view's one main action, or `quiet`.
+  - `control/TextField.tsx`: a labelled input with the problem of its value.
+  - `control/ProblemNotice.tsx`: what went wrong and what to do next, read out as it appears.
+  - `control/AlertMark.tsx`: the mark that says problem without color.
 - `display/DisplayWindow.tsx`: the display window, empty so far.
 
 ## [contract] Contract
@@ -26,6 +33,8 @@ screen decides nothing: a rule it needs lives in business (review-only).
 - Offers: one component per window, which `src/app/App.tsx` routes to.
 - Requires: what reaches the backend comes in from `src/app/`, typed with business types. A
   screen never imports a gateway.
+- `ControlWindow` takes the session store, `signIn` and `signOut` as props from
+  `src/app/controlSession.ts`. It never sees the credentials again once it has handed them over.
 - Reads a store from `src/data/` with `useSyncExternalStore`, never by copying it into
   state in an Effect: see `[state]` in
   `context/workflow/web-frameworks/react/design/layers.md`.
@@ -49,6 +58,12 @@ in `src/app/README.md` names. Checked by the `allowed` rules in `.dependency-cru
 - **Every label from `t()`:** `const { t } = useTranslation()`, keys typed from the Arabic texts
   in `src/app/locales/`. No literal text in JSX. Review-only until a lint rule is approved. A
   language change is `i18n.changeLanguage` in an event handler, never an Effect.
+- **The role decides the views:** `controlViews` in `src/business/session.ts`. Add a view there, its
+  label under `control.views` in the texts, and its component in `ControlWindow.tsx`.
+- **A field in Latin letters takes `dir="ltr"`,** so it reads right under Arabic: a username is
+  `[A-Za-z0-9._-]`, 1 to 64 characters, in the backend's spec.
+- **Forms use `noValidate`** and show their own messages: the browser's follow the browser's
+  language, not the app's.
 - **Motion through `m` only:** `import * as m from "motion/react-m"`, inside the app's
   `LazyMotion`. Checked by `no-restricted-imports` in `eslint.config.js`.
 - The control window tells the display window which game to show, over a `BroadcastChannel`:

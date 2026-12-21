@@ -1,0 +1,17 @@
+.notice {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: var(--size-control-outline) solid var(--color-text);
+  border-radius: var(--radius);
+  font-size: var(--size-text-md);
+}
+
+/* The mark sits on the first line, however many there are. */
+.notice > svg {
+  block-size: 1lh;
+}
+
+.text {
+  margin: 0;
+}

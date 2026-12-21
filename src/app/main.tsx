@@ -5,7 +5,9 @@ import { BrowserRouter } from "react-router";
 import "../design-system/base.css";
 import "../design-system/roles.css";
 import "./theme.css";
+import "./page.css";
 import { App } from "./App.tsx";
+import { createControlSession } from "./controlSession.ts";
 import { followLanguage } from "./documentLanguage.ts";
 import { startI18n } from "./i18n.ts";
 
@@ -25,13 +27,15 @@ function loadMotionFeatures() {
 // index.html starts as Arabic, right to left, for the paint before this runs.
 followLanguage(await startI18n(), document.documentElement);
 
+const controlSession = createControlSession();
+
 // Only `m` components keep the features lazy. strict throws on a `motion` component only where a
 // `process` global exists, never in the page: the lint rule against importing one is the check.
 createRoot(root).render(
   <StrictMode>
     <LazyMotion features={loadMotionFeatures} strict>
       <BrowserRouter>
-        <App />
+        <App controlSession={controlSession} />
       </BrowserRouter>
     </LazyMotion>
   </StrictMode>,

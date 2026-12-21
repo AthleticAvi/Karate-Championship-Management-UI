@@ -1,0 +1,56 @@
+.button {
+  min-block-size: var(--size-target-min);
+  min-inline-size: var(--size-target-min);
+  padding-inline: var(--space-2);
+  border: var(--size-control-outline) solid;
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: var(--size-text-md);
+  font-weight: var(--font-strong-weight);
+  cursor: pointer;
+}
+
+.primary {
+  border-color: var(--color-action);
+  background-color: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.primary:hover {
+  border-color: var(--color-action-hover);
+  background-color: var(--color-action-hover);
+}
+
+.primary:active {
+  border-color: var(--color-action-active);
+  background-color: var(--color-action-active);
+}
+
+.quiet {
+  border-color: var(--color-outline);
+  background-color: transparent;
+  color: var(--color-text);
+}
+
+.quiet:hover {
+  border-color: var(--color-text);
+  background-color: var(--color-raised);
+}
+
+.quiet:active {
+  background-color: var(--color-surface);
+}
+
+/* The gap keeps the ring apart from a white fill. */
+.button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-width);
+}
+
+/* Last, so it wins over hover and active. */
+.button:disabled {
+  border-color: var(--color-raised);
+  background-color: var(--color-raised);
+  color: var(--color-outline);
+  cursor: default;
+}
