@@ -114,6 +114,20 @@ test("applyEvent_reloadArrivesBeforeTheChangeItHolds_stillRaisesTheAction", () =
   expect(live.held?.game.serverTimeMs).toBe(50);
 });
 
+test("applyEvent_reloadOvertakesTwoChanges_raisesBothActionsInOrder", () => {
+  const overtaken = after(
+    loaded(aGame({ version: 4 })),
+    loaded(aGame({ version: 6, entryIds: ["a", "b"] })),
+    changed(aChange(5, aScore("a"))),
+  );
+  expect(overtaken.latestAction).toEqual(aScore("a"));
+  expect(overtaken.held?.game.version).toBe(6);
+
+  const live = applyEvent(overtaken, changed(aChange(6, aScore("b"))));
+
+  expect(live.latestAction).toEqual(aScore("b"));
+});
+
 test("applyEvent_settingsChange_keepsTheLatestAction", () => {
   const live = after(
     loaded(aGame({ version: 1 })),

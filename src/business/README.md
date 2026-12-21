@@ -48,13 +48,14 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
   same version differently: time up derived, an athlete renamed.
 - **`latestAction` is what an animation keys off,** by `entryId`. An entry is raised once, and what
   was on record at the first load never is. A reload marks nothing as seen, so an action whose
-  change arrives after the reload that already holds it is still raised.
+  change arrives after the reload that already holds it is still raised, an older one included.
+  A change older than another change is dropped with its action.
 - **A gap applies the change at once and reloads.** Each change carries the whole game, so nothing
   waits for the reload. The actions missed in between are not raised.
 - **The clock counts from the answer's arrival** on the monotonic clock. Each answer sets the
   offset from server time anew, so the offset cancels out and is not stored.
 - **Time up is `isTimeUp`, zero on the clock, not the status.** At zero the held game still reads
-  `FIGHTING`, so it is read again once for the backend's status and suggested result.
+  `FIGHTING`, so it is read again for the backend's status and suggested result.
 - **`connection`** is `connecting`, `live`, `interrupted` (connecting again by itself, the game
   held may be old) or `notFound` (it stopped).
 - `Game` holds the fields the screens planned so far need. Add one here and in `toGame` of

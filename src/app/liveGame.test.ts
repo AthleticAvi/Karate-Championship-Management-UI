@@ -69,6 +69,27 @@ test("openLiveGame_clockReachesZero_readsTheGameAgainOnce", async () => {
   expect(loads()).toBe(2);
 });
 
+test("openLiveGame_readAtTheInstantOfZero_isReadOnceMore", async () => {
+  const at = (serverTime: string, status: "FIGHTING" | "TIME_UP") =>
+    Response.json(
+      aGameView({
+        status,
+        serverTime,
+        mainClock: { running: status === "FIGHTING", remainingMs: 0 },
+      }),
+    );
+  const { opened, loads } = openWith(
+    () => running(1000),
+    () => at("2027-01-02T09:00:01Z", "FIGHTING"),
+    () => at("2027-01-02T09:00:01.004Z", "TIME_UP"),
+  );
+
+  await vi.advanceTimersByTimeAsync(5000);
+
+  expect(opened.game.getSnapshot().held?.game.status).toBe("TIME_UP");
+  expect(loads()).toBe(3);
+});
+
 test("openLiveGame_loadFails_reportsItAndTriesAgain", async () => {
   const report = vi.spyOn(console, "error").mockReturnValue();
   const { opened, loads } = openWith(

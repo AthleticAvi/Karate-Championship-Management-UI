@@ -19,6 +19,8 @@ export type LiveGame = {
    */
   readonly latestAction: GameAction | undefined;
   readonly seenEntryIds: ReadonlySet<string>;
+  /** The version of the newest change received, which a reload may have overtaken. */
+  readonly changedVersion: number;
 };
 
 export type LiveGameEvent =
@@ -41,6 +43,7 @@ export const unloadedGame: LiveGame = {
   held: undefined,
   latestAction: undefined,
   seenEntryIds: new Set(),
+  changedVersion: 0,
 };
 
 export function applyEvent(live: LiveGame, event: LiveGameEvent): LiveGame {
@@ -70,10 +73,15 @@ function applyChange(
   { game, action }: GameChange,
   receivedAtMs: number,
 ): LiveGame {
-  if (live.held !== undefined && game.version < live.held.game.version) {
+  if (game.version < live.changedVersion) {
     return live;
   }
-  const next = holdLatest(live, { game, receivedAtMs });
+  // Older than the held game but not than the last change: a reload overtook it, so only its
+  // action is news.
+  const next = {
+    ...holdLatest(live, { game, receivedAtMs }),
+    changedVersion: game.version,
+  };
   if (action === undefined || next.seenEntryIds.has(action.entryId)) {
     return next;
   }

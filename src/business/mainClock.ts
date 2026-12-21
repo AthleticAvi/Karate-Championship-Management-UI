@@ -33,12 +33,18 @@ export function readMainClock(
 }
 
 /**
- * Whether the clock ran out here while the held game still reads as fighting. The backend pushes
- * no time up: its status and suggested result come from reading the game again.
+ * Whether the clock ran out here while the held game still reads as running and fighting. The
+ * backend pushes no time up: its status and suggested result come from reading the game again. An
+ * answer read at the very instant of zero still needs another; one paused at zero never does.
  */
 export function needsTimeUpRead(
   live: LiveGame,
   clock: MainClock | undefined,
 ): boolean {
-  return clock?.isTimeUp === true && live.held?.game.status === "FIGHTING";
+  const game = live.held?.game;
+  return (
+    clock?.isTimeUp === true &&
+    game?.status === "FIGHTING" &&
+    game.mainClock.isRunning
+  );
 }

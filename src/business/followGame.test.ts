@@ -18,7 +18,7 @@ type Stream = {
 };
 
 // The backend, the store and the retry delay, each answered when the test chooses.
-function follow() {
+function follow(onDispatch: () => void = () => undefined) {
   const loads: Load[] = [];
   const streams: Stream[] = [];
   const retries = new Set<() => void>();
@@ -40,6 +40,7 @@ function follow() {
       getSnapshot: () => live,
       dispatch: (event) => {
         live = applyEvent(live, event);
+        onDispatch();
       },
     },
     nowMs: () => 0,
@@ -225,6 +226,17 @@ test("stop_beforeTheFirstAnswer_opensNoStreamAndReportsNothing", async () => {
   expect(streams).toHaveLength(0);
   expect(errors).toHaveLength(0);
   expect(retries.size).toBe(0);
+});
+
+test("stop_asSoonAsTheGameLoads_opensNoStream", async () => {
+  const following = follow(() => {
+    // A window that closes on what it was just told, before the stream opens.
+    queueMicrotask(following.follower.stop);
+  });
+
+  await answerWith(at(following.loads, 0), aGame());
+
+  expect(following.streams.filter(({ isOpen }) => isOpen())).toHaveLength(0);
 });
 
 test("stop_whileWaitingToConnectAgain_cancelsTheRetry", async () => {

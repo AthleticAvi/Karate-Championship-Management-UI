@@ -96,16 +96,20 @@ test("readMainClock_nothingHeld_isUndefined", () => {
   expect(readMainClock(unloadedGame, 0)).toBeUndefined();
 });
 
-test.each<[GameStatus, number, boolean]>([
-  ["FIGHTING", 0, true],
-  ["FIGHTING", 1, false],
-  ["TIME_UP", 0, false],
-])("needsTimeUpRead_%sWith%iMsLeft_is%s", (status, remainingMs, expected) => {
-  const live = applyEvent(unloadedGame, {
-    kind: "loaded",
-    game: aGame({ status, mainClock: { isRunning: true, remainingMs } }),
-    receivedAtMs: 0,
-  });
+test.each<[GameStatus, boolean, number, boolean]>([
+  ["FIGHTING", true, 0, true],
+  ["FIGHTING", true, 1, false],
+  ["FIGHTING", false, 0, false],
+  ["TIME_UP", true, 0, false],
+])(
+  "needsTimeUpRead_%sRunning%sWith%iMs_is%s",
+  (status, isRunning, remainingMs, expected) => {
+    const live = applyEvent(unloadedGame, {
+      kind: "loaded",
+      game: aGame({ status, mainClock: { isRunning, remainingMs } }),
+      receivedAtMs: 0,
+    });
 
-  expect(needsTimeUpRead(live, readMainClock(live, 0))).toBe(expected);
-});
+    expect(needsTimeUpRead(live, readMainClock(live, 0))).toBe(expected);
+  },
+);

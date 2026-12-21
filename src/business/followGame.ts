@@ -50,7 +50,8 @@ export function followGame(
   function connect(): AbortController {
     const opening = new AbortController();
     void load(opening).then((isLoaded) => {
-      if (isLoaded) {
+      // A listener may have stopped the follower on hearing of the load.
+      if (isLoaded && !opening.signal.aborted) {
         follow(opening);
       }
     });

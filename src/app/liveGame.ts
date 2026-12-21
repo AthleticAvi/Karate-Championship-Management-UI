@@ -44,11 +44,14 @@ export function openLiveGame(client: ApiClient, gameId: string): OpenedGame {
       console.error(error);
     },
   });
-  mainClock.subscribe(() => {
+  const readTimeUp = () => {
     if (needsTimeUpRead(game.getSnapshot(), mainClock.getSnapshot())) {
       follower.reload();
     }
-  });
+  };
+  mainClock.subscribe(readTimeUp);
+  // An answer that still reads as fighting at zero changes the game but not the clock.
+  game.subscribe(readTimeUp);
   return {
     game,
     mainClock,
