@@ -58,6 +58,15 @@ Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
   stand-in that names it. A stand-in keeps the export's PascalCase name, which a camelCase naming
   rule on object keys refuses: allow it for the integration test files in the lint config. Test the real
   component once it renders something of its own. Review-only.
+- **`toHaveTextContent` with a string matches the whole text,** unlike jest-dom's, which takes a
+  part. For a part or a RegExp use `toMatchTextContent`. Checked by: the suite, which times out
+  with the expected part and the full text side by side.
+- **A parametrised test that needs a fixture is `test.for`,** which passes the case, then the
+  context: `test.for(cases)(name, ([first], { network }) => ...)`. `test.each` spreads the case
+  into the arguments and passes no context. Checked by: the compiler, where the cases are typed.
+- **The test page is about 414 px wide by default.** A layout made for a larger window wraps or
+  shrinks, and an element squeezed to no width is "not visible". Set the target window with
+  `page.viewport(width, height)`. Review-only.
 
 ## [network] The network, mocked at its boundary
 
