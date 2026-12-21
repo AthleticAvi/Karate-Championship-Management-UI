@@ -17,8 +17,11 @@ decided in business (review-only).
 
 ## [owns] Owns
 
-- `store.ts`: `createStore`, the one implementation of the contract below.
 - `sessionStore.ts`: who is signed in to the control window, and their credentials.
+- `store.ts`: `createStore`, the subscribe and snapshot shape every store here has.
+- `liveGameStore.ts`: the live game, changed only by dispatching a `LiveGameEvent`.
+- `mainClockStore.ts`: the main clock, read again each frame while it runs. Paused or at zero, it
+  asks for no frame.
 
 ## [contract] Contract
 
@@ -41,3 +44,7 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
 - **The credentials live in `sessionStore.ts` only,** in memory, behind `getCredentials` and never in
   the snapshot a screen reads. Keeping them elsewhere is a change to that file. See `[stack]` in
   `README.md`.
+- **The clock store changes every frame while the clock runs,** so read it in the smallest
+  component that shows the time, not in a window's root.
+- **A hidden window gets no frames,** so its clock stands still until it shows again, and is right
+  from its first frame.

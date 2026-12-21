@@ -50,6 +50,14 @@ export default {
       to: { path: "^src/app/testing/" },
     },
     {
+      name: "no-fixtures-outside-tests",
+      severity: "error",
+      comment:
+        "A *Fixture.ts file holds made-up data and stand-ins for tests, in the layer whose types it builds. Imported by app code, it would ship them in the build.",
+      from: { pathNot: ["[.]test[.]tsx?$", "Fixture[.]ts$"] },
+      to: { path: "^src/.+Fixture[.]ts$" },
+    },
+    {
       name: "not-to-unresolvable",
       severity: "error",
       comment:
