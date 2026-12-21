@@ -1,6 +1,7 @@
 import { MemoryRouter, useLocation } from "react-router";
 import { expect, test, vi } from "vitest";
 import { App } from "./App.tsx";
+import { createControlSession } from "./controlSession.ts";
 import { renderWithTranslations } from "./testing/renderWithTranslations.tsx";
 
 // Both windows render an empty <main> until the design arrives, so each is replaced by a stand-in
@@ -19,7 +20,7 @@ function CurrentPath() {
 function renderAt(path: string) {
   return renderWithTranslations(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <App controlSession={createControlSession()} />
       <CurrentPath />
     </MemoryRouter>,
   );

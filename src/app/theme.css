@@ -20,6 +20,15 @@
   --color-text: var(--role-on-surface);
   --color-focus: var(--role-focus);
 
+  /* Control window. */
+  --color-text-muted: var(--role-on-surface-muted);
+  --color-raised: var(--role-surface-raised);
+  --color-outline: var(--role-outline);
+  --color-action: var(--role-action);
+  --color-action-hover: var(--role-action-hover);
+  --color-action-active: var(--role-action-active);
+  --color-on-action: var(--role-on-action);
+
   /* Typography. */
   --font-arabic: var(--base-font-family-arabic);
   --font-latin: var(--base-font-family-latin);
@@ -36,6 +45,7 @@
   --size-text-md: var(--base-size-text-md);
   --size-text-lg: var(--base-size-text-lg);
   --size-text-xl: var(--base-size-text-xl);
+  --font-strong-weight: var(--base-font-weight-semibold);
 
   /* Spacing. */
   --space-1: var(--base-space-1);
@@ -54,6 +64,9 @@
   --size-marker-ao: var(--base-size-mark-square);
   /* Control window. */
   --size-target-min: var(--base-size-target-min);
+  --size-alert-mark: var(--base-size-mark-circle);
+  --size-control-outline: var(--base-size-outline-sm);
+  --size-form: var(--base-size-column-sm);
   --radius: var(--base-size-radius);
   --focus-ring-width: var(--base-size-focus-ring);
 

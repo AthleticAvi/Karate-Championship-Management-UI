@@ -1,0 +1,17 @@
+.notice {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: var(--size-control-outline) solid var(--color-text);
+  border-radius: var(--radius);
+  font-size: var(--size-text-md);
+}
+
+/* As tall as one line of text, whose height src/app/page.css sets, so it sits on the first. */
+.notice > svg {
+  block-size: calc(var(--size-text-md) * 1.5);
+}
+
+.text {
+  margin: 0;
+}

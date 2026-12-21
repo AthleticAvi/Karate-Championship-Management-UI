@@ -1,0 +1,21 @@
+/* Placed from the top, not centered, so a message appearing moves nothing above it. */
+.page {
+  min-block-size: 100dvb;
+  padding-block: 20dvb var(--space-3);
+  padding-inline: var(--space-3);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: var(--size-form);
+  margin-inline: auto;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--size-text-xl);
+  font-weight: var(--font-strong-weight);
+}

@@ -1,0 +1,27 @@
+/*
+ * What both windows' pages share, before any component draws. Component styles are CSS Modules
+ * next to the component.
+ */
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+:root {
+  /* The browser's own parts, such as a scrollbar, follow the dark surface. */
+  color-scheme: dark;
+  background-color: var(--color-surface);
+  font-family: var(--font-arabic);
+  /* Set, not left to the font: Arabic and Latin faces have different line heights. */
+  line-height: 1.5;
+}
+
+:root:lang(en) {
+  font-family: var(--font-latin);
+}
+
+body {
+  margin: 0;
+}

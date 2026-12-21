@@ -19,6 +19,8 @@ transport, no storage: it runs and is tested in Node with nothing else.
 
 - `account.ts`: who the caller is. `Role`, `Account`, `Credentials`, and `AccountLookup`,
   the answer to "who am I": the account found, or the credentials refused.
+- `session.ts`: whether someone is signed in to the control window, how a sign-in ended, and
+  `controlViews`, the views a role may open.
 - `game.ts`: `Game`, a Kumite game's public view, `GameChange`, `GameAction` and `GameLookup`.
 - `liveGame.ts`: `LiveGame`, what a window knows of the game it follows, and `applyEvent`, the
   reducer that decides what each answer does to it. `hasGap` tells a missed change.
