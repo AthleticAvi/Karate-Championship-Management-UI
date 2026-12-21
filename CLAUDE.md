@@ -47,7 +47,7 @@ no layer owns stay in the root `README.md`.
 | Design system placement, font choice, screens, style, layouts, keys  | `[design]` in `README.md`                        |
 | The palette, never color alone, marker shapes, the clock's colors    | `[colors]` in `README.md`                        |
 | Token values and uses, generic and app names, the app settings       | `[tokens]` in `README.md`                        |
-| Languages, the translation library, labels, digits, Kumite terms     | `[texts]` in `README.md`                         |
+| Languages, the translation library, wording rules, digits, terms     | `[texts]` in `README.md`                         |
 | Keyframes, Motion overlays, timing, sound, the banner, easing, RTL   | `[animations]` in `README.md`                    |
 | What is still undecided                                              | `[open]` in `README.md`                          |
 
@@ -134,7 +134,11 @@ any of them unset, a backend already on `127.0.0.1:8787` fails the run instead.
     denied by the backend.
 13. **No SSR.** The UI is a static build served by Spring Boot; no server of its own.
 14. **Design comes from the engineer.** Colors, typography, texts and animations are decided
-    outside the repo. Never invent them; ask when one is missing.
+    outside the repo. A decided value never changes without the engineer. Never invent a missing
+    one; ask. **Exception, for the milestone "First screens: the Kumite bout" only**
+    (2026-12-21): the engineer delegated the wording and the looks still missing. Draft a text by
+    `[texts]` and a look by `[design]` in `README.md`, use it, record it there, and list it in the
+    PR so the engineer can correct it.
 
 **Exception for orchestrated runs** (`context/workflow/delivery/agent-runs/orchestrated.md`),
 granted by the engineer, for that run only:

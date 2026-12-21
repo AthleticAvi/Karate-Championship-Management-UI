@@ -53,8 +53,12 @@ Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
   refuse it, or read it on purpose.
 - **A variable font's package may register the family under another name,** such as the font's
   name with " Variable" added. A `font-family` with the font's own name then matches no face, and
-  the browser falls back without a word. Use the registered name, and check each family token
-  against the `font-family` of the `@font-face` rules the imported stylesheets declare.
+  the browser falls back without a word. Use the registered name, and check the first family of
+  each family token against the `font-family` of the `@font-face` rules the imported stylesheets
+  declare. The families after it are the fallback, from the machine: no face declares them.
+- **An `em` in a custom property resolves where it is used,** not where it is declared: the
+  property passes the text on. It suits a mark sized by the text beside it. A property registered
+  with `@property` as a length resolves on the element that declares it instead.
 - A raw value outside the base layer, and a component naming a base value or role instead of a
   theme name: a CSS linter refuses the raw value (see `[lint]`); the wrong tier is review-only.
 

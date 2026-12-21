@@ -41,8 +41,8 @@ in `src/app/README.md` names. Checked by the `allowed` rules in `.dependency-cru
 
 ## [facts] Facts
 
-- No text, colors, typography or animation without the engineer's design: `CLAUDE.md` hard
-  rule 14.
+- Texts, colors, typography and animation come from the engineer's design; what may be drafted,
+  and how, is `CLAUDE.md` hard rule 14.
 - **Styles are CSS Modules** next to the component, `<Name>.module.css`, imported as the default
   export: `classes.camelCase` for a kebab-case class. They use the theme's names from
   `src/app/theme.css` through `var()`, never a design-system name (review-only). `npm run
@@ -59,5 +59,5 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   handler, never an Effect.
 - **Motion through `m` only:** `import * as m from "motion/react-m"`, inside the app's
   `LazyMotion`. Checked by `no-restricted-imports` in `eslint.config.js`.
-- The control window opens the display window and tells it which game to show: `[scope]` in
-  `README.md`.
+- The control window tells the display window which game to show, over a `BroadcastChannel`:
+  `[stack]` in `README.md`.

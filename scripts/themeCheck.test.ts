@@ -10,7 +10,7 @@ const record = `# App
 | Token          | Value     | Use     |
 | -------------- | --------- | ------- |
 | \`--color-one\`  | \`#AA0000\` | a side  |
-| \`--font-text\`  | \`"Sans"\`  | text    |
+| \`--font-text\`  | \`"Sans Variable", Tahoma, sans-serif\` | text |
 | \`--step-1\` to \`--step-2\` | \`8px\`, \`16px\` | a grid |
 
 **Settings: not CSS.**
@@ -28,7 +28,7 @@ const base = `@import "@fontsource-variable/sans/wght.css";
 :root {
   --base-color-red: #aa0000;
   /* A comment; with a semicolon. */
-  --base-font-family-sans: "Sans Variable";
+  --base-font-family-sans: "Sans Variable", Tahoma, sans-serif;
   --base-space-1: 8px;
   --base-space-2: 16px;
   --base-size-text: 16px
@@ -187,21 +187,41 @@ test("problems_whenFontNamesAnotherFamily_reportsIt", () => {
   const serif = ["@font-face { font-family: 'Serif Variable'; }"];
 
   expect(check({ base: other }, serif)).toEqual([
-    `src/app/theme.css: --font-text comes to '"Serif Variable"', but [tokens] in README.md gives '"Sans"'`,
+    `src/app/theme.css: --font-text comes to '"Serif Variable", Tahoma, sans-serif', but [tokens] in README.md gives '"Sans Variable", Tahoma, sans-serif'`,
   ]);
 });
 
-test("problems_whenFamilyIsTheFontsOwnName_reportsNoFace", () => {
-  const own = base.replace('"Sans Variable"', '"Sans"');
+test("problems_whenFallbackDiffersFromTheRecord_reportsIt", () => {
+  const changed = base.replace("Tahoma, ", "");
 
-  expect(check({ base: own })).toEqual([
-    'src/design-system/base.css: --base-font-family-sans names "Sans", which no imported font face registers',
+  expect(check({ base: changed })).toEqual([
+    `src/app/theme.css: --font-text comes to '"Sans Variable", sans-serif', but [tokens] in README.md gives '"Sans Variable", Tahoma, sans-serif'`,
   ]);
+});
+
+test.each(['"Sans"', "Sans", 'Tahoma, "Sans Variable"'])(
+  "problems_whenFirstFamilyHasNoFace%#_reportsIt",
+  (families) => {
+    const own = base.replace('"Sans Variable"', families);
+
+    expect(check({ base: own })).toContain(
+      `src/design-system/base.css: --base-font-family-sans names ${families}, Tahoma, sans-serif, which no imported font face registers`,
+    );
+  },
+);
+
+test("problems_whenFirstFamilyIsUnquoted_findsItsFace", () => {
+  const unquoted = (text: string) => text.replace('"Sans Variable"', "Sans");
+  const sans = ["@font-face { font-family: 'Sans'; }"];
+
+  expect(
+    check({ base: unquoted(base), record: unquoted(record) }, sans),
+  ).toEqual([]);
 });
 
 test("problems_whenNoFaceImported_reportsTheFamily", () => {
   expect(check({}, [])).toEqual([
-    'src/design-system/base.css: --base-font-family-sans names "Sans Variable", which no imported font face registers',
+    'src/design-system/base.css: --base-font-family-sans names "Sans Variable", Tahoma, sans-serif, which no imported font face registers',
   ]);
 });
 

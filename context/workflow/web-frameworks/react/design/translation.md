@@ -98,8 +98,16 @@ Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
   excessively deep and possibly infinite", far from the cause. Review-only.
 - **Declaration merging needs `interface`.** A lint rule that prefers `type` reports it: suppress
   it on that line, with the reason. Review-only.
-- Only the source language types the keys. A key missing from another language's file compiles
-  and shows the fallback language's text. Review-only, unless a test compares the files.
+- **Only the source language types the keys.** A key missing from another language's file compiles
+  and shows the fallback language's text. End the other file in
+  `as const satisfies <mapped type of the source>`: a key either file lacks then fails the
+  compiler. Checked by: the compiler.
+- **Map plurals in that type.** Languages have different plural forms, so the same keys are not
+  the same suffixes: turn a source key ending in any form into the forms the other language uses.
+  A plain `keyof` comparison refuses correct plurals. Checked by: a type test with one
+  `@ts-expect-error` each for a missing key, an extra key and a missing form.
+- An object both files take from a shared constant is not checked for extra keys: `satisfies`
+  refuses those in an object literal only. Harmless while both use the same constant.
 
 ## [plurals] Plurals
 
@@ -137,6 +145,7 @@ Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
 
 - A key missing from the source language fails the compiler, and so does a missing
   `{{variable}}` or plural `count`, once the resources hold one.
+- A key removed from either language's file fails the compiler.
 - Dropping the `CustomTypeOptions` augmentation fails the compiler.
 - A unit test shows `lang` and `dir` for each language after the start and after each change.
 - The built page, loaded in a browser, has the default language's `lang` and `dir` on `<html>`

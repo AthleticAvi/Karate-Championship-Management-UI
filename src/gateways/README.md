@@ -35,7 +35,8 @@ backend's call, and what an answer means is business's (review-only).
 - `getAccount(client, credentials)`: resolves to `{ kind: "found", account }`, or to
   `{ kind: "unauthorized" }` on a 401. Any other answer, and a network failure, rejects; the
   message names the status and the `X-Correlation-ID` the backend logged it under.
-- Requires: the caller's `Credentials`. Where they come from is not decided here.
+- Requires: the caller's `Credentials`. The control window keeps them in
+  memory, never stored: see `[stack]` in `README.md`.
 
 ## [may-call] May call
 
