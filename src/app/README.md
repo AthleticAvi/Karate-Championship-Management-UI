@@ -31,6 +31,9 @@ view of its own.
   Empty until the design hand-off.
 - `documentLanguage.ts`: writes `lang` and `dir` on `<html>` from the active language, after the
   start and on every change.
+- `liveGame.ts`: `openLiveGame(client, gameId)`, the live game wired: the stores a window reads
+  for one game and its main clock, and `close`. No window uses it yet. Open it once per game, not
+  per render, and close it with the window.
 - `motionFeatures.ts`: the Motion features, `domAnimation`, which `LazyMotion` loads through a
   dynamic import, so the build puts them in a chunk of their own.
 - `testing/`: support for the integration suite only, in every layer. `renderWithTranslations`
@@ -58,6 +61,9 @@ outside the layers: a file in `src/` that sits in no layer folder fails. Checked
 import `vitest`, `@testing-library/react` and `msw`, and the test may import `testing/`. Nothing
 but an integration test may import `testing/`: the rule `no-test-support-outside-tests` refuses
 it, so the build never holds the test packages.
+
+**Test fixtures:** made-up data sits in the layer whose types it builds, as `*Fixture.ts`. Only a
+test or another fixture may import one: the rule `no-fixtures-outside-tests`.
 
 ## [facts] Facts
 
