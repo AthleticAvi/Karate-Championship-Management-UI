@@ -113,12 +113,25 @@ Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
 
 ## [literals] No hard-coded labels
 
-- Every label rendered as text comes from `t()`. Review-only, unless a lint rule refuses literal
+- Every label rendered as text comes from `t()`. Checked by: a lint rule that refuses literal
   text in JSX.
-- Lint rules that do: `no-literal-string` in eslint-plugin-i18next, which by default checks only
-  plain text in JSX markup; `jsx-no-literals` in eslint-plugin-react, which by default refuses
-  only unwrapped text, wrapped text too with `noStrings`, and attribute strings with
-  `noAttributeStrings`.
+- Lint rules that do: `no-literal-string` in eslint-plugin-i18next; `jsx-no-literals` in
+  eslint-plugin-react. Read each one's peer range against the linter's version before choosing.
+- **The defaults of `no-literal-string` miss most labels.** Set all of these. Checked by: a probe
+  file with one literal of each kind, every one reported.
+  - `mode: "jsx-only"`: the default, `jsx-text-only`, passes `{"text"}` and every attribute.
+  - `jsx-attributes.include` with the label attributes, or every string prop is reported.
+  - `words.exclude` with digits, punctuation and symbols only, as a Unicode regular expression:
+    the default also passes any all-capitals word.
+  - `should-validate-template: true`, or a template literal passes.
+- **What it cannot be configured to see,** so add `no-restricted-syntax` selectors. Checked by:
+  the same probe.
+  - On a DOM element it reads only `alt`, `aria-label`, `placeholder`, `title` and `value`: not
+    `label` on `<option>`, nor the other `aria-*` text attributes. On an SVG element, none.
+  - With an `include` list, the whole value of an attribute not in it is skipped, so text inside
+    `element={<h1>...</h1>}` or `fallback={<>...</>}` passes.
+- A literal built outside JSX, such as a map of labels, is unseen by any of these. Review-only.
+- Turn the rule off for test files, which render literals of their own.
 
 ## [verify] Verify
 
@@ -146,7 +159,9 @@ Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
   `lang` or `dir`.
 - i18next.com/translation-function/plurals: `count`, the suffixes, the Arabic example, `_zero`,
   missing `Intl.PluralRules`, the 27.1.0 fallback to `_other`.
-- The eslint-plugin-i18next README and eslint-plugin-react's `jsx-no-literals` docs.
+- The eslint-plugin-i18next README, CHANGELOG (ESLint 10 from 6.1.4) and rule docs, and
+  eslint-plugin-react's `jsx-no-literals` docs.
+- Learned from the source of eslint-plugin-i18next 6.1: the two attribute limits above.
 - Learned in practice, i18next 27.2 and react-i18next 18.0 with a TypeScript 7 compiler, from the
   packages' source and trial compiles: `setI18n` in `initReactI18next`; `resolvedLanguage`
   `undefined` with empty resources; an unlisted language with and without `fallbackLng`; JSON

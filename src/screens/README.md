@@ -13,13 +13,14 @@ The inbound gateway: what each window shows and what its user does there.
 ## [purpose] Purpose
 
 Turns the user's actions into calls on business and data, and renders what data holds. One
-folder per window: `control/` for the scorekeeper or admin, `display/` for the audience. A
-screen decides nothing: a rule it needs lives in business (review-only).
+folder per window: `control/` for the scorekeeper or admin, `display/` for the audience; and
+`shared/` for what both use. A screen decides nothing: a rule it needs lives in business (review-only).
 
 ## [owns] Owns
 
 - `control/ControlWindow.tsx`: the control window, empty so far.
 - `display/DisplayWindow.tsx`: the display window, empty so far.
+- `shared/`: components and hooks both windows use. No file yet.
 
 ## [contract] Contract
 
@@ -32,8 +33,9 @@ screen decides nothing: a rule it needs lives in business (review-only).
 
 ## [may-call] May call
 
-`business`, `data`, its own files, and the packages `react`, `react-router`, `motion` and
-`react-i18next`. An integration test may also call the packages and support that `[may-call]`
+`business`, `data`, and the packages `react`, `react-router`, `motion` and
+`react-i18next`. A window uses its own files and `shared/`, never the other window; `shared/`
+uses its own files only. An integration test may also call the packages and support that `[may-call]`
 in `src/app/README.md` names. Checked by the `allowed` rules in `.dependency-cruiser.js`, run by
 `npm run arch`. A UI library a later issue approves gets its own row there and here.
 
@@ -43,12 +45,18 @@ in `src/app/README.md` names. Checked by the `allowed` rules in `.dependency-cru
   rule 14.
 - **Styles are CSS Modules** next to the component, `<Name>.module.css`, imported as the default
   export: `classes.camelCase` for a kebab-case class. They use the theme's names from
-  `src/app/theme.css` through `var()`, never a design-system name or a raw value, and logical
-  properties only (`margin-inline-start`, not `margin-left`). Review-only until a CSS linter is
-  approved.
+  `src/app/theme.css` through `var()`, never a design-system name (review-only). `npm run
+lint:css` fails a physical property, value or unit, a raw color, an absolute or font-relative
+  length (`px`, `rem`, `em`, `ch` and the like), and a class that is not kebab-case. A percentage,
+  `fr` and viewport units such as `dvb` pass. A size with no theme name needs a new token, not a
+  literal. A raw duration passes (review-only). A `composes` across the two windows passes the
+  architecture test unseen (review-only).
 - **Every label from `t()`:** `const { t } = useTranslation()`, keys typed from the Arabic texts
-  in `src/app/locales/`. No literal text in JSX. Review-only until a lint rule is approved. A
-  language change is `i18n.changeLanguage` in an event handler, never an Effect.
+  in `src/app/locales/`. `npm run lint` fails a literal in JSX text, in `alt`, `label`,
+  `placeholder`, `title` and the `aria-*` text attributes, and inside an element handed to
+  another attribute. A literal built outside JSX, such as a label map, or passed to a prop of
+  another name, passes (review-only). A language change is `i18n.changeLanguage` in an event
+  handler, never an Effect.
 - **Motion through `m` only:** `import * as m from "motion/react-m"`, inside the app's
   `LazyMotion`. Checked by `no-restricted-imports` in `eslint.config.js`.
 - The control window opens the display window and tells it which game to show: `[scope]` in

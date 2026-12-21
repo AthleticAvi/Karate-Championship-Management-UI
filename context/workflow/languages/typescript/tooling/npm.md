@@ -74,6 +74,9 @@ Builds on: `tooling/static-analysis.md`, `git/hooks.md`
   global, so it reaches every file in that tsconfig. Where the package may not be installed,
   write the thin shell as `.js`, which imports the `.ts` module and is linted without type
   information, and accept that the shell is not type-checked.
+- **A shell turned `.ts` pulls what it imports into the strict type check,** code a library owns
+  included, which may not pass the flags. Keep that shell `.js`, with the reason in it. It also
+  enters a coverage `include` of `.ts` files: exclude the shells by name.
 
 ## [audit] The audit runs outside the gate
 
