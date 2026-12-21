@@ -81,11 +81,20 @@ export default {
     // and can move out of the app. dependency-cruiser does not read CSS: npm run check:generic
     // checks the CSS paths.
     {
-      from: { path: "^src/(screens|gateways|business|data|design-system)/" },
+      from: { path: "^src/(gateways|business|data|design-system)/" },
       to: { path: "^src/$1/" },
     },
 
-    // src/screens/README.md
+    // src/screens/README.md. Each window uses its own files and what both share, never the
+    // other window; screens/shared/ imports neither window.
+    {
+      from: { path: "^src/screens/(control|display)/" },
+      to: { path: "^src/screens/($1|shared)/" },
+    },
+    {
+      from: { path: "^src/screens/shared/" },
+      to: { path: "^src/screens/shared/" },
+    },
     { from: { path: "^src/screens/" }, to: { path: "^src/(business|data)/" } },
     {
       from: { path: "^src/screens/" },
@@ -122,7 +131,7 @@ export default {
     // and the mocked network. src/app/README.md.
     {
       from: { path: ["^src/.+[.]int[.]test[.]tsx?$", "^src/app/testing/"] },
-      to: { path: "^node_modules/(vitest|@testing-library/react|msw)/" },
+      to: { path: "^node_modules/(vitest|vitest-browser-react|msw)/" },
     },
     {
       from: { path: "^src/.+[.]int[.]test[.]tsx?$" },
@@ -136,6 +145,11 @@ export default {
       to: { dependencyTypes: ["npm-dev", "core"] },
     },
     { from: { path: "^scripts/" }, to: { path: "^scripts/" } },
+    // The end-to-end config types the option its fixtures declare.
+    {
+      from: { path: "^playwright[.]config[.]ts$" },
+      to: { path: "^e2e/fixtures[.]ts$", dependencyTypes: ["type-only"] },
+    },
 
     // The end-to-end suite drives the built UI from outside: the test runner and its own files,
     // never src/.

@@ -48,7 +48,6 @@ export default defineConfig(({ mode }) => ({
           // mocked at its boundary by MSW.
           name: "integration",
           include: ["src/**/*.int.test.{ts,tsx}"],
-          setupFiles: ["src/app/testing/cleanup.ts"],
           // https://vitest.dev/config/browser/playwright
           browser: {
             enabled: true,
@@ -66,7 +65,14 @@ export default defineConfig(({ mode }) => ({
       // invisible. Components (.tsx) render, which a Node unit test cannot do: the integration
       // suite runs them. Coverage measures the unit suite only, with its support code left out.
       include: ["src/**/*.ts", "scripts/**/*.ts"],
-      exclude: ["**/*.test.ts", "**/*.d.ts", "src/app/testing/**"],
+      exclude: [
+        "**/*.test.ts",
+        "**/*.d.ts",
+        "src/app/testing/**",
+        // The thin shells around the tested modules: they only read input and exit.
+        "scripts/check*.ts",
+        "scripts/syncApiSpec.ts",
+      ],
       thresholds: {
         // The floor only rises: Vitest raises these when coverage beats them.
         autoUpdate: (threshold: number) => Math.floor(threshold),
@@ -81,8 +87,7 @@ export default defineConfig(({ mode }) => ({
 
 function backendUrl(mode: string): string {
   // No prefix: BACKEND_URL configures the dev proxy and must never reach the client bundle.
-  // "." is the working directory, as process.cwd() would give, without needing Node's types.
-  const env = loadEnv(mode, ".", "");
+  const env = loadEnv(mode, process.cwd(), "");
   // An empty value, as copied from .env.example, means unset.
   return env.BACKEND_URL || "http://127.0.0.1:8787";
 }

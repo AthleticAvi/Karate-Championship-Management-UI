@@ -39,8 +39,7 @@ view of its own.
   dynamic import, so the build puts them in a chunk of their own.
 - `testing/`: support for the integration suite only, in every layer. `renderWithTranslations`
   renders with the app's translations started and `<html lang dir>` following them;
-  `network.ts` gives `test` with MSW's worker as the `network` fixture; `cleanup.ts` unmounts
-  after each test.
+  `network.ts` gives `test` with MSW's worker as the `network` fixture.
 
 ## [contract] Contract
 
@@ -59,7 +58,7 @@ outside the layers: a file in `src/` that sits in no layer folder fails. Checked
 `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch`.
 
 **Integration tests, in any layer:** an `*.int.test.ts(x)` file, and `testing/`, may also
-import `vitest`, `@testing-library/react` and `msw`, and the test may import `testing/`. Nothing
+import `vitest`, `vitest-browser-react` and `msw`, and the test may import `testing/`. Nothing
 but an integration test may import `testing/`: the rule `no-test-support-outside-tests` refuses
 it, so the build never holds the test packages.
 

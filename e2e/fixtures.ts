@@ -7,7 +7,7 @@ export type Credentials = {
 
 // https://playwright.dev/docs/test-parameterize: an option the config sets.
 export const test = base.extend<{ adminCredentials: Credentials }>({
-  // The Admin the backend creates on the suite's fresh database: see playwright.config.js.
+  // The Admin the backend creates on the suite's fresh database: see playwright.config.ts.
   adminCredentials: [{ username: "", password: "" }, { option: true }],
 });
 

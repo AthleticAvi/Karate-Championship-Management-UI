@@ -15,6 +15,8 @@ Status: enforced
   local command, so a local run and a CI run mean the same thing.
 - Require one summary job that needs all the others, not each job. A required check that is renamed
   or removed never reports, and every pull request waits on it forever.
+- A check that reports without blocking, such as a dependency audit whose advisories appear with
+  no change to the repo, keeps its own job and stays out of the summary job's needs.
 - A summary job must run when a job it needs fails, or it is skipped, and a skipped check counts as
   passing.
 - Numbers that span jobs, such as merged coverage, are checked in their own job, from the data the

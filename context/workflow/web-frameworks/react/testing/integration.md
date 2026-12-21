@@ -1,6 +1,6 @@
 # Integration tests in a real browser
 
-Applies when: an integration test of React components, Vitest browser mode, a browser test project, @vitest/browser-playwright, a test in Edge or Chrome, Testing Library in browser mode, vitest-browser-react, user-event, jest-dom, expect.element, MSW in tests, mocking the network, mockServiceWorker.js, the worker script in the build output, worker.start throws, the worker is already started, onUnhandledRequest, onUnhandledFrame, a test helper shared across layers, rendering with translations in a test, a screen test that cannot reach the composition root, "Cannot find element with locator: locator('html')", the second test finds two elements, a test that fails only in a shuffled run
+Applies when: an integration test of React components, Vitest browser mode, a browser test project, @vitest/browser-playwright, a test in Edge or Chrome, vitest-browser-react, Testing Library in browser mode, cleanup between tests, user-event, jest-dom, expect.element, MSW in tests, mocking the network, mockServiceWorker.js, the worker script in the build output, worker.start throws, the worker is already started, onUnhandledRequest, onUnhandledFrame, a test helper shared across layers, rendering with translations in a test, a screen test that cannot reach the composition root, "Cannot find element with locator: locator('html')", the second test finds two elements, a test that fails only in a shuffled run
 Status: enforced
 Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
 
@@ -36,14 +36,14 @@ Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
 
 ## [render] Rendering and asserting
 
-- **The Vitest docs name `vitest-browser-react` for React.** Their browser-mode pages show no
-  example with `@testing-library/react`; they bridge Testing Library and other libraries with
-  `page.elementLocator(...)` from `vitest/browser`. Wrap `render`'s `baseElement` with it to query
-  with Vitest's locators. Review-only.
-- **Testing Library unmounts after each test only where `afterEach` is a global.** With Vitest's
-  globals off, call `cleanup` in an `afterEach` in a setup file. Symptom without it: a strict
-  query in the next test finds two elements and times out. Checked by: the suite, which fails
-  that way.
+- **Render with `vitest-browser-react`, which the Vitest docs name for React.** `await
+  render(ui)` returns the locators themselves, so no bridge from another testing library.
+  Review-only.
+- **It unmounts before each test, not after,** and registers that hook when imported, so no setup
+  file and no `globals` are needed. The last test's tree stays on the page for inspection. A
+  helper that renders must import `render` from the package's main entry: the `/pure` entry
+  registers nothing, and a strict query in the next test then finds two elements and times out.
+  Checked by: the suite, which fails that way.
 - Assert on the page with `await expect.element(locator)`: it retries until the matcher passes or
   times out. The DOM matchers are built in, a fork of jest-dom: no jest-dom package. Review-only.
 - Interact with `userEvent` from `vitest/browser`, not `@testing-library/user-event`, which the
@@ -56,7 +56,7 @@ Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
   in any order. Checked by: a run with `--sequence.shuffle`.
 - A component that renders nothing distinguishable yet can be replaced with `vi.mock` and a
   stand-in that names it. A stand-in keeps the export's PascalCase name, which a camelCase naming
-  rule on object keys refuses: suppress it around the mocks, with the reason. Test the real
+  rule on object keys refuses: allow it for the integration test files in the lint config. Test the real
   component once it renders something of its own. Review-only.
 
 ## [network] The network, mocked at its boundary
@@ -85,7 +85,7 @@ Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
 ## [support] Test support shared across layers
 
 - **One folder of test support in the composition root,** for what every layer's integration
-  test needs: the network fixture, the cleanup setup file, and a render helper. The architecture
+  test needs: the network fixture and a render helper. The architecture
   test allows integration tests, and that folder, to import the test packages, and allows
   integration tests in any layer to import that folder: an exception to the layer rules in
   `web-frameworks/react/design/layers.md`. Checked by: the architecture test.
@@ -106,7 +106,7 @@ Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
 
 - `vitest run --project <integration project>` passes, also with `--sequence.shuffle`, and each
   test was seen failing when its behaviour broke: see `testing/test-proof.md`.
-- Removing the cleanup setup file fails a test; removing a test's handler fails it.
+- Removing a test's handler fails it.
 - After `vite build`, the build output holds no `mockServiceWorker.js`; with the plugin moved to
   the root config, the check fails.
 - The architecture test fails when app code, or a unit test, imports the test-support folder.
@@ -122,8 +122,7 @@ Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
   `expect.element`.
 - vitest.dev/guide/test-context: the builder `test.extend`, `auto`, `scope: "file"`,
   `onCleanup`.
-- testing-library.com/docs/react-testing-library/setup: cleanup needs the `afterEach` global, or a
-  manual `cleanup` in a setup file.
+- The vitest-browser-react README: cleanup before each test, the `/pure` entry.
 - mswjs.io/docs/recipes/vitest-browser-mode and mswjs.io/docs/integrations/vitest: the fixture,
   `resetHandlers`, `worker.use`, no `stop()`.
 - mswjs.io/docs/migrations/2.x-to-3.x: `msw/http`, `onUnhandledFrame`, `start()` throws when
@@ -132,5 +131,5 @@ Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
 - Learned in practice, Vitest 5.1 and MSW 3.0 in Edge, and read from their source: the recipe's
   per-test start failing on a file's second test; the `worker-only` plugin emitting the script in
   `generateBundle`; `vite build` ignoring project plugins; the `"error"` strategy erroring the
-  frame whatever `quiet` says; the `locator('html')` failure; the cleanup symptom; a test passing
+  frame whatever `quiet` says; the `locator('html')` failure; the two-elements symptom; a test passing
   only in file order.

@@ -1,10 +1,9 @@
 // The end-to-end suite: the built UI, served by the real backend, in Edge. Local only: CI cannot
 // reach the backend. https://playwright.dev/docs/test-configuration
-// JavaScript, not TypeScript: it reads process.env and Node's modules, whose types are not a
-// dependency of this repo.
 
 import { defineConfig, devices } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import type { Credentials } from "./e2e/fixtures.ts";
 
 // The backend's local profile: IPv4 only, so never "localhost".
 const backendUrl = "http://127.0.0.1:8787";
@@ -31,7 +30,7 @@ process.env.E2E_DATABASE ??= `ui-e2e-${randomUUID()}`;
 process.env.E2E_ADMIN_USERNAME ??= `e2e-${randomUUID()}`;
 process.env.E2E_ADMIN_PASSWORD ??= randomUUID();
 
-export default defineConfig({
+export default defineConfig<{ adminCredentials: Credentials }>({
   testDir: "e2e",
   // The suffix selects the suite.
   testMatch: "**/*.e2e.ts",

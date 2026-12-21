@@ -2,8 +2,8 @@
 //   node scripts/checkGeneric.js [--project-terms "a,b"]
 // The terms are the manifest's projectTerms, matched by the workflow library's own matcher.
 //
-// Plain JavaScript: the runtime's types package is not a dependency, and this thin shell is all
-// that touches the runtime. The rules live in genericCheck.ts, which is type-checked and tested.
+// Plain JavaScript: it imports the workflow library's tools, which the library owns and which
+// do not pass this repo's strict type check. This thin shell is all that touches the runtime. The rules live in genericCheck.ts, which is type-checked and tested.
 
 import { dirname, join, resolve } from "node:path";
 import { filesUnder, read, rel, settings } from "../context/tools/lib.ts";
