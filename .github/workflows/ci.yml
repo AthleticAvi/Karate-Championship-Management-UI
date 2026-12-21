@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 # One job per concern, so a failure names what broke. Together they are `npm run verify`, the
-# integration suite, the commit message check and the audit. The end-to-end suite is local only:
-# it needs the backend. `CI passed` is the one required check.
+# integration suite and the commit message check, plus the audit, which only reports. The
+# end-to-end suite is local only: it needs the backend. `CI passed` is the one required check.
 jobs:
   static:
     name: Static checks
@@ -48,6 +48,9 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Lint the styles
+        run: npm run lint:css
 
       - name: Check the architecture
         run: npm run arch
@@ -194,14 +197,15 @@ jobs:
           failed=0
           for sha in $(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA"); do
             git log -1 --format=%B "$sha" > "$RUNNER_TEMP/message"
-            if ! node scripts/checkCommitMessage.js --reject-autosquash "$RUNNER_TEMP/message"; then
+            if ! node scripts/checkCommitMessage.ts --reject-autosquash "$RUNNER_TEMP/message"; then
               echo "commit $sha breaks the rule above"
               failed=1
             fi
           done
           exit "$failed"
 
-  # Its own job, outside `npm run verify` and the hooks, so a new advisory names itself here.
+  # Its own job, outside `npm run verify`, the hooks and `CI passed`, so a new advisory names
+  # itself here without blocking a merge.
   audit:
     name: Security audit
     runs-on: ubuntu-24.04
@@ -224,7 +228,7 @@ jobs:
   passed:
     name: CI passed
     if: always()
-    needs: [static, unit, integration, build, context, commits, audit]
+    needs: [static, unit, integration, build, context, commits]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
