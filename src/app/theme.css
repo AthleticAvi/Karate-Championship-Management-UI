@@ -26,6 +26,7 @@
   --font-digits: var(--base-font-family-arabic);
   --font-digits-weight: var(--base-font-weight-extrabold);
   --font-digits-numeric: var(--base-font-numeric-tabular);
+  --font-senshu-weight: var(--base-font-weight-extrabold);
   /* Stage px. */
   --size-display-digits: var(--base-size-display-lg);
   --size-display-names: var(--base-size-display-md);
@@ -45,7 +46,12 @@
   --space-6: var(--base-space-6);
   /* Stage px. */
   --size-ladder-height: var(--base-size-block-sm);
+  --size-ladder-outline: var(--base-size-outline);
   --size-senshu-badge: var(--base-size-block-md);
+  --radius-senshu-badge: var(--base-size-radius-full);
+  /* Both windows: em of the label the marker sits beside. */
+  --size-marker-aka: var(--base-size-mark-circle);
+  --size-marker-ao: var(--base-size-mark-square);
   /* Control window. */
   --size-target-min: var(--base-size-target-min);
   --radius: var(--base-size-radius);
@@ -55,6 +61,7 @@
   --duration-fast: var(--base-duration-fast);
   --duration-slow: var(--base-duration-slow);
   --duration-banner: var(--base-duration-dwell);
+  --duration-reduced-hold: var(--base-duration-hold);
   --flash-period-min: var(--base-duration-flash-period-min);
   --pulse-period-winner: var(--base-duration-pulse-period-min);
   --ease-enter: var(--base-easing-out);

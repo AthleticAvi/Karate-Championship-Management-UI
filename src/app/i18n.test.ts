@@ -10,4 +10,12 @@ describe("startI18n", () => {
     // @ts-expect-error -- no Arabic text has this key.
     expect(i18n.t("noSuchKey")).toBe("noSuchKey");
   });
+
+  it("shows each language's own text, Arabic first", async () => {
+    const i18n = await startI18n();
+
+    expect(i18n.t("terms.meaning.winner")).toBe("الفائز");
+    await i18n.changeLanguage("en");
+    expect(i18n.t("terms.meaning.winner")).toBe("Winner");
+  });
 });
