@@ -28,7 +28,8 @@ view of its own.
 - `i18n.ts`: starts i18next with react-i18next, Arabic first, English switchable, and types the
   keys from the Arabic texts.
 - `locales/ar.ts`, `locales/en.ts`: the texts, one module per language, bundled with the build.
-  Empty until the design hand-off.
+  `locales/japaneseTerms.ts` holds the Japanese terms both share; `locales/textsLike.ts` is the
+  type that holds English to the Arabic keys.
 - `documentLanguage.ts`: writes `lang` and `dir` on `<html>` from the active language, after the
   start and on every change.
 - `liveGame.ts`: `openLiveGame(client, gameId)`, the live game wired: the stores a window reads
@@ -71,23 +72,26 @@ test or another fixture may import one: the rule `no-fixtures-outside-tests`.
   `/display` to `index.html` and serves `/`, `/index.html`, `/assets/**`, `/favicon.ico`,
   `/favicon.svg` and `/fonts/**`. It denies any other path.
 - **Arabic is the source language.** Its texts type every `t()` call: a key, a `{{variable}}` or a
-  plural's `count` it does not hold fails `tsc`. A text missing in English shows the Arabic one
-  (`fallbackLng`); nothing checks that the two files hold the same keys. A plural is one key per
-  form, `<key>_zero` to `<key>_other`, which a lint rule allows in `locales/` only; ordinal keys
+  plural's `count` it does not hold fails `tsc`. **Both languages hold the same keys:** `en.ts`
+  ends in `satisfies TextsLike<typeof ar>`, so a key either one lacks fails `tsc`, in `en.ts`. A
+  plural is one key per form, `<key>_zero` to `<key>_other`, which a lint rule allows in `locales/` only; English holds `_one` and `_other` of a
+  plural, whatever forms Arabic has; ordinal keys
   (`_ordinal_one`) are not allowed yet. See
   `context/workflow/web-frameworks/react/design/translation.md`.
+- **A term is two texts:** `terms.japanese.<term>` in Latin letters and `terms.meaning.<term>`
+  in the active language. Words with no Japanese term, such as `bout` and `winner`, are in
+  `terms.meaning` only. The table and the wording rules are in `[texts]` of `README.md`.
 - **Each window starts its own instance,** in Arabic, so today a language change in one window
-  does not reach the other, and a reload returns to Arabic. Not decided: see `[open]` in
-  `README.md`.
+  does not reach the other, and a reload returns to Arabic. Decided, not built: the settings store
+  carries the language to both. See `[stack]` in `README.md`.
 - **`lang` and `dir` are set here, not in a screen:** once per page load, outside React, as the
   entry point's work. `followLanguage` takes the element as a parameter, so its unit test runs in
   Node.
 - **The theme is checked against the record.** `npm run check:theme` fails when a `[tokens]`
   name is missing from `theme.css` or another name is there, when one holds anything but a
   `var()` of a role or base value, and when a name does not come to the value `[tokens]` gives.
-  A value change is made in `src/design-system/base.css` and in `[tokens]` together. Font
-  families compare by font: the variable packages add " Variable" to the name, and the check
-  reads the imported faces to hold the code to the registered one.
+  A value change is made in `src/design-system/base.css` and in `[tokens]` together. A
+  font is a list, compared whole: the family the variable package registers, then the fallback.
 - **Two names may share a base value and still change apart.** `--color-band` points at the base
   near-black and `--color-surface` at the surface role, so the control's surface can change
   without the clock's band; `--color-clock` and `--color-text` likewise.

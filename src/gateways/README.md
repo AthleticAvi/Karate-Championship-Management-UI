@@ -41,7 +41,8 @@ backend's call, and what an answer means is business's (review-only).
   `{ kind: "notFound" }` on a 404. Anything else rejects as above.
 - `openGameChanges(gameId, listener)`: returns the function that closes the stream. It tells a
   connection the browser is opening again (`dropped`) from one it gave up on (`failed`).
-- Requires: for `getAccount`, the caller's `Credentials`. Where they come from is not decided here.
+- Requires: for `getAccount`, the caller's `Credentials`. The control window keeps them in
+  memory, never stored: see `[stack]` in `README.md`.
 
 ## [may-call] May call
 
