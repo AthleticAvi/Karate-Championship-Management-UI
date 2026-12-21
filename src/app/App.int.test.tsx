@@ -6,14 +6,12 @@ import { renderWithTranslations } from "./testing/renderWithTranslations.tsx";
 
 // Both windows render an empty <main> until the design arrives, so each is replaced by a stand-in
 // that names it. https://vitest.dev/guide/mocking/modules
-/* eslint-disable @typescript-eslint/naming-convention -- a stand-in keeps the component's export name. */
 vi.mock("../screens/control/ControlWindow.tsx", () => ({
   ControlWindow: () => <h1>control window</h1>,
 }));
 vi.mock("../screens/display/DisplayWindow.tsx", () => ({
   DisplayWindow: () => <h1>display window</h1>,
 }));
-/* eslint-enable @typescript-eslint/naming-convention */
 
 function CurrentPath() {
   return <output>{useLocation().pathname}</output>;

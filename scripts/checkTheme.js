@@ -2,8 +2,8 @@
 // holds a raw value, points anywhere but the tier below, or names a font no imported face has:
 //   node scripts/checkTheme.js
 //
-// Plain JavaScript: the runtime's types package is not a dependency, and this thin shell is all
-// that touches the runtime. The rules live in themeCheck.ts, which is type-checked and tested.
+// Plain JavaScript: it imports the workflow library's tools, which the library owns and which
+// do not pass this repo's strict type check. This thin shell is all that touches the runtime. The rules live in themeCheck.ts, which is type-checked and tested.
 
 import { join } from "node:path";
 import { read } from "../context/tools/lib.ts";

@@ -4,12 +4,41 @@
 
 import js from "@eslint/js";
 import prettier from "eslint-config-prettier/flat";
+import i18next from "eslint-plugin-i18next";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 import reactHooks from "eslint-plugin-react-hooks";
 import { defineConfig, globalIgnores, includeIgnoreFile } from "eslint/config";
 import globals from "globals";
 import { fileURLToPath } from "node:url";
 import tseslint from "typescript-eslint";
+
+// Attributes of a component that hold no text a user reads. Every other one is read, so a new
+// prop that holds a key or an option is added here, or typed as a union of literals.
+const unreadProps = [
+  "className",
+  "data-.+",
+  "href",
+  "htmlFor",
+  "id",
+  "key",
+  "name",
+  "on[A-Z].*",
+  "path",
+  "role",
+  "src",
+  "style",
+  "to",
+  "type",
+  "value",
+  // Motion's.
+  "animate",
+  "exit",
+  "initial",
+  "layoutId",
+  "transition",
+  "variants",
+  "while[A-Z].*",
+];
 
 // [naming] and the owner's house style: no _ prefix or suffix anywhere.
 const naming = [
@@ -44,7 +73,59 @@ const naming = [
   },
   // A key that needs quotes, such as a path, is data, not a name, so it is not checked.
   { selector: "property", modifiers: ["requiresQuotes"], format: null },
+  // Keys a library requires: a React Router route object's components.
+  // https://reactrouter.com/start/data/route-object
+  {
+    selector: ["objectLiteralProperty", "objectLiteralMethod", "typeProperty"],
+    filter: {
+      regex: "^(Component|ErrorBoundary|HydrateFallback)$",
+      match: true,
+    },
+    format: ["PascalCase"],
+  },
 ];
+
+// no-restricted-syntax takes one list of selectors: a second entry would replace the first.
+const restrictedSyntax = [
+  {
+    selector:
+      ":matches(Program, ExportNamedDeclaration) > VariableDeclaration > VariableDeclarator > :matches(ArrowFunctionExpression, FunctionExpression)",
+    message: "A top-level function is a function declaration.",
+  },
+  {
+    selector: ":matches(ClassDeclaration, ClassExpression):not([superClass])",
+    message:
+      "Functions and plain data, not classes. A class only where an API requires one, such as an error type.",
+  },
+  {
+    // no-restricted-imports below sees static imports only.
+    selector:
+      "ImportExpression[source.value=/^(motion\\u002F(react|react-client|react-sync|remix)|framer-motion)(\\u002F|$)/]",
+    message:
+      "Import Motion statically: a dynamic import of this entry can reach the eager `motion` component. The features load through src/app/motionFeatures.ts.",
+  },
+];
+
+// What i18next/no-literal-string never reads: on a DOM element every attribute but alt,
+// aria-label, placeholder, title and value, and on an SVG element every attribute.
+const unreadAttributes = [
+  // Any DOM element, whose name is lower case.
+  "JSXOpeningElement[name.name=/^[a-z]/] > JSXAttribute[name.name=/^(aria-braillelabel|aria-brailleroledescription|aria-description|aria-placeholder|aria-roledescription|aria-valuetext|label)$/]",
+  // An SVG element.
+  "JSXOpeningElement[name.name=/^(svg|a|circle|clipPath|defs|ellipse|foreignObject|g|image|line|linearGradient|marker|mask|path|pattern|polygon|polyline|radialGradient|rect|symbol|text|textPath|tspan|use)$/] > JSXAttribute[name.name=/^(aria-label|title)$/]",
+  // A button input shows its value as its caption.
+  "JSXOpeningElement[name.name='input']:has(JSXAttribute[name.name='type'][value.value=/^(button|reset|submit)$/]) > JSXAttribute[name.name='value']",
+].flatMap((attribute) =>
+  [
+    "> Literal[value=/\\p{L}/u]",
+    // Any string the braces can render: not a key of t(), of a lookup or of a comparison.
+    "> JSXExpressionContainer Literal[value=/\\p{L}/u]:not(CallExpression[callee.name='t'] Literal, BinaryExpression[operator!='+'] > Literal, MemberExpression > Literal, SwitchCase > Literal)",
+    "> JSXExpressionContainer TemplateElement[value.raw=/\\p{L}/u]:not(CallExpression[callee.name='t'] TemplateElement)",
+  ].map((value) => ({
+    selector: `${attribute} ${value}`,
+    message: "A label comes from t(), never a literal.",
+  })),
+);
 
 export default defineConfig([
   // What git ignores, such as dist/ and coverage/, and context/, which the workflow library owns.
@@ -117,27 +198,7 @@ export default defineConfig([
           },
         },
       ],
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector:
-            ":matches(Program, ExportNamedDeclaration) > VariableDeclaration > VariableDeclarator > :matches(ArrowFunctionExpression, FunctionExpression)",
-          message: "A top-level function is a function declaration.",
-        },
-        {
-          selector:
-            ":matches(ClassDeclaration, ClassExpression):not([superClass])",
-          message:
-            "Functions and plain data, not classes. A class only where an API requires one, such as an error type.",
-        },
-        {
-          // no-restricted-imports below sees static imports only.
-          selector:
-            "ImportExpression[source.value=/^(motion\\u002F(react|react-client|react-sync|remix)|framer-motion)(\\u002F|$)/]",
-          message:
-            "Import Motion statically: a dynamic import of this entry can reach the eager `motion` component. The features load through src/app/motionFeatures.ts.",
-        },
-      ],
+      "no-restricted-syntax": ["error", ...restrictedSyntax],
       // const bindings; set here so .js files get it too, not only the TypeScript preset's files.
       "prefer-const": "error",
       // Arrow functions for callbacks.
@@ -200,6 +261,64 @@ export default defineConfig([
     },
   },
 
+  // Every label comes from t(), never a literal in JSX. A test renders literals of its own.
+  // https://github.com/edvardchen/eslint-plugin-i18next/blob/main/docs/rules/no-literal-string.md
+  {
+    files: ["src/**/*.tsx"],
+    ignores: ["src/**/*.test.tsx"],
+    plugins: { i18next },
+    rules: {
+      "i18next/no-literal-string": [
+        "error",
+        {
+          // Text and attributes, also inside braces; the default reads bare text only.
+          mode: "jsx-only",
+          "jsx-attributes": { exclude: unreadProps },
+          // Only what reads the same in every language: digits, punctuation, symbols and
+          // spaces. The default also lets any all-capitals word through.
+          words: { exclude: [/^[\p{N}\p{P}\p{S}\s]+$/u] },
+          "should-validate-template": true,
+          message: "A label comes from t(), never a literal",
+        },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        ...restrictedSyntax,
+        ...unreadAttributes,
+      ],
+    },
+  },
+
+  // vi.mock's factory returns a stand-in under the component's own export name.
+  {
+    files: ["src/**/*.int.test.tsx"],
+    rules: {
+      "@typescript-eslint/naming-convention": [
+        "error",
+        ...naming,
+        {
+          selector: ["objectLiteralProperty", "objectLiteralMethod"],
+          format: ["camelCase", "PascalCase"],
+        },
+      ],
+    },
+  },
+
+  // The end-to-end config passes the backend its environment variables, whose names are not ours.
+  {
+    files: ["playwright.config.ts"],
+    rules: {
+      "@typescript-eslint/naming-convention": [
+        "error",
+        ...naming,
+        {
+          selector: "objectLiteralProperty",
+          format: ["camelCase", "UPPER_CASE"],
+        },
+      ],
+    },
+  },
+
   // These run in Node and are in no tsconfig, so they are linted without type information.
   {
     files: ["**/*.js"],
@@ -212,7 +331,8 @@ export default defineConfig([
     files: [
       "eslint.config.js",
       "vite.config.ts",
-      "playwright.config.js",
+      "playwright.config.ts",
+      "stylelint.config.js",
       ".dependency-cruiser.js",
     ],
     rules: { "no-restricted-exports": "off" },

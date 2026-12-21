@@ -27,7 +27,7 @@ backend's call, and what an answer means is business's (review-only).
 - `apiSchema.ts`: the API types, generated from `api/openapi.yaml` by openapi-typescript.
   Never edit it by hand: `npm run api:generate` rewrites it.
 - `api/openapi.yaml` at the repo root: a copy of the backend's own `api/openapi.yaml`, and
-  `scripts/apiSpec.ts` with its shell `scripts/apiSpec.js`, which compare and refresh it.
+  `scripts/apiSpec.ts` with its shell `scripts/syncApiSpec.ts`, which compare and refresh it.
 
 ## [contract] Contract
 

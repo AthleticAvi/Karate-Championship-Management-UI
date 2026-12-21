@@ -7,9 +7,9 @@
   font-size: var(--size-text-md);
 }
 
-/* The mark sits on the first line, however many there are. */
+/* As tall as one line of text, whose height src/app/page.css sets, so it sits on the first. */
 .notice > svg {
-  block-size: 1lh;
+  block-size: calc(var(--size-text-md) * 1.5);
 }
 
 .text {

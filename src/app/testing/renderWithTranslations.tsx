@@ -1,13 +1,12 @@
-import { render } from "@testing-library/react";
 import type { i18n } from "i18next";
 import type { ReactNode } from "react";
-import { page, type Locator } from "vitest/browser";
+import { render, type RenderResult } from "vitest-browser-react";
 import { followLanguage } from "../documentLanguage.ts";
 import { startI18n } from "../i18n.ts";
 
 export type TranslatedRender = {
   /** Queries the rendered page: https://vitest.dev/guide/browser/locators */
-  readonly screen: Locator;
+  readonly screen: RenderResult;
   /** The instance the tree translates with, to change language as the user would. */
   readonly translations: i18n;
 };
@@ -22,6 +21,5 @@ export async function renderWithTranslations(
 ): Promise<TranslatedRender> {
   const translations = await startI18n();
   followLanguage(translations, document.documentElement);
-  const { baseElement } = render(ui);
-  return { screen: page.elementLocator(baseElement), translations };
+  return { screen: await render(ui), translations };
 }

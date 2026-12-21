@@ -82,7 +82,8 @@ Edge is the browser.
 **The gate (issue #2).**
 
 - `npm run verify` is the gate, and CI runs its parts as separate jobs plus a commit message
-  check and an audit; `CI passed` is the one check to require. Node 24.2 or later.
+  check and an audit; `CI passed` is the one check to require. The audit is not part of it: it
+  runs and reports, and blocks no merge. Node 24.2 or later.
 - TypeScript 7 is installed as the alias `typescript7` and run by its path; `typescript` is the
   TypeScript 6 API package typescript-eslint needs. ESLint 10, with an npm override for
   `eslint-plugin-jsx-a11y`, whose peer range stops at ESLint 9.
@@ -109,8 +110,9 @@ Edge is the browser.
   Western and Eastern Arabic digits: its latin subset holds 0-9.
 - Motion: `LazyMotion` with `strict` at the composition root, the `domAnimation` features in a
   chunk of their own, `m` components only. A lint rule refuses the eager `motion` component.
-- No CSS linter yet (approval pending), so logical properties, raw values only in `base.css`,
-  and the naming pattern are review-only.
+- Stylelint (`stylelint.config.js`, `npm run lint:css`, in the gate) holds every stylesheet to
+  logical properties, values and units, raw colors and sizes in `base.css` only, and kebab-case
+  class names. It is version 17: version 18 needs Node 24.15, above the floor of 24.2.
 
 **The texts (issue #10).**
 
@@ -120,13 +122,13 @@ Edge is the browser.
   starts as Arabic, right to left, in `index.html` and follows the language from then on.
 - Keys are typed from the Arabic texts, and a key one language lacks fails the type check: see
   `src/app/README.md`.
-- No lint rule for literal labels yet (approval pending), so "every label from the translation
-  files" is review-only.
+- A literal label in JSX fails the lint: `i18next/no-literal-string`, with selectors in
+  `eslint.config.js` for what the plugin does not read. See `src/screens/README.md`.
 
 **The test suites (issue #4).**
 
 - Three suites, picked by suffix. Unit: `*.test.ts`, Vitest in Node. Integration:
-  `*.int.test.ts(x)` in `src/`, Vitest browser mode in Edge, Testing Library to render, MSW at
+  `*.int.test.ts(x)` in `src/`, Vitest browser mode in Edge, `vitest-browser-react` to render, MSW at
   the network boundary. End to end: `e2e/*.e2e.ts`, Playwright Test in Edge against the real
   backend.
 - `npm run verify` runs the unit suite; `npm run verify:all` runs every suite. CI runs the unit
