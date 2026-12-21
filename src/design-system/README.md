@@ -34,7 +34,8 @@ these docs.
   so its names, such as `--color-*` or `--size-*`, never collide with one.
 - Fonts: `--base-font-family-arabic` ("Noto Sans Arabic Variable": Arabic script and both
   Western and Eastern Arabic digits) and `--base-font-family-latin` ("Noto Sans Variable"), the
-  family names the variable packages register.
+  family names the variable packages register, each followed by the same fallback: Segoe UI,
+  Tahoma, then `sans-serif`.
 - Requires: the importer loads `base.css`, then `roles.css`, before any stylesheet that uses
   them.
 
@@ -64,10 +65,14 @@ Nothing in the app, and only the font packages from outside. Checked by:
 - **Each value once in its scale.** The palette holds each color once, checked, case aside. A
   size may repeat across scales, as a text size and a space step do with 16px, so they change
   apart; within one scale, a repeat is review-only.
-- **A font family is the name its package registers.** The variable packages add " Variable" to
-  the font's name, and a family no face registers falls back without a word. The theme check
-  reads the faces `base.css` imports and fails on such a family.
-- **No size here knows the screen.** A size is px, as the app uses it: the app decides whether a
+- **A font starts with the name its package registers.** The variable packages add " Variable" to
+  the font's name, and a first family no face registers falls back without a word. The theme
+  check reads the faces `base.css` imports and fails on such a family. The families after the
+  first are on the machine, so nothing checks them against a face.
+- **A mark's size is in em,** which a custom property passes on as written: it resolves on the
+  element that uses it, against that element's own font size. Use it where the label's font size
+  applies.
+- **No size here knows the screen.** Any other size is px, as the app uses it: the app decides whether a
   window takes it as it is or scales a fixed stage holding it.
 - **Review-only until a CSS linter is approved:** logical properties only, such as
   `margin-inline-start` and `inset-inline-end`, never physical ones; no raw color or size outside

@@ -322,7 +322,10 @@ function heldTwice(base: readonly Declaration[]): string[] {
   });
 }
 
-/** Each font family names a face an imported stylesheet registers, or the browser falls back. */
+/**
+ * The first family of each font names a face an imported stylesheet registers, or the browser
+ * falls back without a word. The families after it are that fallback, from the machine.
+ */
 function unregistered(
   base: readonly Declaration[],
   faces: readonly string[],
@@ -335,8 +338,7 @@ function unregistered(
   return base
     .filter((declaration) => declaration.name.startsWith(familyGroup))
     .filter(
-      (declaration) =>
-        !registered.includes(declaration.value.replace(/^(["'])(.*)\1$/, "$2")),
+      (declaration) => !registered.includes(firstFamily(declaration.value)),
     )
     .map(
       (declaration) =>
@@ -344,12 +346,13 @@ function unregistered(
     );
 }
 
-/**
- * Two values are the same regardless of case, as a hex color is. A variable font's package
- * registers its family with " Variable" added, so that suffix names the same font.
- */
+/** The first name of a font-family list, without its quotes. */
+function firstFamily(list: string): string {
+  const quoted = /^(["'])(.*?)\1/.exec(list)?.[2];
+  return quoted ?? String(list.split(",")[0]).trim();
+}
+
+/** Two values are the same regardless of case, as a hex color is. */
 function same(held: string, value: string): boolean {
-  const normal = (text: string) =>
-    text.toLowerCase().replace(/ variable(["']?)$/, "$1");
-  return normal(held) === normal(value);
+  return held.toLowerCase() === value.toLowerCase();
 }

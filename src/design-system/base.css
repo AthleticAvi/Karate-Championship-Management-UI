@@ -27,12 +27,14 @@
   --base-color-near-black: #121212;
   --base-color-amber: #ffb81c;
 
-  /* Font families, named as their packages register them: the variable faces add
-     " Variable" to the font's own name. */
+  /* Font families. The first is named as its package registers it: the variable faces add
+     " Variable" to the font's own name. The rest are the fallback, on the machine already. */
   /* Arabic script, and Western and Eastern Arabic digits: its latin subset holds 0-9. */
-  --base-font-family-arabic: "Noto Sans Arabic Variable";
+  --base-font-family-arabic:
+    "Noto Sans Arabic Variable", "Segoe UI", Tahoma, sans-serif;
   /* Latin script. */
-  --base-font-family-latin: "Noto Sans Variable";
+  --base-font-family-latin:
+    "Noto Sans Variable", "Segoe UI", Tahoma, sans-serif;
   --base-font-weight-extrabold: 800;
   /* For font-variant-numeric: every digit the same width. */
   --base-font-numeric-tabular: tabular-nums;
@@ -52,6 +54,14 @@
   /* The smallest click target. */
   --base-size-target-min: 44px;
   --base-size-radius: 4px;
+  /* Longer than any box is tall, so the ends are round: a pill. */
+  --base-size-radius-full: 9999px;
+  /* The outline of a box read at a distance. */
+  --base-size-outline: 6px;
+  /* Marks beside a label, sized by the label's own text: em resolves where the token is used.
+     The square is smaller, so both look the same size: nearly equal in area. */
+  --base-size-mark-circle: 1em;
+  --base-size-mark-square: 0.875em;
   --base-size-focus-ring: 3px;
 
   /* Space steps. */
@@ -67,8 +77,10 @@
   --base-duration-slow: 500ms;
   /* How long a message stays on screen. */
   --base-duration-dwell: 2500ms;
-  /* The shortest time from one flash to the next. */
-  --base-duration-flash-period-min: 333ms;
+  /* How long a color holds in place of movement, under reduced motion. */
+  --base-duration-hold: 1000ms;
+  /* The shortest time from one flash to the next: at most three fall inside one second. */
+  --base-duration-flash-period-min: 350ms;
   /* The shortest period of a pulse. */
   --base-duration-pulse-period-min: 1000ms;
 
