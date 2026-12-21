@@ -22,6 +22,8 @@ backend's call, and what an answer means is business's (review-only).
 - `apiClient.ts`: `createApiClient`, the openapi-fetch client typed with the generated
   `paths`, and `basicAuthorization`, the HTTP Basic header value.
 - `account.ts`: `getAccount`, `GET /api/v1/me`.
+- `kumiteGames.ts`: `getGame`, a game's public view, and `openGameChanges`, its stream.
+- `gameViewFixture.ts`: made-up public views and a stand-in `EventSource`, for tests.
 - `apiSchema.ts`: the API types, generated from `api/openapi.yaml` by openapi-typescript.
   Never edit it by hand: `npm run api:generate` rewrites it.
 - `api/openapi.yaml` at the repo root: a copy of the backend's own `api/openapi.yaml`, and
@@ -35,13 +37,17 @@ backend's call, and what an answer means is business's (review-only).
 - `getAccount(client, credentials)`: resolves to `{ kind: "found", account }`, or to
   `{ kind: "unauthorized" }` on a 401. Any other answer, and a network failure, rejects; the
   message names the status and the `X-Correlation-ID` the backend logged it under.
-- Requires: the caller's `Credentials`. Where they come from is not decided here.
+- `getGame(client, gameId, signal)`: resolves to `{ kind: "found", game }`, or to
+  `{ kind: "notFound" }` on a 404. Anything else rejects as above.
+- `openGameChanges(gameId, listener)`: returns the function that closes the stream. It tells a
+  connection the browser is opening again (`dropped`) from one it gave up on (`failed`).
+- Requires: for `getAccount`, the caller's `Credentials`. Where they come from is not decided here.
 
 ## [may-call] May call
 
 Business types only, through `import type`, its own files, and the package `openapi-fetch`.
 An integration test also the packages and support `[may-call]` in `src/app/README.md` names.
-Live updates will use the platform's `EventSource`, which needs no row. Checked by the
+Live updates use the platform's `EventSource`, which needs no row. Checked by the
 `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch`.
 
 ## [facts] Facts
@@ -58,6 +64,17 @@ Live updates will use the platform's `EventSource`, which needs no row. Checked 
   charset the backend decodes with, so Arabic credentials work.
 - Header names are written in lower case, `authorization`: HTTP header names are
   case-insensitive, and the lint naming rule refuses a `PascalCase` key.
+
+- **Public, so read without credentials:** `GET /api/v1/kumite-games/{gameId}` and
+  `GET /api/v1/kumite-games/{gameId}/changes`. The display uses nothing else. A public operation is
+  one with no `security` in the spec copy; the others are the reads of `kumite-games`, `athletes`
+  and `referees`, lists included. A game's `full-view` is not public.
+- **A game is loaded with `cache: "no-store"`.** The backend lets a browser keep it, and a kept
+  body holds an old clock with its old server time.
+- **The browser reopens a stream that ended or lost its connection, but gives up on any answer that
+  is not a 200 event stream.** `followGame` in business then connects again after a delay.
+- **The stream opens with the game as it stands,** naming its last action again, unless the browser
+  sends that version as `Last-Event-ID`.
 
 ## [backend-contract] Backend contract
 
