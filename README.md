@@ -247,7 +247,9 @@ by him later. What is dated 2026-12-21 below is that proposal.
 - **Two halves, edge to edge:** each athlete's color field owns a half, 960 px wide. The name at
   the top, the score in the middle, the ladder at the bottom across the half's full width.
 - **The clock** sits on a near-black block between the scores, not a full-height column, so the
-  names and ladders get the full 960 px. Clock and score digits 300 to 365 px.
+  names and ladders get the full 960 px. Clock and score digits 300 to 365 px. Measured at
+  340 px: the clock (3:00) is 687 px wide and a two-digit score 393 px, so a score centered in
+  its whole half would run under the clock. It is centered in what the clock's block leaves.
 - **Names:** one line, 110 px, shrinking to fit but never below 64 px; past that it ends in an
   ellipsis. An unknown or missing name shows the side's label alone. No club line: the backend
   gives one `name` per athlete and no club.
@@ -321,8 +323,8 @@ The palette, and what each color means on screen. Decided 2026-12-05; the values
 - **Marker shapes:** AKA a filled circle, AO a filled square (2026-12-05) with no rounded
   corners. Each is sized by the label it sits beside, so it follows the text in both windows; the
   square is 0.875 of the circle, which makes their areas look equal. (2026-12-21)
-- **The clock:** white digits on its near-black block (`#121212`, `--color-band`); under 15 seconds the digits
-  turn amber (`#FFB81C`), not red, which would read as AKA. (2026-12-05)
+- **The clock:** white digits on its near-black block (`#121212`, `--color-band`); under 15
+  seconds the digits turn amber (`#FFB81C`), not red, which would read as AKA. (2026-12-05)
 - **The control window:** a dark surface (`#121212`) with the same red and blue halves.
   (2026-12-05)
 - Values for every color are in `[tokens]`. His words: "I agree with your recommendations."
