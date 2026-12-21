@@ -48,7 +48,8 @@
 }
 
 /* Last, so it wins over hover and active. */
-.button:disabled {
+.button:disabled,
+.button[aria-disabled="true"] {
   border-color: var(--color-raised);
   background-color: var(--color-raised);
   color: var(--color-outline);

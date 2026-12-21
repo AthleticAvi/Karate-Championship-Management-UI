@@ -146,15 +146,39 @@ test("signIn_emptyFields_namesEachAndSendsNothing", async ({ network }) => {
   expect(sent).toEqual([]);
 });
 
-test("signIn_whilePending_cannotBeSentAgain", async ({ network }) => {
-  network.use(http.get("/api/v1/me", () => delay("infinite")));
+test("signIn_whilePending_isNotSentAgain", async ({ network }) => {
+  const sent: string[] = [];
+  network.use(
+    http.get("/api/v1/me", async ({ request }) => {
+      sent.push(request.url);
+      await delay(300);
+      return HttpResponse.json(accounts[0]);
+    }),
+  );
   const { screen, signInAs } = await openControlWindow();
 
   await signInAs("keeper");
-
   await expect
     .element(screen.getByRole("button", { name: "جارٍ تسجيل الدخول…" }))
-    .toBeDisabled();
+    .toHaveAttribute("aria-disabled", "true");
+  await userEvent.keyboard("{Enter}");
+
+  await expect.element(screen.getByText("keeper")).toBeVisible();
+  // A second attempt would be queued behind the first.
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect(sent).toHaveLength(1);
+});
+
+test("signIn_noAnswerToTheButton_enterTriesAgain", async ({ network }) => {
+  network.use(http.get("/api/v1/me", () => HttpResponse.error()));
+  const { screen, signInAs } = await openControlWindow();
+  await signInAs("keeper");
+  await expect.element(screen.getByRole("alert")).toBeVisible();
+
+  network.use(me);
+  await userEvent.keyboard("{Enter}");
+
+  await expect.element(screen.getByText("keeper")).toBeVisible();
 });
 
 test("session_401MidSession_returnsToSignInAndSaysWhy", async ({ network }) => {

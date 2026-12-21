@@ -55,6 +55,9 @@ export function SignIn({ signIn, wasRefused }: SignInProps) {
   // wrong, or nothing was. https://react.dev/reference/react-dom/components/form
   function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
+    if (isPending) {
+      return;
+    }
     startTransition(() => {
       submit({
         username: usernameRef.current?.value ?? "",
@@ -93,7 +96,8 @@ export function SignIn({ signIn, wasRefused }: SignInProps) {
           autoComplete="current-password"
           required
         />
-        <Button look="primary" type="submit" disabled={isPending}>
+        {/* Not `disabled`, which drops the focus: Enter then would not try again. */}
+        <Button look="primary" type="submit" aria-disabled={isPending}>
           {t(isPending ? "signIn.pending" : "signIn.submit")}
         </Button>
         {/* Under the button, so it moves nothing. Gone while pending, so it is read out again. */}

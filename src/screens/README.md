@@ -22,7 +22,9 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
   `ControlFrame` around the current view. The views themselves are empty so far.
 - `control/ControlFrame.tsx`: the bar with the views, the account and signing out, over the view.
 - The control window's shared parts, used by every view rather than styled again:
-  - `control/Button.tsx`: `look` is `primary`, for a view's one main action, or `quiet`.
+  - `control/Button.tsx`: `look` is `primary`, for a view's one main action, or `quiet`. While its
+    own action is pending, give it `aria-disabled` and ignore the press: `disabled` drops the
+    keyboard focus.
   - `control/TextField.tsx`: a labelled input with the problem of its value.
   - `control/ProblemNotice.tsx`: what went wrong and what to do next, read out as it appears.
   - `control/AlertMark.tsx`: the mark that says problem without color.
