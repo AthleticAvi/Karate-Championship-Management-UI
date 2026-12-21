@@ -126,18 +126,22 @@ Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
 - Lint rules that do: `no-literal-string` in eslint-plugin-i18next; `jsx-no-literals` in
   eslint-plugin-react. Read each one's peer range against the linter's version before choosing.
 - **The defaults of `no-literal-string` miss most labels.** Set all of these. Checked by: a probe
-  file with one literal of each kind, every one reported.
+  file with one literal of each kind, every one reported, and the valid ones beside them silent.
   - `mode: "jsx-only"`: the default, `jsx-text-only`, passes `{"text"}` and every attribute.
-  - `jsx-attributes.include` with the label attributes, or every string prop is reported.
+  - `jsx-attributes.exclude` with the props that hold no text. Never `include`: the whole value of
+    an attribute not in the list is then skipped, so text inside `element={<h1>...</h1>}` passes.
+    Exclude an animation library's props, or its object values are reported.
   - `words.exclude` with digits, punctuation and symbols only, as a Unicode regular expression:
     the default also passes any all-capitals word.
   - `should-validate-template: true`, or a template literal passes.
 - **What it cannot be configured to see,** so add `no-restricted-syntax` selectors. Checked by:
   the same probe.
   - On a DOM element it reads only `alt`, `aria-label`, `placeholder`, `title` and `value`: not
-    `label` on `<option>`, nor the other `aria-*` text attributes. On an SVG element, none.
-  - With an `include` list, the whole value of an attribute not in it is skipped, so text inside
-    `element={<h1>...</h1>}` or `fallback={<>...</>}` passes.
+    `label` on `<option>`, nor the other `aria-*` text attributes.
+  - On an SVG element it reads no attribute.
+  - In such a selector, `:not(CallExpression Literal)` exempts a literal under **any** call, a
+    `.map()` callback included: name the translation function, `CallExpression[callee.name='t']`.
+- With type information, it passes a literal whose expected type is a union of literals.
 - A literal built outside JSX, such as a map of labels, is unseen by any of these. Review-only.
 - Turn the rule off for test files, which render literals of their own.
 

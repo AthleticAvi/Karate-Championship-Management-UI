@@ -52,11 +52,12 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   literal. A raw duration passes (review-only). A `composes` across the two windows passes the
   architecture test unseen (review-only).
 - **Every label from `t()`:** `const { t } = useTranslation()`, keys typed from the Arabic texts
-  in `src/app/locales/`. `npm run lint` fails a literal in JSX text, in `alt`, `label`,
-  `placeholder`, `title` and the `aria-*` text attributes, and inside an element handed to
-  another attribute. A literal built outside JSX, such as a label map, or passed to a prop of
-  another name, passes (review-only). A language change is `i18n.changeLanguage` in an event
-  handler, never an Effect.
+  in `src/app/locales/`. `npm run lint` fails a literal in JSX text, in a label attribute of a DOM
+  or SVG element, and in any prop of a component but those `unreadProps` in `eslint.config.js`
+  names (`className`, `to`, `path`, Motion's and the like). A new prop that holds a key or an
+  option is typed as a union of literals, which passes, or added there. A literal built outside
+  JSX, such as a label map, passes (review-only). A language change is `i18n.changeLanguage` in an
+  event handler, never an Effect.
 - **Motion through `m` only:** `import * as m from "motion/react-m"`, inside the app's
   `LazyMotion`. Checked by `no-restricted-imports` in `eslint.config.js`.
 - The control window tells the display window which game to show, over a `BroadcastChannel`:
