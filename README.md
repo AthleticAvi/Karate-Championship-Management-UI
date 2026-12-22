@@ -413,24 +413,24 @@ generic tokens. The values hold either way.
 
 **Typography**
 
-| Token                   | Value                                                         | Use                                                              |
-| ----------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `--font-arabic`         | `"Noto Sans Arabic Variable", "Segoe UI", Tahoma, sans-serif` | Arabic text                                                      |
-| `--font-latin`          | `"Noto Sans Variable", "Segoe UI", Tahoma, sans-serif`        | Latin text                                                       |
-| `--font-digits`         | `"Noto Sans Arabic Variable", "Segoe UI", Tahoma, sans-serif` | clock and scores                                                 |
-| `--font-digits-weight`  | `800`                                                         | clock and scores                                                 |
-| `--font-digits-numeric` | `tabular-nums`                                                | `font-variant-numeric` for clock and scores                      |
-| `--font-senshu-weight`  | `800`                                                         | the Senshu badge's label                                         |
-| `--font-label-weight`   | `700`                                                         | names, labels and the bout's state on the display                |
-| `--font-meaning-weight` | `400`                                                         | a term's translation beside the term                             |
-| `--size-display-digits` | `340px`                                                       | clock and scores (stage px; range 300 to 365)                    |
-| `--size-display-names`  | `110px`                                                       | names, down to `--size-display-label`, then two lines (stage px) |
-| `--size-display-label`  | `64px`                                                        | ladder and Senshu labels; the smallest text on the display       |
-| `--size-text-sm`        | `16px`                                                        | control: body                                                    |
-| `--size-text-md`        | `20px`                                                        | control: buttons                                                 |
-| `--size-text-lg`        | `24px`                                                        | control: headings                                                |
-| `--size-text-xl`        | `32px`                                                        | control: the timer strip and scores                              |
-| `--font-strong-weight`  | `600`                                                         | control: headings, buttons and labels                            |
+| Token                   | Value                                                         | Use                                                                |
+| ----------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `--font-arabic`         | `"Noto Sans Arabic Variable", "Segoe UI", Tahoma, sans-serif` | Arabic text                                                        |
+| `--font-latin`          | `"Noto Sans Variable", "Segoe UI", Tahoma, sans-serif`        | Latin text                                                         |
+| `--font-digits`         | `"Noto Sans Arabic Variable", "Segoe UI", Tahoma, sans-serif` | clock and scores                                                   |
+| `--font-digits-weight`  | `800`                                                         | clock and scores                                                   |
+| `--font-digits-numeric` | `tabular-nums`                                                | `font-variant-numeric` for clock and scores                        |
+| `--font-senshu-weight`  | `800`                                                         | the Senshu badge's label                                           |
+| `--font-label-weight`   | `700`                                                         | names, labels and the bout's state on the display                  |
+| `--font-meaning-weight` | `400`                                                         | a term's translation beside the term                               |
+| `--size-display-digits` | `340px`                                                       | clock and scores (stage px; range 300 to 365)                      |
+| `--size-display-names`  | `110px`                                                       | names, shrinking to `--size-display-label`, then 2 rows (stage px) |
+| `--size-display-label`  | `64px`                                                        | ladder and Senshu labels; the smallest text on the display         |
+| `--size-text-sm`        | `16px`                                                        | control: body                                                      |
+| `--size-text-md`        | `20px`                                                        | control: buttons                                                   |
+| `--size-text-lg`        | `24px`                                                        | control: headings                                                  |
+| `--size-text-xl`        | `32px`                                                        | control: the timer strip and scores                                |
+| `--font-strong-weight`  | `600`                                                         | control: headings, buttons and labels                              |
 
 **Spacing**
 
