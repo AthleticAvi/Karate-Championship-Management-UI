@@ -636,17 +636,24 @@ async function pixels() {
   ];
 }
 
-/** The colors down a column, each once. */
-function colorsDown(
+/** How far apart two colors are, in their worst channel. */
+function apart(color: number[], other: number[]) {
+  return Math.max(
+    ...color.map((value, channel) => Math.abs(value - (other[channel] ?? 0))),
+  );
+}
+
+/** How far the pixels down a column get from the band's color. */
+function offTheBand(
   at: (x: number, y: number) => number[],
   x: number,
   [top, bottom]: readonly [number, number],
 ) {
-  const colors = new Set<string>();
+  let worst = 0;
   for (let y = Math.ceil(top); y < Math.floor(bottom); y += 1) {
-    colors.add(at(x, y).join());
+    worst = Math.max(worst, apart(at(x, y), bandNearBlack));
   }
-  return [...colors];
+  return worst;
 }
 
 /** The box of the whole paragraph the words are in: a part of the clock's block. */
@@ -678,7 +685,9 @@ function offTheMix(color: number[], from: number[], to: number[]) {
   );
 }
 
-const bandNearBlack = "18,18,18";
+const bandNearBlack = [18, 18, 18];
+// Rasterizers differ by a level or so; a line that shows is many levels off.
+const unseen = 2;
 
 test("scoreboard_clockBlockAtAFractionOfAPixel_isOneShape", async () => {
   const { screen } = await show(
@@ -695,8 +704,8 @@ test("scoreboard_clockBlockAtAFractionOfAPixel_isOneShape", async () => {
 
   // Just inside the block's edge, where no letter reaches.
   expect(
-    colorsDown(at, notice.left + 4, [notice.top + 2, state.bottom - 2]),
-  ).toEqual([bandNearBlack]);
+    offTheBand(at, notice.left + 4, [notice.top + 2, state.bottom - 2]),
+  ).toBeLessThanOrEqual(unseen);
 });
 
 test("scoreboard_bannerOverTheClocksBlock_showsNoLineOutsideItsEdge", async () => {
@@ -721,9 +730,9 @@ test("scoreboard_bannerOverTheClocksBlock_showsNoLineOutsideItsEdge", async () =
   const at = await pixels();
 
   // From the block above the banner into the banner's own edge, 8 stage px of the band's color.
-  expect(colorsDown(at, notice.left + 8, [notice.top + 2, top + 3])).toEqual([
-    bandNearBlack,
-  ]);
+  expect(
+    offTheBand(at, notice.left + 8, [notice.top + 2, top + 3]),
+  ).toBeLessThanOrEqual(unseen);
 });
 
 test("scoreboard_bannerOverAHalf_showsNoLineInsideItsEdge", async () => {
@@ -747,9 +756,9 @@ test("scoreboard_bannerOverAHalf_showsNoLineInsideItsEdge", async () => {
   // From the edge into the fill, never anything but the two.
   const x = left + 8;
   const [edge, fill] = [at(x, top + 2), at(x, top + 10)];
-  expect(edge.join()).toBe(bandNearBlack);
+  expect(apart(edge, bandNearBlack)).toBeLessThanOrEqual(unseen);
   for (let y = Math.ceil(top + 2); y < top + 10; y += 1) {
-    expect(offTheMix(at(x, y), edge, fill)).toBeLessThanOrEqual(2);
+    expect(offTheMix(at(x, y), edge, fill)).toBeLessThanOrEqual(unseen);
   }
 });
 
@@ -775,7 +784,7 @@ test.each([
     const [from, to] = [at(left - 3, y), at(left + 3, y)];
     for (let x = left - 2; x <= left + 2; x += 1) {
       // A mix of the two halves' colors: nothing from behind them shows through.
-      expect(offTheMix(at(x, y), from, to)).toBeLessThanOrEqual(2);
+      expect(offTheMix(at(x, y), from, to)).toBeLessThanOrEqual(unseen);
     }
   },
 );
