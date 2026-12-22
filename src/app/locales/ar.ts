@@ -1,4 +1,4 @@
-import { japaneseTerms } from "./japaneseTerms.ts";
+import { japaneseTerms, ladderMarks } from "./japaneseTerms.ts";
 
 // The Arabic texts: the source language, whose keys type every t() call. `as const` keeps each
 // value literal, so tsc checks a text's {{variables}} and a plural's count. The wording rules
@@ -28,6 +28,17 @@ export const ar = {
       scorekeeper: "مسجّل النقاط",
       admin: "المشرف",
       winner: "الفائز",
+      disqualification: "استبعاد",
+      lead: "بفارق النقاط",
+      points: "بالنقاط",
+      doubleDisqualification: "استبعاد الطرفين",
     },
+    mark: ladderMarks,
+  },
+  scoreboard: {
+    paused: "إيقاف مؤقت",
+    timeUp: "انتهى الوقت",
+    voided: "أُلغيت المباراة",
+    connectionLost: "انقطع الاتصال",
   },
 } as const;

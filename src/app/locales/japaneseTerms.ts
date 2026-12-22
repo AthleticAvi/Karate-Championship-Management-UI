@@ -17,3 +17,10 @@ export const japaneseTerms = {
   kiken: "Kiken",
   hikiwake: "Hikiwake",
 } as const;
+
+// The penalty ladder's step marks, the same in every language: C1, C2, then HC and H.
+export const ladderMarks = {
+  chui: "C{{number}}",
+  hansokuChui: "HC",
+  hansoku: "H",
+} as const;

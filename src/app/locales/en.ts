@@ -1,5 +1,5 @@
 import type { ar } from "./ar.ts";
-import { japaneseTerms } from "./japaneseTerms.ts";
+import { japaneseTerms, ladderMarks } from "./japaneseTerms.ts";
 import type { TextsLike } from "./textsLike.ts";
 
 // The English texts. They hold the keys the Arabic texts hold, no more and no fewer: tsc fails
@@ -29,6 +29,17 @@ export const en = {
       scorekeeper: "Scorekeeper",
       admin: "Admin",
       winner: "Winner",
+      disqualification: "Disqualification",
+      lead: "By points lead",
+      points: "On points",
+      doubleDisqualification: "Both disqualified",
     },
+    mark: ladderMarks,
+  },
+  scoreboard: {
+    paused: "Paused",
+    timeUp: "Time up",
+    voided: "Bout voided",
+    connectionLost: "Connection lost",
   },
 } as const satisfies TextsLike<typeof ar>;
