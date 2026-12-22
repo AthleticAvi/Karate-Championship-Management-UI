@@ -103,6 +103,12 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   still in the DOM: a test finds what is visible by role, not by text or label. The lock hides the
   sections the same way, so what was set up is there when the bout ends.
 - **One edit at a time:** while one is being saved, no other opens and it cannot be cancelled.
+- **A new bout's length takes a second write,** after it is created. When that fails the bout
+  exists at the default length, so `BoutSetup` keeps a notice for it until the length is set or
+  discarded. The notice lives in the view: a reload or signing out loses it.
+- **The offered lengths are the newest bout's,** so with no bout yet only the default is offered.
+- **An edit writes the length only if it was picked,** even back to the one first shown: a save
+  whose answer was lost may have changed it.
 - **A bout that has started is not edited here,** though the backend would take the change with a
   warning: `boutOf` in `src/business/bout.ts` refuses it, read again just before the save.
 - **Adding a person does not wait for the answer:** the form is ready for the next name at once, and
