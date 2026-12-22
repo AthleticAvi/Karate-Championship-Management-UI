@@ -297,7 +297,7 @@ by him later. What is dated 2026-12-21 below is that proposal.
 **Control layout** (2026-12-05, from research, accepted; composition 2026-12-21):
 
 - Two halves mirroring the display's sides and colors, a live thumbnail of the display, a
-  timer strip across the top, an event log with undo at the bottom.
+  timer strip across the top, each athlete's log with undo at the bottom.
 - **Keyboard and mouse both:** every action has a clickable button, and the keyboard map for
   speed: Space start or stop; A, S, D AO Yuko, Waza-ari, Ippon; J, K, L the same for AKA;
   Z and M next warning step (Shift goes back); Q and P Senshu; Ctrl+Z undo. Space works with Ctrl
@@ -336,12 +336,14 @@ by him later. What is dated 2026-12-21 below is that proposal.
   finished ones are folded away.
 - **Finding a name** (2026-12-22): matches open under the field, the first one marked by a bar and
   weight; Enter or Tab takes it.
+- **A dropdown's arrow** (2026-12-23) stands 16 px in from the edge.
 - **Deleting an athlete or referee** (2026-12-22) asks nothing and offers an undo in its place.
 - **Settings** (2026-12-22): a view of its own, one column as wide as a short form. A choice of
   two shows both as radio buttons in outlined boxes, the chosen one outlined white; a side shows
   its marker and names. On the sign-in page the other language is a quiet button in the top
   corner.
-- **The scoring view** (2026-12-22), for 1366 × 690 and up with nothing but the log scrolling:
+- **The scoring view** (2026-12-22; changed 2026-12-23 from the owner's feedback, where dated), for
+  1366 × 690 and up with nothing but the logs scrolling, and a message too long for its place:
   - **The clock and scores read at a glance from the preview,** the display itself in the middle at
     about twice the size of the strip's 32 px, which stays as decided.
   - **The buttons sit as their keys do:** Senshu above, scores in the middle, penalties below, left
@@ -356,15 +358,34 @@ by him later. What is dated 2026-12-21 below is that proposal.
     message line says so first, whatever else it holds. In that question Space types nothing, and an
     empty field is refused, never taken for zero.
   - **State:** a word at the strip's end, boxed while the clock stands still mid-bout; under it, one
-    line for reconnecting, the suggested result or the near end, the first that applies.
+    line for reconnecting or the near end, the first that applies.
+  - **A suggested result** (2026-12-23, from the owner's mock-up) is a dashed card under the add-time
+    buttons, headed as a suggestion the officials decide on. It says who wins on one line and why on the
+    next. Where the reason is what the other side did, it names that side: "Red wins", then "Blue
+    disqualified from the bout". Ending the bout names it the same way. The card holds the button that
+    ends the bout, the one primary button then.
+  - **While the clock runs** (2026-12-23) the same place says at once why to stop it, in a solid white
+    outline with the alert mark: "Blue leads by 8 points. Stop the clock." It only informs, and holds no
+    button: a second click on one would land on ending the bout, which takes its place.
+  - **The card gives way to messages** (2026-12-23): whatever failed, or must be looked at, has the place
+    to itself, and the primary button is the strip's again. While the clock runs, the notice follows it.
+  - **Adding time** (2026-12-23): under the preview, one button for each step the backend offers, 10, 20
+    and 30 s by default. It works while the clock runs, which runs on, and after the time is up, which
+    takes the bout up again. It is off once the bout is over and while the time waits to be confirmed.
   - **Keys that do not reach the window** (proposed in issue #56): a white frame around the whole view,
     its top a filled white band with the sentence. It lies in the empty padding, so nothing moves and
     every button still takes a click; a click on the band only brings the keys back.
-  - **One message line,** always there: what was recorded, or in a white outline what was not and why.
+  - **One place for messages,** always there, between the logs (2026-12-23): what was recorded, or in a
+    white outline what was not and why. The longest lie over the button that opens the display, and
+    scroll only past that.
     A failure stays until hidden. Several are told one after the other, the one that protects the
     result first: the order is in `[facts]` of `src/business/README.md`.
-  - **The log** holds scores, penalties and Senshu, newest first, each with its own cancel. Starts and
-    stops are left out: they cannot be cancelled and would push the rest out of sight.
+  - **Each athlete's log** (2026-12-23) stands under their half and follows it when the sides are
+    swapped. It holds scores, penalties and Senshu, newest first. Starts, stops and added time are left
+    out: they cannot be cancelled and would push the rest out of sight.
+  - **Undo** (2026-12-23) is an arrow and the word, in a white outline, on every entry of a log and at
+    the foot of each half, where it takes back that athlete's newest entry and names it. Ctrl+Z takes
+    back the newest of the whole bout, so its key caps show on the half that holds it.
   - **Ending** asks who won and why, starting from the backend's suggestion. The question opens with
     nothing focused that a late Space or Enter could press. An admin can void the bout from there.
   - **Reopening** (proposed in issue #49): once a bout is approved, an admin's quiet button for it
@@ -610,6 +631,20 @@ Roles on the panel (2026-12-22), under `setup.bouts.roles`: Referee حكم ال�
 **The scoring view's words** (2026-12-22) are under `scoringDesk`: its states, buttons, questions, and
 one sentence for each reason nothing was recorded and each warning of the backend. Reopening a bout is
 إعادة فتح المباراة, Reopen the bout, with its sentences under `scoringDesk.reopen`.
+
+**Words the owner's feedback adds** (2026-12-23), drafted by the wording rules, under `scoringDesk`:
+
+| Word                                 | Arabic                                | English                                    |
+| ------------------------------------ | ------------------------------------- | ------------------------------------------ |
+| Adding time (`clock.add`)            | إضافة وقت                             | Add time                                   |
+| An athlete's log (`log.title`)       | سجل {{side}}                          | Log of {{side}}                            |
+| Who wins (`won`)                     | يفوز {{winner}}                       | {{winner}} wins                            |
+| Over a suggestion (`suggested`)      | اقتراح النظام، والقرار للحكام         | Suggested. The officials decide.           |
+| Out by HANSOKU (`lost.hansoku`)      | استبعاد {{loser}} من المباراة         | {{loser}} disqualified from the bout       |
+| Out by SHIKKAKU (`lost.shikkaku`)    | استبعاد {{loser}} من البطولة          | {{loser}} disqualified from the tournament |
+| Withdrawn (`lost.kiken`)             | انسحاب {{loser}}                      | {{loser}} withdrew                         |
+| A lead (`notice.leads`), a plural    | {{winner}} متقدم بفارق {{count}} نقاط | {{winner}} leads by {{count}} points       |
+| What to do then (`notice.stopClock`) | يلزم إيقاف الساعة.                    | Stop the clock.                            |
 
 **Words the bout's length adds** (2026-12-22), drafted by the wording rules, under `setup.bouts`:
 
