@@ -342,7 +342,7 @@ test.each([
   { leftSide: "AO", side: "AKA", from: "right" },
   { leftSide: "AKA", side: "AKA", from: "left" },
 ] as const)(
-  "display_scoreOf$side_with$leftSideOnTheLeft_comesInFromThe$from",
+  "display_score_comesInFromItsOwnEdge $side, $leftSide on the left, from the $from",
   async ({ leftSide, side, from }) => {
     const shown = await open({ leftSide });
 
@@ -450,7 +450,7 @@ test("display_openedOnAFinishedBout_showsTheWinnerWithoutTheAnimation", async ()
 });
 
 test.each(["POINTS", "HANSOKU"] as const)(
-  "display_wonBy%s_animatesTheWinnerOnApproveOnly",
+  "display_winner_isAnimatedOnApproveOnly %s",
   async (reason) => {
     const result = aResult({ winner: "AO", reason });
     const shown = await open();

@@ -38,12 +38,12 @@ function display(firstGameId?: string) {
     store,
     choose: (gameId: string) => choose?.(gameId),
     /** The clock starts in a game, by the entry given. */
-    happen: (gameId: string, entryId: string) => {
+    happen: (gameId: string, version: number, entryId: string) => {
       games.get(gameId)?.dispatch({
         kind: "changed",
         change: {
           game: aGame({
-            version: 2,
+            version,
             mainClock: { isRunning: true, remainingMs: 1000 },
             clockActions: [{ entryId, timer: "MAIN", action: "START" }],
           }),
@@ -106,11 +106,11 @@ test("displayedGame_shown_cuesWhatHappensOnItUntilAnotherIsChosen", () => {
   store.subscribe(() => undefined);
   const first = store.getSnapshot()?.cues;
 
-  happen("game-1", "hajime");
+  happen("game-1", 2, "hajime");
   expect(first?.getSnapshot().banner?.cue.entryId).toBe("hajime");
 
   choose("game-2");
-  happen("game-1", "again");
+  happen("game-1", 3, "again");
 
   expect(first?.getSnapshot().banner?.cue.entryId).toBe("hajime");
   expect(store.getSnapshot()?.cues.getSnapshot().banner).toBeUndefined();

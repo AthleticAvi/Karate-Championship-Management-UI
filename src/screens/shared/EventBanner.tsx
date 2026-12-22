@@ -79,7 +79,6 @@ type Presence = Pick<
   "initial" | "animate" | "exit" | "variants"
 >;
 
-// One transform string, not x or y, which Motion would run on the main thread.
 function slideFrom(transform: string, side?: SideName): Presence {
   const enter = transition("--duration-slow", "--ease-enter");
   return {
