@@ -90,6 +90,12 @@ export type PanelMember = {
   readonly role: PanelRole;
 };
 
+/** How long the bout lasts, and the lengths the backend offers to choose from. */
+export type Durations = {
+  readonly durationMs: number;
+  readonly offeredMs: readonly number[];
+};
+
 export type Game = {
   readonly id: string;
   /** One higher after each write. */
@@ -102,6 +108,7 @@ export type Game = {
   readonly isExtraGame: boolean;
   /** The CHUI a side may get before the next warning is HANSOKU CHUI. */
   readonly chuiLimit: number;
+  readonly durations: Durations;
   readonly mainClock: {
     readonly isRunning: boolean;
     readonly remainingMs: number;

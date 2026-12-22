@@ -87,3 +87,51 @@ test("setup_newScorekeeper_signsInWithoutTheSetupView", async ({
   await expect(page.getByText("مسجّل النقاط")).toBeVisible();
   await expect(page.getByRole("button", { name: "الإعداد" })).toHaveCount(0);
 });
+
+test("setup_aBoutOfAnotherLength_showsItOnTheDisplay", async ({
+  page,
+  context,
+  adminCredentials,
+}) => {
+  await page.goto("/control");
+  await page.getByLabel("اسم المستخدم").fill(adminCredentials.username);
+  await page.getByLabel("كلمة المرور").fill(adminCredentials.password);
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "الإعداد" }).click();
+  const name = page.getByRole("textbox", { name: "الاسم", exact: true });
+  for (const athlete of ["سالم الطويل", "ماهر القصير"]) {
+    await name.fill(athlete);
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("rowheader", { name: athlete })).toBeVisible();
+  }
+  await page.getByRole("button", { name: "المباريات" }).click();
+
+  async function enter() {
+    await page.getByRole("combobox", { name: "AKA" }).fill("سالم الطويل");
+    await page.keyboard.press("Tab");
+    await page.getByRole("combobox", { name: "AO" }).fill("ماهر القصير");
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "إضافة المباراة" }).click();
+    await expect(page.getByText("أُضيفت المباراة")).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "AKA" })).toHaveValue("");
+  }
+
+  // The database is fresh or holds other tests' bouts: the lengths are read from a bout.
+  await enter();
+  await page
+    .getByRole("combobox", { name: "مدة المباراة" })
+    .selectOption({ label: "1:30" });
+  const created = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      response.url().endsWith("/api/v1/kumite-games"),
+  );
+  await enter();
+  const answer = (await (await created).json()) as {
+    readonly game: { readonly id: string };
+  };
+
+  const display = await context.newPage();
+  await display.goto(`/display?game=${answer.game.id}`);
+  await expect(display.getByText("1:30")).toBeVisible();
+});

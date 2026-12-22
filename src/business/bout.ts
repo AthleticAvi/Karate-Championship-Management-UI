@@ -1,5 +1,6 @@
 import type {
   Athlete,
+  Durations,
   Game,
   GameStatus,
   PanelMember,
@@ -49,10 +50,18 @@ export type AssignmentChange =
   | { readonly kind: "panelRemove"; readonly refereeId: string };
 
 export type CreateBoutOutcome =
-  | { readonly kind: "created"; readonly boutId: string }
+  /** A bout is created with the backend's default length, `defaultDurationMs`. */
+  | {
+      readonly kind: "created";
+      readonly boutId: string;
+      readonly defaultDurationMs: number;
+    }
   | { readonly kind: "refused" | "unavailable" };
 
 export type ReassignOutcome = "saved" | "refused" | "unavailable";
+
+/** `notSaved`: refused, or no answer, so the bout may still have the length it had. */
+export type DurationOutcome = "saved" | "started" | "notSaved";
 
 export type BoutLookup =
   | {
@@ -60,6 +69,7 @@ export type BoutLookup =
       readonly aka: Athlete | undefined;
       readonly ao: Athlete | undefined;
       readonly panel: readonly PanelMember[];
+      readonly durations: Durations;
     }
   /** `started`: its athletes and panel are no longer set up, though the backend would take them. */
   | { readonly kind: "started" | "unavailable" };
@@ -148,9 +158,30 @@ export function nextRole(panel: readonly Pick<PanelSeat, "role">[]): PanelRole {
 }
 
 /** What the setup form needs of a game that was read whole. */
-export function boutOf({ status, aka, ao, panel }: Game): BoutLookup {
+export function boutOf({
+  status,
+  aka,
+  ao,
+  panel,
+  durations,
+}: Game): BoutLookup {
   if (status !== "NOT_STARTED") {
     return { kind: "started" };
   }
-  return { kind: "found", aka: aka.athlete, ao: ao.athlete, panel };
+  return {
+    kind: "found",
+    aka: aka.athlete,
+    ao: ao.athlete,
+    panel,
+    durations,
+  };
+}
+
+/** The lengths to choose from, shortest first: those offered, and the one a bout already has. */
+export function durationChoices(
+  offeredMs: readonly number[],
+  chosenMs: number | undefined,
+): readonly number[] {
+  const all = chosenMs === undefined ? offeredMs : [...offeredMs, chosenMs];
+  return [...new Set(all)].toSorted((first, second) => first - second);
 }

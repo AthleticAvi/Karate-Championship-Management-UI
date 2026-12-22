@@ -322,7 +322,11 @@ by him later. What is dated 2026-12-21 below is that proposal.
   typing replaces it; with no answer from the system both fields stay.
 - **Setup** (2026-12-22): the sections in a row beside the heading; a form 400 px wide beside the
   list it feeds, in sight however far the list scrolls. A bout's athletes come first, then its
-  button, then what stays the same from bout to bout: format and panel.
+  button, then what stays the same from bout to bout: format, length and panel.
+- **A bout's length** (2026-12-22, proposed in issue #46): one choice, shown as m:ss in Western
+  digits, the digits setting being the scoreboard's. A new bout offers the default, then the
+  backend's lengths. A length that was not set is a problem under the button, naming the bout,
+  with trying again and discarding.
 - **Choosing a bout** (2026-12-22): one row a bout, the two athletes on their colors with marker and
   label, on the sides the settings give the display. In progress first, then waiting in the order created;
   finished ones are folded away.
@@ -585,6 +589,16 @@ Roles on the panel (2026-12-22), under `setup.bouts.roles`: Referee حكم ال�
 
 **The scoring view's words** (2026-12-22) are under `scoringDesk`: its states, buttons, questions, and
 one sentence for each reason nothing was recorded and each warning of the backend.
+
+**Words the bout's length adds** (2026-12-22), drafted by the wording rules, under `setup.bouts`:
+
+| Word                          | Arabic       | English     |
+| ----------------------------- | ------------ | ----------- |
+| The choice (`length`)         | مدة المباراة | Bout length |
+| The default (`lengthDefault`) | الافتراضية   | Default     |
+
+The sentences beside them (`lengthsLater`, `lengthNotSet`, `lengthNotSaved`, `lengthTooLate`,
+`lengthStillNotSet`, `lengthsUnread`, `startedBeforeLength`, `unavailableLength`) are in `src/app/locales/`.
 
 **Words the display adds** (2026-12-22), drafted by the wording rules: the first four under
 `terms.meaning`, the rest under `scoreboard`.

@@ -15,6 +15,8 @@ export type Game = {
   readonly aka: string;
   readonly ao: string;
   readonly panel: readonly Schemas["PanelMemberRequest"][];
+  /** The default, 3:00, when absent. */
+  readonly durationMs?: number;
 };
 
 /** One page of a list that has no other. */
@@ -71,9 +73,13 @@ export function aChampionship(
     ao: { colour: "blue", athlete: participant(state.athletes)(ao) },
     currentResult: null,
   });
-  const view = ({ id, status, aka, ao, panel }: Game) =>
+  const view = ({ id, status, aka, ao, panel, durationMs }: Game) =>
     aGameView({
       id,
+      settings: {
+        ...aGameView().settings,
+        ...(durationMs === undefined ? {} : { durationMs }),
+      },
       status,
       // As in the real one: only the time tells two reads of one version apart.
       serverTime: new Date().toISOString(),
@@ -190,6 +196,17 @@ export function aChampionship(
           const change = await received<Schemas["AssignmentRequest"]>(request);
           state.games = state.games.map((game) =>
             game.id === params.id ? assigned(game, change) : game,
+          );
+          return HttpResponse.json({});
+        },
+      ),
+      http.put(
+        "/api/v1/kumite-games/:id/settings",
+        async ({ request, params }) => {
+          const { durationMs } =
+            await received<Schemas["SettingsRequest"]>(request);
+          state.games = state.games.map((game) =>
+            game.id === params.id ? { ...game, durationMs } : game,
           );
           return HttpResponse.json({});
         },
