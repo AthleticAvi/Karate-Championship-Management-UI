@@ -32,11 +32,16 @@ export function Notice({ desk, live, onDismiss }: NoticeProps) {
   const text = () => {
     switch (notice?.kind) {
       case "failed":
-        return notice.groups
-          .map(({ kind, failures }) =>
+        return [
+          ...notice.groups.map(({ kind, failures }) =>
             t(`scoringDesk.notice.${kind}`, { what: texts(failures) }),
-          )
-          .join(" ");
+          ),
+          ...(notice.blocked === undefined
+            ? []
+            : [t(`scoringDesk.blocked.${notice.blocked}`)]),
+        ].join(" ");
+      case "startedLate":
+        return t("scoringDesk.notice.startedLate");
       case "blocked":
         return t(`scoringDesk.blocked.${notice.reason}`);
       case "clockInterrupted":
@@ -73,7 +78,9 @@ export function Notice({ desk, live, onDismiss }: NoticeProps) {
       </p>
       {current !== undefined && (
         <p className={classes.recording}>
-          {t("scoringDesk.notice.recording", { what: askedText(current) })}
+          {t("scoringDesk.notice.recording", {
+            what: askedText(current.asked),
+          })}
         </p>
       )}
       {notice?.kind === "failed" && (

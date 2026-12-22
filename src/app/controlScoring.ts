@@ -134,6 +134,13 @@ export function openScoredBout(client: ApiClient, boutId: string): OpenedBout {
     },
   };
   const recorder = recordActions(ports);
+  // Closed with the bout: the clock stops telling.
+  mainClock.subscribe(() => {
+    const clock = mainClock.getSnapshot();
+    if (clock !== undefined) {
+      recorder.noteClock(clock);
+    }
+  });
   // Only the scorekeeper's view tells a stop the backend made itself after it was down, and it can
   // make it just after this window has loaded the game.
   let lastActionId: string | undefined;

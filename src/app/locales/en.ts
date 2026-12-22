@@ -146,6 +146,8 @@ export const en = {
         "No answer from the system yet: {{what}}. Checking whether it was recorded; do not repeat it now.",
       clockInterrupted:
         "The system stopped during the bout and paused the clock. Check the time, or set it, before starting.",
+      startedLate:
+        "A start whose answer was late was recorded, and the clock is running. Stop it if it should not run.",
       dismiss: "Hide",
     },
     blocked: {
@@ -157,6 +159,7 @@ export const en = {
       stillRecording:
         "The last one is still being recorded, so it was not repeated.",
       alreadyStopped: "The clock has already stopped.",
+      doubleClick: "A double click counts once, and the clock is running.",
       senshuHeld:
         "The other side holds the advantage. Withdraw it there first.",
       noNextPenalty: "The athlete is at the last penalty.",

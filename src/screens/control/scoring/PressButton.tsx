@@ -15,6 +15,8 @@ type PressButtonProps = {
   readonly isOff?: boolean;
   readonly label?: string | undefined;
   readonly onPress: (press: Press) => void;
+  /** The rest of a double click, for a button where leaving it out must be said. */
+  readonly onExtraClick?: () => void;
   readonly children: ReactNode;
 };
 
@@ -27,6 +29,7 @@ export function PressButton({
   isOff = false,
   label,
   onPress,
+  onExtraClick,
   children,
 }: PressButtonProps) {
   const keys = keysOf(press);
@@ -46,6 +49,8 @@ export function PressButton({
         // How many clicks in a row this one is, 0 from the keyboard: a double click counts once.
         if (detail <= 1) {
           onPress(press);
+        } else {
+          onExtraClick?.();
         }
       }}
     >

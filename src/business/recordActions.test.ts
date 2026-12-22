@@ -96,12 +96,16 @@ function open(first = aGame()) {
     new Promise((resolve) => {
       setTimeout(resolve);
     });
+  const showClock = (isRunning: boolean) => {
+    state.clock = { ...state.clock, isRunning };
+    recorder.noteClock(state.clock);
+  };
   /** Shows the game as the change stream brings it. */
   const show = (game: Partial<Game>, isRunning: boolean) => {
     state.game = aGame(game);
-    state.clock = { ...state.clock, isRunning };
+    showClock(isRunning);
   };
-  return { recorder, sent, log, state, settle, show };
+  return { recorder, sent, log, state, settle, show, showClock };
 }
 
 function recorded(game: Partial<Game> = {}): RecordAnswer {
@@ -115,7 +119,7 @@ test("press_twoQuickOnes_areSentOneAfterTheOtherEachOnTheGameBeforeIt", async ()
   recorder.press(next);
   recorder.press(next);
   expect(sent).toHaveLength(1);
-  expect(state.desk.pending).toEqual([next, next]);
+  expect(state.desk.pending.map(({ asked }) => asked)).toEqual([next, next]);
   sent[0]?.answer(
     recorded({
       chuiLimit: 1,
@@ -161,7 +165,10 @@ test("press_sameOneAgainAfterALongWait_isNotRepeatedAndSaysSo", async () => {
     kind: "blocked",
     reason: "stillRecording",
   });
-  expect(state.desk.pending).toEqual([yuko, { kind: "startClock" }]);
+  expect(state.desk.pending.map(({ asked }) => asked)).toEqual([
+    yuko,
+    { kind: "startClock" },
+  ]);
   sent[0]?.answer(recorded());
   await settle();
   expect(sent.map(({ action }) => action.kind)).toEqual([
@@ -364,8 +371,8 @@ test.each(
 )(
   "press_clockWhileAStopIsUnanswered_neverStartsIt, $order, $afterMs ms later",
   async ({ order, afterMs }) => {
-    const { recorder, sent, state, settle, show } = open();
-    state.clock = { ...state.clock, isRunning: true };
+    const { recorder, sent, state, settle, show, showClock } = open();
+    showClock(true);
 
     recorder.press(clockPress);
     if (order === "streamFirst") {
@@ -376,7 +383,7 @@ test.each(
 
     expect(state.desk.last).toEqual({
       kind: "blocked",
-      reason: "stillRecording",
+      reason: order === "streamFirst" ? "alreadyStopped" : "stillRecording",
     });
     sent[0]?.answer(recorded());
     await settle();
@@ -384,31 +391,103 @@ test.each(
   },
 );
 
-test("press_clockJustSeenToStop_isTheSameStopUntilAPersonCanHaveSeenIt", async () => {
-  const { recorder, sent, state, settle } = open();
-  state.clock = { ...state.clock, isRunning: true };
-  recorder.press(clockPress);
-  state.clock = { ...state.clock, isRunning: false };
-  sent[0]?.answer(recorded());
-  await settle();
+test("press_clockJustSeenToStop_isAStopUntilAPersonCanHaveSeenIt", async () => {
+  const { recorder, sent, state, settle, showClock } = open();
+  showClock(true);
+  // Stopped from anywhere: here, another window, or the backend itself.
+  showClock(false);
+  const endFirst = state.react;
 
   recorder.press(clockPress);
   expect(state.desk.last).toEqual({
     kind: "blocked",
     reason: "alreadyStopped",
   });
-  // Started from elsewhere at that very moment: this one is meant, and is no repeat.
-  state.clock = { ...state.clock, isRunning: true };
+  showClock(true);
   recorder.press(clockPress);
-  expect(kinds(sent)).toEqual(["pauseClock", "pauseClock"]);
-  state.clock = { ...state.clock, isRunning: false };
-  sent[1]?.answer(recorded());
+  expect(kinds(sent)).toEqual(["pauseClock"]);
+  showClock(false);
+  sent[0]?.answer(recorded());
   await settle();
 
+  // The first stop's time is over, the second one's is not.
+  endFirst();
+  await settle();
+  recorder.press(clockPress);
+  expect(kinds(sent)).toEqual(["pauseClock"]);
   state.react();
   await settle();
   recorder.press(clockPress);
-  expect(kinds(sent)).toEqual(["pauseClock", "pauseClock", "startClock"]);
+  expect(kinds(sent)).toEqual(["pauseClock", "startClock"]);
+});
+
+test("press_clockRanOut_isNoStopToWaitFor", () => {
+  const { recorder, state, showClock } = open();
+  showClock(true);
+
+  state.clock = { remainingMs: 0, isRunning: false, isTimeUp: true };
+  recorder.noteClock(state.clock);
+
+  expect(state.desk.isStartTooSoon).toBe(false);
+});
+
+test("press_stopSeenWhileItsAnswerIsLate_leavesTheClockFreeToStartAndToStop", async () => {
+  const { recorder, state, settle, show, showClock } = open();
+  showClock(true);
+  recorder.press(clockPress);
+  show({ entryIds: ["id-1"] }, false);
+  state.react();
+  await settle();
+
+  recorder.press(clockPress);
+  // Seen running again before the first stop is answered: this stop is one more.
+  showClock(true);
+  recorder.press(clockPress);
+
+  expect(state.desk.pending.map(({ asked }) => asked.kind)).toEqual([
+    "pauseClock",
+    "startClock",
+    "pauseClock",
+  ]);
+});
+
+test("press_againAfterAStopRecordedWithAWarning_keepsTheWarning", async () => {
+  const { recorder, sent, state, settle, showClock } = open();
+  showClock(true);
+  recorder.press(clockPress);
+  showClock(false);
+  sent[0]?.answer({
+    kind: "recorded",
+    game: aGame(),
+    warnings: ["TIME_SHOWN_OUT_OF_TOLERANCE"],
+  });
+  await settle();
+
+  recorder.press(clockPress);
+
+  expect(state.desk.last).toMatchObject({
+    kind: "recorded",
+    warnings: ["TIME_SHOWN_OUT_OF_TOLERANCE"],
+  });
+  expect(sent).toHaveLength(1);
+});
+
+test("press_rightAfterAStartIsGivenUpOn_isAStop", async () => {
+  const { recorder, sent, state, settle } = open();
+  recorder.press(clockPress);
+  state.deadline.abort();
+  sent[0]?.lose();
+  state.deadline = new AbortController();
+  await recorder.settled();
+
+  recorder.press(clockPress);
+  expect(kinds(sent)).toEqual(["startClock", "pauseClock"]);
+  sent[1]?.answer(recorded());
+  state.react();
+  await settle();
+
+  recorder.press(clockPress);
+  expect(kinds(sent)).toEqual(["startClock", "pauseClock", "startClock"]);
 });
 
 test("press_stopBehindAStartWithNoAnswer_isSentAllTheSame", async () => {
@@ -417,10 +496,13 @@ test("press_stopBehindAStartWithNoAnswer_isSentAllTheSame", async () => {
   recorder.press(clockPress);
   recorder.press(yuko);
   recorder.press(clockPress);
+  // Given up on after the stop's own time, too, has passed: it starts anew.
+  state.nowMs = 6300;
   state.deadline.abort();
   sent[0]?.lose();
   state.deadline = new AbortController();
   await settle();
+  expect(state.leftMs).toBe(6000);
   sent[1]?.answer(recorded());
   await recorder.settled();
 
@@ -433,6 +515,23 @@ test("press_stopBehindAStartWithNoAnswer_isSentAllTheSame", async () => {
     kind: "recorded",
     action: { kind: "pauseClock" },
   });
+});
+
+test("press_stopBehindATimeThatWasNotSet_isNotSentWithThatTime", async () => {
+  const { recorder, sent, state } = open();
+
+  recorder.record(setTime);
+  recorder.press(clockPress);
+  recorder.press(clockPress);
+  sent[0]?.answer({ kind: "changed", game: aGame() });
+  await recorder.settled();
+
+  expect(sent).toHaveLength(1);
+  expect(state.desk.failures.map(({ reason }) => reason)).toEqual([
+    "changed",
+    "notSent",
+    "notSent",
+  ]);
 });
 
 test("press_stopBehindASignOut_isNamedAsNotSent", async () => {

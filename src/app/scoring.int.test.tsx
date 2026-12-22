@@ -129,7 +129,9 @@ test.for(["recording", "answer"] as const)(
     await userEvent.keyboard("[Space]");
     // Impatient: it is the same stop still.
     await userEvent.keyboard("[Space]");
-    await expect.element(screen.getByText(/فلم يُكرَّر/)).toBeVisible();
+    await expect
+      .element(screen.getByText("ما زال التسجيل السابق جاريًا، فلم يُكرَّر."))
+      .toBeVisible();
     release();
 
     await expect.element(button("بدء")).toBeVisible();
@@ -140,6 +142,22 @@ test.for(["recording", "answer"] as const)(
     ]);
   },
 );
+
+test("scoring_stopInsideADoubleClick_saysTheClockRunsOn", async ({
+  network,
+}) => {
+  const { screen, sent: writes } = await openBout(network);
+  const start = screen.getByRole("button", { name: "بدء" }).element();
+  const click = (detail: number) =>
+    start.dispatchEvent(new MouseEvent("click", { bubbles: true, detail }));
+
+  click(1);
+  await expect.element(screen.getByText("الساعة تعمل")).toBeVisible();
+  click(2);
+
+  await expect.element(screen.getByText(/النقر المزدوج/)).toBeVisible();
+  expect(writes()).toEqual([["clock-actions", "START"]]);
+});
 
 test("scoring_heldKeyAndDoubleClick_countOnce", async ({ network }) => {
   const { ao, sent: writes } = await openBout(network);

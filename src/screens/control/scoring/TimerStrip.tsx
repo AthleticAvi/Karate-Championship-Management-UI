@@ -29,6 +29,7 @@ type TimerStripProps = {
   readonly desk: Desk;
   readonly settings: Settings;
   readonly onPress: (press: Press) => void;
+  readonly onExtraClick: () => void;
   readonly onSetTime: () => void;
   readonly onEnd: () => void;
   /** Absent for a role that may not. */
@@ -44,6 +45,7 @@ export function TimerStrip({
   desk,
   settings,
   onPress,
+  onExtraClick,
   onSetTime,
   onEnd,
   onReopen,
@@ -112,9 +114,15 @@ export function TimerStrip({
             size="large"
             isOff={whyNot === "boutOver"}
             onPress={onPress}
+            onExtraClick={() => {
+              // A click meant to stop it, perhaps: it runs on, so say so.
+              if (isRunning) {
+                onExtraClick();
+              }
+            }}
           >
             {t(
-              nextClockPress(desk, isRunning) === "pauseClock"
+              nextClockPress(desk, game, isRunning) === "pauseClock"
                 ? "scoringDesk.clock.stop"
                 : "scoringDesk.clock.start",
             )}

@@ -97,6 +97,25 @@ test("openScoredBout_press_holdsTheAnswerWithoutWaitingForTheStream", async () =
   bout.close();
 });
 
+test("openScoredBout_clockSeenToStop_takesNoStartForHalfASecond", async () => {
+  const { bout } = openWith(() => Promise.reject(new Error("unused")));
+  await vi.advanceTimersByTimeAsync(0);
+  const show = (version: number, running: boolean) => {
+    FakeEventSource.opened[0]?.send({
+      game: aGameView({ version, mainClock: { running, remainingMs: 60_000 } }),
+      lastAction: null,
+    });
+  };
+
+  show(2, true);
+  show(3, false);
+
+  expect(bout.desk.getSnapshot().isStartTooSoon).toBe(true);
+  await vi.advanceTimersByTimeAsync(500);
+  expect(bout.desk.getSnapshot().isStartTooSoon).toBe(false);
+  bout.close();
+});
+
 test("openScoredBout_noAnswer_triesAgainForAWhileThenGivesUp", async () => {
   // Node's own AbortSignal.timeout does not follow the fake timers.
   vi.spyOn(AbortSignal, "timeout").mockImplementation((delayMs) => {

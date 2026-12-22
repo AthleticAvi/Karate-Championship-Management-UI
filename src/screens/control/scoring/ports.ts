@@ -7,7 +7,7 @@ import type { FollowedGame } from "../../shared/Scoreboard.tsx";
 
 /** The bout being scored, live, and what the scorekeeper can do to it. */
 export type ScoredBout = FollowedGame &
-  Omit<ActionRecorder, "noteInterruptions"> & {
+  Omit<ActionRecorder, "noteClock" | "noteInterruptions"> & {
     readonly boutId: string;
     /** Reads the game again: a renamed athlete is not pushed. */
     readonly reload: () => void;

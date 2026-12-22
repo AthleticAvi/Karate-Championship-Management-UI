@@ -86,7 +86,12 @@ function clock(
   return [
     {
       mainClock: { isRunning, remainingMs: 90_000 },
-      clockActions: [{ entryId, timer: "MAIN", action }],
+      clockActions: [
+        ...(action === "PAUSE"
+          ? [{ entryId: "before", timer: "MAIN", action: "START" } as const]
+          : []),
+        { entryId, timer: "MAIN", action },
+      ],
     },
     { kind: "CLOCK_ACTION", entryId },
   ];
@@ -173,6 +178,18 @@ test.each([
     expect(window.cues().banner?.cue.kind).toBe(kind);
   },
 );
+
+test("cues_stopOfAClockAtRest_isNoYame", () => {
+  const window = watching();
+
+  window.change(
+    0,
+    { clockActions: [{ entryId: "c1", timer: "MAIN", action: "PAUSE" }] },
+    { kind: "CLOCK_ACTION", entryId: "c1" },
+  );
+
+  expect(window.cues().banner).toBeUndefined();
+});
 
 test("cues_medicalClock_isNotTheBouts", () => {
   const window = watching({ mainClock: { isRunning: true, remainingMs: 1 } });

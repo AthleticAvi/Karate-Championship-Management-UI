@@ -108,14 +108,16 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
   score takes that score. Two quick clock presses on a stopped clock are a start and a stop.
 - **A clock press is a start or a stop from the moment it is made,** never a toggle worked out later.
   `nextClockPress` decides it for the button and the press alike: a start only when the clock is seen
-  standing still with no clock press waiting, else a stop. Adding what waits to what is shown counts a
-  start twice, because the stream can show it before its answer comes.
-- **A stop said again is the same stop,** while it waits and for half a second (`reactionMs`) after it
-  is recorded: the backend's delay must not turn an impatient second stop into a start.
-- **A stop outlives what failed before it,** except a sign-out: a start with no answer may have landed,
-  and the backend takes a stop on a stopped clock and changes nothing.
-- **A start given up on can still land after a stop,** up to `lateLandingMs` later. The clock then runs,
-  the screen shows it running and the button stops it. Only the backend could prevent that.
+  standing still with no unseen clock press waiting, else a stop. Adding what waits to what is shown
+  counts a start twice, because the stream can show it before its answer comes: `entryIds` tells.
+- **A press just after the clock was seen to stop is no start,** for half a second (`reactionMs`),
+  whoever stopped it: nobody has seen it stand still and meant a start yet. Nor is one just after a
+  clock press was given up on.
+- **A stop outlives an unanswered press before it,** with 6 s of its own: that press may have been a
+  start that landed, and the backend takes a stop on a stopped clock and only records it.
+- **A start given up on can still land after a stop,** up to `lateLandingMs` later. The clock then runs
+  and `deskNotice` says so, before anything else. Only the backend could prevent it.
+- **Yame is a stop with a start before it:** a stop sent in doubt is recorded but stops nothing.
 - **One id per press, however often it is sent,** and nothing is sent later than 6 s after its press: a
   late start would run the clock when nobody expects it. With no answer by then it is `unanswered`, and
   what waited behind it is `notSent`.

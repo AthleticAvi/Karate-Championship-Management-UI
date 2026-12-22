@@ -36,11 +36,70 @@ test.each<{ asked: Asked[]; isRunning: boolean; next: string }>([
 ])(
   "nextClockPress_isAStartOnlyOnAClockAtRest: $asked, running $isRunning, $next",
   ({ asked, isRunning, next }) => {
-    expect(nextClockPress({ ...emptyDesk, pending: asked }, isRunning)).toBe(
-      next,
-    );
+    const pending = asked.map((each, index) => ({
+      entryId: `id-${String(index)}`,
+      asked: each,
+    }));
+    const desk = { ...emptyDesk, pending };
+
+    expect(nextClockPress(desk, aGame(), isRunning)).toBe(next);
   },
 );
+
+test("nextClockPress_pressSeenInTheGame_countsAsSeenOnly", () => {
+  const pending = [{ entryId: "mine", asked: { kind: "pauseClock" } }] as const;
+  const seen = aGame({ entryIds: ["mine"] });
+
+  expect(nextClockPress({ ...emptyDesk, pending }, seen, false)).toBe(
+    "startClock",
+  );
+  expect(
+    nextClockPress(
+      { ...emptyDesk, pending, isStartTooSoon: true },
+      seen,
+      false,
+    ),
+  ).toBe("pauseClock");
+});
+
+test("deskNotice_startGivenUpOnThatRunsTheClock_saysSoUntilItIsStopped", () => {
+  const desk: Desk = {
+    ...emptyDesk,
+    failures: [aFailure("late")],
+    last: {
+      kind: "recorded",
+      action: { kind: "pauseClock", timeShownMs: 1 },
+      warnings: [],
+    },
+  };
+  const start = { entryId: "late", timer: "MAIN", action: "START" } as const;
+  const stop = { entryId: "stop", timer: "MAIN", action: "PAUSE" } as const;
+  const entryIds = ["stop", "late"];
+  const mainClock = { isRunning: true, remainingMs: 1 };
+
+  expect(
+    deskNotice(
+      desk,
+      live({ clockActions: [stop, start], entryIds, mainClock }),
+    ),
+  ).toEqual({ kind: "startedLate" });
+  expect(
+    deskNotice(desk, live({ clockActions: [start, stop], entryIds })),
+  ).toEqual(desk.last);
+});
+
+test("deskNotice_blockedBesideAFailure_saysBoth", () => {
+  const desk: Desk = {
+    ...emptyDesk,
+    failures: [aFailure("mine", { reason: "refused" })],
+    last: { kind: "blocked", reason: "alreadyStopped" },
+  };
+
+  expect(deskNotice(desk, live())).toMatchObject({
+    kind: "failed",
+    blocked: "alreadyStopped",
+  });
+});
 
 const recorded = {
   kind: "recorded",
@@ -116,5 +175,17 @@ test("deskNotice_clockTheBackendStopped_staysUntilTheClockIsStartedOrSet", () =>
       }),
     ),
   ).toEqual(recorded);
+  // A stop on the clock the backend stopped keeps its guess, so nobody has looked at it yet.
+  expect(
+    deskNotice(
+      desk,
+      live({
+        clockActions: [
+          stoppedByBackend,
+          { entryId: "mine", timer: "MAIN", action: "PAUSE" },
+        ],
+      }),
+    ),
+  ).toEqual({ kind: "clockInterrupted" });
   expect(deskNotice(emptyDesk, live())).toBeUndefined();
 });

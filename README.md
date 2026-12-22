@@ -346,7 +346,7 @@ by him later. What is dated 2026-12-21 below is that proposal.
   - **One primary button:** start or stop; ending the bout once the time is up or a result is
     suggested; another bout once it is over.
   - **The clock's button** (proposed in issue #52) says stop from the moment start is pressed, and keeps
-    saying so until the stop is recorded and has been seen. It always says what the next Space does; the
+    saying so until the clock has been seen to stop, for half a second. It always says what the next Space does; the
     state beside it says what the clock is doing.
   - **State:** a word at the strip's end, boxed while the clock stands still mid-bout; under it, one
     line for the keys not reaching the window, reconnecting, the suggested result or the near end.

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Press } from "./boutAction.ts";
-import { emptyDesk, nextClockPress, type Desk } from "./desk.ts";
+import { deskNotice, emptyDesk, nextClockPress, type Desk } from "./desk.ts";
 import type { Game } from "./game.ts";
 import { aGame, aScoreEntry, aSide } from "./gameFixture.ts";
 import { applyEvent, unloadedGame, type LiveGameEvent } from "./liveGame.ts";
@@ -56,8 +56,11 @@ type Pressed = {
   readonly isClock: boolean;
   /** What the button said. */
   readonly label: string;
-  /** Whether the clock was seen running. */
-  readonly wasRunning: boolean;
+  /**
+   * What a person at the desk can only mean, told from what they saw and did and not by asking the
+   * code: a stop while the clock is seen running, was until just now, or is about to by their start.
+   */
+  readonly mustStop: boolean;
   /** The id it was taken with, or why it was not. */
   readonly became: string;
 };
@@ -99,6 +102,17 @@ async function playBout(seed: number, lossRate: number) {
       ...stored,
       version,
       mainClock: { ...mainClock, isRunning },
+      clockActions:
+        kind === "record"
+          ? stored.clockActions
+          : [
+              ...stored.clockActions,
+              {
+                entryId,
+                timer: "MAIN",
+                action: isRunning ? "START" : "PAUSE",
+              },
+            ],
       entryIds: [...stored.entryIds, entryId],
       ao:
         kind === "record"
@@ -118,15 +132,25 @@ async function playBout(seed: number, lossRate: number) {
 
   // The control window.
   let live = unloadedGame;
+  let seenRunning = false;
+  let seenToStopAtMs = -Infinity;
+  let ownStartId: string | undefined;
   let desk: Desk = emptyDesk;
   const show = (event: LiveGameEvent) => {
     live = applyEvent(live, event);
+    const clock = readMainClock(live, nowMs());
+    if (seenRunning && clock?.isRunning === false) {
+      seenToStopAtMs = nowMs();
+    }
+    seenRunning = clock?.isRunning === true;
+    if (clock !== undefined) {
+      recorder.noteClock(clock);
+    }
   };
   const hold = (game: Game) => {
     show({ kind: "loaded", game, receivedAtMs: nowMs() });
   };
   const isRunning = () => readMainClock(live, nowMs())?.isRunning === true;
-  hold(read());
   let ids = 0;
   const recorder = recordActions({
     send: (action, entryId, signal) =>
@@ -198,17 +222,26 @@ async function playBout(seed: number, lossRate: number) {
     },
     reportError: () => undefined,
   });
+  hold(read());
 
   const pressed: Pressed[] = [];
   const press = (asked: Press) => {
-    const label = nextClockPress(desk, isRunning());
-    const wasRunning = isRunning();
+    const label = nextClockPress(desk, live.held?.game ?? stored, isRunning());
+    const isOwnStartComing =
+      ownStartId !== undefined &&
+      live.held?.game.entryIds.includes(ownStartId) === false &&
+      !desk.failures.some(({ entryId }) => entryId === ownStartId);
+    const mustStop =
+      isRunning() || isOwnStartComing || nowMs() - seenToStopAtMs < 500;
     const idsBefore = ids;
     recorder.press(asked);
+    if (asked.kind === "clock" && label === "startClock" && ids > idsBefore) {
+      ownStartId = `id-${String(ids)}`;
+    }
     pressed.push({
       isClock: asked.kind === "clock",
       label,
-      wasRunning,
+      mustStop,
       became:
         ids > idsBefore
           ? `id-${String(ids)}`
@@ -229,7 +262,15 @@ async function playBout(seed: number, lossRate: number) {
     });
   }
   await timeline.runAll();
-  return { pressed, recordedKinds, desk, stored, isShownRunning: isRunning() };
+  const notice = deskNotice(desk, live)?.kind;
+  return {
+    pressed,
+    recordedKinds,
+    desk,
+    stored,
+    notice,
+    isShownRunning: isRunning(),
+  };
 }
 
 test.each([
@@ -263,19 +304,15 @@ test.each([
               ? (recordedKinds.get(each.became) ?? each.label)
               : "pauseClock",
           );
-          // On its own terms, without asking the code: a clock seen running is only ever stopped.
-          if (each.wasRunning) {
+          // On its own terms, without asking the code: no start where only a stop can be meant.
+          if (each.mustStop) {
             expect(each.label, at).toBe("pauseClock");
           }
         });
-      // The bout stands as last meant, unless the screen names a clock press that failed.
-      const isClockInDoubt = desk.failures.some(
-        ({ asked }) =>
-          asked.kind === "startClock" || asked.kind === "pauseClock",
-      );
+      // The bout stands as last meant, or the screen says why not.
       const lastMeant = pressed.findLast(({ isClock }) => isClock)?.label;
-      if (!isClockInDoubt) {
-        expect(stored.mainClock.isRunning, at).toBe(lastMeant === "startClock");
+      if (stored.mainClock.isRunning !== (lastMeant === "startClock")) {
+        expect(["failed", "startedLate"], at).toContain(bout.notice);
       }
       expect(bout.isShownRunning, at).toBe(stored.mainClock.isRunning);
       expect(desk.pending, at).toEqual([]);

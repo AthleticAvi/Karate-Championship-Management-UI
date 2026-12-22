@@ -61,11 +61,16 @@ export type Failure = {
   readonly settledFromMs: number;
 };
 
+export type Pending = { readonly entryId: string; readonly asked: Asked };
+
 export type Desk = {
   /** The press being recorded, then those waiting behind it. */
-  readonly pending: readonly Asked[];
-  /** A stop was recorded a moment ago, too short for anyone to have seen it and meant a start. */
-  readonly hasJustStopped: boolean;
+  readonly pending: readonly Pending[];
+  /**
+   * The clock was seen to stop, or a press on it was given up on, a moment ago: too short for anyone
+   * to have seen that and meant a start.
+   */
+  readonly isStartTooSoon: boolean;
   readonly failures: readonly Failure[];
   /** What became of the last press that did not fail. */
   readonly last:
@@ -82,7 +87,7 @@ export type Desk = {
 
 export const emptyDesk: Desk = {
   pending: [],
-  hasJustStopped: false,
+  isStartTooSoon: false,
   failures: [],
   last: undefined,
   interruptionIds: [],
@@ -94,14 +99,29 @@ export const emptyDesk: Desk = {
  * which changes nothing on a clock that stands already, while a wrong start runs it.
  */
 export function nextClockPress(
-  { pending, hasJustStopped }: Desk,
+  desk: Desk,
+  game: Game,
   isRunning: boolean,
 ): ClockPress["kind"] {
   return isRunning ||
-    hasJustStopped ||
-    pending.some(({ kind }) => kind === "startClock" || kind === "pauseClock")
+    desk.isStartTooSoon ||
+    unseenClockPress(desk, game) !== undefined
     ? "pauseClock"
     : "startClock";
+}
+
+/**
+ * The last clock press on its way that the game shown does not hold yet. The stream can bring an
+ * entry before its answer comes, and what is seen already is not counted again.
+ */
+export function unseenClockPress(
+  { pending }: Desk,
+  { entryIds }: Game,
+): ClockPress["kind"] | undefined {
+  return pending
+    .filter(({ entryId }) => !entryIds.includes(entryId))
+    .map(({ asked }) => asked.kind)
+    .findLast((kind) => kind === "startClock" || kind === "pauseClock");
 }
 
 /** What failed alike, told in one sentence. */
@@ -112,7 +132,14 @@ export type FailedGroup = {
 
 export type DeskNotice =
   /** At least one group: every failure is told at once, so none waits behind another. */
-  | { readonly kind: "failed"; readonly groups: readonly FailedGroup[] }
+  | {
+      readonly kind: "failed";
+      readonly groups: readonly FailedGroup[];
+      /** Why the last press was not taken: what failed before it must not hide that. */
+      readonly blocked: BlockedReason | undefined;
+    }
+  /** A start given up on was recorded after all, and runs the clock. */
+  | { readonly kind: "startedLate" }
   | { readonly kind: "clockInterrupted" }
   | NonNullable<Desk["last"]>;
 
@@ -121,6 +148,9 @@ export type DeskNotice =
  * press never hides it; one that turns out to be recorded goes by itself.
  */
 export function deskNotice(desk: Desk, live: LiveGame): DeskNotice | undefined {
+  if (isStartedLate(desk, live.held?.game)) {
+    return { kind: "startedLate" };
+  }
   const groups = (["unanswered", "notRecorded", "changed", "refused"] as const)
     .map((kind) => ({
       kind,
@@ -130,7 +160,11 @@ export function deskNotice(desk: Desk, live: LiveGame): DeskNotice | undefined {
     }))
     .filter(({ failures }) => failures.length > 0);
   if (groups.length > 0) {
-    return { kind: "failed", groups };
+    return {
+      kind: "failed",
+      groups,
+      blocked: desk.last?.kind === "blocked" ? desk.last.reason : undefined,
+    };
   }
   if (desk.last?.kind === "blocked") {
     return desk.last;
@@ -140,13 +174,31 @@ export function deskNotice(desk: Desk, live: LiveGame): DeskNotice | undefined {
     : desk.last;
 }
 
-/** Whether the time is still the backend's own guess: nobody has started or set the clock since. */
+/**
+ * Whether the time is still the backend's own guess: nobody has started or set the clock since. A
+ * stop that came after it kept that guess.
+ */
 function isClockInterrupted(
   game: Game | undefined,
   interruptionIds: readonly string[],
 ): boolean {
-  const last = game?.clockActions.findLast(({ timer }) => timer === "MAIN");
+  const last = game?.clockActions.findLast(
+    ({ timer, action, entryId }) =>
+      timer === "MAIN" &&
+      (action !== "PAUSE" || interruptionIds.includes(entryId)),
+  );
   return last !== undefined && interruptionIds.includes(last.entryId);
+}
+
+function isStartedLate({ failures }: Desk, game: Game | undefined): boolean {
+  const last = game?.clockActions.findLast(({ timer }) => timer === "MAIN");
+  return (
+    game?.mainClock.isRunning === true &&
+    failures.some(
+      ({ entryId, reason }) =>
+        reason === "unanswered" && entryId === last?.entryId,
+    )
+  );
 }
 
 function verdict(

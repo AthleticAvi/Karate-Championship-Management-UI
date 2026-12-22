@@ -77,6 +77,7 @@ export type BlockedReason =
   | "clockRunning"
   | "stillRecording"
   | "alreadyStopped"
+  | "doubleClick"
   | "senshuHeld"
   | "noNextPenalty"
   | "noPenalty"
