@@ -25,6 +25,8 @@ export type ScoredGame = {
   readonly writes: Write[];
   /** Answers the next write instead of recording it. */
   answerNext: (() => Response) | undefined;
+  /** What each write waits for: to be recorded, and once recorded and streamed, to be answered. */
+  readonly waits: { recording?: Promise<void>; answer?: Promise<void> };
   /** The clock actions the backend made itself, told in the scorekeeper's view only. */
   interruptionIds: readonly string[];
   readonly handlers: readonly HttpHandler[];
@@ -203,6 +205,7 @@ export function aScoredGame(start: Partial<GameView> = {}): ScoredGame {
     account: { username: "keeper", role: "SCOREKEEPER" },
     writes: [],
     answerNext: undefined,
+    waits: {},
     interruptionIds: [],
     handlers: [
       http.get("/api/v1/me", () => HttpResponse.json(state.account)),
@@ -244,6 +247,7 @@ export function aScoredGame(start: Partial<GameView> = {}): ScoredGame {
         if (answer !== undefined) {
           return answer();
         }
+        await state.waits.recording;
         recorders.get(path)?.(body as never);
         const kind = entryKinds.get(path);
         const named =
@@ -251,6 +255,7 @@ export function aScoredGame(start: Partial<GameView> = {}): ScoredGame {
         streams.forEach((send) => {
           send(named);
         });
+        await state.waits.answer;
         return HttpResponse.json({ game: state.view, raisedWarnings: [] });
       }),
     ],
