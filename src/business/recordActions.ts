@@ -297,9 +297,7 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
 }
 
 function isPress(asked: Press | AbsoluteAction): asked is Press {
-  return (
-    asked.kind !== "setTime" && asked.kind !== "end" && asked.kind !== "void"
-  );
+  return !("expectedVersion" in asked);
 }
 
 /** The clock as it will stand once this is recorded, for a press made before the answer. */
@@ -321,6 +319,7 @@ function clockAfter(clock: MainClock, { asked }: Queued): MainClock {
     case "cancel":
     case "end":
     case "void":
+    case "reopen":
       return clock;
   }
 }

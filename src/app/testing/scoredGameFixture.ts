@@ -35,6 +35,7 @@ export function aScoredGame(start: Partial<GameView> = {}): ScoredGame {
   const url = "/api/v1/kumite-games/game-1";
   const streams: (() => void)[] = [];
   let order = 0;
+  let statusBeforeResult: GameView["status"] = "TIME_UP";
   const change = (fields: Partial<GameView>) => {
     state.view = {
       ...state.view,
@@ -147,8 +148,14 @@ export function aScoredGame(start: Partial<GameView> = {}): ScoredGame {
     ],
     [
       "status-changes",
-      () => {
-        change({ status: "VOIDED" });
+      ({ kind }: Schemas["StatusChangeRequest"]) => {
+        if (kind === "VOID") {
+          change({ status: "VOIDED", currentResult: null });
+        } else if (state.view.status === "APPROVED") {
+          change({ status: "DECIDED" });
+        } else {
+          change({ status: statusBeforeResult, currentResult: null });
+        }
       },
     ],
     [
@@ -160,8 +167,13 @@ export function aScoredGame(start: Partial<GameView> = {}): ScoredGame {
         bothDisqualified,
         resultId,
       }: Schemas["EndingRequest"]) => {
+        const isFighting = state.view.status === "FIGHTING";
+        statusBeforeResult = isFighting ? "TIME_UP" : state.view.status;
         change({
           status: "APPROVED",
+          mainClock: isFighting
+            ? { running: false, remainingMs: 0 }
+            : state.view.mainClock,
           currentResult: {
             outcome,
             winner,

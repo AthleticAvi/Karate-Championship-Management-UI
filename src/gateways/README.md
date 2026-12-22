@@ -154,7 +154,14 @@ Built in backend milestone 5, "Frontend support and local installer" (#218 to #2
   not at all. The other two ids follow from it, so a retry sends the same three.
 - **A 409's `current` is not in the spec's schema,** only in its words, so `gameActions.ts` casts it. A
   409 without it is a refusal.
-- **Voiding is an Admin's, with a reason,** in any status. So is reopening an approved game.
+- **Voiding is an Admin's, with a reason,** in any status but `VOIDED`. So is reopening an approved
+  game; a voided one is never reopened.
+- **One `REOPEN` takes back the approval only:** the game is `DECIDED` with its result still standing,
+  and every correction then carries a warning. A second one returns it to the status before the result,
+  so `gameActions.ts` sends both as one reopening. They are two writes: if only the first lands, the
+  bout is `DECIDED`, off the display's winner, and can still be corrected and ended.
+- **Reopening keeps the clock where the ending put it,** 0:00 after a fight. `SET_TIME` then returns the
+  bout to `FIGHTING`. A walkover before the start returns to `NOT_STARTED` with its full time.
 - **A clock stopped by recovery is marked in the full view only,** and can be pushed after the window
   loaded, so the control window reads the full view again after each clock action.
 - **Every authorised request costs about 75 ms,** the password check; a write about 110 ms (measured

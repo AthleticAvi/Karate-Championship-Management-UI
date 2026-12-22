@@ -88,7 +88,7 @@ type Target = {
   readonly signal: AbortSignal;
 };
 
-function post(
+async function post(
   client: ApiClient,
   action: BoutAction,
   id: string,
@@ -138,6 +138,27 @@ function post(
           expectedVersion: action.expectedVersion,
         },
       });
+    case "reopen": {
+      // The backend takes an approval back first, then the result under it. The second step has the
+      // action's id, so that id tells whether both landed, and a retry sends the same two.
+      const reopen = (stepId: string, expectedVersion: number) =>
+        client.POST("/api/v1/kumite-games/{gameId}/status-changes", {
+          ...target,
+          body: {
+            id: stepId,
+            kind: "REOPEN",
+            reason: action.reason,
+            expectedVersion,
+          },
+        });
+      const approvalTaken = await reopen(
+        `${id}-approval`,
+        action.expectedVersion,
+      );
+      return approvalTaken.data === undefined
+        ? approvalTaken
+        : reopen(id, action.expectedVersion + 1);
+    }
     case "end": {
       const { outcome, winner, reason, isBothDisqualified } = action.result;
       return client.POST("/api/v1/kumite-games/{gameId}/endings", {

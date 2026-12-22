@@ -352,6 +352,9 @@ by him later. What is dated 2026-12-21 below is that proposal.
     stops are left out: they cannot be cancelled and would push the rest out of sight.
   - **Ending** asks who won and why, starting from the backend's suggestion. The question opens with
     nothing focused that a late Space or Enter could press. An admin can void the bout from there.
+  - **Reopening** (proposed in issue #49): once a bout is approved, an admin's quiet button for it
+    stands where ending did, and asks for a reason. A scorekeeper reads, under the state, that an admin
+    can. The message line then says when the clock is at 0:00 and must be set to fight on.
   - **Leaving:** the clock must stop first, as the keys work it in this view only.
 - Admin separate from live scoring and locked while a bout runs. Admin is a view inside
   `/control`: see `[scope]`.
@@ -588,7 +591,8 @@ Roles on the panel (2026-12-22), under `setup.bouts.roles`: Referee حكم ال�
 مراقب المباراة (Kansa), Video review judge حكم مراجعة الفيديو.
 
 **The scoring view's words** (2026-12-22) are under `scoringDesk`: its states, buttons, questions, and
-one sentence for each reason nothing was recorded and each warning of the backend.
+one sentence for each reason nothing was recorded and each warning of the backend. Reopening a bout is
+إعادة فتح المباراة, Reopen the bout, with its sentences under `scoringDesk.reopen`.
 
 **Words the bout's length adds** (2026-12-22), drafted by the wording rules, under `setup.bouts`:
 

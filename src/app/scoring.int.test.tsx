@@ -30,6 +30,9 @@ async function openBout(
   game.account = { username: "keeper", role };
   const opened = await openControlWindow(network, game, "keeper");
   const { screen } = opened;
+  if (start.status === "APPROVED" || start.status === "VOIDED") {
+    await userEvent.click(screen.getByText(/^المنتهية/));
+  }
   await userEvent.click(screen.getByRole("button", { name: /محمد/ }));
   // The halves of the desk, either side of the preview's.
   const ao = screen.getByRole("region", { name: "AO" }).first();
@@ -434,8 +437,8 @@ test("scoring_clockStoppedByTheBackend_asksForTheTimeUntilItIsSet", async ({
   ]);
 });
 
-test("scoring_boutChosen_isWhatADisplayShows", async ({ network }) => {
-  await openBout(network);
+/** A display beside the control window, following the bout chosen there. */
+async function openDisplay() {
   const controlSession = createControlSession();
   const display = await render(
     <MemoryRouter initialEntries={["/display"]}>
@@ -451,9 +454,13 @@ test("scoring_boutChosen_isWhatADisplayShows", async ({ network }) => {
       />
     </MemoryRouter>,
   );
-  const shown = page
-    .elementLocator(display.container)
-    .getByRole("region", { name: "AO" });
+  return page.elementLocator(display.container);
+}
+
+test("scoring_boutChosen_isWhatADisplayShows", async ({ network }) => {
+  await openBout(network);
+  const display = await openDisplay();
+  const shown = display.getByRole("region", { name: "AO" });
   await expect.element(shown).toMatchTextContent("Omar");
 
   // By key: the display drawn here lies over the desk's buttons.
@@ -550,6 +557,164 @@ test("scoring_scorekeeper_isNotOfferedToVoid", async ({ network }) => {
   await expect
     .element(screen.getByRole("button", { name: "إلغاء المباراة…" }))
     .not.toBeInTheDocument();
+});
+
+const wonByAo = {
+  status: "APPROVED",
+  version: 7,
+  mainClock: { running: false, remainingMs: 0 },
+  currentResult: {
+    ...byPoints,
+    suggested: null,
+    meta: { id: "result-1", order: 1, recordedAt: "2027-01-02T09:00:00Z" },
+  },
+  suggestedResult: byPoints,
+} as const satisfies Partial<GameView>;
+
+const reopenOpener = "إعادة فتح المباراة…";
+const adminCanReopen = "يمكن للمشرف إعادة فتح المباراة.";
+
+async function answerReopen(
+  { screen, press }: Awaited<ReturnType<typeof openBout>>,
+  reason: string,
+) {
+  await press(reopenOpener);
+  const question = screen.getByRole("dialog", {
+    name: "إعادة فتح المباراة؟",
+  });
+  await expect
+    .element(question.getByLabelText("سبب إعادة الفتح"))
+    .toHaveFocus();
+  await userEvent.keyboard(`${reason}{Enter}`);
+  return question;
+}
+
+test("scoring_admin_reopensAFinishedBoutCorrectsItAndEndsItAgain", async ({
+  network,
+}) => {
+  const bout = await openBout(network, wonByAo, "ADMIN");
+  const { screen, game, press, aka } = bout;
+
+  const question = await answerReopen(bout, "");
+  await expect.element(question.getByText("يلزم إدخال السبب.")).toBeVisible();
+  expect(game.writes).toEqual([]);
+  await userEvent.keyboard("فائز خاطئ{Enter}");
+
+  await expect
+    .element(
+      screen.getByText(/^تم: إعادة فتح المباراة\..*0:00.*يلزم ضبط الوقت أولًا/),
+    )
+    .toBeVisible();
+  await expect
+    .element(screen.getByRole("button", { name: reopenOpener }))
+    .not.toBeInTheDocument();
+  await userEvent.keyboard("l");
+  await expect.element(aka.getByRole("status")).toHaveTextContent("3");
+  await userEvent.keyboard("{Control>}z{/Control}");
+  await expect.element(aka.getByRole("status")).toHaveTextContent("0");
+  await press("إنهاء المباراة");
+  await userEvent.click(screen.getByRole("radio", { name: /AKA/ }));
+  await userEvent.selectOptions(screen.getByLabelText("السبب"), "قرار الحكام");
+  await press("إنهاء وإعلان النتيجة");
+
+  await expect
+    .element(screen.getByText("انتهت المباراة", { exact: true }))
+    .toBeVisible();
+  expect(game.writes).toMatchObject([
+    {
+      path: "status-changes",
+      body: { kind: "REOPEN", reason: "فائز خاطئ", expectedVersion: 7 },
+    },
+    {
+      path: "status-changes",
+      body: { kind: "REOPEN", reason: "فائز خاطئ", expectedVersion: 8 },
+    },
+    { path: "scores" },
+    { path: "amendments" },
+    {
+      path: "endings",
+      body: { winner: "AKA", reason: "HANTEI", expectedVersion: 11 },
+    },
+  ]);
+});
+
+test("scoring_reopened_theDisplayLeavesTheWinner", async ({ network }) => {
+  const bout = await openBout(network, wonByAo, "ADMIN");
+  await bout.press(reopenOpener);
+  const display = await openDisplay();
+  const winner = display.getByText("الفائز");
+  await expect.element(winner).toBeVisible();
+
+  // By key: the display drawn here lies over the question.
+  await userEvent.keyboard("فائز خاطئ{Enter}");
+
+  await expect.element(winner).not.toBeInTheDocument();
+  await expect.element(display.getByText("انتهى الوقت")).toBeVisible();
+});
+
+test("scoring_scorekeeperOnAFinishedBout_isToldAnAdminCanReopenIt", async ({
+  network,
+}) => {
+  const { screen } = await openBout(network, wonByAo);
+
+  await expect.element(screen.getByText(adminCanReopen)).toBeVisible();
+  await expect
+    .element(screen.getByRole("button", { name: reopenOpener }))
+    .not.toBeInTheDocument();
+});
+
+test("scoring_voidedBout_offersNoReopening", async ({ network }) => {
+  const { screen } = await openBout(network, { status: "VOIDED" }, "ADMIN");
+
+  await expect
+    .element(screen.getByRole("button", { name: "إنهاء المباراة" }))
+    .toHaveAttribute("aria-disabled", "true");
+  await expect
+    .element(screen.getByRole("button", { name: reopenOpener }))
+    .not.toBeInTheDocument();
+});
+
+test("scoring_reopenOnAChangedBout_saysSoAndShowsItAsItStands", async ({
+  network,
+}) => {
+  const bout = await openBout(network, wonByAo, "ADMIN");
+  const { screen, game, aka } = bout;
+  game.answerNext = () => {
+    game.view = {
+      ...game.view,
+      status: "TIME_UP",
+      currentResult: null,
+      version: 20,
+      aka: { ...game.view.aka, total: 6 },
+    };
+    return HttpResponse.json(
+      { status: 409, current: game.view },
+      { status: 409 },
+    );
+  };
+
+  await answerReopen(bout, "فائز خاطئ");
+
+  await expect
+    .element(screen.getByText(/تغيّرت المباراة قبل ذلك.*إعادة فتح المباراة/))
+    .toBeVisible();
+  await expect.element(aka.getByRole("status")).toHaveTextContent("6");
+  expect(game.writes).toHaveLength(1);
+});
+
+test("scoring_reopenRefused_saysSoAndTheBoutStaysOver", async ({ network }) => {
+  const bout = await openBout(network, wonByAo, "ADMIN");
+  bout.game.answerNext = () =>
+    HttpResponse.json({ status: 403 }, { status: 403 });
+
+  await answerReopen(bout, "فائز خاطئ");
+
+  await expect
+    .element(bout.screen.getByText(/لم يقبل النظام.*إعادة فتح المباراة/))
+    .toBeVisible();
+  await expect
+    .element(bout.screen.getByText("انتهت المباراة", { exact: true }))
+    .toBeVisible();
 });
 
 test("scoring_displayBlocked_saysSoUntilTheNextPress", async ({ network }) => {

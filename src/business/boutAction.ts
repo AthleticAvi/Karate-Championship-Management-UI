@@ -54,6 +54,8 @@ export type AbsoluteAction = { readonly expectedVersion: number } & (
     }
   /** Closes the bout without a result, such as one that was abandoned. */
   | { readonly kind: "void"; readonly reason: string }
+  /** Takes an approved result back, so the bout stands as it did before it was ended. */
+  | { readonly kind: "reopen"; readonly reason: string }
 );
 
 /** Why nothing was sent. */
@@ -120,6 +122,11 @@ export function decide(press: Press, game: Game, clock: MainClock): Decision {
 /** Approved or voided: the backend records nothing more on it. */
 export function isOver({ status }: Game): boolean {
   return status === "APPROVED" || status === "VOIDED";
+}
+
+/** Only an approved bout: the backend never reopens a voided one. */
+export function canReopen({ status }: Game): boolean {
+  return status === "APPROVED";
 }
 
 /** Why the time cannot be set, nor the bout ended, at this moment. */

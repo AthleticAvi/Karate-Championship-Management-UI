@@ -227,6 +227,62 @@ test("scoring_wholeBoutByMouse_endsWithTheWinnerOnTheDisplay", async ({
   ).toBeVisible();
 });
 
+test("scoring_wrongWinner_isReopenedCorrectedAndEndedAgain", async ({
+  browser,
+  request,
+  adminCredentials,
+}) => {
+  const { control, display } = await openBout(
+    browser,
+    request,
+    adminCredentials,
+  );
+  const { keyboard } = control;
+  const button = (name: string) =>
+    control.getByRole("button", { name, exact: true });
+  const winner = (side: "AKA" | "AO") =>
+    onDisplay(display, side).getByText("الفائز");
+  const end = async (side: "AKA" | "AO", reason: string) => {
+    await button("إنهاء المباراة").click();
+    await control.getByRole("radio", { name: new RegExp(side) }).click();
+    await control.getByLabel("السبب").selectOption({ label: reason });
+    await button("إنهاء وإعلان النتيجة").click();
+  };
+  await keyboard.press("Space");
+  await keyboard.press("KeyJ");
+  await keyboard.press("Space");
+  await expect(control.getByText("الساعة متوقفة")).toBeVisible();
+  await end("AO", "قرار الحكام");
+  await expect(winner("AO")).toBeVisible();
+
+  await button("إعادة فتح المباراة…").click();
+  await control.getByLabel("سبب إعادة الفتح").fill("فائز خاطئ");
+  await button("إعادة فتح المباراة").click();
+
+  await expect(winner("AO")).toHaveCount(0);
+  await expect(display.getByText("انتهى الوقت")).toBeVisible();
+  await expect(control.getByText(/0:00.*يلزم ضبط الوقت أولًا/)).toBeVisible();
+
+  // The ending took the time left: once it is set, the bout goes on as before.
+  await button("ضبط الوقت").click();
+  await control.getByLabel("الدقائق").fill("1");
+  await keyboard.press("Enter");
+  await expect(display.getByRole("timer")).toHaveText("1:00");
+  await keyboard.press("Space");
+  await expect(control.getByText("الساعة تعمل")).toBeVisible();
+  await keyboard.press("KeyK");
+  await keyboard.press("Control+KeyZ");
+  await keyboard.press("KeyL");
+  await keyboard.press("Space");
+  await expect(
+    onDisplay(display, "AKA").getByText("4", { exact: true }),
+  ).toBeVisible();
+  await end("AKA", "بالنقاط");
+
+  await expect(winner("AKA")).toBeVisible();
+  await expect(winner("AO")).toHaveCount(0);
+});
+
 test("scoring_refusedAndChangedAndLost_eachSayWhatWasNotRecorded", async ({
   browser,
   request,

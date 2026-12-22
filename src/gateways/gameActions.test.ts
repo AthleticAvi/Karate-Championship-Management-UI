@@ -16,8 +16,8 @@ const recorded = {
 
 type Answer = { readonly status: number; readonly body?: unknown };
 
-function record(action: BoutAction, given: Answer) {
-  const { client, sent } = aBackend(given);
+function record(action: BoutAction, ...given: readonly Answer[]) {
+  const { client, sent } = aBackend(...given);
   const answer = recordAction(
     client,
     "game-1",
@@ -158,6 +158,62 @@ test("recordAction_end_sendsThreeIdsARetrySendsAgain", async () => {
       },
     },
   ]);
+});
+
+const reopen: BoutAction = {
+  kind: "reopen",
+  reason: "wrong winner",
+  expectedVersion: 4,
+};
+
+function reopening(id: string, expectedVersion: number) {
+  return {
+    method: "POST",
+    path: `${path}/status-changes`,
+    body: { id, kind: "REOPEN", reason: "wrong winner", expectedVersion },
+  };
+}
+
+test("recordAction_reopen_takesTheApprovalBackThenTheResult", async () => {
+  const { answer, sent } = record(
+    reopen,
+    {
+      status: 200,
+      body: { ...recorded.body, game: aGameView({ version: 5 }) },
+    },
+    {
+      status: 200,
+      body: { ...recorded.body, game: aGameView({ version: 6 }) },
+    },
+  );
+
+  expect(await answer).toMatchObject({
+    kind: "recorded",
+    game: { version: 6 },
+  });
+  expect(sent).toEqual([
+    reopening("entry-1-approval", 4),
+    reopening("entry-1", 5),
+  ]);
+});
+
+test("recordAction_reopenRefused_sendsNothingMore", async () => {
+  const { answer, sent } = record(reopen, {
+    status: 403,
+    body: { status: 403 },
+  });
+
+  expect(await answer).toEqual({ kind: "refused" });
+  expect(sent).toHaveLength(1);
+});
+
+test("recordAction_reopenChangedBetweenItsSteps_answersTheGameAsItStands", async () => {
+  const { answer } = record(reopen, recorded, {
+    status: 409,
+    body: { status: 409, current: aGameView({ version: 6 }) },
+  });
+
+  expect(await answer).toMatchObject({ kind: "changed", game: { version: 6 } });
 });
 
 const start: BoutAction = { kind: "startClock", timeShownMs: 1 };
