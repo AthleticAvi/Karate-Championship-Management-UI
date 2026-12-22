@@ -28,6 +28,14 @@
   grid-column: 3 / 5;
 }
 
+/*
+ * The halves only touch, and at a fraction of a pixel the dark around the stage shows through as a
+ * line. The left one's color reaches on under the right one, which is drawn after it.
+ */
+.left {
+  box-shadow: var(--space-1) 0 var(--field);
+}
+
 .left[data-side],
 .right[data-side] {
   --ink: var(--color-on-side);

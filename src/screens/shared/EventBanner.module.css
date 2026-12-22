@@ -29,6 +29,8 @@
   padding-block-end: var(--space-2);
   /* Edges in the clock's near-black, so the banner has a shape on its own color too. */
   border-block: var(--space-1) solid var(--color-band);
+  /* Not under the edges, or it shows as a line outside them over the clock's block. */
+  background-clip: padding-box;
 }
 
 .left {
@@ -44,12 +46,12 @@
 
 .left[data-side="AKA"],
 .right[data-side="AKA"] {
-  background: var(--color-aka);
+  background-color: var(--color-aka);
 }
 
 .left[data-side="AO"],
 .right[data-side="AO"] {
-  background: var(--color-ao);
+  background-color: var(--color-ao);
 }
 
 /* The top of the clock's block: what is under its edge is hidden, so the band comes out of it. */
@@ -60,7 +62,7 @@
 
 .band {
   block-size: 100%;
-  background: var(--color-band);
+  background-color: var(--color-band);
 }
 
 .words {

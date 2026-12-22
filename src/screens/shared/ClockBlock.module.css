@@ -1,4 +1,9 @@
-/* In the rows of Scoreboard.module.css: the notice, the clock and the state. */
+/*
+ * In the rows of Scoreboard.module.css: the notice, the clock and the state. The three read as one
+ * shape, so the notice and the state reach under and over the clock: parts that only touch meet at
+ * a fraction of a pixel once the stage is scaled, and the half behind shows through as a line. The
+ * padding gives back what the margin takes, so their words stay where they are.
+ */
 .block {
   display: grid;
   grid-row: 2 / 5;
@@ -21,6 +26,8 @@
 /* Late on purpose: a stream that only reopens can read as lost for a heartbeat. */
 .notice {
   grid-row: 1;
+  margin-block-end: calc(-1 * var(--space-1));
+  padding-block-end: var(--space-1);
   animation: appear 0s var(--duration-notice-delay) backwards;
 }
 
@@ -38,8 +45,10 @@
   grid-row: 3;
   align-content: center;
   align-self: start;
+  margin-block-start: calc(-1 * var(--space-1));
+  padding-block-start: var(--space-1);
   /* One line is as tall as the Senshu badge, so both sit on one row. */
-  min-block-size: var(--size-senshu-badge);
+  min-block-size: calc(var(--size-senshu-badge) + var(--space-1));
 }
 
 .result {
