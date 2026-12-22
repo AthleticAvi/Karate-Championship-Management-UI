@@ -6,30 +6,41 @@
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { createServer } from "node:http";
-import { env } from "node:process";
+import { argv, env, exit } from "node:process";
 
 const backendDir = env.BACKEND_DIR ?? "";
 
 let backend: ChildProcess | undefined;
 
 function start(): void {
+  if (backend !== undefined) {
+    return;
+  }
   // From its source, with the profile of the offline laptop. Maven is a script: it needs a shell.
-  backend ??= spawn(
+  const started = spawn(
     `mvn --quiet --file "${backendDir}" spring-boot:run -Dspring-boot.run.profiles=local`,
     { shell: true, stdio: "inherit" },
   );
+  backend = started;
+  started.on("exit", (code) => {
+    // Not asked to stop: the suite fails at once instead of waiting for it.
+    if (backend === started) {
+      exit(code ?? 1);
+    }
+  });
 }
 
 /** At once and with all it started, as a power cut would: no shutdown hook runs. */
 async function stop(): Promise<void> {
-  if (backend?.pid === undefined) {
+  const running = backend;
+  if (running?.pid === undefined) {
     return;
   }
-  const exited = once(backend, "exit");
-  // Windows, the machine this runs on. https://learn.microsoft.com/windows-server/administration/windows-commands/taskkill
-  execFileSync("taskkill", ["/pid", String(backend.pid), "/t", "/f"]);
-  await exited;
   backend = undefined;
+  const exited = once(running, "exit");
+  // Windows, the machine this runs on. https://learn.microsoft.com/windows-server/administration/windows-commands/taskkill
+  execFileSync("taskkill", ["/pid", String(running.pid), "/t", "/f"]);
+  await exited;
 }
 
 async function answer(path = ""): Promise<number> {
@@ -50,6 +61,6 @@ createServer((request, response) => {
     (status) => response.writeHead(status).end(),
     (error: unknown) => response.writeHead(500).end(String(error)),
   );
-}).listen(Number(process.argv[2]), "127.0.0.1");
+}).listen(Number(argv[2]), "127.0.0.1");
 
 start();
