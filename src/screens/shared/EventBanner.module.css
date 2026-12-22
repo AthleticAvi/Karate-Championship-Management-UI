@@ -29,8 +29,6 @@
   padding-block-end: var(--space-2);
   /* Edges in the clock's near-black, so the banner has a shape on its own color too. */
   border-block: var(--space-1) solid var(--color-band);
-  /* Not under the edges, or it shows as a line outside them over the clock's block. */
-  background-clip: padding-box;
 }
 
 .left {
@@ -42,6 +40,15 @@
   grid-column: 2 / 5;
   flex-direction: row-reverse;
   border-inline-start: var(--space-1) solid var(--color-band);
+}
+
+/*
+ * A side's color stays inside the edges: under them it shows as a line outside them, over the
+ * clock's block. The colors below set background-color, as the shorthand would undo this.
+ */
+.left,
+.right {
+  background-clip: padding-box;
 }
 
 .left[data-side="AKA"],
@@ -62,7 +69,7 @@
 
 .band {
   block-size: 100%;
-  background-color: var(--color-band);
+  background: var(--color-band);
 }
 
 .words {
