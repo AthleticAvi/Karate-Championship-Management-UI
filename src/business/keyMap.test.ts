@@ -38,9 +38,14 @@ test("pressOf_shift_goesBackAPenaltyAndChangesNoOtherKey", () => {
   expect(shifted("Space")).toEqual({ kind: "clock" });
 });
 
-test("pressOf_ctrlZ_undoesAndNoOtherShortcutActs", () => {
+test("pressOf_ctrlHeld_undoesOrWorksTheClockAndNoOtherShortcutActs", () => {
   expect(pressOf(stroke("KeyZ", { ctrlKey: true }))).toEqual({ kind: "undo" });
+  // Rolled over from an undo, with Ctrl still down: the clock must stop all the same.
+  expect(pressOf(stroke("Space", { ctrlKey: true }))).toEqual({
+    kind: "clock",
+  });
   [
+    stroke("Space", { altKey: true }),
     stroke("KeyA", { ctrlKey: true }),
     stroke("KeyZ", { ctrlKey: true, shiftKey: true }),
     stroke("KeyA", { altKey: true }),

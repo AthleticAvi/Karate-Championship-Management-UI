@@ -149,8 +149,12 @@ function OpenDesk({
           game={game}
           connection={live.connection}
           clock={bout.mainClock}
+          desk={desk}
           settings={settings}
           onPress={bout.press}
+          onExtraClick={() => {
+            bout.block("doubleClick");
+          }}
           onSetTime={() => void ask("setTime")}
           onEnd={() => void ask("end")}
           onReopen={canOverrule ? () => void ask("reopen") : undefined}

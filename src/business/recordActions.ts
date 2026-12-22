@@ -4,10 +4,19 @@ import {
   type AbsoluteAction,
   type BlockedReason,
   type BoutAction,
+  type ClockPress,
   type Decision,
+  type MeantPress,
   type Press,
 } from "./boutAction.ts";
-import type { Asked, Desk, FailureReason, Warning } from "./desk.ts";
+import {
+  nextClockPress,
+  unseenClockPress,
+  type Asked,
+  type Desk,
+  type FailureReason,
+  type Warning,
+} from "./desk.ts";
 import type { Game } from "./game.ts";
 import type { MainClock } from "./mainClock.ts";
 
@@ -37,6 +46,11 @@ export type RecordingTimes = {
    * bout keeps its pace while the backend answers in its usual time.
    */
   readonly impatientAfterMs: number;
+  /**
+   * How long after the clock was seen to stop a press on it is still a stop: nobody sees it stand
+   * still and means a start sooner.
+   */
+  readonly reactionMs: number;
   /** How long the backend may go on with a request this window no longer waits for. */
   readonly lateLandingMs: number;
 };
@@ -81,13 +95,15 @@ export type ActionRecorder = {
    */
   readonly leave: (go: () => void) => Promise<void>;
   readonly dismiss: (entryIds: readonly string[]) => void;
+  /** The clock the screen shows has changed. */
+  readonly noteClock: (clock: MainClock) => void;
   /** The backend stopped the clock itself in these clock actions. */
   readonly noteInterruptions: (entryIds: readonly string[]) => void;
 };
 
 type Queued = {
   readonly entryId: string;
-  readonly asked: Press | AbsoluteAction;
+  readonly asked: MeantPress | AbsoluteAction;
   readonly pressedAtMs: number;
   readonly decide: () => Decision;
 };
@@ -96,6 +112,8 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
   const { desk } = ports;
   let queue: readonly Queued[] = [];
   let working = Promise.resolve();
+  let wasRunning = false;
+  let holdOffs = 0;
 
   function update(change: Partial<Desk>): void {
     desk.set({ ...desk.getSnapshot(), ...change });
@@ -105,9 +123,21 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
     update({ last: { kind: "blocked", reason } });
   }
 
+  /** Until the person can have seen what has just become of the clock, a press on it is a stop. */
+  function holdOffStart(): void {
+    holdOffs += 1;
+    const latest = holdOffs;
+    update({ isStartTooSoon: true });
+    void ports.wait(ports.timing.reactionMs).then(() => {
+      if (latest === holdOffs) {
+        update({ isStartTooSoon: false });
+      }
+    });
+  }
+
   function setQueue(next: readonly Queued[]): void {
     queue = next;
-    update({ pending: next.map(({ asked }) => asked) });
+    update({ pending: next.map(({ entryId, asked }) => ({ entryId, asked })) });
   }
 
   function add(queued: Queued): void {
@@ -128,9 +158,19 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
         // What follows was pressed for the time that was to be set, or the bout that was to end.
         (failure !== undefined && !isPress(next.asked))
       ) {
-        // The rest would most likely fail alike, much later than they were pressed.
-        fail(queue.slice(1), "notSent");
-        setQueue([]);
+        // The rest would most likely fail alike, much later than they were pressed. But a stop: what
+        // had no answer may have started the clock, and a stop is never wrong.
+        const { asked } = next;
+        const isKept = (queued: Queued) =>
+          queued.asked.kind === "pauseClock" &&
+          failure === "unanswered" &&
+          isPress(asked);
+        const rest = queue.slice(1);
+        fail(
+          rest.filter((queued) => !isKept(queued)),
+          "notSent",
+        );
+        setQueue(rest.filter(isKept));
       } else {
         setQueue(queue.slice(1));
       }
@@ -145,14 +185,23 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
       return undefined;
     }
     const { action } = decision;
-    const leftMs =
-      queued.pressedAtMs + ports.timing.giveUpAfterMs - ports.nowMs();
+    // Only a stop does no harm when it comes late, so its time counts from its turn.
+    const fromMs =
+      action.kind === "pauseClock" ? ports.nowMs() : queued.pressedAtMs;
+    const leftMs = fromMs + ports.timing.giveUpAfterMs - ports.nowMs();
     if (leftMs <= 0) {
       return failed(queued.entryId, action, "notSent");
     }
     const answer = await send(action, queued.entryId, leftMs);
     switch (answer?.kind) {
       case "recorded":
+        // A stop of a clock never seen running shows only here that it was recorded.
+        if (
+          action.kind === "pauseClock" &&
+          ports.read()?.game.entryIds.includes(queued.entryId) !== true
+        ) {
+          holdOffStart();
+        }
         ports.hold(answer.game);
         update({
           last: {
@@ -184,12 +233,16 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
     leftMs: number,
   ): Promise<RecordAnswer | undefined> {
     const signal = ports.giveUp(leftMs);
-    while (!signal.aborted) {
+    const isTimeOver = () => signal.aborted;
+    while (!isTimeOver()) {
       try {
         return await ports.send(action, entryId, signal);
       } catch (error) {
         ports.reportError(error);
-        await ports.wait(ports.timing.retryPauseMs);
+        // What waits behind it goes now, a stop above all.
+        if (!isTimeOver()) {
+          await ports.wait(ports.timing.retryPauseMs);
+        }
       }
     }
     // The last request may still be at work over there: only a read after that can tell.
@@ -214,9 +267,20 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
     const settledFromMs =
       ports.nowMs() +
       (reason === "unanswered" ? ports.timing.lateLandingMs : 0);
+    if (
+      all.some(
+        ({ asked }) =>
+          asked.kind === "startClock" || asked.kind === "pauseClock",
+      )
+    ) {
+      holdOffStart();
+    }
+    const { failures, last } = desk.getSnapshot();
     update({
+      // Told until now, and no reason for this failure.
+      last: last?.kind === "blocked" ? undefined : last,
       failures: [
-        ...desk.getSnapshot().failures,
+        ...failures,
         ...all.map(({ entryId, asked }) => ({
           entryId,
           asked,
@@ -227,6 +291,43 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
     });
   }
 
+  /** Whether this only says again, out of impatience, what is on its way already. */
+  function isImpatient(press: Exclude<Press, { kind: "clock" }>): boolean {
+    return queue.some(
+      ({ asked, pressedAtMs }) =>
+        isPress(asked) &&
+        isSamePress(asked, press) &&
+        ports.nowMs() - pressedAtMs > ports.timing.impatientAfterMs,
+    );
+  }
+
+  /** What a press on the clock means now, or why it is not one more. */
+  function readClockPress(
+    game: Game,
+    isRunning: boolean,
+  ): ClockPress | { readonly kind: "blocked"; readonly reason: BlockedReason } {
+    const now = desk.getSnapshot();
+    const kind = nextClockPress(now, game, isRunning);
+    const unseen = unseenClockPress(now, game);
+    if (kind === "pauseClock" && unseen === "pauseClock") {
+      return { kind: "blocked", reason: "stillRecording" };
+    }
+    // A start with no answer may be running it by now, whatever is seen.
+    const mayHaveStarted = now.failures.some(
+      ({ asked, reason }) =>
+        asked.kind === "startClock" && reason === "unanswered",
+    );
+    if (
+      kind === "pauseClock" &&
+      !isRunning &&
+      unseen === undefined &&
+      !mayHaveStarted
+    ) {
+      return { kind: "blocked", reason: "alreadyStopped" };
+    }
+    return { kind };
+  }
+
   return {
     press: (press) => {
       const shown = ports.read();
@@ -234,24 +335,32 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
         block("loading");
         return;
       }
-      const pressedAtMs = ports.nowMs();
-      if (
-        queue.some(
-          (earlier) =>
-            isPress(earlier.asked) &&
-            isSamePress(earlier.asked, press) &&
-            pressedAtMs - earlier.pressedAtMs > ports.timing.impatientAfterMs,
-        )
-      ) {
+      const meant =
+        press.kind === "clock"
+          ? readClockPress(shown.game, shown.clock.isRunning)
+          : press;
+      if (meant.kind === "blocked") {
+        const { last } = desk.getSnapshot();
+        // A stop recorded with a warning says more than that the clock has stopped.
+        if (
+          meant.reason !== "alreadyStopped" ||
+          last?.kind !== "recorded" ||
+          last.warnings.length === 0
+        ) {
+          block(meant.reason);
+        }
+        return;
+      }
+      if (press.kind !== "clock" && isImpatient(press)) {
         block("stillRecording");
         return;
       }
-      const clock = queue.reduce(clockAfter, shown.clock);
+      const clock = clockShown(shown.clock, queue[0]?.asked);
       add({
         entryId: ports.newId(),
-        asked: press,
-        pressedAtMs,
-        decide: () => decide(press, (ports.read() ?? shown).game, clock),
+        asked: meant,
+        pressedAtMs: ports.nowMs(),
+        decide: () => decide(meant, (ports.read() ?? shown).game, clock),
       });
     },
     record: (action) => {
@@ -285,6 +394,13 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
           .failures.filter(({ entryId }) => !entryIds.includes(entryId)),
       });
     },
+    noteClock: ({ isRunning, isTimeUp }) => {
+      const hasStopped = wasRunning && !isRunning && !isTimeUp;
+      wasRunning = isRunning;
+      if (hasStopped) {
+        holdOffStart();
+      }
+    },
     noteInterruptions: (entryIds) => {
       // Added to those known: a slower, older read may not hold the latest one yet.
       update({
@@ -296,30 +412,17 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
   };
 }
 
-function isPress(asked: Press | AbsoluteAction): asked is Press {
+function isPress(asked: MeantPress | AbsoluteAction): asked is MeantPress {
   return !("expectedVersion" in asked);
 }
 
-/** The clock as it will stand once this is recorded, for a press made before the answer. */
-function clockAfter(clock: MainClock, { asked }: Queued): MainClock {
-  switch (asked.kind) {
-    case "clock":
-      return { ...clock, isRunning: !clock.isRunning && !clock.isTimeUp };
-    case "setTime":
-      return {
-        remainingMs: asked.remainingMs,
-        isRunning: false,
-        isTimeUp: false,
-      };
-    case "score":
-    case "nextPenalty":
-    case "previousPenalty":
-    case "senshu":
-    case "undo":
-    case "cancel":
-    case "end":
-    case "void":
-    case "reopen":
-      return clock;
-  }
+/** The clock a press is made on: as the screen shows it, or as set, once that is on its way. */
+function clockShown(
+  shown: MainClock,
+  first: MeantPress | AbsoluteAction | undefined,
+): MainClock {
+  // Nothing absolute is taken behind something else, so a time on its way is the first.
+  return first?.kind === "setTime"
+    ? { remainingMs: first.remainingMs, isRunning: false, isTimeUp: false }
+    : shown;
 }

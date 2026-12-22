@@ -19,6 +19,7 @@ const timing: RecordingTimes = {
   giveUpAfterMs: 6000,
   retryPauseMs: 300,
   impatientAfterMs: 1000,
+  reactionMs: 500,
   // The backend's own limit on one datastore operation, datastore.operation-timeout.
   lateLandingMs: 10_000,
 };
@@ -133,6 +134,13 @@ export function openScoredBout(client: ApiClient, boutId: string): OpenedBout {
     },
   };
   const recorder = recordActions(ports);
+  // Closed with the bout: the clock stops telling.
+  mainClock.subscribe(() => {
+    const clock = mainClock.getSnapshot();
+    if (clock !== undefined) {
+      recorder.noteClock(clock);
+    }
+  });
   // Only the scorekeeper's view tells a stop the backend made itself after it was down, and it can
   // make it just after this window has loaded the game.
   let lastActionId: string | undefined;

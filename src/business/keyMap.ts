@@ -42,7 +42,10 @@ const letters: readonly Binding[] = [
   },
 ];
 
-/** What the keys do. Shift changes the penalty keys only, so a held Shift loses no other press. */
+/**
+ * What the keys do. Shift changes the penalty keys only, so a held Shift loses no other press. Nor
+ * does a Ctrl still down from an undo lose a stop.
+ */
 export function pressOf({
   code,
   shiftKey,
@@ -53,11 +56,11 @@ export function pressOf({
   if (altKey || metaKey) {
     return undefined;
   }
-  if (ctrlKey) {
-    return code === "KeyZ" && !shiftKey ? { kind: "undo" } : undefined;
-  }
   if (code === "Space") {
     return { kind: "clock" };
+  }
+  if (ctrlKey) {
+    return code === "KeyZ" && !shiftKey ? { kind: "undo" } : undefined;
   }
   const ofKey = letters.filter(({ key }) => code === `Key${key}`);
   return (

@@ -110,6 +110,55 @@ test("scoring_spaceOnAFocusedButton_worksTheClockOnly", async ({ network }) => {
   ]);
 });
 
+test.for(["recording", "answer"] as const)(
+  "scoring_startStillWaitingForIts_%s_isStoppedByTheNextPress",
+  async (step, { network }) => {
+    const { screen, game, sent: writes } = await openBout(network);
+    let release: () => void = () => undefined;
+    game.waits[step] = new Promise((resolve) => {
+      release = resolve;
+    });
+    const button = (name: string) => screen.getByRole("button", { name });
+
+    await userEvent.keyboard("[Space]");
+    await expect.element(button("إيقاف")).toBeVisible();
+    await expect.poll(writes).toHaveLength(1);
+    if (step === "answer") {
+      await expect.element(screen.getByText("الساعة تعمل")).toBeVisible();
+    }
+    await userEvent.keyboard("[Space]");
+    // Impatient: it is the same stop still.
+    await userEvent.keyboard("[Space]");
+    await expect
+      .element(screen.getByText("ما زال التسجيل السابق جاريًا، فلم يُكرَّر."))
+      .toBeVisible();
+    release();
+
+    await expect.element(button("بدء")).toBeVisible();
+    await expect.element(screen.getByText("الساعة متوقفة")).toBeVisible();
+    expect(writes()).toEqual([
+      ["clock-actions", "START"],
+      ["clock-actions", "PAUSE"],
+    ]);
+  },
+);
+
+test("scoring_stopInsideADoubleClick_saysTheClockRunsOn", async ({
+  network,
+}) => {
+  const { screen, sent: writes } = await openBout(network);
+  const start = screen.getByRole("button", { name: "بدء" }).element();
+  const click = (detail: number) =>
+    start.dispatchEvent(new MouseEvent("click", { bubbles: true, detail }));
+
+  click(1);
+  await expect.element(screen.getByText("الساعة تعمل")).toBeVisible();
+  click(2);
+
+  await expect.element(screen.getByText(/النقر المزدوج/)).toBeVisible();
+  expect(writes()).toEqual([["clock-actions", "START"]]);
+});
+
 test("scoring_heldKeyAndDoubleClick_countOnce", async ({ network }) => {
   const { ao, sent: writes } = await openBout(network);
   const total = ao.getByRole("status");
@@ -166,6 +215,11 @@ test("scoring_refused_saysWhatWasNotDoneUntilDismissed", async ({
   await userEvent.keyboard("j");
   await expect.poll(writes).toHaveLength(2);
   await expect.element(message).toBeVisible();
+  // Nor does it hide why the next press was not taken.
+  await userEvent.keyboard("{Shift>}z{/Shift}");
+  await expect
+    .element(screen.getByText(/^لا توجد عقوبة لإزالتها\. لم يقبل النظام/))
+    .toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: "إخفاء" }));
   await expect.element(message).not.toBeInTheDocument();
 });

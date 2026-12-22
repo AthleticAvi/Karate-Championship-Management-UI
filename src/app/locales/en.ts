@@ -126,7 +126,6 @@ export const en = {
     senshuAwarded: "first point advantage awarded",
     senshuWithdrawn: "first point advantage withdrawn",
     asked: {
-      clock: "start or stop the clock",
       startClock: "clock started",
       pauseClock: "clock stopped",
       setTime: "time set",
@@ -147,6 +146,8 @@ export const en = {
         "No answer from the system yet: {{what}}. Checking whether it was recorded; do not repeat it now.",
       clockInterrupted:
         "The system stopped during the bout and paused the clock. Check the time, or set it, before starting.",
+      startedLate:
+        "A start whose answer was late was recorded, and the clock is running. Stop it if it should not run.",
       dismiss: "Hide",
     },
     blocked: {
@@ -157,6 +158,8 @@ export const en = {
       clockRunning: "The clock is running. Stop it first.",
       stillRecording:
         "The last one is still being recorded, so it was not repeated.",
+      alreadyStopped: "The clock has already stopped.",
+      doubleClick: "A double click counts once, so the clock was not stopped.",
       senshuHeld:
         "The other side holds the advantage. Withdraw it there first.",
       noNextPenalty: "The athlete is at the last penalty.",

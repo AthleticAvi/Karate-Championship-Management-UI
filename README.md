@@ -297,7 +297,8 @@ by him later. What is dated 2026-12-21 below is that proposal.
   timer strip across the top, an event log with undo at the bottom.
 - **Keyboard and mouse both:** every action has a clickable button, and the keyboard map for
   speed: Space start or stop; A, S, D AO Yuko, Waza-ari, Ippon; J, K, L the same for AKA;
-  Z and M next warning step (Shift goes back); Q and P Senshu; Ctrl+Z undo. Bound by physical
+  Z and M next warning step (Shift goes back); Q and P Senshu; Ctrl+Z undo. Space works with Ctrl
+  still held from an undo. Bound by physical
   key (`KeyboardEvent.code`), so an Arabic layout does not break it. No F5 or F11. His words:
   "I like the keyboard options, we should also allow mouse clicks as well."
 - Undo and an editable event log instead of confirmation dialogs; confirm only ending the
@@ -344,6 +345,9 @@ by him later. What is dated 2026-12-21 below is that proposal.
     to right in both languages. Held Senshu is filled white, as on the display.
   - **One primary button:** start or stop; ending the bout once the time is up or a result is
     suggested; another bout once it is over.
+  - **The clock's button** (proposed in issue #52) says stop from the moment start is pressed, and keeps
+    saying so until the clock has been seen to stop, for half a second. It always says what the next Space does; the
+    state beside it says what the clock is doing.
   - **State:** a word at the strip's end, boxed while the clock stands still mid-bout; under it, one
     line for the keys not reaching the window, reconnecting, the suggested result or the near end.
   - **One message line,** always there: what was recorded, or in a white outline what was not and why.

@@ -6,6 +6,11 @@ import {
   isOver,
   whyNotSettled,
 } from "../../../business/boutAction.ts";
+import {
+  isLeftRunning,
+  nextClockPress,
+  type Desk,
+} from "../../../business/desk.ts";
 import type { Game } from "../../../business/game.ts";
 import type { Connection } from "../../../business/liveGame.ts";
 import {
@@ -25,8 +30,10 @@ type TimerStripProps = {
   readonly game: Game;
   readonly connection: Connection;
   readonly clock: ReadableStore<Clock | undefined>;
+  readonly desk: Desk;
   readonly settings: Settings;
   readonly onPress: (press: Press) => void;
+  readonly onExtraClick: () => void;
   readonly onSetTime: () => void;
   readonly onEnd: () => void;
   /** Absent for a role that may not. */
@@ -39,8 +46,10 @@ export function TimerStrip({
   game,
   connection,
   clock,
+  desk,
   settings,
   onPress,
+  onExtraClick,
   onSetTime,
   onEnd,
   onReopen,
@@ -109,9 +118,17 @@ export function TimerStrip({
             size="large"
             isOff={whyNot === "boutOver"}
             onPress={onPress}
+            onExtraClick={() => {
+              // Perhaps meant to stop it.
+              if (isLeftRunning(desk, game, isRunning)) {
+                onExtraClick();
+              }
+            }}
           >
             {t(
-              isRunning ? "scoringDesk.clock.stop" : "scoringDesk.clock.start",
+              nextClockPress(desk, game, isRunning) === "pauseClock"
+                ? "scoringDesk.clock.stop"
+                : "scoringDesk.clock.start",
             )}
           </PressButton>
         </div>

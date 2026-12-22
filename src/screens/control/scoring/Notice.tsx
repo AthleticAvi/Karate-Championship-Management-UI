@@ -32,11 +32,15 @@ export function Notice({ desk, live, onDismiss }: NoticeProps) {
   const text = () => {
     switch (notice?.kind) {
       case "failed":
-        return notice.groups
-          .map(({ kind, failures }) =>
+        return [
+          // First: it is the newest, and the last of the others ends with no full stop.
+          ...(notice.blocked === undefined
+            ? []
+            : [t(`scoringDesk.blocked.${notice.blocked}`)]),
+          ...notice.groups.map(({ kind, failures }) =>
             t(`scoringDesk.notice.${kind}`, { what: texts(failures) }),
-          )
-          .join(" ");
+          ),
+        ].join(" ");
       case "blocked":
         return t(`scoringDesk.blocked.${notice.reason}`);
       case "clockInterrupted":
@@ -73,7 +77,9 @@ export function Notice({ desk, live, onDismiss }: NoticeProps) {
       </p>
       {current !== undefined && (
         <p className={classes.recording}>
-          {t("scoringDesk.notice.recording", { what: askedText(current) })}
+          {t("scoringDesk.notice.recording", {
+            what: askedText(current.asked),
+          })}
         </p>
       )}
       {notice?.kind === "failed" && (

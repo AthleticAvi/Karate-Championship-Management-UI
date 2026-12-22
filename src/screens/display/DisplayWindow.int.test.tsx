@@ -156,9 +156,12 @@ function runClock(shown: Opened, isRunning: boolean) {
   const entryId = isRunning ? "hajime" : "yame";
   shown.change({ kind: "CLOCK_ACTION", entryId }, (held) => ({
     mainClock: { ...held.mainClock, isRunning },
-    clockActions: [
-      { entryId, timer: "MAIN", action: isRunning ? "START" : "PAUSE" },
-    ],
+    clockActions: isRunning
+      ? [{ entryId, timer: "MAIN", action: "START" }]
+      : [
+          { entryId: "started", timer: "MAIN", action: "START" },
+          { entryId, timer: "MAIN", action: "PAUSE" },
+        ],
   }));
 }
 

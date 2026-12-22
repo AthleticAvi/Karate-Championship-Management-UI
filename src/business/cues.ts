@@ -261,7 +261,11 @@ function clockCueOf(entryId: string, game: Game): Cue | undefined {
   if (entry.action === "START" && isRunning) {
     return { kind: "hajime", entryId };
   }
-  return entry.action === "PAUSE" && !isRunning
+  // A stop is also sent when a start may not have landed, and then it stops nothing.
+  const before = game.clockActions
+    .slice(0, game.clockActions.indexOf(entry))
+    .findLast(({ timer, action }) => timer === "MAIN" && action !== "ADD_TIME");
+  return entry.action === "PAUSE" && !isRunning && before?.action === "START"
     ? { kind: "yame", entryId }
     : undefined;
 }
