@@ -1,0 +1,16 @@
+.circle,
+.square {
+  flex: none;
+  background: currentcolor;
+}
+
+.circle {
+  inline-size: var(--size-marker-aka);
+  block-size: var(--size-marker-aka);
+  border-radius: 50%;
+}
+
+.square {
+  inline-size: var(--size-marker-ao);
+  block-size: var(--size-marker-ao);
+}

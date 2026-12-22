@@ -1,0 +1,24 @@
+.frame {
+  container-type: size;
+  display: grid;
+  /* The frame's size, not the stage's, which would push the stage off center. */
+  grid-template: 100% / 100%;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  /* What a frame of another shape leaves around the stage. */
+  background: var(--color-band);
+}
+
+.stage {
+  /* Two lengths divided into the number scale() takes: the tangent of their angle. */
+  --scale-inline: tan(atan2(100cqi, var(--size-stage-inline)));
+  --scale-block: tan(atan2(100cqb, var(--size-stage-block)));
+
+  flex: none;
+  inline-size: var(--size-stage-inline);
+  block-size: var(--size-stage-block);
+  overflow: hidden;
+  transform: scale(min(var(--scale-inline), var(--scale-block)));
+}
