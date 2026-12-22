@@ -113,8 +113,9 @@ sizes, and at another shape.
 - **A faint line where two boxes meet,** only at some window sizes or scale factors: the edge falls
   on a fraction of a device pixel, each box covers part of it, and what is behind shows through.
   Overlap them: a negative margin with the same padding moves no text, and a `box-shadow` under a
-  later sibling moves nothing. A border over its own background does the same at its outer edge:
-  `background-clip: padding-box`, which the `background` shorthand resets.
+  later sibling moves nothing. A border over a background of another color does it too, outside
+  the border. Do not clip that away, or the line moves inside: layer the two, as
+  `linear-gradient(<fill>, <fill>) padding-box, <border color>`.
 - **A test for that line reads screenshot pixels.** At a scale factor of 1 the browser snaps a half
   pixel between two halves of a centered stage: move the stage by a quarter pixel.
 - `text-box: trim-both cap alphabetic` makes a box of the digits themselves, so centering the box

@@ -153,9 +153,9 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   `LazyMotion`. Checked by `no-restricted-imports` in `eslint.config.js`.
 - **A row of the board has its height whether or not anything is in it** (`Scoreboard.module.css`),
   so no value moves another. Add to a row that is there; a new row changes every position.
-- **Parts of the board that must read as one surface overlap** (the clock's block, the two halves,
-  the banner's edge): touching ones show a line at a display scaling. A new part that touches another
-  does too; the reasons are in the CSS.
+- **Parts of the board that must read as one surface overlap** (the clock's block, the two halves):
+  touching ones show a line at a display scaling. A new part that touches another does too. The
+  banner's color is layered inside its edges for the same reason; the CSS says why.
 - **A half sets `--field` and `--ink`,** its color and what is drawn on it, and its parts use only
   those: winning swaps them in the header, losing points both at the dim colors.
 - **The settings come in as one prop,** `Settings` from `src/business/settings.ts`, and the control
