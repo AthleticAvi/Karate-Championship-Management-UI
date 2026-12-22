@@ -1,11 +1,17 @@
 .notice {
   display: flex;
-  flex: 1;
   gap: var(--space-2);
-  align-items: center;
+  /* Safe, or the start of a message too long for the place could not be scrolled to. */
+  align-items: safe center;
   min-inline-size: 0;
+  /* The longest take the button's place under them too, before they scroll. */
+  position: relative;
+  z-index: 1;
+  max-block-size: calc(100% + var(--size-target-min) + var(--space-1));
+  overflow: auto;
+  background: var(--color-surface);
   min-block-size: calc(var(--size-target-min) + var(--space-1));
-  padding-inline: var(--space-2);
+  padding: calc(var(--space-1) / 2) var(--space-2);
   border: var(--size-control-outline) solid transparent;
   border-radius: var(--radius);
 }
@@ -20,6 +26,9 @@
   gap: var(--space-1);
   align-items: center;
   margin: 0;
+  /* What its letters reach past their lines is drawn, and is nothing to scroll to. */
+  overflow: clip;
+  overflow-clip-margin: calc(var(--space-1) / 2);
   line-height: 1.25;
 }
 
@@ -33,7 +42,7 @@
 
 /* Only when the answer takes longer than anyone would notice. */
 .recording {
-  flex: none;
+  max-inline-size: 40%;
   margin: 0;
   color: var(--color-text-muted);
   animation: appear var(--duration-fast) var(--duration-slow) backwards;

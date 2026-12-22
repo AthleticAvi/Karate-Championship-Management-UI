@@ -11,6 +11,7 @@ import {
 } from "./boutAction.ts";
 import {
   isClockInterrupted,
+  mayRunAgain,
   nextClockPress,
   unseenClockPress,
   type Asked,
@@ -143,7 +144,14 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
 
   function add(queued: Queued): void {
     const isIdle = queue.length === 0;
-    setQueue([...queue, queued]);
+    // A stop goes before time that only waits to be added: the time left comes out the same.
+    const at =
+      queued.asked.kind === "pauseClock"
+        ? queue.findLastIndex(
+            ({ asked }, index) => index === 0 || asked.kind !== "addTime",
+          ) + 1
+        : queue.length;
+    setQueue(queue.toSpliced(at, 0, queued));
     if (isIdle) {
       working = work(queued);
     }
@@ -211,7 +219,13 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
             // The entry waited its turn while the clock ran on. It keeps the time of the press, so
             // there is nothing to look at.
             warnings: answer.warnings.filter(
-              (warning) => warning !== "CLOCK_REMAINING_OUT_OF_TOLERANCE",
+              (warning) =>
+                warning !== "CLOCK_REMAINING_OUT_OF_TOLERANCE" &&
+                // Time is added to what the backend has, whatever was shown.
+                !(
+                  action.kind === "addTime" &&
+                  warning === "TIME_SHOWN_OUT_OF_TOLERANCE"
+                ),
             ),
           },
         });
@@ -268,7 +282,7 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
     const settledFromMs =
       ports.nowMs() +
       (reason === "unanswered" ? ports.timing.lateLandingMs : 0);
-    if (all.some(({ asked }) => isOnClock(asked))) {
+    if (all.some(({ asked }) => isClockPress(asked))) {
       holdOffStart();
     }
     const now = desk.getSnapshot();
@@ -284,7 +298,7 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
           asked,
           reason,
           settledFromMs,
-          isTimeFirst: isInterrupted && isOnClock(asked),
+          isTimeFirst: isInterrupted && isOnTime(asked),
         })),
       ],
     });
@@ -311,11 +325,13 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
     if (kind === "pauseClock" && unseen === "pauseClock") {
       return { kind: "blocked", reason: "stillRecording" };
     }
-    // A start with no answer may be running it by now, whatever is seen.
-    const mayHaveStarted = now.failures.some(
-      ({ asked, reason }) =>
-        asked.kind === "startClock" && reason === "unanswered",
-    );
+    // A start with no answer may be running it by now, whatever is seen. So may time put back.
+    const mayHaveStarted =
+      mayRunAgain(now, game) ||
+      now.failures.some(
+        ({ asked, reason }) =>
+          asked.kind === "startClock" && reason === "unanswered",
+      );
     if (
       kind === "pauseClock" &&
       !isRunning &&
@@ -355,17 +371,33 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
         return;
       }
       const clock = clockShown(shown.clock, queue[0]?.asked);
+      // Time on its way, which the clock shown does not count yet.
+      const unseen = queue.filter(
+        ({ entryId }) => !shown.game.entryIds.includes(entryId),
+      );
       add({
         entryId: ports.newId(),
         asked: meant,
         pressedAtMs: ports.nowMs(),
         decide: () => {
           const { game } = ports.read() ?? shown;
-          // Only a start: a stop always goes.
-          return meant.kind === "startClock" &&
-            isClockInterrupted(desk.getSnapshot(), game)
-            ? { kind: "blocked", reason: "timeUnconfirmed" }
-            : decide(meant, game, clock);
+          // A start, and time on top of one that may be wrong. A stop always goes.
+          const now = desk.getSnapshot();
+          if (
+            (meant.kind === "startClock" || meant.kind === "addTime") &&
+            isClockInterrupted(now, game)
+          ) {
+            return { kind: "blocked", reason: "timeUnconfirmed" };
+          }
+          const pressedOn = withTimeAdded(clock, unseen, game);
+          return decide(
+            meant,
+            game,
+            // At zero there is nothing left to stop, unless time added may have run it again.
+            meant.kind === "pauseClock" && mayRunAgain(now, game)
+              ? { ...pressedOn, isTimeUp: false }
+              : pressedOn,
+          );
         },
       });
     },
@@ -417,17 +449,20 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
         // Added to those known: a slower, older read may not hold the latest one yet.
         interruptionIds: [...interruptionIds, ...added],
         failures: failures.map((failure) =>
-          isOnClock(failure.asked)
-            ? { ...failure, isTimeFirst: true }
-            : failure,
+          isOnTime(failure.asked) ? { ...failure, isTimeFirst: true } : failure,
         ),
       });
     },
   };
 }
 
-function isOnClock({ kind }: Asked): boolean {
+function isClockPress({ kind }: Asked): boolean {
   return kind === "startClock" || kind === "pauseClock";
+}
+
+/** Whether it goes by the time on the clock, which an interruption may have made wrong. */
+function isOnTime(asked: Asked): boolean {
+  return isClockPress(asked) || asked.kind === "addTime";
 }
 
 function isPress(asked: MeantPress | AbsoluteAction): asked is MeantPress {
@@ -443,4 +478,25 @@ function clockShown(
   return first?.kind === "setTime"
     ? { remainingMs: first.remainingMs, isRunning: false, isTimeUp: false }
     : shown;
+}
+
+/** The clock with what was on its way to it at the press, once the game holds that. */
+function withTimeAdded(
+  clock: MainClock,
+  unseen: readonly Queued[],
+  { entryIds }: Game,
+): MainClock {
+  const addedMs = unseen
+    .filter(({ entryId }) => entryIds.includes(entryId))
+    .reduce(
+      (sum, { asked }) => sum + (asked.kind === "addTime" ? asked.amountMs : 0),
+      0,
+    );
+  return addedMs === 0
+    ? clock
+    : {
+        ...clock,
+        remainingMs: clock.remainingMs + addedMs,
+        isTimeUp: false,
+      };
 }

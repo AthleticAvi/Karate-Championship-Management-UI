@@ -1,0 +1,100 @@
+/* Dashed, for it is only a suggestion. As tall as the place for messages gives it, up to its own size. */
+.card {
+  position: relative;
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  block-size: min(100%, calc(var(--space-5) * 2.5));
+  padding-inline: var(--space-2);
+  border: var(--size-control-outline) dashed var(--color-outline);
+  border-radius: var(--radius);
+}
+
+.card[data-alert="true"] {
+  border-color: var(--color-text);
+  border-style: solid;
+}
+
+/* In place of the label, or at the foot of a card that has none. */
+.over {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: var(--space-2);
+  line-height: 1.25;
+}
+
+.label > .over {
+  inset-inline: 0;
+}
+
+.over > p {
+  max-inline-size: 100%;
+  overflow: hidden;
+  background: var(--color-surface);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lines {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  line-height: 1.25;
+}
+
+.label,
+.who,
+.why,
+.stop {
+  margin: 0;
+}
+
+.label {
+  position: relative;
+  color: var(--color-text-muted);
+}
+
+.who,
+.why {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.who,
+.stop {
+  font-size: var(--size-text-lg);
+  font-weight: var(--font-strong-weight);
+}
+
+/* One line for the longest reason, clear of what is being recorded. */
+.stop {
+  display: grid;
+  font-size: var(--size-text-md);
+  line-height: 1.25;
+}
+
+.mark {
+  display: flex;
+  font-size: var(--size-text-xl);
+}
+
+.badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--size-text-lg);
+  block-size: calc(var(--size-text-sm) * 1.25);
+  /* A small part, never so round that it is taken for a marker. */
+  border-radius: var(--key-radius);
+  color: var(--color-on-side);
+  font-size: var(--size-text-sm);
+}
+
+.badge[data-side="AKA"] {
+  background: var(--color-aka);
+}
+
+.badge[data-side="AO"] {
+  background: var(--color-ao);
+}

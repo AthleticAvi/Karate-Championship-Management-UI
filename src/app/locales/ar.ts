@@ -99,11 +99,14 @@ export const ar = {
     nearEnd: "النهاية قريبة",
     reconnecting: "جارٍ إعادة الاتصال…",
     noFocus: "المفاتيح لا تصل إلى هذه النافذة. يلزم النقر هنا.",
-    suggested: "المقترح: {{result}}",
+    suggested: "اقتراح النظام، والقرار للحكام",
     clock: {
       start: "بدء",
       stop: "إيقاف",
       set: "ضبط الوقت",
+      add: "إضافة وقت",
+      // Isolated, so the plus stays before its number.
+      addSeconds: "\u2066+{{seconds}}\u2069 ث",
     },
     total: "النقاط",
     nextPenalty: "العقوبة التالية",
@@ -114,10 +117,8 @@ export const ar = {
     undo: "تراجع",
     undoEntry: "تراجع عن {{entry}}",
     log: {
-      title: "سجل المباراة",
+      title: "سجل {{side}}",
       empty: "لا توجد أحداث بعد.",
-      cancel: "إلغاء",
-      cancelEntry: "إلغاء {{entry}}",
       cancelled: "ملغى",
     },
     // What was done, as the messages name it.
@@ -132,12 +133,13 @@ export const ar = {
       void: "إلغاء المباراة",
       reopen: "إعادة فتح المباراة",
       undo: "التراجع",
-      cancel: "إلغاء {{entry}}",
+      cancel: "التراجع عن {{entry}}",
+      addTime: "إضافة {{seconds}} ث إلى الوقت",
     },
     notice: {
       recording: "جارٍ التسجيل: {{what}}",
       recorded: "تم: {{what}}.",
-      refused: "لم يقبل النظام ما يلي، ولم يتغير شيء: {{what}}",
+      refused: "لم يقبل النظام ما يلي، ولم يتغير شيء: {{what}}.",
       changed:
         "تغيّرت المباراة قبل ذلك، فلم يُسجَّل: {{what}}. تظهر الآن كما هي، ويلزم التحقق ثم المحاولة مرة أخرى.",
       notRecorded: "لم يُسجَّل: {{what}}. يلزم تسجيله مرة أخرى.",
@@ -146,6 +148,14 @@ export const ar = {
         "لم يصل رد من النظام بعد: {{what}}. يجري التحقق من تسجيله، ولا يلزم تكراره الآن.",
       clockInterrupted:
         "توقف النظام أثناء المباراة، وقد يكون الوقت غير صحيح. يلزم التحقق منه، ثم تأكيده أو تصحيحه من «ضبط الوقت».",
+      // The clock runs on until someone stops it.
+      leads_zero: "{{winner}} متقدم",
+      leads_one: "{{winner}} متقدم بنقطة واحدة",
+      leads_two: "{{winner}} متقدم بنقطتين",
+      leads_few: "{{winner}} متقدم بفارق {{count}} نقاط",
+      leads_many: "{{winner}} متقدم بفارق {{count}} نقطة",
+      leads_other: "{{winner}} متقدم بفارق {{count}} نقطة",
+      stopClock: "يلزم إيقاف الساعة.",
       startedLate:
         "سُجّل بدء الساعة الذي تأخر رده، والساعة تعمل الآن. يلزم إيقافها إن لم يكن ذلك مطلوبًا.",
       dismiss: "إخفاء",
@@ -154,7 +164,7 @@ export const ar = {
       loading: "لم تُفتح المباراة بعد.",
       boutOver: "انتهت المباراة، ولا يُسجَّل عليها شيء بعد ذلك.",
       timeUp: "انتهى الوقت، فلم تبدأ الساعة. يلزم ضبط الوقت أولًا للمتابعة.",
-      timeUnconfirmed: "لم تبدأ الساعة: يلزم تأكيد الوقت أولًا.",
+      timeUnconfirmed: "لم يتغير شيء: يلزم تأكيد الوقت أولًا.",
       clockRunning: "الساعة تعمل. يلزم إيقافها أولًا.",
       stillRecording: "ما زال التسجيل السابق جاريًا، فلم يُكرَّر.",
       alreadyStopped: "الساعة متوقفة بالفعل.",
@@ -224,7 +234,13 @@ export const ar = {
       adminOnly: "يمكن للمشرف إعادة فتح المباراة.",
       timeGone: "الوقت المتبقي 0:00. لمتابعة اللعب يلزم ضبط الوقت أولًا.",
     },
-    resultFor: "{{side}}، {{reason}}",
+    won: "يفوز {{winner}}",
+    // What a side lost for, beside the name of the winner: it names who it is about.
+    lost: {
+      hansoku: "استبعاد {{loser}} من المباراة",
+      shikkaku: "استبعاد {{loser}} من البطولة",
+      kiken: "انسحاب {{loser}}",
+    },
   },
   setup: {
     sections: {

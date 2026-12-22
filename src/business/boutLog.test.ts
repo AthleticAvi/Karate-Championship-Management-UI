@@ -43,6 +43,19 @@ test("undoTarget_newestAlreadyCancelled_isTheOneBefore", () => {
   expect(undoTarget(aGame())).toBeUndefined();
 });
 
+test("undoTarget_ofASide_isItsOwnNewestThatStands", () => {
+  const game = aGame({
+    aka: aSide({
+      scores: [aScoreEntry(3), aScoreEntry(8, { isCancelled: true })],
+    }),
+    senshuRecords: [aSenshuEntry(5, "AO")],
+  });
+
+  expect(undoTarget(game, "AKA")?.entryId).toBe("entry-3");
+  expect(undoTarget(game, "AO")?.entryId).toBe("entry-5");
+  expect(undoTarget(aGame(), "AO")).toBeUndefined();
+});
+
 test.each([
   { counts: {}, next: "CHUI" },
   { counts: { chuiCount: 1 }, next: "CHUI" },

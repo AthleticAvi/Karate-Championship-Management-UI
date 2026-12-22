@@ -128,12 +128,17 @@ export function aScoredGame(start: Partial<GameView> = {}): ScoredGame {
         timeShownMs,
         amountMs,
       }: Schemas["ClockActionRequest"]) => {
+        const { status, mainClock } = state.view;
+        const isAdded = action === "ADD_TIME";
+        const leftMs = mainClock.running ? timeShownMs : mainClock.remainingMs;
         change({
-          status: "FIGHTING",
-          mainClock: {
-            running: action === "START",
-            remainingMs: amountMs ?? timeShownMs,
-          },
+          status: isAdded && status === "NOT_STARTED" ? status : "FIGHTING",
+          mainClock: isAdded
+            ? { ...mainClock, remainingMs: leftMs + (amountMs ?? 0) }
+            : {
+                running: action === "START",
+                remainingMs: amountMs ?? timeShownMs,
+              },
           clockActions: [
             ...state.view.clockActions,
             {

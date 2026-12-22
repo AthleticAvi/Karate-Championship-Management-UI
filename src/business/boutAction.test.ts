@@ -115,6 +115,29 @@ test("decide_undo_cancelsTheNewestEntry", () => {
   });
 });
 
+test("decide_undoOfASide_cancelsItsNewestAndNotTheOthers", () => {
+  const game = aGame({
+    aka: aSide({ scores: [aScoreEntry(1), aScoreEntry(2)] }),
+    ao: aSide({ scores: [aScoreEntry(3)] }),
+  });
+
+  expect(decide({ kind: "undo", side: "AKA" }, game, stopped)).toMatchObject({
+    action: { kind: "cancel", target: { entryId: "entry-2" } },
+  });
+});
+
+test.each([stopped, running, atZero])(
+  "decide_addTime_isSentWhateverTheClockDoes, running $isRunning, time up $isTimeUp",
+  (clock) => {
+    const press = { kind: "addTime", amountMs: 20_000 } as const;
+
+    expect(decide(press, aGame(), clock)).toEqual({
+      kind: "act",
+      action: { ...press, timeShownMs: clock.remainingMs },
+    });
+  },
+);
+
 test.each<{ press: MeantPress; reason: string }>([
   { press: { kind: "nextPenalty", side: "AKA" }, reason: "noNextPenalty" },
   { press: { kind: "previousPenalty", side: "AO" }, reason: "noPenalty" },
@@ -171,7 +194,10 @@ test("isSamePress_tellsPressesApartByAllTheySay", () => {
     { kind: "clock" },
     start,
     stop,
-    { kind: "undo" },
+    { kind: "undo", side: "AO" },
+    { kind: "undo", side: "AKA" },
+    { kind: "addTime", amountMs: 10_000 },
+    { kind: "addTime", amountMs: 20_000 },
     { kind: "score", side: "AO", level: "YUKO" },
     { kind: "score", side: "AO", level: "IPPON" },
     { kind: "score", side: "AKA", level: "YUKO" },
@@ -190,4 +216,14 @@ test("isSamePress_tellsPressesApartByAllTheySay", () => {
       ),
     ).toEqual([row]);
   });
+});
+
+test("isSamePress_undoOfTheBout_isTheSameAsThatOfASide", () => {
+  const ofTheBout = { kind: "undo" } as const;
+  const ofASide = { kind: "undo", side: "AO" } as const;
+
+  expect(isSamePress(ofTheBout, ofTheBout)).toBe(true);
+  expect(isSamePress(ofTheBout, ofASide)).toBe(true);
+  expect(isSamePress(ofASide, ofTheBout)).toBe(true);
+  expect(isSamePress(ofTheBout, { kind: "clock" })).toBe(false);
 });

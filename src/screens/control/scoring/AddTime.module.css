@@ -1,0 +1,9 @@
+.row {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.row > button {
+  flex: 1;
+}

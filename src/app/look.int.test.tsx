@@ -222,7 +222,7 @@ test.for(themes)(
     await userEvent.keyboard("j");
     await expect.poll(() => game.writes.length).toBe(2);
     await userEvent.click(
-      screen.getByRole("button", { name: "إلغاء الأزرق، نقطتان" }),
+      screen.getByRole("button", { name: "تراجع عن الأزرق، نقطتان" }).last(),
     );
     await expect.element(screen.getByText("ملغى")).toBeVisible();
     await userEvent.keyboard("{Shift>}z{/Shift}");
@@ -243,6 +243,38 @@ test.for(themes)(
     window.dispatchEvent(new Event("blur"));
     await expect.element(screen.getByRole("alert").first()).toBeVisible();
     expect(weakParts(), "lost keys").toEqual([]);
+  },
+);
+
+test.for(themes)(
+  "suggestion_%s_isReadableWhileTheClockRunsAndOnceItStops",
+  async (theme, { network }) => {
+    const suggestedResult = {
+      outcome: "WIN",
+      winner: "AKA",
+      reason: "HANSOKU",
+      bothDisqualified: false,
+    } as const;
+    for (const running of [true, false]) {
+      const opened = await openControlWindow(
+        network,
+        aScoredGame({
+          status: "FIGHTING",
+          mainClock: { running, remainingMs: 90_000 },
+          suggestedResult,
+        }),
+        "keeper",
+      );
+      const { screen, settings } = opened;
+      settings.change({ theme });
+      await openDesk(opened);
+
+      await expect
+        .element(screen.getByText(/^استبعاد الأزرق من المباراة/))
+        .toBeVisible();
+      expect(weakParts(), running ? "running" : "stopped").toEqual([]);
+      await screen.unmount();
+    }
   },
 );
 

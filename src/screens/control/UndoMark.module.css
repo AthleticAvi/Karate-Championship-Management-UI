@@ -1,0 +1,8 @@
+.mark {
+  flex: none;
+  inline-size: var(--size-alert-mark);
+  block-size: var(--size-alert-mark);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 3;
+}
