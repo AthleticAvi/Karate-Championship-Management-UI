@@ -409,6 +409,27 @@ test("problems_whenAThemeSetsAComponentsOwnName_takesItOverTheRole", () => {
   ]);
 });
 
+test("problems_whenTheDefaultThemeSetsAComponentsOwnName_keepsItToThatTheme", () => {
+  const own = day.replace("}", " --step-1: var(--base-space-2); }");
+
+  // The other theme still takes the name's own value, so it is not in the list.
+  expect(check({ ...twoThemes, themes: { day: own, night } })).toEqual([
+    "src/app/theme.css: --step-1 comes to '16px', but [tokens] in README.md gives '8px'",
+  ]);
+  expect(
+    check({
+      ...twoThemes,
+      themes: { day: own, night },
+      record: twoThemes.record
+        .replace("| `--step-1` to `--step-2` | `8px`, `16px` | a grid |", "")
+        .replace(
+          "| `--color-one`",
+          "| `--step-1` | `16px` | `8px` | x |\n| `--step-2` | `16px` | `16px` | x |\n| `--color-one`",
+        ),
+    }),
+  ).toEqual([]);
+});
+
 test("problems_whenAThemeIsUnderAnotherSelector_reportsIt", () => {
   const other = night.replace('"night"', '"nihgt"');
 

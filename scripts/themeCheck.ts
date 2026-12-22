@@ -511,10 +511,15 @@ function values(
   themes: readonly Profile[],
   corners: readonly Profile[],
 ): string[] {
-  const defaults = [...themes.slice(0, 1), ...corners.slice(0, 1)];
   const under = (profile?: Profile) =>
-    // What is on first, then the defaults: the first declaration found counts.
-    [...(profile === undefined ? [] : [profile]), ...defaults]
+    // One of each setting is on: this one, and the default of the other. What it sets comes first,
+    // since the first declaration found counts.
+    [themes, corners]
+      .flatMap((found) =>
+        profile !== undefined && found.includes(profile)
+          ? [profile]
+          : found.slice(0, 1),
+      )
       .flatMap(({ declared }) => declared)
       .concat(names, base);
   return tokens.flatMap(({ name, values: recordedAs }) => {
