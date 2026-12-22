@@ -78,6 +78,9 @@ test("resultOf_choice_isTheResultToRecord", () => {
   expect(
     resultOf(byPoints, { outcome: "AO", reason: undefined }),
   ).toBeUndefined();
+  expect(resultOf(byPoints, firstChoice(byPoints))).toEqual(
+    aResult({ winner: "AKA" }),
+  );
   expect(
     resultOf(byPoints, { outcome: undefined, reason: "HANTEI" }),
   ).toBeUndefined();
