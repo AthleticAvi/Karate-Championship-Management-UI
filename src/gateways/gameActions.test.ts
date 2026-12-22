@@ -163,6 +163,7 @@ test("recordAction_end_sendsThreeIdsARetrySendsAgain", async () => {
 const reopen: BoutAction = {
   kind: "reopen",
   reason: "wrong winner",
+  isApproved: true,
   expectedVersion: 4,
 };
 
@@ -214,6 +215,22 @@ test("recordAction_reopenChangedBetweenItsSteps_answersTheGameAsItStands", async
   });
 
   expect(await answer).toMatchObject({ kind: "changed", game: { version: 6 } });
+});
+
+test("recordAction_reopenRefusedAtItsSecondStep_tellsTheBoutHasChanged", async () => {
+  const { answer } = record(reopen, recorded, {
+    status: 409,
+    body: { status: 409 },
+  });
+
+  expect(await answer).toMatchObject({ kind: "changed", game: { version: 5 } });
+});
+
+test("recordAction_reopenNotApproved_takesOnlyTheResultBack", async () => {
+  const { answer, sent } = record({ ...reopen, isApproved: false }, recorded);
+
+  expect(await answer).toMatchObject({ kind: "recorded" });
+  expect(sent).toEqual([reopening("entry-1", 4)]);
 });
 
 const start: BoutAction = { kind: "startClock", timeShownMs: 1 };

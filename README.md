@@ -354,7 +354,8 @@ by him later. What is dated 2026-12-21 below is that proposal.
     nothing focused that a late Space or Enter could press. An admin can void the bout from there.
   - **Reopening** (proposed in issue #49): once a bout is approved, an admin's quiet button for it
     stands where ending did, and asks for a reason. A scorekeeper reads, under the state, that an admin
-    can. The message line then says when the clock is at 0:00 and must be set to fight on.
+    can. The button stands there too while a result waits for approval, as when a reopening stopped halfway.
+    The message line then says when the clock is at 0:00 and must be set to fight on.
   - **Leaving:** the clock must stop first, as the keys work it in this view only.
 - Admin separate from live scoring and locked while a bout runs. Admin is a view inside
   `/control`: see `[scope]`.

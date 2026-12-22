@@ -54,6 +54,9 @@ export async function recordAction(
   entryId: string,
   signal: AbortSignal,
 ): Promise<RecordAnswer> {
+  if (action.kind === "reopen" && action.isApproved) {
+    return reopenApproved(client, gameId, action, entryId, signal);
+  }
   const { data, error, response } = await post(client, action, entryId, {
     params: { path: { gameId } },
     signal,
@@ -83,12 +86,47 @@ export async function recordAction(
   }
 }
 
+/**
+ * The backend takes the approval back first, then the result under it. The second step has the
+ * action's id, so that id tells whether both landed, and a retry sends the same two.
+ */
+async function reopenApproved(
+  client: ApiClient,
+  gameId: string,
+  action: Extract<BoutAction, { kind: "reopen" }>,
+  entryId: string,
+  signal: AbortSignal,
+): Promise<RecordAnswer> {
+  const step = { ...action, isApproved: false };
+  const first = await recordAction(
+    client,
+    gameId,
+    step,
+    `${entryId}-approval`,
+    signal,
+  );
+  if (first.kind !== "recorded") {
+    return first;
+  }
+  const second = await recordAction(
+    client,
+    gameId,
+    { ...step, expectedVersion: action.expectedVersion + 1 },
+    entryId,
+    signal,
+  );
+  // The approval is gone all the same, so the bout is not as it was.
+  return second.kind === "refused"
+    ? { kind: "changed", game: first.game }
+    : second;
+}
+
 type Target = {
   readonly params: { readonly path: { readonly gameId: string } };
   readonly signal: AbortSignal;
 };
 
-async function post(
+function post(
   client: ApiClient,
   action: BoutAction,
   id: string,
@@ -138,27 +176,16 @@ async function post(
           expectedVersion: action.expectedVersion,
         },
       });
-    case "reopen": {
-      // The backend takes an approval back first, then the result under it. The second step has the
-      // action's id, so that id tells whether both landed, and a retry sends the same two.
-      const reopen = (stepId: string, expectedVersion: number) =>
-        client.POST("/api/v1/kumite-games/{gameId}/status-changes", {
-          ...target,
-          body: {
-            id: stepId,
-            kind: "REOPEN",
-            reason: action.reason,
-            expectedVersion,
-          },
-        });
-      const approvalTaken = await reopen(
-        `${id}-approval`,
-        action.expectedVersion,
-      );
-      return approvalTaken.data === undefined
-        ? approvalTaken
-        : reopen(id, action.expectedVersion + 1);
-    }
+    case "reopen":
+      return client.POST("/api/v1/kumite-games/{gameId}/status-changes", {
+        ...target,
+        body: {
+          id,
+          kind: "REOPEN",
+          reason: action.reason,
+          expectedVersion: action.expectedVersion,
+        },
+      });
     case "end": {
       const { outcome, winner, reason, isBothDisqualified } = action.result;
       return client.POST("/api/v1/kumite-games/{gameId}/endings", {

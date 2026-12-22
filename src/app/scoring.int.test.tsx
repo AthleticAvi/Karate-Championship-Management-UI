@@ -717,6 +717,29 @@ test("scoring_reopenRefused_saysSoAndTheBoutStaysOver", async ({ network }) => {
     .toBeVisible();
 });
 
+test("scoring_reopeningStoppedHalfway_isFinishedFromTheSameButton", async ({
+  network,
+}) => {
+  const bout = await openBout(
+    network,
+    { ...wonByAo, status: "DECIDED" },
+    "ADMIN",
+  );
+  const { screen, game } = bout;
+
+  await answerReopen(bout, "فائز خاطئ");
+
+  await expect
+    .element(screen.getByText(/^تم: إعادة فتح المباراة/))
+    .toBeVisible();
+  await expect
+    .element(screen.getByRole("button", { name: "إنهاء المباراة" }))
+    .toBeVisible();
+  expect(game.writes).toMatchObject([
+    { path: "status-changes", body: { kind: "REOPEN", expectedVersion: 7 } },
+  ]);
+});
+
 test("scoring_displayBlocked_saysSoUntilTheNextPress", async ({ network }) => {
   vi.spyOn(window, "open").mockReturnValue(null);
   onTestFinished(() => {

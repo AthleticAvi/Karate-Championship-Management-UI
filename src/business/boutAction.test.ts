@@ -137,7 +137,7 @@ test.each<GameStatus>(["APPROVED", "VOIDED"])(
   },
 );
 
-test("canReopen_onlyAnApprovedBout", () => {
+test("canReopen_onlyWithAResultStanding", () => {
   const statuses: readonly GameStatus[] = [
     "NOT_STARTED",
     "FIGHTING",
@@ -148,6 +148,7 @@ test("canReopen_onlyAnApprovedBout", () => {
   ];
 
   expect(statuses.filter((status) => canReopen(aGame({ status })))).toEqual([
+    "DECIDED",
     "APPROVED",
   ]);
 });

@@ -236,11 +236,18 @@ function OpenDesk({
       {(question?.kind === "void" || question?.kind === "reopen") && (
         <ReasonDialog
           kind={question.kind}
-          onSubmit={(answer) => {
-            bout.record({
-              ...answer,
-              expectedVersion: question.game.version,
-            });
+          onSubmit={(reason) => {
+            const { version: expectedVersion, status } = question.game;
+            bout.record(
+              question.kind === "void"
+                ? { kind: "void", reason, expectedVersion }
+                : {
+                    kind: "reopen",
+                    reason,
+                    isApproved: status === "APPROVED",
+                    expectedVersion,
+                  },
+            );
           }}
           onClose={close}
         />

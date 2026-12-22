@@ -159,7 +159,7 @@ Built in backend milestone 5, "Frontend support and local installer" (#218 to #2
 - **One `REOPEN` takes back the approval only:** the game is `DECIDED` with its result still standing,
   and every correction then carries a warning. A second one returns it to the status before the result,
   so `gameActions.ts` sends both as one reopening. They are two writes: if only the first lands, the
-  bout is `DECIDED`, off the display's winner, and can still be corrected and ended.
+  bout is `DECIDED`, off the display's winner, and reopening again sends only the second.
 - **Reopening keeps the clock where the ending put it,** 0:00 after a fight. `SET_TIME` then returns the
   bout to `FIGHTING`. A walkover before the start returns to `NOT_STARTED` with its full time.
 - **A clock stopped by recovery is marked in the full view only,** and can be pushed after the window

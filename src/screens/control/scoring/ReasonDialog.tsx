@@ -10,10 +10,7 @@ const longestReason = 500;
 
 type ReasonDialogProps = {
   readonly kind: "void" | "reopen";
-  readonly onSubmit: (answer: {
-    readonly kind: ReasonDialogProps["kind"];
-    readonly reason: string;
-  }) => void;
+  readonly onSubmit: (reason: string) => void;
   readonly onClose: () => void;
 };
 
@@ -37,7 +34,7 @@ export function ReasonDialog({ kind, onSubmit, onClose }: ReasonDialogProps) {
           if (reason.trim() === "") {
             setMissing(true);
           } else {
-            onSubmit({ kind, reason: reason.trim() });
+            onSubmit(reason.trim());
             onClose();
           }
         }}
