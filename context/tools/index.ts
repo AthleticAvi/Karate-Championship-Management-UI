@@ -196,12 +196,14 @@ function technologyFolderProblems(workflow: string): string[] {
 }
 
 /**
- * True when the text names the path as a whole: `languages/java` or `languages/java/...`, but
- * not `languages/javascript`.
+ * True when the text names the folder as a whole: `languages/java` or `languages/java/...`, also
+ * from the project root, but not `languages/javascript` or a file `languages/java.md`.
  */
 export function namesPath(text: string, path: string): boolean {
   const escaped = path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?<![A-Za-z0-9_./-])${escaped}(?![A-Za-z0-9_-])`).test(text);
+  return new RegExp(
+    `(?<![A-Za-z0-9_./-])(?:${WORKFLOW}/)?${escaped}(?![A-Za-z0-9_-]|\\.[A-Za-z0-9])`,
+  ).test(text);
 }
 
 /** Every way the workflow and the docs break the rules. */

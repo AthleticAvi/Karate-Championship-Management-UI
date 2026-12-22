@@ -1,16 +1,18 @@
 # End-to-end tests against a real backend
 
-Applies when: an end-to-end test, Playwright Test, playwright.config, testing the built UI as the backend serves it, webServer, starting the backend for a test run, reuseExistingServer, port already used, a reused server serves an old build, a readiness URL, readiness answers 401, a test in Edge, channel msedge, a branded browser, playwright install says already installed, forbidOnly, a fresh database per run, generated credentials, a value that differs between workers, process.env in the config, an authorised API call in a test, extraHTTPHeaders, checking font files are served, the browser fetches no font, Node types not installed, page.evaluate needs DOM types, a path rewritten by the shell, shutdown hooks do not run on Windows
+Applies when: an end-to-end test, Playwright Test, playwright.config, testing the built UI as the backend serves it, webServer, starting the backend for a test run, reuseExistingServer, port already used, a reused server serves an old build, a readiness URL, readiness answers 401, a test in Edge, channel msedge, a branded browser, playwright install says already installed, forbidOnly, a fresh database per run, generated credentials, a value that differs between workers, process.env in the config, an authorised API call in a test, extraHTTPHeaders, checking font files are served, the browser fetches no font, Node types not installed, page.evaluate needs DOM types, a path rewritten by the shell, shutdown hooks do not run on Windows, parallel worktrees on one port, a preview server moved to the next port, tests pass against the other worktree's build, a click on an aria-disabled button times out, asserting no request was sent, a late favicon request, axe-core, @axe-core/playwright, AxeBuilder, incomplete results, color-contrast needs review, emulating zoom, a scroll position read mid-animation, smooth scrolling in a test
 Status: enforced
 Builds on: `testing/testing.md`
 
 ## Index
 
 - [runner] The runner and the browser
-- [types] A config in JavaScript, tests in TypeScript
+- [types] The config's language, and tests in TypeScript
 - [server] Starting the backend
 - [isolation] The suite's own data
 - [requests] API calls and served files
+- [actions] Disabled controls and requests that must not happen
+- [accessibility] Axe with Playwright
 - [verify] Verify
 - [sources] Sources
 
@@ -29,12 +31,12 @@ Builds on: `testing/testing.md`
   Playwright, which fails a run with a focused test.
 - Test output, `test-results/` and `playwright-report/`, is ignored in git. Review-only.
 
-## [types] A config in JavaScript, tests in TypeScript
+## [types] The config's language, and tests in TypeScript
 
 - **The config reads `process.env` and Node's modules.** Where the runtime's types package is not
   a dependency, write it as `playwright.config.js`: see `[single-file-tools]` in
   `languages/typescript/tooling/npm.md`. Lint it as a script with Node globals. Review-only.
-- **Where it is one,** write `playwright.config.ts` and check it in the tsconfig of the other Node
+- **Where the types package is a dependency,** write `playwright.config.ts` and check it in the tsconfig of the other Node
   files, not the tests', so the tests still compile without Node's types. Name a custom option's
   type on `defineConfig<Options>`, or `use` refuses the key. Checked by: the compiler.
 - The tests are TypeScript with a project of their own. **Its `lib` includes the DOM**: a
@@ -60,6 +62,10 @@ Builds on: `testing/testing.md`
   fails the run. Checked by: Playwright, which fails a run whose port is taken when reuse is off.
 - **A reused server skips the whole command,** so the UI is not rebuilt: rebuild it first, or the
   tests run the old build.
+- **A fixed port collides when suites run in parallel worktrees.** Some preview servers move to
+  the next free port without failing, while the suite waits on the configured one, which the
+  other worktree's server answers: the tests pass against the other build. Derive the port from
+  the checkout folder, a small hash of its path into a port range, with an environment override.
 - Playwright kills the process group when the run ends. On Windows it runs `taskkill /T /F`, so
   the server's shutdown hooks never run, and `gracefulShutdown` is ignored. Check that nothing
   still listens on the port afterwards.
@@ -94,6 +100,28 @@ Builds on: `testing/testing.md`
   `resourceType()` is `font`: every face `loaded`, every response 200, one per face. This assumes
   one file per face, as a subset per face is.
 
+## [actions] Disabled controls and requests that must not happen
+
+- **A click on a button marked `aria-disabled="true"` waits until it times out.** Actionability
+  waits for the element to be enabled, and `aria-disabled` counts. To test what a click on it
+  does, click with `force: true`.
+- **To assert nothing was sent, filter requests by URL.** The browser fetches the favicon late, so
+  a count of all requests is not zero even when the page sent nothing.
+
+## [accessibility] Axe with Playwright
+
+- Builds on `[accessibility]` in `design/web-ui.md`.
+- `@axe-core/playwright`: `new AxeBuilder({ page }).analyze()`. Fail on `violations`, and on
+  `incomplete` entries with id `color-contrast` until each is checked by hand.
+- Zoom: `page.setViewportSize({ width: 640, height: 400 })` for a 1280x800 project.
+- Focus: press Tab per control and read `document.activeElement`'s outline colour and box in
+  `page.evaluate`; check `document.elementFromPoint` at its centre returns it, not the header.
+- **Emulate reduced motion before measuring where a scroll ended.** With smooth scrolling, a
+  position read after the element first enters the viewport is a frame on the way.
+- **To test the fallback font, block every font format,** `.woff2` and `.woff`: block one and the
+  browser fetches the other and draws the web font anyway.
+- Learned in practice.
+
 ## [verify] Verify
 
 - The suite passes from a clean start, with no server running, and nothing listens on the
@@ -117,3 +145,5 @@ Builds on: `testing/testing.md`
 - Learned in practice, Playwright 1.65 on Windows, and read from its source: workers inheriting
   `process.env` set in the config, `install` returning early without `CI`, `taskkill /T /F`, the
   server and its child process gone after the run, the path rewritten by Git Bash.
+- Learned in practice: a preview server moving to the next port while a parallel suite waited on
+  the configured one; a click on an `aria-disabled` button timing out; a late favicon request.

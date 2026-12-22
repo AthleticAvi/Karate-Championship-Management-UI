@@ -1,16 +1,14 @@
 # Styling and motion in React
 
-Applies when: styling a component, CSS Modules, design tokens, CSS custom properties, a theme, a design system folder, where a stylesheet goes, right-to-left layout, logical properties, margin-left in a right-to-left page, digits in the wrong order, scaling a fixed-size screen, shrinking text to fit, Motion, LazyMotion, the m component, an animation library inflating the main bundle, "You have rendered a motion component within a LazyMotion component"
+Applies when: styling a component, CSS Modules, design tokens, CSS custom properties, a theme, a design system folder, where a stylesheet goes, Motion, LazyMotion, the m component, an animation library inflating the main bundle, "You have rendered a motion component within a LazyMotion component"
 Status: enforced
-Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
+Builds on: `design/layers.md`, `design/web-ui.md`, `web-frameworks/react/design/layers.md`
 
 ## Index
 
 - [tokens] Tokens: base, roles, theme
 - [css-modules] One CSS Module per component
 - [rtl] Right to left: logical properties
-- [stage] A fixed stage, scaled
-- [lint] The CSS linter
 - [motion] Motion, loaded lazily
 - [verify] Verify
 - [sources] Sources
@@ -61,73 +59,23 @@ Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
   property passes the text on. It suits a mark sized by the text beside it. A property registered
   with `@property` as a length resolves on the element that declares it instead.
 - A raw value outside the base layer, and a component naming a base value or role instead of a
-  theme name: a CSS linter refuses the raw value (see `[lint]`); the wrong tier is review-only.
+  theme name: a CSS linter refuses the raw value, see
+  `[css-lint]` in `languages/typescript/tooling/static-analysis.md`; the wrong tier is review-only.
 
 ## [css-modules] One CSS Module per component
 
 - A component's styles sit next to it, `<Component>.module.css`. Class names in a CSS Module are
   scoped locally by default, so two components' classes never clash. Review-only.
 - A CSS Module is plain CSS: it reads tokens with `var()` and holds no raw value that has a token.
-  Checked by: a CSS linter, see `[lint]`; a value with no rule there is review-only.
+  Checked by: a CSS linter, see
+  `[css-lint]` in `languages/typescript/tooling/static-analysis.md`; a value with no rule there is
+  review-only.
 - The component imports the module and passes its classes to `className`. Which import form and
   what types the bundler gives: see the bundler's how-to.
 
 ## [rtl] Right to left: logical properties
 
-- Use logical properties and values, such as `margin-inline-start`, `padding-inline-end` and
-  `inset-inline-start`. Their physical meaning follows the writing mode and direction, so one
-  stylesheet serves both directions.
-- A physical property, such as `margin-left` or `left`, stays on the same side in a
-  right-to-left page. Checked by: a CSS linter, see `[lint]`.
-
-- **Time in Arabic-Indic digits can read backwards, the seconds first.** With the colon in an
-  element of its own, such as an `inline-block`, the two numbers become two right-to-left runs,
-  even in a left-to-right box. Put each number in a `<bdi>`. Checked by: a test in the browser that
-  compares the positions of the two.
-- **`:dir(rtl)` with `dir="auto"` picks the font by the text's own script,** when a page mixes
-  scripts and each has its own font family. A build whose target browsers predate `:dir()` may
-  rewrite it to a list of `:lang()`, which follows the page's language instead: right in
-  development, wrong in the build. Set the target to browsers that have it. Checked by: an
-  end-to-end test on the built page.
-
-## [stage] A fixed stage, scaled
-
-For a screen designed at one size and shown at any other. Checked by: a test in the browser at two
-sizes, and at another shape.
-
-- The frame is a size container (`container-type: size`), so the same stage fills a window or a
-  thumbnail, with no script.
-- `scale()` takes a number, and `tan(atan2(100cqi, <stage width>))` divides two lengths into one.
-  Take the smaller of the two axes.
-- **The stage off center in a frame smaller than itself:** an automatic grid track grows to the
-  stage's unscaled size. Give the frame `grid-template: 100% / 100%`.
-- **Text shrunk to fit still ends in an ellipsis:** `clientWidth` and `scrollWidth` are rounded, so
-  a fraction too many remains. Aim a pixel under the box, and fit again on the document's fonts'
-  `loadingdone`.
-- **Shrunk text that wraps instead of ending in an ellipsis** (`-webkit-line-clamp`, with
-  `text-wrap: balance`): a wrapped box takes the whole width, so with `dir="auto"` each text aligns
-  by its own script. `text-align: -webkit-match-parent` keeps the parent's edge.
-- **Letters cut off under the last clamped line:** a line pitch below the font's height lets
-  descenders and marks reach out of the box. `overflow-clip-margin` makes room, but it also shows
-  the tops of the next clamped line: widen it only when there is none.
-- `text-box: trim-both cap alphabetic` makes a box of the digits themselves, so centering the box
-  centers what is seen. An older browser ignores it: fix the row's height, so nothing moves.
-
-## [lint] The CSS linter
-
-Stylelint, run over every stylesheet, in the gate with `--max-warnings 0`.
-
-- **Its Node floor moves with its major version.** Version 18 needs a newer Node 24 than version
-  17 does: check its `engines` against the repo's floor before choosing.
-- **Logical properties** come from a plugin, such as `stylelint-plugin-logical-css`, with its
-  three rules for properties, keywords and units.
-- **No raw value** needs no plugin: `color-no-hex`, `color-named: "never"`,
-  `function-disallowed-list` for the color functions, and `unit-disallowed-list` for absolute and
-  font-relative lengths, all four turned off in `overrides` for the base values file.
-  `unit-disallowed-list` also reaches media queries, where `var()` cannot be used.
-- **Class names:** `selector-class-pattern`.
-- It does not read `.gitignore` by itself: pass `--ignore-path .gitignore`, and quote the glob so
-  the shell does not expand it.
+See `[rtl]` in `design/web-ui.md`.
 
 ## [motion] Motion, loaded lazily
 
@@ -170,23 +118,17 @@ Stylelint, run over every stylesheet, in the gate with `--max-warnings 0`.
   features' size when they are passed in synchronously instead.
 - A deliberate `motion` import fails the lint rule.
 - An `@import` from the design system into the app fails a check, or is listed as review-only.
-- The page renders the same in both directions: no physical property in the diff.
 
 ## [sources] Sources
 
 - vite.dev/guide/features, "CSS Modules": the `.module.css` suffix, `css.modules`.
 - github.com/css-modules/css-modules: class names scoped locally by default.
-- developer.mozilla.org, "CSS logical properties and values": flow-relative properties, their
-  physical meaning set by the writing mode. "Using CSS custom properties": inheritance, `:root`.
-  "@property": `inherits`.
-- developer.mozilla.org, "atan2()": two lengths of any unit, an angle. "text-box": the trimmed
-  edges, newly available in 2026. "Using container size and style queries": `container-type: size`.
+- developer.mozilla.org, "Using CSS custom properties": inheritance, `:root`. "@property":
+  `inherits`.
 - motion.dev/docs/react-animate-presence: `custom` for dynamic variants on exit.
   motion.dev/docs/react-accessibility: `useReducedMotion`.
 - motion.dev/docs/react-reduce-bundle-size and /react-lazy-motion: `m`, `LazyMotion`, the
   feature bundles and their contents, the dynamic import, `strict`.
-- Learned in practice: the reversed time, the off-center stage and the rounded widths, in Edge; `:dir()`
-  rewritten in the built CSS, Vite 8 with its default target.
 - Learned in practice, version 15: `useReducedMotion` keeps its first value in state, and
   `LazyMotion` drops a rejected load, read from the source; `initial={false}` on a new element, in Edge.
 - Learned in practice, version 15 with a version 8 bundler: `invariant` in `motion-utils` is

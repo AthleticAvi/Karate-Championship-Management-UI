@@ -1,6 +1,6 @@
 # CI
 
-Applies when: editing a CI workflow, deciding what CI runs, pinning actions
+Applies when: editing a CI workflow, deciding what CI runs, pinning actions, a build that needs secret settings in CI, placeholder environment variables, a host's config committed, a secret in the diff
 Status: enforced
 
 ## Index
@@ -22,6 +22,12 @@ Status: enforced
 - Numbers that span jobs, such as merged coverage, are checked in their own job, from the data the
   others upload.
 - CI never needs real data, secrets or special hardware. If a check does, it is a local test.
+- A build that demands secret settings while CI never deploys gets placeholder values in the
+  workflow's `env`, with a comment saying why, never the real secret. Prove it on a clean
+  checkout with no local settings file.
+- Before merging a change that added a host's config, search the diff for the real values from
+  the local secret file. Public identifiers, such as an app or site ID, may be committed; secrets
+  never.
 - Pull requests from forks get no secrets. Never use `pull_request_target` to work around that:
   it hands secrets to unreviewed code.
 

@@ -1,6 +1,6 @@
 # Integration tests in a real browser
 
-Applies when: an integration test of React components, Vitest browser mode, a browser test project, @vitest/browser-playwright, a test in Edge or Chrome, vitest-browser-react, Testing Library in browser mode, cleanup between tests, user-event, jest-dom, expect.element, MSW in tests, mocking the network, mockServiceWorker.js, the worker script in the build output, worker.start throws, the worker is already started, onUnhandledRequest, onUnhandledFrame, a test helper shared across layers, rendering with translations in a test, a screen test that cannot reach the composition root, "Cannot find element with locator: locator('html')", the second test finds two elements, a test that fails only in a shuffled run, toHaveTextContent, toMatchTextContent, test.for, page.viewport, an element "not visible" in a narrow test page
+Applies when: an integration test of React components, Vitest browser mode, a browser test project, @vitest/browser-playwright, a test in Edge or Chrome, vitest-browser-react, Testing Library in browser mode, cleanup between tests, user-event, jest-dom, expect.element, MSW in tests, mocking the network, mockServiceWorker.js, the worker script in the build output, worker.start throws, the worker is already started, onUnhandledRequest, onUnhandledFrame, a test helper shared across layers, rendering with translations in a test, a screen test that cannot reach the composition root, "Cannot find element with locator: locator('html')", the second test finds two elements, a test that fails only in a shuffled run, toHaveTextContent, toMatchTextContent, test.for, page.viewport, an element "not visible" in a narrow test page, port 23315 already in use, a storage event that never fires in a test, tests sharing localStorage
 Status: enforced
 Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
 
@@ -44,6 +44,10 @@ Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
   helper that renders must import `render` from the package's main entry: the `/pure` entry
   registers nothing, and a strict query in the next test then finds two elements and times out.
   Checked by: the suite, which fails that way.
+- **Where `@testing-library/react` stays:** it cleans up by itself only where `afterEach` is a global.
+  With Vitest's globals off, call `cleanup` in an `afterEach` in a setup file, and wrap `render`'s
+  `baseElement` with `page.elementLocator(...)` from `vitest/browser`. Checked by: the suite, which
+  finds two elements in the next test.
 - Assert on the page with `await expect.element(locator)`: it retries until the matcher passes or
   times out. The DOM matchers are built in, a fork of jest-dom: no jest-dom package. Review-only.
 - Interact with `userEvent` from `vitest/browser`, not `@testing-library/user-event`, which the
@@ -75,6 +79,11 @@ Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
 - **The test page is 414 × 896 px by default** (`browser.viewport`). A layout made for a larger window wraps or
   shrinks, and an element squeezed to no width is "not visible". Set the target window with
   `page.viewport(width, height)`. Review-only.
+- **Two browser suites on one machine clash:** "Port 23315 is already in use", Vitest 5's fixed browser
+  port. `--browser.api.port` did not reliably get round it: run one at a time. Learned in practice.
+- **Test files share one origin, so one `localStorage`.** Give each test a key of its own. The
+  `storage` event never fires in the window that wrote: write from an `iframe` to stand for another
+  window. Review-only.
 
 ## [network] The network, mocked at its boundary
 
@@ -139,9 +148,12 @@ Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
   `expect.element`.
 - vitest.dev/guide/test-context: the builder `test.extend`, `auto`, `scope: "file"`,
   `onCleanup`.
+- testing-library.com/docs/react-testing-library/setup: cleanup needs the `afterEach` global, or a
+  manual `cleanup` in a setup file.
 - The vitest-browser-react README: cleanup before each test, the `/pure` entry.
 - vitest.dev/api/browser/assertions, vitest.dev/api/test and vitest.dev/config/browser/viewport:
   the text matchers, `test.for`, the default page size.
+- developer.mozilla.org, "Window: storage event": not fired on the window that made the change.
 - mswjs.io/docs/recipes/vitest-browser-mode and mswjs.io/docs/integrations/vitest: the fixture,
   `resetHandlers`, `worker.use`, no `stop()`.
 - mswjs.io/docs/migrations/2.x-to-3.x: `msw/http`, `onUnhandledFrame`, `start()` throws when

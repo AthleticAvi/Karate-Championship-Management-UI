@@ -1,6 +1,6 @@
 # TypeScript static analysis
 
-Applies when: configuring tsc, Prettier, ESLint or typescript-eslint, eslint.config, a lint rule for a standard, strictTypeChecked, type-aware linting, projectService, tsconfigRootDir, a JavaScript file in a TypeScript repo, a rule both tsc and ESLint report, eslint-config-prettier, a compiler upgrade breaking the linter, a .prettierignore, a lint rule that only warns
+Applies when: configuring tsc, Prettier, ESLint or typescript-eslint, eslint.config, a lint rule for a standard, strictTypeChecked, type-aware linting, projectService, tsconfigRootDir, a JavaScript file in a TypeScript repo, a rule both tsc and ESLint report, eslint-config-prettier, a compiler upgrade breaking the linter, a .prettierignore, a lint rule that only warns, linting CSS, Stylelint, a raw color or size in a stylesheet, refusing physical properties
 Status: enforced
 Builds on: `tooling/static-analysis.md`
 
@@ -9,6 +9,7 @@ Builds on: `tooling/static-analysis.md`
 - [owners] What each tool owns
 - [prettier] Prettier
 - [eslint] ESLint
+- [css-lint] Stylelint
 - [presets] Presets are not stable
 - [compiler-api] A compiler without an API
 - [verify] Verify
@@ -21,6 +22,7 @@ Builds on: `tooling/static-analysis.md`
 | Prettier | Layout, alone |
 | tsc, flags in `[strict-flags]` of `languages/typescript/standards/standards.md` | Types, and every rule a flag checks |
 | ESLint with typescript-eslint | Naming, structure, forbidden constructs, unused code, exhaustive switches, the project's own rules |
+| Stylelint, where the repo has stylesheets | Raw values, physical properties and class names in CSS |
 | The test runner's coverage | Coverage |
 
 Each overlap has one owner, and the other tool's config turns its half off:
@@ -66,6 +68,23 @@ Each overlap has one owner, and the other tool's config turns its half off:
 - Set a core rule the standards rely on explicitly, even if a preset sets it: typescript-eslint's
   overlay turns on `prefer-const` for `.ts` and `.tsx` only.
 
+## [css-lint] Stylelint
+
+Stylelint, run over every stylesheet, in the gate with `--max-warnings 0`.
+
+- **Its Node floor moves with its major version.** Version 18 needs a newer Node 24 than version
+  17 does: check its `engines` against the repo's floor before choosing.
+- **Logical properties** come from a plugin, such as `stylelint-plugin-logical-css`, with its
+  three rules for properties, keywords and units.
+- **No raw value** needs no plugin: `color-no-hex`, `color-named: "never"`,
+  `function-disallowed-list` for the color functions, and `unit-disallowed-list` for absolute and
+  font-relative lengths, all four turned off in `overrides` for the base values file.
+  `unit-disallowed-list` also reaches media queries, where `var()` cannot be used:
+  allow the unit there with `ignoreMediaFeatureNames`.
+- **Class names:** `selector-class-pattern`.
+- It does not read `.gitignore` by itself: pass `--ignore-path .gitignore`, and quote the glob so
+  the shell does not expand it.
+
 ## [presets] Presets are not stable
 
 - typescript-eslint's `strictTypeChecked` and `disableTypeChecked` are not covered by semantic
@@ -100,6 +119,8 @@ Each overlap has one owner, and the other tool's config turns its half off:
 - eslint.org/docs/latest/use/configure/configuration-files and /ignore: file names, `jiti`,
   `defineConfig`, `globalIgnores`, `includeIgnoreFile`, `gitignoreResolution`;
   /use/command-line-interface: `--max-warnings`; /use/configure/rules: options replaced.
+- stylelint.io/user-guide/cli: `--ignore-path`, `--max-warnings`; /user-guide/configure: `overrides`;
+  /user-guide/rules: the rules named above. The README of stylelint-plugin-logical-css.
 - typescript-eslint.io/getting-started/typed-linting, /packages/parser (`projectService`,
   `tsconfigRootDir`), /users/configs (`strictTypeChecked`, `disableTypeChecked`, semver),
   /rules/no-unused-vars (the FAQ on the compiler flags), /rules/no-import-type-side-effects,

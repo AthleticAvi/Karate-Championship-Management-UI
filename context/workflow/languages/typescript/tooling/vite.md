@@ -1,6 +1,6 @@
 # Vite
 
-Applies when: a Vite dev server or build, vite.config, a dev proxy to a backend, env variables or .env files, VITE_ prefix, loadEnv, import.meta.env untyped, a dev server on the wrong address or port, a backend unreachable at localhost, a static build served by another server, a client route that works in dev but not behind the real server, a second dev server refused, a mode named local, CSS Modules types, a class name typo that compiles, localsConvention, @import of a package stylesheet, font files in the build, Fontsource subsets
+Applies when: a Vite dev server or build, vite.config, a dev proxy to a backend, env variables or .env files, VITE_ prefix, loadEnv, import.meta.env untyped, a dev server on the wrong address or port, a backend unreachable at localhost, a static build served by another server, a client route that works in dev but not behind the real server, a second dev server refused, a mode named local, CSS Modules types, a class name typo that compiles, localsConvention, @import of a package stylesheet, font files in the build, Fontsource subsets, preloading a font, layout shift when a font swaps, size-adjust fallback
 Status: enforced
 Builds on: `tooling/static-analysis.md`
 
@@ -110,6 +110,18 @@ Builds on: `tooling/static-analysis.md`
 - **A script's font may lack the digits.** A subset holds only its `unicode-range`: read the
   package's `unicode.json` to see which subset holds `0-9`, and prove in the browser which font
   drew a glyph, for example with the debugging protocol's `CSS.getPlatformFontsForNode`.
+  It names each weight as its own family, such as `<Font> SemiBold`: match the name's start.
+- **Fontsource static per-subset files carry no `unicode-range`.** The browser tries the last
+  imported face first and fetches another only for the letters it lacks, so import the page's
+  main script last.
+- **A web font's swap shifts the text.** A local fallback face with `size-adjust` and the ascent
+  and descent overrides, measured against the web font's text, keeps the lines where they are:
+  a shift of 0.004 went to 0 on a fast local server, with no preload. A preload, by importing the
+  file with `?url` (the same hashed file the CSS emits), competes with the style sheet on a slow
+  phone: measure first paint before keeping one.
+- **One fallback face per weight.** A single regular face drawn bold by the browser is narrower
+  than the real bold, so bold lines still move on the swap: size a bold local face for each bold
+  weight.
 
 ## [verify] Verify
 

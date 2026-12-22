@@ -10,7 +10,7 @@ export const TOOLS = "context/tools";
 /** The paths the library owns in a project: sync replaces them, harvest reads them. */
 export const MANAGED = [WORKFLOW, TOOLS];
 export const MANIFEST = "context/workflow.json";
-export const TECHNOLOGY_CATEGORIES = ["languages", "web-frameworks", "databases"];
+export const TECHNOLOGY_CATEGORIES = ["languages", "web-frameworks", "databases", "hosting"];
 export const TEMPLATE = "TEMPLATE.md";
 export const README = "README.md";
 export const ROUTER = "CLAUDE.md";
@@ -113,7 +113,9 @@ export function writeManifest(root: string, manifest: Manifest): void {
 export function settings(root: string, args: string[]): Manifest {
   const found = readManifest(root);
   if (found === null && !args.includes("--no-manifest")) {
-    fail(`${MANIFEST} not found: install first (ONBOARDING.md [install]), or pass --no-manifest`);
+    fail(
+      `${MANIFEST} not found: run the workflow library's scripts/install.ts, or pass --no-manifest`,
+    );
   }
   const manifest: Manifest = found ?? {
     name: "",
@@ -135,7 +137,7 @@ export function settings(root: string, args: string[]): Manifest {
 
 export function flag(args: string[], name: string): string | null {
   const at = args.indexOf(name);
-  return at >= 0 && at + 1 < args.length ? args[at + 1] : null;
+  return at >= 0 ? (args[at + 1] ?? null) : null;
 }
 
 function list(value: string): string[] {
