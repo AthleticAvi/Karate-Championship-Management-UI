@@ -2,6 +2,7 @@ import { emptyDesk } from "../business/desk.ts";
 import {
   recordActions,
   type RecordActionsPorts,
+  type RecordingTimes,
 } from "../business/recordActions.ts";
 import { createStore, type ReadableStore } from "../data/store.ts";
 import type { ApiClient } from "../gateways/apiClient.ts";
@@ -14,11 +15,13 @@ import type {
 } from "../screens/control/scoring/ports.ts";
 import { openLiveGame } from "./liveGame.ts";
 
-// How long an action with no answer is tried again before the scorekeeper is told, and how long
-// between two tries. Longer, and a clock could start long after the key was pressed.
-const giveUpMs = 6000;
-const retryPauseMs = 300;
-const impatientAfterMs = 1000;
+const timing: RecordingTimes = {
+  giveUpAfterMs: 6000,
+  retryPauseMs: 300,
+  impatientAfterMs: 1000,
+  // The backend's own limit on one datastore operation, datastore.operation-timeout.
+  lateLandingMs: 10_000,
+};
 
 /** What the control window scores a bout with, wired to the signed-in user's client. */
 export function createControlScoring(
@@ -119,11 +122,11 @@ export function openScoredBout(client: ApiClient, boutId: string): OpenedBout {
     desk,
     newId: () => crypto.randomUUID(),
     nowMs: () => performance.now(),
-    giveUp: () => AbortSignal.timeout(giveUpMs),
-    impatientAfterMs,
-    pause: () =>
+    giveUp: (afterMs) => AbortSignal.timeout(afterMs),
+    timing,
+    wait: (delayMs) =>
       new Promise((resolve) => {
-        setTimeout(resolve, retryPauseMs);
+        setTimeout(resolve, delayMs);
       }),
     reportError: (error) => {
       console.error(error);
@@ -153,6 +156,7 @@ export function openScoredBout(client: ApiClient, boutId: string): OpenedBout {
     record: recorder.record,
     settled: recorder.settled,
     block: recorder.block,
+    leave: recorder.leave,
     dismiss: recorder.dismiss,
     close: () => {
       unsubscribe();

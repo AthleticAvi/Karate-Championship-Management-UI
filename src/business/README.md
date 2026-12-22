@@ -97,9 +97,12 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
   `src/gateways/kumiteGames.ts` when a screen needs it.
 - **Presses are recorded in order, each on the game the one before left,** so an undo right after a
   score takes that score. Two quick clock presses are a start and a stop.
-- **One id per press, however often it is sent.** With no answer for 6 s it is `unanswered`, and what
-  waited behind it is `notSent`: late, a start would run the clock when nobody expects it. Whether an
-  unanswered one was recorded shows in `entryIds` of the next read.
+- **One id per press, however often it is sent,** and nothing is sent later than 6 s after its press: a
+  late start would run the clock when nobody expects it. With no answer by then it is `unanswered`, and
+  what waited behind it is `notSent`.
+- **An unanswered press is told as not recorded only from a read 10 s later,** the backend's limit on
+  one datastore operation: until then the write can still land, and recording it again would count
+  twice. `entryIds` of that read tells.
 - **The same press again after a second without an answer is not repeated:** by then it is impatience.
 - **A start at zero is not sent.** The backend warns only from the time shown tolerance (1 s) after
   zero; sooner it records a start that runs nothing.

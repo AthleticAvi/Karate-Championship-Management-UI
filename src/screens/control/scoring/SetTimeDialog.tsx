@@ -25,10 +25,15 @@ export function SetTimeDialog({
   const seconds = useRef<HTMLInputElement>(null);
   const [isInvalid, setInvalid] = useState(false);
   const submit = () => {
-    const time = readTime(
+    const typed = readTime(
       minutes.current?.value ?? "",
       seconds.current?.value ?? "",
     );
+    // Left as it was, it is the time to the millisecond, not the seconds shown.
+    const time =
+      typed === (first.minutes * 60 + first.seconds) * 1000
+        ? remainingMs
+        : typed;
     if (time === undefined) {
       setInvalid(true);
     } else {

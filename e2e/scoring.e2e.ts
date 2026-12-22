@@ -283,7 +283,7 @@ test("scoring_refusedAndChangedAndLost_eachSayWhatWasNotRecorded", async ({
   await context.setOffline(false);
   await expect(
     control.getByText(/لم يُسجَّل: الأحمر، ثلاث نقاط والأحمر، نقطتان/),
-  ).toBeVisible({ timeout: 15_000 });
+  ).toBeVisible({ timeout: 40_000 });
   await button("إخفاء").click();
   await keyboard.press("KeyL");
   await expect(aka.getByRole("status")).toHaveText("4");

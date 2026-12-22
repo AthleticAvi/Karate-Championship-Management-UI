@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import type { BlockedReason, Press } from "../../../business/boutAction.ts";
+import type { Press } from "../../../business/boutAction.ts";
 import { whyNotSettled } from "../../../business/boutAction.ts";
 import type { Game } from "../../../business/game.ts";
 import type { Connection } from "../../../business/liveGame.ts";
@@ -23,7 +23,6 @@ type TimerStripProps = {
   readonly clock: ReadableStore<Clock | undefined>;
   readonly settings: Settings;
   readonly onPress: (press: Press) => void;
-  readonly onBlocked: (reason: BlockedReason) => void;
   readonly onSetTime: () => void;
   readonly onEnd: () => void;
   readonly onAnother: () => void;
@@ -36,7 +35,6 @@ export function TimerStrip({
   clock,
   settings,
   onPress,
-  onBlocked,
   onSetTime,
   onEnd,
   onAnother,
@@ -101,7 +99,6 @@ export function TimerStrip({
             size="large"
             isOff={whyNot === "boutOver"}
             onPress={onPress}
-            onBlocked={onBlocked}
           >
             {t(
               isRunning ? "scoringDesk.clock.stop" : "scoringDesk.clock.start",
@@ -123,13 +120,7 @@ export function TimerStrip({
         <Button
           look={main === "another" ? "primary" : "quiet"}
           aria-disabled={isRunning}
-          onClick={() => {
-            if (isRunning) {
-              onBlocked("clockRunning");
-            } else {
-              onAnother();
-            }
-          }}
+          onClick={onAnother}
         >
           {t("scoringDesk.another")}
         </Button>

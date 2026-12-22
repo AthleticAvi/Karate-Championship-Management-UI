@@ -13,7 +13,7 @@ function aFailure(entryId: string, fields: Partial<Failure> = {}): Failure {
     entryId,
     asked: { kind: "clock" },
     reason: "unanswered",
-    atMs: 1000,
+    settledFromMs: 1000,
     ...fields,
   };
 }

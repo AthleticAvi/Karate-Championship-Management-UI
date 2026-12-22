@@ -104,7 +104,6 @@ function OpenDesk({
   const { entryText } = useAskedText();
   const desk = useSyncExternalStore(bout.desk.subscribe, bout.desk.getSnapshot);
   const [question, setQuestion] = useState<Question | undefined>(undefined);
-  const [isDisplayBlocked, setDisplayBlocked] = useState(false);
   useScoringKeys(bout.press, question === undefined);
   const [left, right] = sidesFromLeft(settings.leftSide);
   const target = undoTarget(game);
@@ -112,7 +111,6 @@ function OpenDesk({
     game,
     digits: settings.digits,
     onPress: bout.press,
-    onBlocked: bout.block,
   };
   const ask = async (kind: Question["kind"]) => {
     // What is on its way changes the version the answer is chosen on.
@@ -142,10 +140,9 @@ function OpenDesk({
           clock={bout.mainClock}
           settings={settings}
           onPress={bout.press}
-          onBlocked={bout.block}
           onSetTime={() => void ask("setTime")}
           onEnd={() => void ask("end")}
-          onAnother={onAnother}
+          onAnother={() => void bout.leave(onAnother)}
         />
         <SideDesk {...shared} side={left} place="left" />
         {/* The halves say all of it, so it is a picture to a screen reader. */}
@@ -165,7 +162,6 @@ function OpenDesk({
             look="quiet"
             isOff={isOver(game) || target === undefined}
             onPress={bout.press}
-            onBlocked={bout.block}
           >
             {target === undefined
               ? t("scoringDesk.undo")
@@ -174,15 +170,12 @@ function OpenDesk({
                 })}
           </PressButton>
         </div>
-        <Notice
-          desk={desk}
-          live={live}
-          isDisplayBlocked={isDisplayBlocked}
-          onDismiss={bout.dismiss}
-        />
+        <Notice desk={desk} live={live} onDismiss={bout.dismiss} />
         <Button
           onClick={() => {
-            setDisplayBlocked(!openDisplay());
+            if (!openDisplay()) {
+              bout.block("displayBlocked");
+            }
           }}
         >
           {t("scoringDesk.openDisplay")}

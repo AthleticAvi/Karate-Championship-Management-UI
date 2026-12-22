@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { BlockedReason, Press } from "../../../business/boutAction.ts";
+import type { Press } from "../../../business/boutAction.ts";
 import { keysOf } from "../../../business/keyMap.ts";
 import classes from "./PressButton.module.css";
 
@@ -15,7 +15,6 @@ type PressButtonProps = {
   readonly isOff?: boolean;
   readonly label?: string | undefined;
   readonly onPress: (press: Press) => void;
-  readonly onBlocked: (reason: BlockedReason) => void;
   readonly children: ReactNode;
 };
 
@@ -28,7 +27,6 @@ export function PressButton({
   isOff = false,
   label,
   onPress,
-  onBlocked,
   children,
 }: PressButtonProps) {
   const keys = keysOf(press);
@@ -45,10 +43,8 @@ export function PressButton({
           : keys.join("+").replace("Ctrl", "Control")
       }
       onClick={({ detail }) => {
-        // How many clicks in a row this one is; 0 from the keyboard.
-        if (detail > 1) {
-          onBlocked("doubleClick");
-        } else {
+        // How many clicks in a row this one is, 0 from the keyboard: a double click counts once.
+        if (detail <= 1) {
           onPress(press);
         }
       }}

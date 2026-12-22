@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import type { BlockedReason, Press } from "../../../business/boutAction.ts";
+import type { Press } from "../../../business/boutAction.ts";
 import { isOver } from "../../../business/boutAction.ts";
 import { highestPenalty, nextPenalty } from "../../../business/boutLog.ts";
 import type { Game, SideName } from "../../../business/game.ts";
@@ -20,7 +20,6 @@ type SideDeskProps = {
   readonly game: Game;
   readonly digits: Settings["digits"];
   readonly onPress: (press: Press) => void;
-  readonly onBlocked: (reason: BlockedReason) => void;
 };
 
 /**
@@ -33,7 +32,6 @@ export function SideDesk({
   game,
   digits,
   onPress,
-  onBlocked,
 }: SideDeskProps) {
   const { t } = useTranslation();
   const key = sideKey(name);
@@ -41,7 +39,7 @@ export function SideDesk({
   const over = isOver(game);
   const next = nextPenalty(game, name);
   const hasOtherSenshu = (name === "AKA" ? game.ao : game.aka).hasSenshu;
-  const shared = { look: "side", onPress, onBlocked } as const;
+  const shared = { look: "side", onPress } as const;
   return (
     <section
       className={classes[place]}

@@ -53,8 +53,11 @@ export type Failure = {
   readonly entryId: string;
   readonly asked: Asked;
   readonly reason: FailureReason;
-  /** On the client's monotonic clock, as `HeldGame.receivedAtMs` is. */
-  readonly atMs: number;
+  /**
+   * From when a read of the game tells whether it was recorded: until then the backend may still be
+   * at work on it. On the client's monotonic clock, as `HeldGame.receivedAtMs` is.
+   */
+  readonly settledFromMs: number;
 };
 
 export type Desk = {
@@ -127,7 +130,7 @@ function isClockInterrupted(
 }
 
 function verdict(
-  { entryId, reason, atMs }: Failure,
+  { entryId, reason, settledFromMs }: Failure,
   { held }: LiveGame,
 ): "recorded" | FailedGroup["kind"] {
   switch (reason) {
@@ -141,7 +144,7 @@ function verdict(
       if (held?.game.entryIds.includes(entryId) === true) {
         return "recorded";
       }
-      return held !== undefined && held.receivedAtMs > atMs
+      return held !== undefined && held.receivedAtMs > settledFromMs
         ? "notRecorded"
         : "unanswered";
   }

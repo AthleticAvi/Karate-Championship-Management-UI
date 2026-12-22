@@ -27,7 +27,9 @@ export function Dialog({ title, firstField, onClose, children }: DialogProps) {
     const element = dialog.current;
     element?.showModal();
     (firstField ?? heading).current?.focus();
+    element?.addEventListener("keydown", ignoreHeldEnter);
     return () => {
+      element?.removeEventListener("keydown", ignoreHeldEnter);
       element?.close();
     };
   }, [firstField]);
@@ -49,4 +51,11 @@ export function Dialog({ title, firstField, onClose, children }: DialogProps) {
       {children}
     </dialog>
   );
+}
+
+/** Enter still held from the button that opened the question does not answer it. */
+function ignoreHeldEnter(event: KeyboardEvent): void {
+  if (event.key === "Enter" && event.repeat) {
+    event.preventDefault();
+  }
 }

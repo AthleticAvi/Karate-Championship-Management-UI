@@ -115,8 +115,8 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   answered in `src/business/recordActions.ts`. A button that is off stays clickable and says why.
 - **Space works the clock, never the focused button too:** the listener on `window` prevents the
   default of every key in the map, and of a repeated Enter. Checked in `scoring.int.test.tsx`.
-- **A click with `detail` over 1 is the rest of a double click** and is not recorded; the keyboard's
-  clicks have 0.
+- **A click with `detail` over 1 is the rest of a double click** and is left out without a word: the first
+  click has the message. The keyboard's clicks have 0.
 - **The desk's parts are drawn left to right:** put a text of its own direction in `bdi`, or its
   full stop lands on the wrong side.
 - **The scoring view is not left while the clock runs,** since the keys work there only.

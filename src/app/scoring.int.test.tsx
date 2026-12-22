@@ -1,7 +1,7 @@
 import type { SetupWorker } from "msw/browser";
 import { http, HttpResponse } from "msw/http";
 import { MemoryRouter } from "react-router";
-import { expect } from "vitest";
+import { expect, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { createApiClient } from "../gateways/apiClient.ts";
@@ -410,6 +410,15 @@ test("scoring_clockStoppedByTheBackend_asksForTheTimeUntilItIsSet", async ({
 
   await userEvent.click(screen.getByRole("button", { name: "ضبط الوقت" }));
   await expect.element(screen.getByLabelText("الدقائق")).toHaveFocus();
+  // Still held from opening it: it sets nothing.
+  const heldEnter = new KeyboardEvent("keydown", {
+    key: "Enter",
+    repeat: true,
+    bubbles: true,
+    cancelable: true,
+  });
+  screen.getByLabelText("الدقائق").element().dispatchEvent(heldEnter);
+  expect(heldEnter.defaultPrevented).toBe(true);
   await userEvent.keyboard("0{Tab}0{Enter}");
   await expect.element(screen.getByText(/بين 0:01 و59:59/)).toBeVisible();
   await userEvent.fill(screen.getByLabelText("الدقائق"), "١");
@@ -487,6 +496,7 @@ test("scoring_boutFillsUp_nothingOnTheDeskMoves", async ({ network }) => {
       aka.getByRole("button", { name: /^Yuko/ }),
       aka.getByRole("button", { name: "إزالة عقوبة" }),
       screen.getByRole("timer").first(),
+      screen.getByRole("button", { name: /^تراجع/ }),
       screen.getByRole("button", { name: "فتح شاشة العرض" }),
     ].map((locator) => {
       const { x, y, width, height } = locator.element().getBoundingClientRect();
@@ -540,4 +550,33 @@ test("scoring_scorekeeper_isNotOfferedToVoid", async ({ network }) => {
   await expect
     .element(screen.getByRole("button", { name: "إلغاء المباراة…" }))
     .not.toBeInTheDocument();
+});
+
+test("scoring_displayBlocked_saysSoUntilTheNextPress", async ({ network }) => {
+  vi.spyOn(window, "open").mockReturnValue(null);
+  onTestFinished(() => {
+    vi.restoreAllMocks();
+  });
+  const { screen, game, press } = await openBout(network);
+  await press("فتح شاشة العرض");
+  await expect.element(screen.getByText(/منع المتصفح فتح/)).toBeVisible();
+
+  game.answerNext = () => HttpResponse.json({ status: 409 }, { status: 409 });
+  await userEvent.keyboard("a");
+
+  await expect.element(screen.getByText(/لم يقبل النظام/)).toBeVisible();
+});
+
+test("scoring_timeLeftAsItWas_isSetToTheMillisecond", async ({ network }) => {
+  const { game, press } = await openBout(network, {
+    status: "FIGHTING",
+    mainClock: { running: false, remainingMs: 71_400 },
+  });
+
+  await press("ضبط الوقت");
+  await userEvent.keyboard("{Enter}");
+
+  await expect
+    .poll(() => game.writes[0]?.body)
+    .toMatchObject({ action: "SET_TIME", amountMs: 71_400 });
 });

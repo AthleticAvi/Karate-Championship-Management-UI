@@ -25,6 +25,22 @@ export type RecordAnswer =
   | { readonly kind: "changed"; readonly game: Game }
   | { readonly kind: "refused" | "signedOut" };
 
+export type RecordingTimes = {
+  /**
+   * How long after the press an action may still be sent. Longer, and a clock could start when
+   * nobody expects it any more.
+   */
+  readonly giveUpAfterMs: number;
+  readonly retryPauseMs: number;
+  /**
+   * How long a press may wait before the same one again is impatience, not a second one meant: the
+   * bout keeps its pace while the backend answers in its usual time.
+   */
+  readonly impatientAfterMs: number;
+  /** How long the backend may go on with a request this window no longer waits for. */
+  readonly lateLandingMs: number;
+};
+
 export type RecordActionsPorts = {
   /** Rejects when no answer came: whether it was recorded is then unknown. */
   readonly send: (
@@ -45,15 +61,10 @@ export type RecordActionsPorts = {
   readonly newId: () => string;
   /** The client's monotonic clock. */
   readonly nowMs: () => number;
-  /** Aborts once an action has been tried for long enough. */
-  readonly giveUp: () => AbortSignal;
-  /**
-   * How long a press may wait before the same one again is impatience, not a second one meant: the
-   * bout keeps its pace while the backend answers in its usual time.
-   */
-  readonly impatientAfterMs: number;
-  /** Resolves when the next try is due. */
-  readonly pause: () => Promise<void>;
+  /** A signal that aborts after the time given. */
+  readonly giveUp: (afterMs: number) => AbortSignal;
+  readonly wait: (delayMs: number) => Promise<void>;
+  readonly timing: RecordingTimes;
   readonly reportError: (error: unknown) => void;
 };
 
@@ -64,6 +75,11 @@ export type ActionRecorder = {
   readonly settled: () => Promise<void>;
   /** Says why something the screen offered was not done. */
   readonly block: (reason: BlockedReason) => void;
+  /**
+   * Leaves the bout, once nothing is being recorded on it. Stays, and says why, while the clock runs
+   * or when what was on its way has just failed.
+   */
+  readonly leave: (go: () => void) => Promise<void>;
   readonly dismiss: (entryIds: readonly string[]) => void;
   /** The backend stopped the clock itself in these clock actions. */
   readonly noteInterruptions: (entryIds: readonly string[]) => void;
@@ -73,8 +89,6 @@ type Queued = {
   readonly entryId: string;
   readonly asked: Press | AbsoluteAction;
   readonly pressedAtMs: number;
-  /** What the clock showed at the press, or will show once those before it are recorded. */
-  readonly clock: MainClock | undefined;
   readonly decide: () => Decision;
 };
 
@@ -108,7 +122,12 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
     let next: Queued | undefined = first;
     while (next !== undefined) {
       const failure = await run(next);
-      if (failure === "unanswered" || failure === "signedOut") {
+      if (
+        failure === "unanswered" ||
+        failure === "signedOut" ||
+        // What follows was pressed for the time that was to be set, or the bout that was to end.
+        (failure !== undefined && !isPress(next.asked))
+      ) {
         // The rest would most likely fail alike, much later than they were pressed.
         fail(queue.slice(1), "notSent");
         setQueue([]);
@@ -126,7 +145,12 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
       return undefined;
     }
     const { action } = decision;
-    const answer = await send(action, queued.entryId);
+    const leftMs =
+      queued.pressedAtMs + ports.timing.giveUpAfterMs - ports.nowMs();
+    if (leftMs <= 0) {
+      return failed(queued.entryId, action, "notSent");
+    }
+    const answer = await send(action, queued.entryId, leftMs);
     switch (answer?.kind) {
       case "recorded":
         ports.hold(answer.game);
@@ -157,16 +181,19 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
   async function send(
     action: BoutAction,
     entryId: string,
+    leftMs: number,
   ): Promise<RecordAnswer | undefined> {
-    const signal = ports.giveUp();
+    const signal = ports.giveUp(leftMs);
     while (!signal.aborted) {
       try {
         return await ports.send(action, entryId, signal);
       } catch (error) {
         ports.reportError(error);
-        await ports.pause();
+        await ports.wait(ports.timing.retryPauseMs);
       }
     }
+    // The last request may still be at work over there: only a read after that can tell.
+    void ports.wait(ports.timing.lateLandingMs).then(ports.reload);
     return undefined;
   }
 
@@ -184,11 +211,18 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
     all: readonly { readonly entryId: string; readonly asked: Asked }[],
     reason: FailureReason,
   ): void {
-    const atMs = ports.nowMs();
+    const settledFromMs =
+      ports.nowMs() +
+      (reason === "unanswered" ? ports.timing.lateLandingMs : 0);
     update({
       failures: [
         ...desk.getSnapshot().failures,
-        ...all.map(({ entryId, asked }) => ({ entryId, asked, reason, atMs })),
+        ...all.map(({ entryId, asked }) => ({
+          entryId,
+          asked,
+          reason,
+          settledFromMs,
+        })),
       ],
     });
   }
@@ -201,29 +235,22 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
         return;
       }
       const pressedAtMs = ports.nowMs();
-      const same = queue.filter(
-        ({ asked }) => isPress(asked) && isSamePress(asked, press),
-      );
       if (
-        same.some(
+        queue.some(
           (earlier) =>
-            pressedAtMs - earlier.pressedAtMs > ports.impatientAfterMs,
+            isPress(earlier.asked) &&
+            isSamePress(earlier.asked, press) &&
+            pressedAtMs - earlier.pressedAtMs > ports.timing.impatientAfterMs,
         )
       ) {
         block("stillRecording");
         return;
       }
-      // Two quick presses are a start and a stop, though the screen still shows the clock at rest.
-      const earlier = press.kind === "clock" ? same.at(-1)?.clock : undefined;
-      const clock =
-        earlier === undefined
-          ? shown.clock
-          : { ...shown.clock, isRunning: !earlier.isRunning };
+      const clock = queue.reduce(clockAfter, shown.clock);
       add({
         entryId: ports.newId(),
         asked: press,
         pressedAtMs,
-        clock,
         decide: () => decide(press, (ports.read() ?? shown).game, clock),
       });
     },
@@ -237,11 +264,19 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
         entryId: ports.newId(),
         asked: action,
         pressedAtMs: ports.nowMs(),
-        clock: undefined,
         decide: () => ({ kind: "act", action }),
       });
     },
     settled: () => working,
+    leave: async (go) => {
+      const known = desk.getSnapshot().failures.length;
+      await working;
+      if (ports.read()?.clock.isRunning === true) {
+        block("clockRunning");
+      } else if (desk.getSnapshot().failures.length <= known) {
+        go();
+      }
+    },
     block,
     dismiss: (entryIds) => {
       update({
@@ -251,7 +286,12 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
       });
     },
     noteInterruptions: (entryIds) => {
-      update({ interruptionIds: entryIds });
+      // Added to those known: a slower, older read may not hold the latest one yet.
+      update({
+        interruptionIds: [
+          ...new Set([...desk.getSnapshot().interruptionIds, ...entryIds]),
+        ],
+      });
     },
   };
 }
@@ -260,4 +300,27 @@ function isPress(asked: Press | AbsoluteAction): asked is Press {
   return (
     asked.kind !== "setTime" && asked.kind !== "end" && asked.kind !== "void"
   );
+}
+
+/** The clock as it will stand once this is recorded, for a press made before the answer. */
+function clockAfter(clock: MainClock, { asked }: Queued): MainClock {
+  switch (asked.kind) {
+    case "clock":
+      return { ...clock, isRunning: !clock.isRunning && !clock.isTimeUp };
+    case "setTime":
+      return {
+        remainingMs: asked.remainingMs,
+        isRunning: false,
+        isTimeUp: false,
+      };
+    case "score":
+    case "nextPenalty":
+    case "previousPenalty":
+    case "senshu":
+    case "undo":
+    case "cancel":
+    case "end":
+    case "void":
+      return clock;
+  }
 }

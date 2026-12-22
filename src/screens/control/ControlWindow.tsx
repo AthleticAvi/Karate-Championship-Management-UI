@@ -79,15 +79,12 @@ function SignedIn({
   const views = controlViews(account.role);
   const [view, setView] = useState(views[0]);
   // The keys work the clock in the scoring view only, so it is not left while the clock runs.
-  const unlessRunning = (leave: () => void) => {
+  const leave = (go: () => void) => {
     const bout = scoring.bout.getSnapshot();
-    if (
-      view === "scoring" &&
-      bout?.mainClock.getSnapshot()?.isRunning === true
-    ) {
-      bout.block("clockRunning");
+    if (view === "scoring" && bout !== undefined) {
+      void bout.leave(go);
     } else {
-      leave();
+      go();
     }
   };
   return (
@@ -97,13 +94,13 @@ function SignedIn({
       currentView={view}
       onViewChange={(next) => {
         if (next !== view) {
-          unlessRunning(() => {
+          leave(() => {
             setView(next);
           });
         }
       }}
       onSignOut={() => {
-        unlessRunning(signOut);
+        leave(signOut);
       }}
     >
       {view === "scoring" && (

@@ -15,17 +15,11 @@ import { useAskedText } from "./useAskedText.tsx";
 type NoticeProps = {
   readonly desk: Desk;
   readonly live: LiveGame;
-  readonly isDisplayBlocked: boolean;
   readonly onDismiss: (entryIds: readonly string[]) => void;
 };
 
 /** What became of the last press, in a place always kept for it. */
-export function Notice({
-  desk,
-  live,
-  isDisplayBlocked,
-  onDismiss,
-}: NoticeProps) {
+export function Notice({ desk, live, onDismiss }: NoticeProps) {
   const { t } = useTranslation();
   const { askedText } = useAskedText();
   const notice = deskNotice(desk, live);
@@ -62,22 +56,19 @@ export function Notice({
         return undefined;
     }
   };
-  const isAlert =
-    isDisplayBlocked || (notice !== undefined && needsLook(notice));
+  const isAlert = notice !== undefined && needsLook(notice);
   return (
     <div className={classes.notice} data-alert={isAlert}>
       <p className={classes.text} role={isAlert ? "alert" : "status"}>
         {isAlert && <AlertMark />}
-        <span>
-          {isDisplayBlocked ? t("scoringDesk.blocked.displayBlocked") : text()}
-        </span>
+        <span>{text()}</span>
       </p>
       {current !== undefined && (
         <p className={classes.recording}>
           {t("scoringDesk.notice.recording", { what: askedText(current) })}
         </p>
       )}
-      {notice?.kind === "failed" && !isDisplayBlocked && (
+      {notice?.kind === "failed" && (
         <Button
           onClick={() => {
             onDismiss(

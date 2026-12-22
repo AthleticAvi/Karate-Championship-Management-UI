@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import type { BlockedReason, Press } from "../../../business/boutAction.ts";
+import type { Press } from "../../../business/boutAction.ts";
 import { isOver } from "../../../business/boutAction.ts";
 import { boutLog, type EntryContent } from "../../../business/boutLog.ts";
 import type { Game } from "../../../business/game.ts";
@@ -21,11 +21,10 @@ type EventLogProps = {
   readonly game: Game;
   readonly digits: Settings["digits"];
   readonly onPress: (press: Press) => void;
-  readonly onBlocked: (reason: BlockedReason) => void;
 };
 
 /** What was recorded, newest first, each with its own way back. */
-export function EventLog({ game, digits, onPress, onBlocked }: EventLogProps) {
+export function EventLog({ game, digits, onPress }: EventLogProps) {
   const { t } = useTranslation();
   const { entryText } = useAskedText();
   const entries = boutLog(game);
@@ -67,7 +66,6 @@ export function EventLog({ game, digits, onPress, onBlocked }: EventLogProps) {
                   entry: entryText(content),
                 })}
                 onPress={onPress}
-                onBlocked={onBlocked}
               >
                 {t("scoringDesk.log.cancel")}
               </PressButton>

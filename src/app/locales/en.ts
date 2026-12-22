@@ -156,7 +156,6 @@ export const en = {
       clockRunning: "The clock is running. Stop it first.",
       stillRecording:
         "The last one is still being recorded, so it was not repeated.",
-      doubleClick: "Double click: recorded once.",
       senshuHeld:
         "The other side holds the advantage. Withdraw it there first.",
       noNextPenalty: "The athlete is at the last penalty.",

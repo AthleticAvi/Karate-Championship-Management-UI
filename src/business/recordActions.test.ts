@@ -35,6 +35,8 @@ function open(first = aGame()) {
     nowMs: 0,
     desk: emptyDesk,
     deadline: new AbortController(),
+    leftMs: 0,
+    landLate: (() => undefined) as () => void,
   };
   let ids = 0;
   const recorder = recordActions({
@@ -69,9 +71,23 @@ function open(first = aGame()) {
       return `id-${String(ids)}`;
     },
     nowMs: () => state.nowMs,
-    giveUp: () => state.deadline.signal,
-    impatientAfterMs: 1000,
-    pause: () => Promise.resolve(),
+    giveUp: (afterMs) => {
+      state.leftMs = afterMs;
+      return state.deadline.signal;
+    },
+    timing: {
+      giveUpAfterMs: 6000,
+      retryPauseMs: 300,
+      impatientAfterMs: 1000,
+      lateLandingMs: 10_000,
+    },
+    // A pause passes at once, and the long wait when the test says so.
+    wait: (delayMs) =>
+      delayMs === 300
+        ? Promise.resolve()
+        : new Promise((resolve) => {
+            state.landLate = resolve;
+          }),
     reportError: () => log.push("error"),
   });
   const settle = () =>
@@ -162,7 +178,7 @@ test("press_noAnswer_isSentAgainUnderTheSameId", async () => {
 });
 
 test("press_noAnswerInTime_failsWithEverythingWaitingBehindIt", async () => {
-  const { recorder, sent, log, state } = open();
+  const { recorder, sent, log, state, settle } = open();
   state.nowMs = 5;
 
   recorder.press(yuko);
@@ -173,11 +189,16 @@ test("press_noAnswerInTime_failsWithEverythingWaitingBehindIt", async () => {
 
   expect(sent).toHaveLength(1);
   expect(state.desk.failures).toMatchObject([
-    { entryId: "id-1", reason: "unanswered", atMs: 5 },
+    { entryId: "id-1", reason: "unanswered", settledFromMs: 10_005 },
     { entryId: "id-2", reason: "notSent", asked: { kind: "clock" } },
   ]);
   expect(state.desk.pending).toEqual([]);
-  expect(log).toContain("reload");
+  expect(log).toEqual(["error", "reload"]);
+
+  // What was still at work over there has landed by now, or never will.
+  state.landLate();
+  await settle();
+  expect(log).toEqual(["error", "reload", "reload"]);
 });
 
 test("press_refused_saysSoReadsTheGameAgainAndGoesOn", async () => {
@@ -292,11 +313,104 @@ test("press_recordedWithWarnings_keepsThoseTheScorekeeperCanActOn", async () => 
   expect(state.desk.last).toMatchObject({ warnings: ["SCORE_BEFORE_START"] });
 });
 
-test("noteInterruptions_replacesTheOnesBefore", () => {
+test("noteInterruptions_slowerOlderRead_losesNone", () => {
   const { recorder, state } = open();
 
   recorder.noteInterruptions(["one"]);
-  recorder.noteInterruptions(["two"]);
+  recorder.noteInterruptions([]);
+  recorder.noteInterruptions(["one", "two"]);
 
-  expect(state.desk.interruptionIds).toEqual(["two"]);
+  expect(state.desk.interruptionIds).toEqual(["one", "two"]);
+});
+
+const setTime: AbsoluteAction = {
+  kind: "setTime",
+  expectedVersion: 4,
+  timeShownMs: 0,
+  remainingMs: 30_000,
+};
+
+test("press_startRightAfterSettingTheTime_startsFromTheTimeSet", async () => {
+  const { recorder, sent, state, settle } = open();
+  state.clock = { remainingMs: 0, isRunning: false, isTimeUp: true };
+
+  recorder.record(setTime);
+  recorder.press({ kind: "clock" });
+  sent[0]?.answer(recorded());
+  await settle();
+
+  expect(sent[1]?.action).toEqual({ kind: "startClock", timeShownMs: 30_000 });
+});
+
+test("press_startBehindATimeThatWasNotSet_isNotSent", async () => {
+  const { recorder, sent, state } = open();
+
+  recorder.record(setTime);
+  recorder.press({ kind: "clock" });
+  sent[0]?.answer({ kind: "changed", game: aGame() });
+  await recorder.settled();
+
+  expect(sent).toHaveLength(1);
+  expect(state.desk.failures.map(({ reason }) => reason)).toEqual([
+    "changed",
+    "notSent",
+  ]);
+});
+
+test("press_waitedTooLongBehindOthers_isNotSentAnyMore", async () => {
+  const { recorder, sent, state, settle } = open();
+
+  recorder.press(yuko);
+  state.nowMs = 1000;
+  recorder.press({ kind: "undo" });
+  recorder.press({ kind: "clock" });
+  state.nowMs = 5000;
+  sent[0]?.answer(recorded({ ao: aSide({ scores: [aScoreEntry(8)] }) }));
+  await settle();
+  expect(state.leftMs).toBe(2000);
+  state.nowMs = 7000;
+  sent[1]?.answer(recorded());
+  await recorder.settled();
+
+  expect(sent).toHaveLength(2);
+  expect(state.desk.failures).toMatchObject([
+    { reason: "notSent", asked: { kind: "startClock" } },
+  ]);
+});
+
+test("leave_somethingOnItsWay_goesOnlyOnceItIsRecorded", async () => {
+  const { recorder, sent, log } = open();
+  const go = () => log.push("go");
+
+  recorder.press(yuko);
+  const leaving = recorder.leave(go);
+  expect(log).toEqual([]);
+  sent[0]?.answer(recorded({ version: 2 }));
+  await leaving;
+
+  expect(log).toEqual(["hold 2", "go"]);
+});
+
+test("leave_whatWasOnItsWayFailed_staysToSaySoOnce", async () => {
+  const { recorder, sent, log } = open();
+  const go = () => log.push("go");
+
+  recorder.press(yuko);
+  const leaving = recorder.leave(go);
+  sent[0]?.answer({ kind: "refused" });
+  await leaving;
+  expect(log).toEqual(["reload"]);
+  await recorder.leave(go);
+
+  expect(log).toEqual(["reload", "go"]);
+});
+
+test("leave_clockRunning_staysAndSaysWhy", async () => {
+  const { recorder, log, state } = open();
+  state.clock = { ...state.clock, isRunning: true };
+
+  await recorder.leave(() => log.push("go"));
+
+  expect(log).toEqual([]);
+  expect(state.desk.last).toEqual({ kind: "blocked", reason: "clockRunning" });
 });

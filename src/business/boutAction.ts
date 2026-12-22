@@ -63,11 +63,11 @@ export type BlockedReason =
   | "timeUp"
   | "clockRunning"
   | "stillRecording"
-  | "doubleClick"
   | "senshuHeld"
   | "noNextPenalty"
   | "noPenalty"
-  | "nothingToUndo";
+  | "nothingToUndo"
+  | "displayBlocked";
 
 export type Decision =
   | { readonly kind: "act"; readonly action: BoutAction }
