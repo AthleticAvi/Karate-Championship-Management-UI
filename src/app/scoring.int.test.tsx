@@ -1606,13 +1606,15 @@ test("scoring_pressNotTakenAtTimeUp_leavesTheSuggestionTold", async ({
 });
 
 test.for([true, false])(
-  "scoring_slowAnswerUnderASuggestion_saysWhatIsBeingRecorded, clock running %s",
+  "scoring_slowAnswerUnderASuggestion_isSaidAndHidesNoneOfIt, clock running %s",
   async (running, { network }) => {
-    const { screen, game } = await openBout(network, {
+    const { screen, game, translations } = await openBout(network, {
       status: "FIGHTING",
       mainClock: { running, remainingMs: 60_000 },
-      suggestedResult: outByHansoku,
+      suggestedResult: { ...outByHansoku, reason: "SHIKKAKU" },
     });
+    await translations.changeLanguage("en");
+    await page.viewport(1366, 690);
     let release: () => void = () => undefined;
     game.waits.recording = new Promise((resolve) => {
       release = resolve;
@@ -1620,8 +1622,19 @@ test.for([true, false])(
 
     await userEvent.keyboard("a");
 
-    const recording = screen.getByText("جارٍ التسجيل: الأزرق، نقطة");
+    const recording = screen.getByText("Recording: Blue, 1 point");
     await expect.element(recording).toBeVisible();
+    const box = recording.element().getBoundingClientRect();
+    const told = running
+      ? ["Blue disqualified from the tournament.", "Stop the clock."]
+      : ["Red wins", "Blue disqualified from the tournament"];
+    told.forEach((text) => {
+      const { top, bottom } = screen
+        .getByText(text, { exact: true })
+        .element()
+        .getBoundingClientRect();
+      expect(top >= box.bottom || bottom <= box.top, text).toBe(true);
+    });
     release();
     await expect.element(recording).not.toBeInTheDocument();
   },

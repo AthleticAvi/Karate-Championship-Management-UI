@@ -15,16 +15,24 @@
   border-style: solid;
 }
 
-/* Over the card, so it moves nothing when it comes. */
-.foot {
+/* In place of the label, or at the foot of a card that has none. */
+.over {
   position: absolute;
   inset-block-end: 0;
   inset-inline: var(--space-2);
   line-height: 1.25;
 }
 
-.foot > p {
+.label > .over {
+  inset-inline: 0;
+}
+
+.over > p {
   max-inline-size: 100%;
+  overflow: hidden;
+  background: var(--color-surface);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .lines {
@@ -42,6 +50,7 @@
 }
 
 .label {
+  position: relative;
   color: var(--color-text-muted);
 }
 
@@ -58,8 +67,10 @@
   font-weight: var(--font-strong-weight);
 }
 
+/* One line for the longest reason, clear of what is being recorded. */
 .stop {
   display: grid;
+  font-size: var(--size-text-md);
   line-height: 1.25;
 }
 

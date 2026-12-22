@@ -14,7 +14,7 @@ type ResultCardProps = {
     { readonly kind: "resultSuggested" | "resultWhileRunning" }
   >;
   readonly onEnd: () => void;
-  /** What is being recorded, at the foot. */
+  /** What is being recorded, over the card so that it moves nothing. */
   readonly children?: ReactNode;
 };
 
@@ -32,7 +32,7 @@ export function ResultCard({ message, onEnd, children }: ResultCardProps) {
           <span>{whyStop(message.result, message.leadPoints)}</span>{" "}
           <span>{t("scoringDesk.notice.stopClock")}</span>
         </p>
-        <div className={classes.foot}>{children}</div>
+        <div className={classes.over}>{children}</div>
       </div>
     );
   }
@@ -41,7 +41,10 @@ export function ResultCard({ message, onEnd, children }: ResultCardProps) {
   return (
     <div className={classes.card}>
       <div className={classes.lines} role="status">
-        <p className={classes.label}>{t("scoringDesk.suggested")}</p>
+        <div className={classes.label}>
+          {t("scoringDesk.suggested")}
+          <div className={classes.over}>{children}</div>
+        </div>
         <p className={classes.who}>
           {winner !== undefined && <Badge side={winner} />}
           <span>{who}</span>
@@ -58,7 +61,6 @@ export function ResultCard({ message, onEnd, children }: ResultCardProps) {
       <Button look="primary" onClick={onEnd}>
         {t("scoringDesk.end.open")}
       </Button>
-      <div className={classes.foot}>{children}</div>
     </div>
   );
 }
