@@ -441,6 +441,8 @@ test("bout_nextPickedWhileSaving_stays", async ({ network }) => {
 
   await userEvent.fill(picker(opened, "AKA"), "عبد");
   await userEvent.keyboard("{Enter}");
+  // The request may still be on its way: there is nothing to answer until the mock has it.
+  await expect.poll(() => answer).toBeDefined();
   answer?.();
 
   await expect.element(picker(opened, "AO")).toHaveValue("");

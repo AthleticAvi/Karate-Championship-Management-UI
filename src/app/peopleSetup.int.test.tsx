@@ -293,6 +293,8 @@ test("athletes_whileAnEditIsSaved_noOtherStarts", async ({ network }) => {
     { force: true },
   );
   await expect.element(nameField(opened)).toHaveValue("أحمد علي");
+  // The request may still be on its way: there is nothing to answer until the mock has it.
+  await expect.poll(() => answer).toBeDefined();
   answer?.();
 
   await expect.element(opened.screen.getByText("حُفظ: أحمد علي")).toBeVisible();

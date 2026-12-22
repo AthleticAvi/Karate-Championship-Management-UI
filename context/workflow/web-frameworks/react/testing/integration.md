@@ -60,7 +60,7 @@ Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
 - **Change a mock's state only once the app's reads of it are done.** What the screen shows may
   come from an earlier read while another is on its way, so seeing it is not enough: that read
   then answers with the new state. Count the reads of the client the test built, with its
-  request and response middleware, and wait for none pending. Counting at the mock also counts
+  request, response and error middleware, and wait for none pending. Counting at the mock also counts
   what the previous test's app, still mounted, sends late. Checked by: as above.
 - A component that renders nothing distinguishable yet can be replaced with `vi.mock` and a
   stand-in that names it. A stand-in keeps the export's PascalCase name, which a camelCase naming
