@@ -70,7 +70,7 @@ Edge is the browser.
 **The scaffold (issue #1).**
 
 - Vite, React, TypeScript, and React Router in declarative mode. Only the dependencies an issue
-  approves are installed, at exact versions, with a lock file. Node 24 or later.
+  approves are installed, at exact versions, with a lock file. Node 24.2 or later.
 - TypeScript strict, plus `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
   `verbatimModuleSyntax` and `erasableSyntaxOnly`. `tsc -b` checks `src/` and `vite.config.ts`.
 - Routes: `/control` and `/display`, with `/` redirecting to `/control`: see `src/app/README.md`.
