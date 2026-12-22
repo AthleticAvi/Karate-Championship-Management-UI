@@ -21,6 +21,9 @@ Status: enforced
   `[events]`. Drop an event whole only when it is lower than an earlier event. At the same version take the later server time: a value derived on read, or a name
   composed in from another record, can differ with no new version.
 - **A gap in the versions:** apply the event at once, then load again. Nothing waits for the load.
+- **A change between the load and the stream's first opening is missed,** with no gap to show it, unless
+  the server sends the current state as a stream opens. Where it does not, load again after the first
+  opening too.
 - **Load again after every reopening,** and whenever a derived state is due that the server does not
   push, such as a countdown at zero: see `[no-tick]` in `design/timers.md`.
 - **Load with the browser's cache off** (`cache: "no-store"`) when the body holds a clock and

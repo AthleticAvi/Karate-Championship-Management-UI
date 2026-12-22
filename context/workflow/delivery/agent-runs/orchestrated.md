@@ -54,14 +54,16 @@ Status: enforced
 - Never two parallel PRs editing one shared file.
 - **A fixed port, a database or a device is shared by every worktree.** State a lock in the run
   issue's body: a folder outside every worktree, made with `mkdir`, which fails when another agent
-  holds it, with a file in it naming the holder, and removed when done. Use throwaway data, and stop only processes you started. "Port
+  holds it, with a file in it naming the holder and the start time, and removed when
+  done. Only the orchestrator clears a lock left behind, once its holder has reported back or stopped. Use throwaway data, and stop only processes you started. "Port
   already in use" in one suite is most likely the other agent's run: wait and run again. Learned in practice.
 - Merge one at a time through `[merge-gate]`. Once one merges, the next PR's branch no longer
   contains the current `main`. Before gating it, merge `main` into its branch, never rebase,
   push, and wait for CI. A conflict goes to a sub-agent with the "continue" text in
   `[hand-off]`.
 
-The hand-off for a parallel issue is the new-issue text in `[hand-off]`, with these lines added:
+The hand-off for a parallel issue is the new-issue text in `[hand-off]`, with these lines added.
+The "continue" text for a parallel issue takes the same lines:
 
 ```
 Work only in the worktree at <path> on branch <branch>, which exists already. Skip the flow
@@ -150,6 +152,7 @@ attempts, leave the PR unmerged, record it in the run issue, and carry on.
 - An open PR: run `[merge-gate]` on it.
 - A branch with no PR, or a sub-agent that did not report back: hand it off with the "continue"
   text in `[hand-off]`. Never start that issue again on a new branch.
+- A lock from `[parallel]` whose holder no longer runs: clear it before the next hand-off.
 - Record the interruption in the run issue only if it changed something.
 
 ## [run-issue] The run issue

@@ -40,7 +40,7 @@ Builds on: `web-frameworks/astro/tooling/build.md`, `languages/typescript/toolin
 | `.wix/` | The CLI's local state | Ignored |
 
 - `npx wix env pull` recreates `.env.local` on another computer or worktree, after `wix login`.
-- Before merging the link, search the diff for the values in `.env.local`: `[scope]` in
+- Before pushing the link, and again before merging, search the diff for the values in `.env.local`: `[scope]` in
   `git/github/ci.md`.
 
 ## [ci] CI builds with placeholders, never the secret

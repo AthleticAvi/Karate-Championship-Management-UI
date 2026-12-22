@@ -25,8 +25,9 @@ Status: enforced
 - A build that demands secret settings while CI never deploys gets placeholder values in the
   workflow's `env`, with a comment saying why, never the real secret. Prove it on a clean
   checkout with no local settings file.
-- Before merging a change that added a host's config, search the diff for the real values from
-  the local secret file. Public identifiers, such as an app or site ID, may be committed; secrets
+- Before the first push of a change that adds a host's config, and again before merging, search the
+  diff for the real values from the local secret file. A secret that was pushed is leaked, even once
+  removed: replace it at the host. Public identifiers, such as an app or site ID, may be committed; secrets
   never.
 - Pull requests from forks get no secrets. Never use `pull_request_target` to work around that:
   it hands secrets to unreviewed code.
