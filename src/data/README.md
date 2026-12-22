@@ -19,6 +19,9 @@ decided in business (review-only).
 
 - `sessionStore.ts`: who is signed in to the control window, and their credentials.
 - `store.ts`: `createStore`, the subscribe and snapshot shape every store here has.
+- `chosenBoutStore.ts`: the id of the bout the control window scores, or none.
+- `listingStore.ts`: a list the backend owns, read whole: `loading`, `failed`, or `loaded` with its
+  items and whether they may be old.
 - `liveGameStore.ts`: the live game, changed only by dispatching a `LiveGameEvent`.
 - `mainClockStore.ts`: the main clock, read again each frame while it runs. Paused or at zero, it
   asks for no frame.
@@ -29,6 +32,12 @@ decided in business (review-only).
   `getSnapshot()`, which returns the same immutable value until the store changes. A screen
   reads it with `useSyncExternalStore`: see `[state]` in
   `context/workflow/web-frameworks/react/design/layers.md`.
+- **The chosen bout, for whoever scores or shows it:** `chosenBoutStore` holds the bout's id, which is
+  the backend's `gameId`, and nothing else. `choose(id)` and `clear()` change it. A scorekeeper and an
+  admin choose alike. It outlives the views, a 401 and a sign-out, so scoring resumes on the same
+  bout, and an admin can choose one and hand over the laptop. A reload clears it.
+- `createListingStore(load, reportError)`: `reload()` never rejects. The latest load wins, and
+  items stay on screen while they are read again and when that fails.
 - Requires: business types.
 
 ## [may-call] May call
