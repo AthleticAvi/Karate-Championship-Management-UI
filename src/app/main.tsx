@@ -8,12 +8,17 @@ import "./theme.css";
 import "./page.css";
 import { createApiClient } from "../gateways/apiClient.ts";
 import { listenForChosenGame } from "../gateways/chosenGame.ts";
+import { createStoredSettings } from "../gateways/storedSettings.ts";
 import { App } from "./App.tsx";
 import { createControlSession } from "./controlSession.ts";
 import { createDisplayedGame } from "./displayedGame.ts";
 import { followLanguage } from "./documentLanguage.ts";
 import { startI18n } from "./i18n.ts";
 import { openLiveGame } from "./liveGame.ts";
+import {
+  createRunTimeSettings,
+  followSettingsLanguage,
+} from "./runTimeSettings.ts";
 
 const root = document.getElementById("root");
 if (root === null) {
@@ -27,9 +32,12 @@ function loadMotionFeatures() {
   );
 }
 
-// Once per page load, before the first render, so the first frame is already translated.
-// index.html starts as Arabic, right to left, for the paint before this runs.
-followLanguage(await startI18n(), document.documentElement);
+// Once per page load, before the first render, so the first frame is already translated, in the
+// stored language. index.html starts as Arabic, right to left, for the paint before this runs.
+const settings = createRunTimeSettings(createStoredSettings());
+const translations = await startI18n(settings.getSnapshot().language);
+followSettingsLanguage(settings, translations);
+followLanguage(translations, document.documentElement);
 
 const controlSession = createControlSession();
 
@@ -49,7 +57,11 @@ createRoot(root).render(
   <StrictMode>
     <LazyMotion features={loadMotionFeatures} strict>
       <BrowserRouter>
-        <App controlSession={controlSession} displayedGame={displayedGame} />
+        <App
+          controlSession={controlSession}
+          displayedGame={displayedGame}
+          settings={settings}
+        />
       </BrowserRouter>
     </LazyMotion>
   </StrictMode>,
