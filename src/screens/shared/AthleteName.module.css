@@ -17,6 +17,31 @@
   white-space: nowrap;
 }
 
+/*
+ * Too long for one line at the smallest size: two lines of it, in the height of the one, so nothing
+ * on the board moves. Raised a step, to keep the second line's letters off what is under it.
+ */
+.name[data-lines] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin-block: calc(-1 * var(--space-1)) var(--space-1);
+  font-size: var(--size-display-label);
+  line-height: calc(var(--size-display-names) * 0.7);
+  /* The half's outer edge, not the edge the name's own script starts at. */
+  text-align: -webkit-match-parent;
+  text-wrap: balance;
+  white-space: normal;
+}
+
+/*
+ * Room for the letters under the second line. A name with a third line keeps the smaller margin,
+ * or the top of that line would show.
+ */
+.name[data-lines="two"] {
+  overflow-clip-margin: var(--space-2);
+}
+
 .name:dir(rtl) {
   font-family: var(--font-arabic);
 }

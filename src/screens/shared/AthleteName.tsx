@@ -5,7 +5,10 @@ type AthleteNameProps = {
   readonly name: string;
 };
 
-/** One line, shrunk to fit its box; at the smallest size allowed it ends in an ellipsis. */
+/**
+ * One line, shrunk to fit its box. A name too long for that at the smallest size allowed takes two
+ * lines at that size, and past two it ends in an ellipsis.
+ */
 export function AthleteName({ name }: AthleteNameProps) {
   const line = useRef<HTMLParagraphElement>(null);
 
@@ -17,11 +20,26 @@ export function AthleteName({ name }: AthleteNameProps) {
     }
     const fit = () => {
       element.style.removeProperty("--fit");
+      element.removeAttribute("data-lines");
       // A pixel to spare: both widths are rounded, and a fraction too many ends in an ellipsis.
-      element.style.setProperty(
-        "--fit",
-        String(Math.min(1, (element.clientWidth - 1) / element.scrollWidth)),
+      const ratio = Math.min(
+        1,
+        (element.clientWidth - 1) / element.scrollWidth,
       );
+      element.style.setProperty("--fit", String(ratio));
+      const style = getComputedStyle(element);
+      const size = (name: string) => parseFloat(style.getPropertyValue(name));
+      if (
+        ratio >=
+        size("--size-display-label") / size("--size-display-names")
+      ) {
+        return;
+      }
+      element.setAttribute("data-lines", "two");
+      // Letters reach a little past two lines; a third line adds a whole one.
+      if (element.scrollHeight > element.clientHeight * 1.25) {
+        element.setAttribute("data-lines", "more");
+      }
     };
     fit();
     document.fonts.addEventListener("loadingdone", fit);
@@ -32,7 +50,8 @@ export function AthleteName({ name }: AthleteNameProps) {
 
   return (
     <p ref={line} className={classes.name} dir="auto">
-      {name}
+      {/* A hyphen that does not break, so a line ends between words only. */}
+      {name.replaceAll("-", "\u2011")}
     </p>
   );
 }

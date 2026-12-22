@@ -252,9 +252,13 @@ by him later. What is dated 2026-12-21 below is that proposal.
   names and ladders get the full 960 px. Clock and score digits 300 to 365 px. Measured at
   340 px: the clock (3:00) is 687 px wide and a two-digit score 393 px, so a score centered in
   its whole half would run under the clock. It is centered in what the clock's block leaves.
-- **Names:** one line, 110 px, shrinking to fit but never below 64 px; past that it ends in an
-  ellipsis. An unknown or missing name shows the side's label alone. No club line: the backend
-  gives one `name` per athlete and no club.
+- **Names:** one line, 110 px, shrinking to fit but never below 64 px. A name too long for that
+  takes two balanced lines at 64 px, in the height of the one line, breaking between words only (a
+  hyphen does not break); past two lines it ends in an ellipsis. This replaces "one line, then an
+  ellipsis", which lost family names: changed in issue #42, after the board was built in #18.
+  (2026-12-22) Nothing keeps a compound such as عبد الرحمن on one line: the platform has no such
+  rule, and a non-breaking space typed into the name does it. An unknown or missing name shows the
+  side's label alone. No club line: the backend gives one `name` per athlete and no club.
 - **Penalty ladder,** per athlete: C1 to Cn, HC, then H, where n is the backend's
   `settings.chuiLimit`. At least 100 px tall, labels at least 64 px. SHIKKAKU is shown as the
   bout's result, never as a step. A level given without the ones below it fills its own step only.
@@ -277,6 +281,9 @@ by him later. What is dated 2026-12-21 below is that proposal.
   loser's half goes to its dim color. The reason sits under the clock. A draw dims neither side;
   a double disqualification dims both, except in a medal bout, which still has a winner: "both
   disqualified" then stands under how it was won. Shown once the result is approved, not before.
+- **The winner under a two-line name** (2026-12-22, proposed in issue #42): the word stays under
+  the name, at 64 px instead of 110 px, so both fit in the filled header, clear of each other and
+  of the clock's block.
 - **Nothing shifts when a value changes.**
 - No text under 64 px. Only the clock and scores read across the hall.
 - **Sides follow the mat, not the language:** AO left, AKA right by default, with a setup
@@ -406,24 +413,24 @@ generic tokens. The values hold either way.
 
 **Typography**
 
-| Token                   | Value                                                         | Use                                                                |
-| ----------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `--font-arabic`         | `"Noto Sans Arabic Variable", "Segoe UI", Tahoma, sans-serif` | Arabic text                                                        |
-| `--font-latin`          | `"Noto Sans Variable", "Segoe UI", Tahoma, sans-serif`        | Latin text                                                         |
-| `--font-digits`         | `"Noto Sans Arabic Variable", "Segoe UI", Tahoma, sans-serif` | clock and scores                                                   |
-| `--font-digits-weight`  | `800`                                                         | clock and scores                                                   |
-| `--font-digits-numeric` | `tabular-nums`                                                | `font-variant-numeric` for clock and scores                        |
-| `--font-senshu-weight`  | `800`                                                         | the Senshu badge's label                                           |
-| `--font-label-weight`   | `700`                                                         | names, labels and the bout's state on the display                  |
-| `--font-meaning-weight` | `400`                                                         | a term's translation beside the term                               |
-| `--size-display-digits` | `340px`                                                       | clock and scores (stage px; range 300 to 365)                      |
-| `--size-display-names`  | `110px`                                                       | names, shrinking to `--size-display-label` at the least (stage px) |
-| `--size-display-label`  | `64px`                                                        | ladder and Senshu labels; the smallest text on the display         |
-| `--size-text-sm`        | `16px`                                                        | control: body                                                      |
-| `--size-text-md`        | `20px`                                                        | control: buttons                                                   |
-| `--size-text-lg`        | `24px`                                                        | control: headings                                                  |
-| `--size-text-xl`        | `32px`                                                        | control: the timer strip and scores                                |
-| `--font-strong-weight`  | `600`                                                         | control: headings, buttons and labels                              |
+| Token                   | Value                                                         | Use                                                              |
+| ----------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `--font-arabic`         | `"Noto Sans Arabic Variable", "Segoe UI", Tahoma, sans-serif` | Arabic text                                                      |
+| `--font-latin`          | `"Noto Sans Variable", "Segoe UI", Tahoma, sans-serif`        | Latin text                                                       |
+| `--font-digits`         | `"Noto Sans Arabic Variable", "Segoe UI", Tahoma, sans-serif` | clock and scores                                                 |
+| `--font-digits-weight`  | `800`                                                         | clock and scores                                                 |
+| `--font-digits-numeric` | `tabular-nums`                                                | `font-variant-numeric` for clock and scores                      |
+| `--font-senshu-weight`  | `800`                                                         | the Senshu badge's label                                         |
+| `--font-label-weight`   | `700`                                                         | names, labels and the bout's state on the display                |
+| `--font-meaning-weight` | `400`                                                         | a term's translation beside the term                             |
+| `--size-display-digits` | `340px`                                                       | clock and scores (stage px; range 300 to 365)                    |
+| `--size-display-names`  | `110px`                                                       | names, down to `--size-display-label`, then two lines (stage px) |
+| `--size-display-label`  | `64px`                                                        | ladder and Senshu labels; the smallest text on the display       |
+| `--size-text-sm`        | `16px`                                                        | control: body                                                    |
+| `--size-text-md`        | `20px`                                                        | control: buttons                                                 |
+| `--size-text-lg`        | `24px`                                                        | control: headings                                                |
+| `--size-text-xl`        | `32px`                                                        | control: the timer strip and scores                              |
+| `--font-strong-weight`  | `600`                                                         | control: headings, buttons and labels                            |
 
 **Spacing**
 

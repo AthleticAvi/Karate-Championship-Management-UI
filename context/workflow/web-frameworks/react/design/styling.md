@@ -104,6 +104,12 @@ sizes, and at another shape.
 - **Text shrunk to fit still ends in an ellipsis:** `clientWidth` and `scrollWidth` are rounded, so
   a fraction too many remains. Aim a pixel under the box, and fit again on the document's fonts'
   `loadingdone`.
+- **Shrunk text that wraps instead of ending in an ellipsis** (`-webkit-line-clamp`, with
+  `text-wrap: balance`): a wrapped box takes the whole width, so with `dir="auto"` each text aligns
+  by its own script. `text-align: -webkit-match-parent` keeps the parent's edge.
+- **Letters cut off under the last clamped line:** a line pitch below the font's height lets
+  descenders and marks reach out of the box. `overflow-clip-margin` makes room, but it also shows
+  the tops of the next clamped line: widen it only when there is none.
 - `text-box: trim-both cap alphabetic` makes a box of the digits themselves, so centering the box
   centers what is seen. An older browser ignores it: fix the row's height, so nothing moves.
 
