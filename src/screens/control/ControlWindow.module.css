@@ -1,3 +1,13 @@
+/*
+ * One column, as wide as a short form, in the middle of the window. Measured from the start of the
+ * reading direction, past the padding of ControlFrame.module.css: a scrollbar stands at the other end,
+ * so one that comes with a message moves nothing.
+ */
+.settings {
+  max-inline-size: var(--size-form);
+  margin-inline-start: max(0%, 50vi - var(--size-form) / 2 - var(--space-3));
+}
+
 .heading {
   margin: 0;
   font-size: var(--size-text-lg);

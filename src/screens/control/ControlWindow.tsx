@@ -127,10 +127,10 @@ function SignedIn({
         </Activity>
       )}
       {view === "settings" && (
-        <>
+        <div className={classes.settings}>
           <h1 className={classes.heading}>{t("control.views.settings")}</h1>
           <SettingsView settings={settings} onChange={onSettingsChange} />
-        </>
+        </div>
       )}
     </ControlFrame>
   );
