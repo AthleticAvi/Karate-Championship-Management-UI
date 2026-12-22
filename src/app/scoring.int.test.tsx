@@ -25,13 +25,9 @@ async function openBout(network: SetupWorker, start: Partial<GameView> = {}) {
   const opened = await openControlWindow(network, game, "keeper");
   const { screen } = opened;
   await userEvent.click(screen.getByRole("button", { name: /محمد/ }));
-  // The halves of the desk, not of the preview between them.
-  const half = (name: string) =>
-    screen
-      .getByRole("region", { name })
-      .filter({ has: screen.getByRole("button") });
-  const aka = half("AKA");
-  const ao = half("AO");
+  // The halves of the desk, either side of the preview's.
+  const ao = screen.getByRole("region", { name: "AO" }).first();
+  const aka = screen.getByRole("region", { name: "AKA" }).last();
   await expect.element(aka).toBeVisible();
   return { ...opened, game, aka, ao, sent: () => sent(game) };
 }
@@ -353,7 +349,7 @@ test("scoring_clockStoppedByTheBackend_asksForTheTimeUntilItIsSet", async ({
 });
 
 test("scoring_boutChosen_isWhatADisplayShows", async ({ network }) => {
-  const { ao } = await openBout(network);
+  await openBout(network);
   const controlSession = createControlSession();
   const display = await render(
     <MemoryRouter initialEntries={["/display"]}>
@@ -373,7 +369,8 @@ test("scoring_boutChosen_isWhatADisplayShows", async ({ network }) => {
     .getByRole("region", { name: "AO" });
   await expect.element(shown).toMatchTextContent("Omar");
 
-  await userEvent.click(ao.getByRole("button", { name: /^Ippon/ }));
+  // By key: the display drawn here lies over the desk's buttons.
+  await userEvent.keyboard("d");
 
   await expect.element(shown.getByText("3", { exact: true })).toBeVisible();
 });
