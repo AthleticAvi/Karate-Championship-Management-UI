@@ -1,9 +1,8 @@
 import { expect, test } from "vitest";
 import type { AbsoluteAction, BoutAction, Press } from "./boutAction.ts";
-import { emptyDesk, type Desk } from "./desk.ts";
+import { emptyDesk } from "./desk.ts";
 import type { Game } from "./game.ts";
 import { aGame, aPenaltyEntry, aScoreEntry, aSide } from "./gameFixture.ts";
-import type { MainClock } from "./mainClock.ts";
 import { recordActions, type RecordAnswer } from "./recordActions.ts";
 
 type Sent = {
