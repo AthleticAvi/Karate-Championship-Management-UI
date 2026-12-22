@@ -111,6 +111,41 @@ function onDisplay(display: Page, side: "AKA" | "AO") {
   return display.getByRole("region", { name: side });
 }
 
+/** Notes what the display animates, and each banner it adds, from now on. */
+async function recordPlays(display: Page) {
+  const plays = await display.evaluateHandle(() => {
+    const noted: string[] = [];
+    document.addEventListener("animationstart", ({ target }) => {
+      noted.push(target instanceof Element ? target.textContent : "");
+    });
+    new MutationObserver((changes) => {
+      changes
+        .flatMap(({ addedNodes }) => [...addedNodes])
+        .map(({ textContent }) => textContent ?? "")
+        .filter((text) => /Yuko|Waza-ari|Ippon|Hajime|Yame/.test(text))
+        .forEach((text) => noted.push(text));
+    }).observe(document.body, { childList: true, subtree: true });
+    return noted;
+  });
+  let taken = 0;
+  return {
+    /** What was noted since the last call. */
+    take: async () => {
+      const all = await plays.jsonValue();
+      const news = all.slice(taken);
+      taken = all.length;
+      return news;
+    },
+    /** Once nothing on the display moves any more. */
+    settled: () =>
+      expect
+        .poll(() => display.evaluate(() => document.getAnimations().length), {
+          timeout: 10_000,
+        })
+        .toBe(0),
+  };
+}
+
 test("scoring_wholeBoutByKeyboard_endsWithTheWinnerOnTheDisplay", async ({
   browser,
   request,
@@ -225,6 +260,77 @@ test("scoring_wholeBoutByMouse_endsWithTheWinnerOnTheDisplay", async ({
   await expect(
     control.getByRole("heading", { name: "اختيار المباراة" }),
   ).toBeVisible();
+});
+
+test("scoring_wrongWinner_isReopenedCorrectedAndEndedAgain", async ({
+  browser,
+  request,
+  adminCredentials,
+}) => {
+  test.slow();
+  const { control, display } = await openBout(
+    browser,
+    request,
+    adminCredentials,
+  );
+  const { keyboard } = control;
+  const button = (name: string) =>
+    control.getByRole("button", { name, exact: true });
+  const winner = (side: "AKA" | "AO") =>
+    onDisplay(display, side).getByText("الفائز");
+  const end = async (side: "AKA" | "AO", reason: string) => {
+    await button("إنهاء المباراة").click();
+    await control.getByRole("radio", { name: new RegExp(side) }).click();
+    await control.getByLabel("السبب").selectOption({ label: reason });
+    await button("إنهاء وإعلان النتيجة").click();
+  };
+  await keyboard.press("Space");
+  await keyboard.press("KeyJ");
+  await keyboard.press("Space");
+  await expect(control.getByText("الساعة متوقفة")).toBeVisible();
+  // The score's banner is still up when the bout ends.
+  const plays = await recordPlays(display);
+  await keyboard.press("KeyJ");
+  await expect.poll(plays.take).toContainEqual(expect.stringMatching(/Yuko/));
+  await end("AO", "قرار الحكام");
+  await expect(winner("AO")).toBeVisible();
+  await expect.poll(plays.take).toContain("الفائز");
+
+  await button("إعادة فتح المباراة…").click();
+  await control.getByLabel("سبب إعادة الفتح").fill("فائز خاطئ");
+  await button("إعادة فتح المباراة").click();
+
+  await expect(winner("AO")).toHaveCount(0);
+  await expect(display.getByText("انتهى الوقت")).toBeVisible();
+  await expect(control.getByText(/0:00.*يلزم ضبط الوقت أولًا/)).toBeVisible();
+
+  // Neither the winner nor the score before it plays again.
+  await plays.settled();
+  expect(await plays.take()).toEqual([]);
+
+  // The ending took the time left: once it is set, the bout goes on as before.
+  await button("ضبط الوقت").click();
+  await control.getByLabel("الدقائق").fill("1");
+  await keyboard.press("Enter");
+  await expect(display.getByRole("timer")).toHaveText("1:00");
+  await keyboard.press("Space");
+  await expect(control.getByText("الساعة تعمل")).toBeVisible();
+  await keyboard.press("KeyK");
+  await keyboard.press("Control+KeyZ");
+  await keyboard.press("KeyL");
+  await keyboard.press("Space");
+  await expect(control.getByText("الساعة متوقفة")).toBeVisible();
+  await expect(
+    onDisplay(display, "AKA").getByText("5", { exact: true }),
+  ).toBeVisible();
+  await end("AKA", "بالنقاط");
+
+  await expect(winner("AKA")).toBeVisible();
+  await expect(winner("AO")).toHaveCount(0);
+  await plays.settled();
+  expect((await plays.take()).filter((play) => play === "الفائز")).toEqual([
+    "الفائز",
+  ]);
 });
 
 test("scoring_refusedAndChangedAndLost_eachSayWhatWasNotRecorded", async ({

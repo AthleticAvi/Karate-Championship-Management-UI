@@ -24,7 +24,7 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
   `ScoringDesk`.
 - `control/scoring/`: the bout being scored. `ScoringDesk.tsx` lays out `TimerStrip.tsx`, a
   `SideDesk.tsx` on each side of the preview, `Notice.tsx` and `EventLog.tsx`, and opens the
-  questions, `EndDialog.tsx`, `SetTimeDialog.tsx` and `VoidDialog.tsx`, in `Dialog.tsx`. `ports.ts`
+  questions, `EndDialog.tsx`, `SetTimeDialog.tsx` and `ReasonDialog.tsx` (voiding and reopening), in `Dialog.tsx`. `ports.ts`
   types the bout it is given.
   - `PressButton.tsx`: a button that does what a key does, with the key drawn on it.
   - `useScoringKeys.tsx`: the keyboard map. `useAskedText.tsx`: how a message names what was done.

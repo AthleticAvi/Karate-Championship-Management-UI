@@ -3,6 +3,7 @@ import {
   decide,
   isSamePress,
   whyNotSettled,
+  canReopen,
   type Press,
 } from "./boutAction.ts";
 import type { GameStatus } from "./game.ts";
@@ -135,6 +136,22 @@ test.each<GameStatus>(["APPROVED", "VOIDED"])(
     expect(whyNotSettled(game, false)).toBe("boutOver");
   },
 );
+
+test("canReopen_onlyWithAResultStanding", () => {
+  const statuses: readonly GameStatus[] = [
+    "NOT_STARTED",
+    "FIGHTING",
+    "TIME_UP",
+    "DECIDED",
+    "APPROVED",
+    "VOIDED",
+  ];
+
+  expect(statuses.filter((status) => canReopen(aGame({ status })))).toEqual([
+    "DECIDED",
+    "APPROVED",
+  ]);
+});
 
 test("whyNotSettled_runningClock_mustStopFirst", () => {
   expect(whyNotSettled(aGame(), true)).toBe("clockRunning");

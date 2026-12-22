@@ -1,7 +1,11 @@
 import { useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import type { Press } from "../../../business/boutAction.ts";
-import { whyNotSettled } from "../../../business/boutAction.ts";
+import {
+  canReopen,
+  isOver,
+  whyNotSettled,
+} from "../../../business/boutAction.ts";
 import type { Game } from "../../../business/game.ts";
 import type { Connection } from "../../../business/liveGame.ts";
 import {
@@ -25,6 +29,8 @@ type TimerStripProps = {
   readonly onPress: (press: Press) => void;
   readonly onSetTime: () => void;
   readonly onEnd: () => void;
+  /** Absent for a role that may not. */
+  readonly onReopen: (() => void) | undefined;
   readonly onAnother: () => void;
 };
 
@@ -37,6 +43,7 @@ export function TimerStrip({
   onPress,
   onSetTime,
   onEnd,
+  onReopen,
   onAnother,
 }: TimerStripProps) {
   const { t } = useTranslation();
@@ -70,6 +77,9 @@ export function TimerStrip({
       return t("scoringDesk.suggested", {
         result: resultText(game.suggestedResult),
       });
+    }
+    if (isOver(game) && canReopen(game) && onReopen === undefined) {
+      return t("scoringDesk.reopen.adminOnly");
     }
     return isNear && game.status === "FIGHTING" ? nearEnd : undefined;
   };
@@ -110,13 +120,22 @@ export function TimerStrip({
         </Button>
       </div>
       <div className={classes.end}>
-        <Button
-          look={main === "end" ? "primary" : "quiet"}
-          aria-disabled={whyNot !== undefined}
-          onClick={onEnd}
-        >
-          {t("scoringDesk.end.open")}
-        </Button>
+        {canReopen(game) && onReopen !== undefined ? (
+          <Button
+            look={main === "end" ? "primary" : "quiet"}
+            onClick={onReopen}
+          >
+            <bdi>{t("scoringDesk.reopen.open")}</bdi>
+          </Button>
+        ) : (
+          <Button
+            look={main === "end" ? "primary" : "quiet"}
+            aria-disabled={whyNot !== undefined}
+            onClick={onEnd}
+          >
+            {t("scoringDesk.end.open")}
+          </Button>
+        )}
         <Button
           look={main === "another" ? "primary" : "quiet"}
           aria-disabled={isRunning}

@@ -13,8 +13,11 @@ export type SignInOutcome = "signedIn" | "refused" | "unavailable";
 
 export type ControlView = "scoring" | "admin" | "settings";
 
-/** Closing a bout without a result is an Admin's: the backend refuses a scorekeeper. */
-export function mayVoid(role: Role): boolean {
+/**
+ * Closing a bout without a result and reopening an approved one are an Admin's: the backend refuses
+ * a scorekeeper.
+ */
+export function mayOverrule(role: Role): boolean {
   switch (role) {
     case "SCOREKEEPER":
       return false;

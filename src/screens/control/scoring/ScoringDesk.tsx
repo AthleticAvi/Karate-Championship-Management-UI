@@ -1,7 +1,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import type { Game } from "../../../business/game.ts";
-import { isOver, whyNotSettled } from "../../../business/boutAction.ts";
+import {
+  canReopen,
+  isOver,
+  whyNotSettled,
+} from "../../../business/boutAction.ts";
 import { undoTarget } from "../../../business/boutLog.ts";
 import type { LiveGame } from "../../../business/liveGame.ts";
 import type { Settings } from "../../../business/settings.ts";
@@ -14,18 +18,18 @@ import { EventLog } from "./EventLog.tsx";
 import { Notice } from "./Notice.tsx";
 import type { OpenDisplay, ScoredBout } from "./ports.ts";
 import { PressButton } from "./PressButton.tsx";
+import { ReasonDialog } from "./ReasonDialog.tsx";
 import classes from "./ScoringDesk.module.css";
 import { SetTimeDialog } from "./SetTimeDialog.tsx";
 import { SideDesk } from "./SideDesk.tsx";
 import { TimerStrip } from "./TimerStrip.tsx";
-import { VoidDialog } from "./VoidDialog.tsx";
 import { useAskedText } from "./useAskedText.tsx";
 import { useScoringKeys } from "./useScoringKeys.tsx";
 
 type ScoringDeskProps = {
   readonly bout: ScoredBout;
   readonly settings: Settings;
-  readonly canVoid: boolean;
+  readonly canOverrule: boolean;
   readonly openDisplay: OpenDisplay;
   readonly onAnother: () => void;
 };
@@ -34,7 +38,7 @@ type ScoringDeskProps = {
 export function ScoringDesk({
   bout,
   settings,
-  canVoid,
+  canOverrule,
   openDisplay,
   onAnother,
 }: ScoringDeskProps) {
@@ -72,7 +76,7 @@ export function ScoringDesk({
       live={live}
       game={held.game}
       settings={settings}
-      canVoid={canVoid}
+      canOverrule={canOverrule}
       openDisplay={openDisplay}
       onAnother={onAnother}
     />
@@ -81,7 +85,7 @@ export function ScoringDesk({
 
 /** A question open over the view, with the game as it stood when it was asked. */
 type Question = {
-  readonly kind: "setTime" | "end" | "void";
+  readonly kind: "setTime" | "end" | "void" | "reopen";
   readonly game: Game;
   readonly timeShownMs: number;
 };
@@ -96,7 +100,7 @@ function OpenDesk({
   live,
   game,
   settings,
-  canVoid,
+  canOverrule,
   openDisplay,
   onAnother,
 }: OpenDeskProps) {
@@ -117,6 +121,13 @@ function OpenDesk({
     await bout.settled();
     const settledGame = bout.game.getSnapshot().held?.game ?? game;
     const clock = bout.mainClock.getSnapshot();
+    if (kind === "reopen") {
+      // Reopened elsewhere meanwhile, its button has gone too.
+      if (canReopen(settledGame)) {
+        setQuestion({ kind, game: settledGame, timeShownMs: 0 });
+      }
+      return;
+    }
     const whyNot = whyNotSettled(settledGame, clock?.isRunning === true);
     if (whyNot !== undefined) {
       bout.block(whyNot);
@@ -142,6 +153,7 @@ function OpenDesk({
           onPress={bout.press}
           onSetTime={() => void ask("setTime")}
           onEnd={() => void ask("end")}
+          onReopen={canOverrule ? () => void ask("reopen") : undefined}
           onAnother={() => void bout.leave(onAnother)}
         />
         <SideDesk {...shared} side={left} place="left" />
@@ -212,7 +224,7 @@ function OpenDesk({
             });
           }}
           onVoid={
-            canVoid
+            canOverrule
               ? () => {
                   setQuestion({ ...question, kind: "void" });
                 }
@@ -221,14 +233,21 @@ function OpenDesk({
           onClose={close}
         />
       )}
-      {question?.kind === "void" && (
-        <VoidDialog
-          onVoid={(reason) => {
-            bout.record({
-              kind: "void",
-              reason,
-              expectedVersion: question.game.version,
-            });
+      {(question?.kind === "void" || question?.kind === "reopen") && (
+        <ReasonDialog
+          kind={question.kind}
+          onSubmit={(reason) => {
+            const { version: expectedVersion, status } = question.game;
+            bout.record(
+              question.kind === "void"
+                ? { kind: "void", reason, expectedVersion }
+                : {
+                    kind: "reopen",
+                    reason,
+                    isApproved: status === "APPROVED",
+                    expectedVersion,
+                  },
+            );
           }}
           onClose={close}
         />

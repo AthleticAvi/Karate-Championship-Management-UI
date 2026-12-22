@@ -8,20 +8,21 @@ import classes from "./Dialog.module.css";
 // The longest reason the backend takes.
 const longestReason = 500;
 
-type VoidDialogProps = {
-  readonly onVoid: (reason: string) => void;
+type ReasonDialogProps = {
+  readonly kind: "void" | "reopen";
+  readonly onSubmit: (reason: string) => void;
   readonly onClose: () => void;
 };
 
-/** Asks why a bout is closed without a result, which the backend keeps with it. */
-export function VoidDialog({ onVoid, onClose }: VoidDialogProps) {
+/** Asks why a bout is voided or reopened, which the backend keeps with it. */
+export function ReasonDialog({ kind, onSubmit, onClose }: ReasonDialogProps) {
   const { t } = useTranslation();
   const [reason, setReason] = useState("");
   const [isMissing, setMissing] = useState(false);
   const field = useRef<HTMLInputElement>(null);
   return (
     <Dialog
-      title={t("scoringDesk.void.title")}
+      title={t(`scoringDesk.${kind}.title`)}
       firstField={field}
       onClose={onClose}
     >
@@ -33,28 +34,30 @@ export function VoidDialog({ onVoid, onClose }: VoidDialogProps) {
           if (reason.trim() === "") {
             setMissing(true);
           } else {
-            onVoid(reason.trim());
+            onSubmit(reason.trim());
             onClose();
           }
         }}
       >
         <TextField
           ref={field}
-          label={t("scoringDesk.void.reason")}
+          label={t(`scoringDesk.${kind}.reason`)}
           autoComplete="off"
           maxLength={longestReason}
           value={reason}
-          problem={isMissing ? t("scoringDesk.void.reasonMissing") : undefined}
+          problem={
+            isMissing ? t(`scoringDesk.${kind}.reasonMissing`) : undefined
+          }
           onChange={({ target }) => {
             setReason(target.value);
             setMissing(false);
           }}
         />
-        <p className={classes.note}>{t("scoringDesk.void.note")}</p>
+        <p className={classes.note}>{t(`scoringDesk.${kind}.note`)}</p>
         <div className={classes.actions}>
-          <Button onClick={onClose}>{t("scoringDesk.void.close")}</Button>
+          <Button onClick={onClose}>{t(`scoringDesk.${kind}.close`)}</Button>
           <Button type="submit" look="primary">
-            {t("scoringDesk.void.submit")}
+            {t(`scoringDesk.${kind}.submit`)}
           </Button>
         </div>
       </form>

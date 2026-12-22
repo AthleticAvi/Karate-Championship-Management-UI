@@ -50,7 +50,15 @@ export function Notice({ desk, live, onDismiss }: NoticeProps) {
         );
         // The one entry that did nothing: the clock stays at zero.
         const isDone = !notice.warnings.includes("START_AFTER_TIME_UP");
-        return [...(isDone ? [done] : []), ...new Set(warnings)].join(" ");
+        // An ending takes what was left on the clock, and reopening does not give it back.
+        const isTimeGone =
+          notice.action.kind === "reopen" &&
+          live.held?.game.mainClock.remainingMs === 0;
+        return [
+          ...(isDone ? [done] : []),
+          ...(isTimeGone ? [t("scoringDesk.reopen.timeGone")] : []),
+          ...new Set(warnings),
+        ].join(" ");
       }
       case undefined:
         return undefined;
