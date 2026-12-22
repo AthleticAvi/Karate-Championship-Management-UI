@@ -268,3 +268,32 @@ test("sections_halfTypedName_isThereAfterLookingElsewhere", async ({
 
   await expect.element(nameField(opened)).toHaveValue("أحمد");
 });
+
+test("athletes_whileAnEditIsSaved_noOtherStarts", async ({ network }) => {
+  const opened = await openControlWindow(network, someAthletes());
+  await opened.openSection("اللاعبون");
+  let answer: (() => void) | undefined;
+  network.use(
+    http.put("/api/v1/athletes/1", async () => {
+      await new Promise<void>((resolve) => {
+        answer = resolve;
+      });
+      return HttpResponse.json({});
+    }),
+  );
+  await opened.press("تعديل أحمد علي");
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .element(opened.screen.getByRole("button", { name: "جارٍ الحفظ…" }))
+    .toBeVisible();
+
+  // Off, but still in the tab order: the press is the page's to ignore.
+  await userEvent.click(
+    opened.screen.getByRole("button", { name: "تعديل بدر سالم" }),
+    { force: true },
+  );
+  await expect.element(nameField(opened)).toHaveValue("أحمد علي");
+  answer?.();
+
+  await expect.element(opened.screen.getByText("حُفظ: أحمد علي")).toBeVisible();
+});

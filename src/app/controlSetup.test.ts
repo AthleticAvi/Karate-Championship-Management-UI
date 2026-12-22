@@ -74,6 +74,7 @@ test("readBout_found_givesItsPanelAndAthletes", async () => {
   const { client } = aBackend({
     status: 200,
     body: aGameView({
+      status: "NOT_STARTED",
       panel: [
         { referee: { id: "r", name: null, known: false }, role: "JUDGE" },
       ],

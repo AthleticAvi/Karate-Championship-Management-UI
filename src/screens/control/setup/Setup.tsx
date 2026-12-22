@@ -10,6 +10,7 @@ import { isInProgress } from "../../../business/bout.ts";
 import { BoutSides } from "../BoutSides.tsx";
 import { Button } from "../Button.tsx";
 import { Listed } from "../Listed.tsx";
+import { ProblemNotice } from "../ProblemNotice.tsx";
 import { ViewNav } from "../ViewNav.tsx";
 import { AccountSetup } from "./AccountSetup.tsx";
 import { BoutSetup } from "./BoutSetup.tsx";
@@ -82,6 +83,16 @@ export function Setup({ setup, username, onScore }: SetupProps) {
           {() => null}
         </Listed>
       )}
+      {bouts.kind === "loaded" && bouts.isStale && (
+        <div className={classes.locked}>
+          <ProblemNotice>{t("setup.unchecked")}</ProblemNotice>
+          {running === undefined && (
+            <div>
+              <Button onClick={checkAgain}>{t("setup.checkAgain")}</Button>
+            </div>
+          )}
+        </div>
+      )}
       {running !== undefined && (
         <section className={classes.locked}>
           <p className={classes.reason}>{t("setup.locked")}</p>
@@ -100,10 +111,14 @@ export function Setup({ setup, username, onScore }: SetupProps) {
         </section>
       )}
       {bouts.kind === "loaded" &&
-        running === undefined &&
-        // Hidden, not unmounted: what is half typed in one stays while another is open.
+        // Hidden, not unmounted: what is half typed stays while another is open, or a bout runs.
         sections.map((name) => (
-          <Activity key={name} mode={name === section ? "visible" : "hidden"}>
+          <Activity
+            key={name}
+            mode={
+              running === undefined && name === section ? "visible" : "hidden"
+            }
+          >
             <div>{content[name]}</div>
           </Activity>
         ))}

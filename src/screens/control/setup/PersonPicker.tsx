@@ -127,7 +127,13 @@ export function PersonPicker({
         onFocus={({ target }) => {
           target.select();
         }}
-        onBlur={close}
+        onBlur={() => {
+          // A name searched for and not taken: the one picked before is not who was meant.
+          if (typed !== undefined && typed.trim() !== "") {
+            onPick(undefined);
+          }
+          close();
+        }}
         onKeyDown={handleKeyDown}
       />
       {isOpen && (
@@ -137,7 +143,18 @@ export function PersonPicker({
               {t("listing.noMatch")}
             </p>
           )}
-          <div id={listId} role="listbox" aria-label={label}>
+          <div
+            id={listId}
+            role="listbox"
+            aria-label={label}
+            tabIndex={-1}
+            className={classes.list}
+            onMouseDown={(event) => {
+              // The focus stays in the field: its blur would close the list before a click on an
+              // option, or on the scrollbar, had done anything.
+              event.preventDefault();
+            }}
+          >
             {found.map((person) => (
               <button
                 key={person.id}
@@ -148,10 +165,6 @@ export function PersonPicker({
                 aria-selected={person === active}
                 tabIndex={-1}
                 className={classes.option}
-                onMouseDown={(event) => {
-                  // The focus stays in the field, or its blur closes the list before the click.
-                  event.preventDefault();
-                }}
                 onClick={() => {
                   pick(person);
                 }}

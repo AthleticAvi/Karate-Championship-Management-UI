@@ -46,7 +46,8 @@ export function BoutSetup({
   );
   const [edited, setEdited] = useState<EditedBout>();
   const [done, setDone] = useState<Done>();
-  const [isNotOpened, setIsNotOpened] = useState(false);
+  const [notOpened, setNotOpened] = useState<"started" | "notOpened">();
+  const [isSaving, setIsSaving] = useState(false);
   const latestOpening = useRef(0);
   const reloadAthletes = athletes.reload;
   const reloadReferees = referees.reload;
@@ -58,7 +59,7 @@ export function BoutSetup({
   async function openForEdit({ id }: Bout) {
     latestOpening.current += 1;
     const opening = latestOpening.current;
-    setIsNotOpened(false);
+    setNotOpened(undefined);
     const lookup = await bouts.read(id);
     // Another was asked for since.
     if (opening !== latestOpening.current) {
@@ -67,7 +68,9 @@ export function BoutSetup({
     if (lookup.kind === "found") {
       setEdited({ id, ...lookup });
     } else {
-      setIsNotOpened(true);
+      setNotOpened(lookup.kind === "started" ? "started" : "notOpened");
+      // Started since: the lock follows from the list.
+      void bouts.list.reload();
     }
   }
 
@@ -101,6 +104,8 @@ export function BoutSetup({
               <div hidden={edited !== undefined}>
                 <BoutForm
                   bouts={bouts}
+                  isSaving={isSaving}
+                  onSavingChange={setIsSaving}
                   athletes={people}
                   referees={refereeListing}
                   onRetryReferees={() => void reloadReferees()}
@@ -115,6 +120,8 @@ export function BoutSetup({
                 <BoutForm
                   key={edited.id}
                   bouts={bouts}
+                  isSaving={isSaving}
+                  onSavingChange={setIsSaving}
                   athletes={people}
                   referees={refereeListing}
                   onRetryReferees={() => void reloadReferees()}
@@ -131,8 +138,8 @@ export function BoutSetup({
             </>
           )}
         </Listed>
-        {isNotOpened && (
-          <ProblemNotice>{t("setup.bouts.notOpened")}</ProblemNotice>
+        {notOpened !== undefined && (
+          <ProblemNotice>{t(`setup.bouts.${notOpened}`)}</ProblemNotice>
         )}
       </div>
       <BoutList
@@ -148,7 +155,12 @@ export function BoutSetup({
                   ao: bout.ao?.name ?? t("bouts.unknownName"),
                 }),
               })}
-              onClick={() => void openForEdit(bout)}
+              aria-disabled={isSaving}
+              onClick={() => {
+                if (!isSaving) {
+                  void openForEdit(bout);
+                }
+              }}
             >
               {t("setup.edit")}
             </Button>

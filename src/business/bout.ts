@@ -61,7 +61,8 @@ export type BoutLookup =
       readonly ao: Athlete | undefined;
       readonly panel: readonly PanelMember[];
     }
-  | { readonly kind: "unavailable" };
+  /** `started`: its athletes and panel are no longer set up, though the backend would take them. */
+  | { readonly kind: "started" | "unavailable" };
 
 /** Started and not yet approved: the mat is busy with it. */
 export function isInProgress(status: GameStatus): boolean {
@@ -147,6 +148,9 @@ export function nextRole(panel: readonly Pick<PanelSeat, "role">[]): PanelRole {
 }
 
 /** What the setup form needs of a game that was read whole. */
-export function boutOf({ aka, ao, panel }: Game): BoutLookup {
+export function boutOf({ status, aka, ao, panel }: Game): BoutLookup {
+  if (status !== "NOT_STARTED") {
+    return { kind: "started" };
+  }
   return { kind: "found", aka: aka.athlete, ao: ao.athlete, panel };
 }

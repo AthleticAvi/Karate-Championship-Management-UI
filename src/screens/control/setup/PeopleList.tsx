@@ -16,6 +16,8 @@ type PeopleListProps = {
   readonly listing: Listing<Person>;
   /** Being edited in the form beside the list. */
   readonly editedId: string | undefined;
+  /** An edit is being saved, so no other can start. */
+  readonly isSaving: boolean;
   readonly onRetry: () => void;
   readonly onEdit: (person: Person) => void;
   readonly onDelete: (person: Person) => void;
@@ -25,6 +27,7 @@ export function PeopleList({
   kind,
   listing,
   editedId,
+  isSaving,
   onRetry,
   onEdit,
   onDelete,
@@ -91,8 +94,11 @@ export function PeopleList({
                             aria-label={t("setup.editNamed", {
                               name: person.name,
                             })}
+                            aria-disabled={isSaving}
                             onClick={() => {
-                              onEdit(person);
+                              if (!isSaving) {
+                                onEdit(person);
+                              }
                             }}
                           >
                             {t("setup.edit")}

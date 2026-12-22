@@ -7,13 +7,16 @@
   z-index: 1;
   inset-block-start: 100%;
   inset-inline: 0;
-  overflow-block: auto;
-  max-block-size: 40dvb;
   margin-block-start: var(--space-1);
   border: var(--size-control-outline) solid var(--color-text);
   border-radius: var(--radius);
   background-color: var(--color-surface);
   color: var(--color-text);
+}
+
+.list {
+  overflow-block: auto;
+  max-block-size: 40dvb;
 }
 
 .none {

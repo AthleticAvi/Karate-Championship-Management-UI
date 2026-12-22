@@ -67,14 +67,18 @@ function CreateAccount({
       ).current?.focus();
       return;
     }
+    const submittedFrom = document.activeElement;
     setAttempt({ kind: "pending" });
     const outcome = await create({ username, password, role });
     switch (outcome) {
       case "created":
         setAttempt({ kind: "done", name: username });
-        setUsername("");
-        setPassword("");
-        usernameRef.current?.focus();
+        // What was typed for the next one meanwhile stays.
+        setUsername((current) => (current === username ? "" : current));
+        setPassword((current) => (current === password ? "" : current));
+        if (document.activeElement === submittedFrom) {
+          usernameRef.current?.focus();
+        }
         return;
       case "taken":
         setAttempt({ kind: "failed", problem: "accounts.taken" });
@@ -196,7 +200,7 @@ function DeleteAccount({ remove, own }: DeleteAccountProps) {
     const outcome = await remove(username);
     if (outcome === "deleted") {
       setAttempt({ kind: "done", name: username });
-      setUsername("");
+      setUsername((current) => (current === username ? "" : current));
     } else {
       setAttempt({ kind: "failed", problem: outcome });
     }
