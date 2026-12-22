@@ -25,6 +25,11 @@ backend's call, and what an answer means is business's (review-only).
   credentials.
 - `account.ts`: `getAccount`, `GET /api/v1/me`.
 - `kumiteGames.ts`: `getGame`, a game's public view, and `openGameChanges`, its stream.
+- `people.ts`: `listPeople`, `savePerson` and `deletePerson`, for athletes and referees alike.
+- `accounts.ts`: `createAccount` and `deleteAccount`. The backend lists none.
+- `bouts.ts`: `listBouts`, `createBout` and `recordAssignment`, on the backend's Kumite games.
+- `pages.ts`: `readAllPages`, a paged list read whole.
+- `backendFixture.ts`: a client whose backend gives the answers a test names, and what it was sent.
 - `gameViewFixture.ts`: made-up public views and a stand-in `EventSource`, for tests.
 - `apiSchema.ts`: the API types, generated from `api/openapi.yaml` by openapi-typescript.
   Never edit it by hand: `npm run api:generate` rewrites it.
@@ -44,6 +49,8 @@ backend's call, and what an answer means is business's (review-only).
   message names the status and the `X-Correlation-ID` the backend logged it under.
 - `getGame(client, gameId, signal)`: resolves to `{ kind: "found", game }`, or to
   `{ kind: "notFound" }` on a 404. Anything else rejects as above.
+- The setup calls resolve to an outcome for each answer the user can act on, such as `inUse` for a
+  409 to a delete. Anything else, and a network failure, rejects as above.
 - `openGameChanges(gameId, listener)`: returns the function that closes the stream. It tells a
   connection the browser is opening again (`dropped`) from one it gave up on (`failed`).
 - Requires: for `getAccount`, the caller's `Credentials`. The control window keeps them in
@@ -71,6 +78,12 @@ Live updates use the platform's `EventSource`, which needs no row. Checked by th
 - Header names are written in lower case, `authorization`: HTTP header names are
   case-insensitive, and the lint naming rule refuses a `PascalCase` key.
 
+- **A list page holds 100 items at most,** and a larger `size` is cut to that without a word. About 120
+  athletes need two pages: read a list through `readAllPages`.
+- **Lists come in a fixed order:** games newest first, people by character code, which is not the
+  alphabet's order in Arabic.
+- **Creating is not idempotent,** since the backend names what it creates: after no answer, look at the
+  list before trying again. An assignment carries an id of the client's and applies once.
 - **Public, so read without credentials:** `GET /api/v1/kumite-games/{gameId}` and
   `GET /api/v1/kumite-games/{gameId}/changes`. The display uses nothing else. A public operation is
   one with no `security` in the spec copy; the others are the reads of `kumite-games`, `athletes`
