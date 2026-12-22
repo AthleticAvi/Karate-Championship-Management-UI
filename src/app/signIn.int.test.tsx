@@ -7,6 +7,7 @@ import "../design-system/base.css";
 import "../design-system/roles.css";
 import "./theme.css";
 import "./page.css";
+import { createStore } from "../data/store.ts";
 import { App } from "./App.tsx";
 import { createControlSession } from "./controlSession.ts";
 import { test } from "./testing/network.ts";
@@ -42,7 +43,10 @@ async function openControlWindow() {
   const controlSession = createControlSession();
   const { screen } = await renderWithTranslations(
     <MemoryRouter initialEntries={["/control"]}>
-      <App controlSession={controlSession} />
+      <App
+        controlSession={controlSession}
+        displayedGame={createStore(undefined)}
+      />
     </MemoryRouter>,
   );
   const username = screen.getByLabelText("اسم المستخدم");

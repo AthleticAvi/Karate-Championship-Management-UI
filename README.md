@@ -257,15 +257,26 @@ by him later. What is dated 2026-12-21 below is that proposal.
   gives one `name` per athlete and no club.
 - **Penalty ladder,** per athlete: C1 to Cn, HC, then H, where n is the backend's
   `settings.chuiLimit`. At least 100 px tall, labels at least 64 px. SHIKKAKU is shown as the
-  bout's result, never as a step.
+  bout's result, never as a step. A level given without the ones below it fills its own step only.
 - **Senshu badge:** centered under the score, in a slot always reserved, because the word does
   not fit beside a two-digit score. This replaces "beside the score".
 - **Paused:** the word for paused shows with the clock, in a reserved slot, so it never rests on
   color alone.
+- **The clock's block grows into two reserved slots:** down, on the Senshu badge's row, for the
+  bout's state (paused, time up, voided, or the reason it ended); up, for a lost connection, said
+  only after 25 s because a reopened stream can read as lost for 20 s. The clock never moves.
+  (2026-12-22)
+- **The halves mirror each other,** in both languages: marker, label and name at the outer edge.
+  (2026-12-22)
 - **Before a game is chosen:** a calm idle state: both color fields, AKA and AO with their
   markers, no digits.
 - **Winner:** the winner's half is emphasized and named as the winner, with the reason. The
   loser's half dims, still readable at 4.5:1. The final score and clock stay visible.
+- **How the winner stands out** (2026-12-22): the top of the winner's half fills white with the
+  name and the word winner in the side's color, as everything held on the board is white. The
+  loser's half goes to its dim color. The reason sits under the clock. A draw dims neither side;
+  a double disqualification dims both, except in a medal bout, which still has a winner: "both
+  disqualified" then stands under how it was won. Shown once the result is approved, not before.
 - **Nothing shifts when a value changes.**
 - No text under 64 px. Only the clock and scores read across the hall.
 - **Sides follow the mat, not the language:** AO left, AKA right by default, with a setup
@@ -376,6 +387,9 @@ generic tokens. The values hold either way.
 | `--color-aka`           | `#C8102E` | AKA panel, control's AKA half (5.9:1 with white)                                                       |
 | `--color-ao`            | `#0057B8` | AO panel, control's AO half (6.9:1 with white)                                                         |
 | `--color-on-side`       | `#FFFFFF` | digits, names, marks, ladder steps and the Senshu badge's fill on the AKA and AO panels                |
+| `--color-aka-dim`       | `#4A0A14` | AKA panel once the bout is lost                                                                        |
+| `--color-ao-dim`        | `#06254A` | AO panel once the bout is lost                                                                         |
+| `--color-on-side-dim`   | `#BDBDBD` | digits, names, marks and ladder steps on a dimmed panel (8.2:1 at the least)                           |
 | `--color-band`          | `#121212` | the clock's block; Hajime and Yame banners                                                             |
 | `--color-clock`         | `#FFFFFF` | clock digits (18.7:1 on the band)                                                                      |
 | `--color-near-end`      | `#FFB81C` | clock digits under 15 s (10.8:1 on the band)                                                           |
@@ -400,6 +414,8 @@ generic tokens. The values hold either way.
 | `--font-digits-weight`  | `800`                                                         | clock and scores                                                   |
 | `--font-digits-numeric` | `tabular-nums`                                                | `font-variant-numeric` for clock and scores                        |
 | `--font-senshu-weight`  | `800`                                                         | the Senshu badge's label                                           |
+| `--font-label-weight`   | `700`                                                         | names, labels and the bout's state on the display                  |
+| `--font-meaning-weight` | `400`                                                         | a term's translation beside the term                               |
 | `--size-display-digits` | `340px`                                                       | clock and scores (stage px; range 300 to 365)                      |
 | `--size-display-names`  | `110px`                                                       | names, shrinking to `--size-display-label` at the least (stage px) |
 | `--size-display-label`  | `64px`                                                        | ladder and Senshu labels; the smallest text on the display         |
@@ -414,6 +430,9 @@ generic tokens. The values hold either way.
 | Token                      | Value                                         | Use                                                                  |
 | -------------------------- | --------------------------------------------- | -------------------------------------------------------------------- |
 | `--space-1` to `--space-6` | `8px`, `16px`, `24px`, `32px`, `48px`, `64px` | gaps and padding, an 8 px grid                                       |
+| `--size-stage-inline`      | `1920px`                                      | the stage's width, before scaling                                    |
+| `--size-stage-block`       | `1080px`                                      | the stage's height, before scaling                                   |
+| `--size-clock-block`       | `784px`                                       | the clock's block: `3:00` and 48 px on each side (stage px)          |
 | `--size-ladder-height`     | `100px`                                       | penalty ladder per athlete (stage px)                                |
 | `--size-ladder-outline`    | `6px`                                         | outline of a ladder step (stage px)                                  |
 | `--size-senshu-badge`      | `120px`                                       | Senshu badge's height (stage px)                                     |
@@ -434,6 +453,7 @@ generic tokens. The values hold either way.
 | `--duration-fast`         | `100ms`    | shortest motion                                                                         |
 | `--duration-slow`         | `500ms`    | longest motion; any value from 100 to 500 ms is allowed, one outside needs his sign-off |
 | `--duration-banner`       | `2500ms`   | how long an event banner stays                                                          |
+| `--duration-notice-delay` | `25000ms`  | how long a connection is lost before the display says so                                |
 | `--duration-reduced-hold` | `1000ms`   | under reduced motion: how long the color of a score or foul holds                       |
 | `--flash-period-min`      | `350ms`    | at most 3 flashes a second                                                              |
 | `--pulse-period-winner`   | `1000ms`   | winner pulse, 1 Hz or slower                                                            |
@@ -504,6 +524,24 @@ the translation in `terms.meaning`.
 | Scorekeeper  | مسجّل النقاط          | Scorekeeper                      |
 | Admin        | المشرف               | Admin                            |
 | Winner       | الفائز               | Winner                           |
+
+**Words the display adds** (2026-12-22), drafted by the wording rules: the first four under
+`terms.meaning`, the rest under `scoreboard`.
+
+| Word                      | Arabic          | English           |
+| ------------------------- | --------------- | ----------------- |
+| Hansoku, Shikkaku, short  | استبعاد         | Disqualification  |
+| Won by `LEAD`             | بفارق النقاط    | By points lead    |
+| Won by `POINTS`           | بالنقاط         | On points         |
+| `DOUBLE_DISQUALIFICATION` | استبعاد الطرفين | Both disqualified |
+| Paused                    | إيقاف مؤقت      | Paused            |
+| Time up                   | انتهى الوقت     | Time up           |
+| Voided                    | أُلغيت المباراة  | Bout voided       |
+| Connection lost           | انقطع الاتصال   | Connection lost   |
+| The window's title        | لوحة النتائج    | Scoreboard        |
+
+- A win by most `IPPON` or `WAZA_ARI` shows the Japanese term alone: the translation in the table
+  above names one score, not the reason.
 
 - **The point words are fixed, the points are not.** They match the backend's defaults (1, 2 and
   3), which its configuration can change. A number on screen comes from `settings.pointValues`,

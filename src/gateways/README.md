@@ -25,6 +25,7 @@ backend's call, and what an answer means is business's (review-only).
   credentials.
 - `account.ts`: `getAccount`, `GET /api/v1/me`.
 - `kumiteGames.ts`: `getGame`, a game's public view, and `openGameChanges`, its stream.
+- `chosenGame.ts`: `listenForChosenGame`, the game the control window chose for the display.
 - `gameViewFixture.ts`: made-up public views and a stand-in `EventSource`, for tests.
 - `apiSchema.ts`: the API types, generated from `api/openapi.yaml` by openapi-typescript.
   Never edit it by hand: `npm run api:generate` rewrites it.
@@ -46,6 +47,9 @@ backend's call, and what an answer means is business's (review-only).
   `{ kind: "notFound" }` on a 404. Anything else rejects as above.
 - `openGameChanges(gameId, listener)`: returns the function that closes the stream. It tells a
   connection the browser is opening again (`dropped`) from one it gave up on (`failed`).
+- `listenForChosenGame(choose)`: returns the stop. The messages are `DisplayMessage`, on the
+  `BroadcastChannel` named `displayChannelName`: the display posts `whichGame` when it opens, and
+  the control window answers, and tells every later choice, with `showGame`.
 - Requires: for `getAccount`, the caller's `Credentials`. The control window keeps them in
   memory, never stored: see `[stack]` in `README.md`.
 
@@ -53,7 +57,8 @@ backend's call, and what an answer means is business's (review-only).
 
 Business types only, through `import type`, its own files, and the package `openapi-fetch`.
 An integration test also the packages and support `[may-call]` in `src/app/README.md` names.
-Live updates use the platform's `EventSource`, which needs no row. Checked by the
+Live updates use the platform's `EventSource`, and the windows its `BroadcastChannel`: neither
+needs a row. Checked by the
 `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch`.
 
 ## [facts] Facts

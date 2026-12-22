@@ -1,3 +1,4 @@
+import type { GameStatus } from "./game.ts";
 import type { LiveGame } from "./liveGame.ts";
 
 // The main clock as it stands now, counted from the last answer. The backend never ticks.
@@ -46,5 +47,28 @@ export function needsTimeUpRead(
     clock?.isTimeUp === true &&
     game?.status === "FIGHTING" &&
     game.mainClock.isRunning
+  );
+}
+
+/** The time as a clock shows it. Seconds round up, so 0:00 means the time is up, nothing else. */
+export function toMinutesAndSeconds(remainingMs: number): {
+  readonly minutes: number;
+  readonly seconds: number;
+} {
+  const wholeSeconds = Math.ceil(remainingMs / 1000);
+  return {
+    minutes: Math.floor(wholeSeconds / 60),
+    seconds: wholeSeconds % 60,
+  };
+}
+
+/** Whether the clock warns that the end is near: only a bout still to be decided has an end. */
+export function isNearEnd(
+  status: GameStatus,
+  remainingMs: number,
+  nearEndMs: number,
+): boolean {
+  return (
+    (status === "FIGHTING" || status === "TIME_UP") && remainingMs <= nearEndMs
   );
 }

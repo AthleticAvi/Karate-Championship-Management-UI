@@ -12,6 +12,21 @@ for (const path of ["/control", "/display"]) {
   });
 }
 
+test("display_noGame_drawsEachTextInTheFontOfItsScript", async ({ page }) => {
+  await page.goto("/display");
+  const side = page.getByRole("region", { name: "AKA" });
+
+  // Only the build can break this: it rewrites :dir() for a target browser without it.
+  await expect(side.getByText("AKA")).toHaveCSS(
+    "font-family",
+    /^"Noto Sans Variable"/,
+  );
+  await expect(side.getByText("الأحمر")).toHaveCSS(
+    "font-family",
+    /^"Noto Sans Arabic Variable"/,
+  );
+});
+
 test("page_root_redirectsToTheControlWindow", async ({ page, baseURL }) => {
   await page.goto("/");
 

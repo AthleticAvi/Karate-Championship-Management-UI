@@ -12,6 +12,9 @@
   --color-aka: var(--role-primary);
   --color-ao: var(--role-secondary);
   --color-on-side: var(--role-on-accent);
+  --color-aka-dim: var(--role-primary-dim);
+  --color-ao-dim: var(--role-secondary-dim);
+  --color-on-side-dim: var(--role-on-accent-dim);
   /* The base value, not the surface role: the band and the control surface change apart. */
   --color-band: var(--base-color-near-black);
   --color-clock: var(--base-color-white);
@@ -36,6 +39,8 @@
   --font-digits-weight: var(--base-font-weight-extrabold);
   --font-digits-numeric: var(--base-font-numeric-tabular);
   --font-senshu-weight: var(--base-font-weight-extrabold);
+  --font-label-weight: var(--base-font-weight-bold);
+  --font-meaning-weight: var(--base-font-weight-regular);
   /* Stage px. */
   --size-display-digits: var(--base-size-display-lg);
   --size-display-names: var(--base-size-display-md);
@@ -55,6 +60,9 @@
   --space-5: var(--base-space-5);
   --space-6: var(--base-space-6);
   /* Stage px. */
+  --size-stage-inline: var(--base-size-canvas-inline);
+  --size-stage-block: var(--base-size-canvas-block);
+  --size-clock-block: var(--base-size-block-lg);
   --size-ladder-height: var(--base-size-block-sm);
   --size-ladder-outline: var(--base-size-outline);
   --size-senshu-badge: var(--base-size-block-md);
@@ -74,6 +82,7 @@
   --duration-fast: var(--base-duration-fast);
   --duration-slow: var(--base-duration-slow);
   --duration-banner: var(--base-duration-dwell);
+  --duration-notice-delay: var(--base-duration-grace);
   --duration-reduced-hold: var(--base-duration-hold);
   --flash-period-min: var(--base-duration-flash-period-min);
   --pulse-period-winner: var(--base-duration-pulse-period-min);

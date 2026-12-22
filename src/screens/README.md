@@ -28,8 +28,15 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
   - `control/TextField.tsx`: a labelled input with the problem of its value.
   - `control/ProblemNotice.tsx`: what went wrong and what to do next, read out as it appears.
   - `control/AlertMark.tsx`: the mark that says problem without color.
-- `display/DisplayWindow.tsx`: the display window, empty so far.
-- `shared/`: components and hooks both windows use. No file yet.
+- `display/DisplayWindow.tsx`: the display window: the scoreboard, edge to edge.
+- `shared/`: components and hooks both windows use.
+  - `shared/Scoreboard.tsx`: what the audience sees, for the game it is given or idle. It fills the
+    box it is put in, whatever its size, so a thumbnail is a smaller box.
+  - `shared/Stage.tsx`: the 1920 x 1080 stage, scaled by its box.
+  - `shared/SidePanel.tsx`, `shared/ClockBlock.tsx`, `shared/IdleBoard.tsx`: the board's parts, in
+    the grid of `Scoreboard.module.css`.
+  - `shared/SideMarker.tsx`, `shared/Term.tsx`, `shared/digits.ts`: a side's shape, a text in the
+    font of its own script (`:dir()`, which needs the build target in `vite.config.ts`), and a number in the digits the settings ask for.
 
 ## [contract] Contract
 
@@ -77,5 +84,11 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   language, not the app's.
 - **Motion through `m` only:** `import * as m from "motion/react-m"`, inside the app's
   `LazyMotion`. Checked by `no-restricted-imports` in `eslint.config.js`.
+- **A row of the board has its height whether or not anything is in it** (`Scoreboard.module.css`),
+  so no value moves another. Add to a row that is there; a new row changes every position.
+- **A half sets `--field` and `--ink`,** its color and what is drawn on it, and its parts use only
+  those: winning swaps them in the header, losing points both at the dim colors.
+- **The settings come in as one prop,** `Settings` from `src/business/settings.ts`. `App.tsx` passes
+  the defaults until the settings are stored.
 - The control window tells the display window which game to show, over a `BroadcastChannel`:
   `[stack]` in `README.md`.

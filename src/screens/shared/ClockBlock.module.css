@@ -1,0 +1,52 @@
+/* In the rows of Scoreboard.module.css: the notice, the clock and the state. */
+.block {
+  display: grid;
+  grid-row: 2 / 5;
+  grid-column: 2 / 4;
+  grid-template-rows: subgrid;
+  color: var(--color-on-side);
+  font-size: var(--size-display-label);
+  line-height: 1.2;
+}
+
+.clock,
+.notice,
+.state {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background: var(--color-band);
+}
+
+/* Late on purpose: a stream that only reopens can read as lost for a heartbeat. */
+.notice {
+  grid-row: 1;
+  animation: appear 0s var(--duration-notice-delay) backwards;
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+.clock {
+  grid-row: 2;
+}
+
+.state {
+  grid-row: 3;
+  align-content: center;
+  align-self: start;
+  /* One line is as tall as the Senshu badge, so both sit on one row. */
+  min-block-size: var(--size-senshu-badge);
+}
+
+/* Two lines start in the space under the digits, to stay clear of the penalties. */
+.state > :first-child:not(:last-child) {
+  margin-block-start: calc(-1 * var(--space-3));
+}
+
+.state > :last-child:not(:first-child) {
+  margin-block-end: var(--space-1);
+}

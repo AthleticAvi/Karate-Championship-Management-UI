@@ -1,0 +1,22 @@
+.digits {
+  color: var(--color-clock);
+  font-family: var(--font-digits);
+  font-size: var(--size-display-digits);
+  font-variant-numeric: var(--font-digits-numeric);
+  font-weight: var(--font-digits-weight);
+  line-height: 1;
+  /* The box is the digits themselves, so centering it centers what is seen. */
+  text-box: trim-both cap alphabetic;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+.digits[data-near-end="true"] {
+  color: var(--color-near-end);
+}
+
+/* The font sets the colon on the baseline, for text; between digits it belongs at mid height. */
+.colon {
+  display: inline-block;
+  transform: translateY(-9%);
+}
