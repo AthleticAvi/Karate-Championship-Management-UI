@@ -10,8 +10,9 @@ import { listenForChosenGame } from "../gateways/chosenGame.ts";
 import { App } from "./App.tsx";
 import { createControlSession } from "./controlSession.ts";
 import { createDisplayedGame } from "./displayedGame.ts";
-import { openLiveGame } from "./liveGame.ts";
+import { cueClock, openLiveGame } from "./liveGame.ts";
 import { controlParts } from "./testing/controlParts.ts";
+import "./testing/appStyles.ts";
 import { test } from "./testing/network.ts";
 import { openControlWindow } from "./testing/openControlWindow.tsx";
 import { unstoredSettings } from "./testing/settings.ts";
@@ -434,8 +435,10 @@ test("scoring_clockStoppedByTheBackend_asksForTheTimeUntilItIsSet", async ({
   ]);
 });
 
-test("scoring_boutChosen_isWhatADisplayShows", async ({ network }) => {
-  await openBout(network);
+test("scoring_boutChosen_isAnimatedOnTheDisplayAndStillOnTheDesk", async ({
+  network,
+}) => {
+  const { screen } = await openBout(network);
   const controlSession = createControlSession();
   const display = await render(
     <MemoryRouter initialEntries={["/display"]}>
@@ -446,6 +449,8 @@ test("scoring_boutChosen_isWhatADisplayShows", async ({ network }) => {
         displayedGame={createDisplayedGame({
           openGame: (gameId) => openLiveGame(createApiClient(), gameId),
           listenForChosenGame,
+          cueClock,
+          cueTiming: { bannerMs: 2500, bannerMinMs: 1000 },
           firstGameId: undefined,
         })}
       />
@@ -459,7 +464,18 @@ test("scoring_boutChosen_isWhatADisplayShows", async ({ network }) => {
   // By key: the display drawn here lies over the desk's buttons.
   await userEvent.keyboard("d");
 
-  await expect.element(shown.getByText("3", { exact: true })).toBeVisible();
+  const total = shown.getByText("3", { exact: true });
+  await expect.element(total).toBeVisible();
+  expect(total.element().getAnimations()).toHaveLength(1);
+  // The desk shows the same score twice: its own number and the thumbnail's.
+  const thumbnail = page
+    .elementLocator(screen.container)
+    .getByRole("region", { name: "AO" })
+    .last();
+  await expect
+    .element(thumbnail.getByText("3", { exact: true }))
+    .toBeInTheDocument();
+  expect(thumbnail.element().getAnimations({ subtree: true })).toEqual([]);
 });
 
 test("scoring_laptopScreen_holdsEverythingWithoutScrolling", async ({

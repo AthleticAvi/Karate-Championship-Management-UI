@@ -3,8 +3,8 @@
   max-inline-size: 100%;
   margin: 0;
   overflow: clip;
-  /* A final Arabic letter can reach past its own width. */
-  overflow-clip-margin: var(--space-1);
+  /* An Arabic letter can reach past its own width, and its dots under the line's height. */
+  overflow-clip-margin: var(--space-2);
   font-family: var(--font-latin);
   font-size: max(
     var(--size-display-label),
@@ -26,6 +26,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   margin-block: calc(-1 * var(--space-1)) var(--space-1);
+  overflow-clip-margin: var(--space-1);
   font-size: var(--size-display-label);
   line-height: calc(var(--size-display-names) * 0.7);
   /* As tall as the one line, even for a single word too long to wrap. */

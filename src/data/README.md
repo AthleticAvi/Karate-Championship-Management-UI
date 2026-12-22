@@ -23,6 +23,7 @@ decided in business (review-only).
 - `listingStore.ts`: a list the backend owns, read whole: `loading`, `failed`, or `loaded` with its
   items and whether they may be old.
 - `liveGameStore.ts`: the live game, changed only by dispatching a `LiveGameEvent`.
+- `cueStore.ts`: the cues of a live game, woken when the next one is due, at rest otherwise.
 - `mainClockStore.ts`: the main clock, read again each frame while it runs. Paused or at zero, it
   asks for no frame.
 

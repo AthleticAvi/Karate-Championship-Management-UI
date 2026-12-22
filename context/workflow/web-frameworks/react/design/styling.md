@@ -147,6 +147,20 @@ Stylelint, run over every stylesheet, in the gate with `--max-warnings 0`.
   `Reorder` from `motion/react`, the entries `motion/react-client`, `motion/react-sync` and
   `motion/remix`, and the underlying `framer-motion` package and its subpaths. `Reorder` also
   comes from `motion/react-m`, built on `m`. The rule sees static imports only: refuse a dynamic `import()` of the same entries with `no-restricted-syntax` on `ImportExpression`.
+- **An element that leaves keeps its last props,** so its `exit` cannot see what replaces it. Pass
+  that as `custom` on `AnimatePresence`, and make `exit` a variant that is a function.
+- **`initial={false}` also holds back the first animation** of an element that mounts together with the
+  reason to animate it. StrictMode hides that: its second mount starts the animation in
+  development only. Give it a real `initial`, and test animations without StrictMode.
+- **`LazyMotion` asks for the features once and swallows a failure.** Until they load, an `m` element
+  stays at its `initial`, hidden if that hides it. Retry inside the loading function, and bring in
+  with CSS whatever must be seen.
+- **`useReducedMotion` is read once per mount.** A component already on the page does not follow a
+  later change of the setting; a CSS media query does.
+- **A test reads and moves real animations** with `element.getAnimations()`: pause one and set
+  `currentTime` to measure any moment of it, with no waiting. An animation of a custom property is
+  one too. Reduced motion is emulated over the browser's debugging protocol, and Motion hears of it a
+  frame later.
 - The composition root wires `LazyMotion`; a screen only renders `m` components. The layer
   matrix names the package in both rows.
 
@@ -167,10 +181,14 @@ Stylelint, run over every stylesheet, in the gate with `--max-warnings 0`.
   "@property": `inherits`.
 - developer.mozilla.org, "atan2()": two lengths of any unit, an angle. "text-box": the trimmed
   edges, newly available in 2026. "Using container size and style queries": `container-type: size`.
+- motion.dev/docs/react-animate-presence: `custom` for dynamic variants on exit.
+  motion.dev/docs/react-accessibility: `useReducedMotion`.
 - motion.dev/docs/react-reduce-bundle-size and /react-lazy-motion: `m`, `LazyMotion`, the
   feature bundles and their contents, the dynamic import, `strict`.
 - Learned in practice: the reversed time, the off-center stage and the rounded widths, in Edge; `:dir()`
   rewritten in the built CSS, Vite 8 with its default target.
+- Learned in practice, version 15: `useReducedMotion` keeps its first value in state, and
+  `LazyMotion` drops a rejected load, read from the source; `initial={false}` on a new element, in Edge.
 - Learned in practice, version 15 with a version 8 bundler: `invariant` in `motion-utils` is
   guarded by `typeof process !== "undefined"`, which stays in the bundled dependency, so `strict`
   never throws in the page; the features in a chunk of their own; the entries that export
