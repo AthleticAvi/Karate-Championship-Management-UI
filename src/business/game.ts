@@ -66,6 +66,17 @@ export type Result = {
   readonly isBothDisqualified: boolean;
 };
 
+export type PanelRole = "REFEREE" | "JUDGE" | "KANSA" | "VIDEO_REVIEW_JUDGE";
+
+export type PanelMember = {
+  readonly referee: {
+    readonly id: string;
+    /** Absent when the backend no longer knows the referee. */
+    readonly name: string | undefined;
+  };
+  readonly role: PanelRole;
+};
+
 export type Game = {
   readonly id: string;
   /** One higher after each write. */
@@ -85,6 +96,7 @@ export type Game = {
   readonly statusChanges: readonly StatusChange[];
   readonly result: Result | undefined;
   readonly suggestedResult: Result | undefined;
+  readonly panel: readonly PanelMember[];
   /** Every entry recorded on the game, of every kind. */
   readonly entryIds: readonly string[];
 };
