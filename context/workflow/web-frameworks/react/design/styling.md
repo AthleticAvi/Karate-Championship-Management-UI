@@ -117,7 +117,8 @@ sizes, and at another shape.
   the border. Do not clip that away, or the line moves inside: layer the two, as
   `linear-gradient(<fill>, <fill>) padding-box, <border color>`.
 - **A test for that line reads screenshot pixels.** At a scale factor of 1 the browser snaps a half
-  pixel between two halves of a centered stage: move the stage by a quarter pixel.
+  pixel between two halves of a centered stage: move the stage by a quarter pixel. Compare colors
+  within a level or two: a CI machine's rasterizer rounds differently.
 - `text-box: trim-both cap alphabetic` makes a box of the digits themselves, so centering the box
   centers what is seen. An older browser ignores it: fix the row's height, so nothing moves.
 
