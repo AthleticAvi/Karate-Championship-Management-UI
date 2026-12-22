@@ -1,13 +1,15 @@
 /*
  * In the grid of Scoreboard.module.css: the row over the scores and the clock, which is free while
- * the bout runs. It starts under the letters of a name on two lines and ends over the digits.
+ * the bout runs. It starts under the letters of a name on two lines and ends over the digits, as far down as the
+ * corners of the clock's block go: its own take their place, so the two are one shape.
  */
 .slot {
   display: grid;
   grid-row: 2;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
-  margin-block: var(--space-1) calc(-1 * var(--space-4));
+  /* As deep as the corners at their roundest, and as deep with square ones: nothing moves. */
+  margin-block: var(--space-1) calc(-1 * (var(--space-1) + var(--space-4)));
   color: var(--color-on-side);
   font-size: var(--size-display-label);
 }
@@ -34,12 +36,14 @@
 .left {
   grid-column: 1 / 4;
   border-inline-end: var(--space-1) solid var(--color-band);
+  border-start-end-radius: var(--clock-radius);
 }
 
 .right {
   grid-column: 2 / 5;
   flex-direction: row-reverse;
   border-inline-start: var(--space-1) solid var(--color-band);
+  border-start-start-radius: var(--clock-radius);
 }
 
 /*
@@ -68,10 +72,13 @@
 .referee {
   grid-column: 2 / 4;
   overflow: clip;
+  color: var(--color-clock);
 }
 
 .band {
   block-size: 100%;
+  border-start-start-radius: var(--clock-radius);
+  border-start-end-radius: var(--clock-radius);
   background: var(--color-band);
 }
 
