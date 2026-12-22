@@ -38,6 +38,11 @@
   white-space: nowrap;
 }
 
+/* The color of the clock's digits then, beside the words that say the same. */
+.detail[data-near-end="true"] {
+  color: var(--color-near-end);
+}
+
 .clock,
 .end {
   display: flex;

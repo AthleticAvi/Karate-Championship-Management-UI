@@ -45,6 +45,10 @@
   min-inline-size: 0;
 }
 
+.header {
+  block-size: calc(var(--size-text-sm) * 2.5);
+}
+
 .right .header,
 .right .row,
 .right .penalties {
@@ -59,11 +63,14 @@
   font-size: var(--size-text-md);
 }
 
+/* Two lines hold a long name, in a height that is always there. */
 .name {
+  display: -webkit-box;
   overflow: hidden;
-  font-size: var(--size-text-md);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-weight: var(--font-strong-weight);
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .total {

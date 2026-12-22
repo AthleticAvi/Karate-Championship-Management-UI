@@ -158,7 +158,11 @@ function senshuHolder({ aka, ao }: Game): SideName | undefined {
   return ao.hasSenshu ? "AO" : undefined;
 }
 
-function decideClock({ isRunning, isTimeUp, remainingMs }: MainClock): Decision {
+function decideClock({
+  isRunning,
+  isTimeUp,
+  remainingMs,
+}: MainClock): Decision {
   // Nothing left to stop, and a start would run nothing. The backend warns of such a start only
   // from a second after zero: sooner, it records it without a word.
   if (isTimeUp) {

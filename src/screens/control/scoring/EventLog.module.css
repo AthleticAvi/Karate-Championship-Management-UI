@@ -23,6 +23,11 @@
   min-block-size: var(--size-target-min);
   border-radius: var(--radius);
   background: var(--color-raised);
+  line-height: 1.25;
+}
+
+.entry > :last-child:not(button) {
+  padding-inline-end: var(--space-1);
 }
 
 .side {

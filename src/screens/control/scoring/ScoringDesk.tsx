@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import type { Game } from "../../../business/game.ts";
-import { whyNotSettled } from "../../../business/boutAction.ts";
+import { isOver, whyNotSettled } from "../../../business/boutAction.ts";
 import { undoTarget } from "../../../business/boutLog.ts";
 import type { LiveGame } from "../../../business/liveGame.ts";
 import type { Settings } from "../../../business/settings.ts";
@@ -153,7 +153,7 @@ function OpenDesk({
           <PressButton
             press={{ kind: "undo" }}
             look="quiet"
-            isOff={target === undefined}
+            isOff={isOver(game) || target === undefined}
             onPress={bout.press}
             onBlocked={bout.block}
           >

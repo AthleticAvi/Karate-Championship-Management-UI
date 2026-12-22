@@ -84,9 +84,12 @@ export function TimerStrip({
           className={classes.word}
           data-stopped={game.status === "FIGHTING" && !isRunning}
         >
-          {t(state)}
+          <bdi>{t(state)}</bdi>
         </p>
-        <p className={classes.detail}>{detail()}</p>
+        <p className={classes.detail} data-near-end={isNear}>
+          {/* Its own direction, not the strip's: the full stop belongs at its end. */}
+          <bdi>{detail()}</bdi>
+        </p>
       </div>
       <div className={classes.clock}>
         <div className={classes.digits} dir="ltr">
