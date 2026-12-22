@@ -52,6 +52,8 @@ export type AbsoluteAction = { readonly expectedVersion: number } & (
       readonly timeShownMs: number;
       readonly result: Result;
     }
+  /** Closes the bout without a result, such as one that was abandoned. */
+  | { readonly kind: "void"; readonly reason: string }
 );
 
 /** Why nothing was sent. */

@@ -128,6 +128,16 @@ function post(
         ...target,
         body: { id, kind: "CANCEL", targetId: action.target.entryId },
       });
+    case "void":
+      return client.POST("/api/v1/kumite-games/{gameId}/status-changes", {
+        ...target,
+        body: {
+          id,
+          kind: "VOID",
+          reason: action.reason,
+          expectedVersion: action.expectedVersion,
+        },
+      });
     case "end": {
       const { outcome, winner, reason, isBothDisqualified } = action.result;
       return client.POST("/api/v1/kumite-games/{gameId}/endings", {

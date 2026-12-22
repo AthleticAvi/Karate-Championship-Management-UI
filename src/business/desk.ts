@@ -81,29 +81,33 @@ export const emptyDesk: Desk = {
   interruptionIds: [],
 };
 
+/** What failed alike, told in one sentence. */
+export type FailedGroup = {
+  readonly kind: "unanswered" | "notRecorded" | "refused" | "changed";
+  readonly failures: readonly Failure[];
+};
+
 export type DeskNotice =
-  | {
-      readonly kind: "unanswered" | "notRecorded" | "refused" | "changed";
-      readonly failures: readonly Failure[];
-    }
+  /** At least one group: every failure is told at once, so none waits behind another. */
+  | { readonly kind: "failed"; readonly groups: readonly FailedGroup[] }
   | { readonly kind: "clockInterrupted" }
   | NonNullable<Desk["last"]>;
 
 /**
- * The one thing the scorekeeper is told now. A failure stays until it is dismissed, so a quick next
+ * What the scorekeeper is told now. A failure stays until it is dismissed, so a quick next
  * press never hides it; one that turns out to be recorded goes by itself.
  */
 export function deskNotice(desk: Desk, live: LiveGame): DeskNotice | undefined {
-  const failed = (["unanswered", "notRecorded", "changed", "refused"] as const)
+  const groups = (["unanswered", "notRecorded", "changed", "refused"] as const)
     .map((kind) => ({
       kind,
       failures: desk.failures.filter(
         (failure) => verdict(failure, live) === kind,
       ),
     }))
-    .find(({ failures }) => failures.length > 0);
-  if (failed !== undefined) {
-    return failed;
+    .filter(({ failures }) => failures.length > 0);
+  if (groups.length > 0) {
+    return { kind: "failed", groups };
   }
   if (desk.last?.kind === "blocked") {
     return desk.last;
@@ -125,7 +129,7 @@ function isClockInterrupted(
 function verdict(
   { entryId, reason, atMs }: Failure,
   { held }: LiveGame,
-): "recorded" | Exclude<DeskNotice["kind"], "blocked" | "clockInterrupted"> {
+): "recorded" | FailedGroup["kind"] {
   switch (reason) {
     case "refused":
     case "changed":

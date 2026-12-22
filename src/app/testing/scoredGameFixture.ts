@@ -19,6 +19,7 @@ export type Write = {
 
 export type ScoredGame = {
   view: GameView;
+  account: Schemas["AccountResponse"];
   /** Each write received, in order. */
   readonly writes: Write[];
   /** Answers the next write instead of recording it. */
@@ -145,6 +146,12 @@ export function aScoredGame(start: Partial<GameView> = {}): ScoredGame {
       },
     ],
     [
+      "status-changes",
+      () => {
+        change({ status: "VOIDED" });
+      },
+    ],
+    [
       "endings",
       ({
         outcome,
@@ -180,13 +187,12 @@ export function aScoredGame(start: Partial<GameView> = {}): ScoredGame {
       }),
       ...start,
     }),
+    account: { username: "keeper", role: "SCOREKEEPER" },
     writes: [],
     answerNext: undefined,
     interruptionIds: [],
     handlers: [
-      http.get("/api/v1/me", () =>
-        HttpResponse.json({ username: "keeper", role: "SCOREKEEPER" }),
-      ),
+      http.get("/api/v1/me", () => HttpResponse.json(state.account)),
       http.get("/api/v1/kumite-games", () => {
         const { id, status, aka, ao } = state.view;
         return HttpResponse.json(

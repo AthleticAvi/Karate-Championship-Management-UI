@@ -1,4 +1,5 @@
 import { http, HttpResponse, type HttpHandler } from "msw/http";
+import { sse } from "msw/sse";
 import type { components } from "../../gateways/apiSchema.ts";
 import { aGameView, aSideView } from "../../gateways/gameViewFixture.ts";
 
@@ -174,6 +175,13 @@ export function aChampionship(
           ? problem(404)
           : HttpResponse.json(view(game));
       }),
+      http.get("/api/v1/kumite-games/:id/full-view", ({ params }) => {
+        const game = state.games.find(({ id }) => id === params.id);
+        return game === undefined
+          ? problem(404)
+          : HttpResponse.json(view(game));
+      }),
+      sse("/api/v1/kumite-games/:id/changes", () => undefined),
       http.post(
         "/api/v1/kumite-games/:id/assignments",
         async ({ request, params }) => {

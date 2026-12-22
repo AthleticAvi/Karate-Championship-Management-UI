@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { Account, Credentials } from "../../business/account.ts";
 import {
   controlViews,
+  mayVoid,
   type Session,
   type SignInOutcome,
 } from "../../business/session.ts";
@@ -111,6 +112,7 @@ function SignedIn({
           chosenBout={setup.chosenBout}
           scoring={scoring}
           settings={settings}
+          canVoid={mayVoid(account.role)}
         />
       )}
       {/* Hidden, not unmounted, so a half-typed form and the panel stay between bouts. */}

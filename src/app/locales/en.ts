@@ -80,8 +80,6 @@ export const en = {
   scoring: {
     pickTitle: "Choose the bout",
     noBouts: "No bouts yet. An admin adds them in Setup.",
-    another: "Choose another bout",
-    gone: "The chosen bout could not be found. Choose another one.",
   },
   // The bout being scored. The states it shares with the display are under `scoreboard`.
   scoringDesk: {
@@ -133,6 +131,7 @@ export const en = {
       pauseClock: "clock stopped",
       setTime: "time set",
       end: "end of the bout",
+      void: "bout voided",
       undo: "undo",
       cancel: "cancel {{entry}}",
     },
@@ -205,6 +204,15 @@ export const en = {
       chooseReason: "Choose a reason…",
       note: "The result shows on the display, and cannot be undone from here.",
       submit: "End and announce",
+      close: "Back",
+    },
+    void: {
+      open: "Void the bout…",
+      title: "Void the bout?",
+      reason: "Reason for voiding",
+      reasonMissing: "Enter the reason.",
+      note: "The bout closes without a result, and this cannot be undone.",
+      submit: "Void the bout",
       close: "Back",
     },
     resultFor: "{{side}}, {{reason}}",

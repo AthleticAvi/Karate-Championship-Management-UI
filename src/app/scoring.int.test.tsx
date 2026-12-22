@@ -21,8 +21,13 @@ import { aScoredGame, type ScoredGame } from "./testing/scoredGameFixture.ts";
 
 type GameView = components["schemas"]["KumiteGameResponse_Public"];
 
-async function openBout(network: SetupWorker, start: Partial<GameView> = {}) {
+async function openBout(
+  network: SetupWorker,
+  start: Partial<GameView> = {},
+  role: ScoredGame["account"]["role"] = "SCOREKEEPER",
+) {
   const game = aScoredGame(start);
+  game.account = { username: "keeper", role };
   const opened = await openControlWindow(network, game, "keeper");
   const { screen } = opened;
   await userEvent.click(screen.getByRole("button", { name: /محمد/ }));
@@ -460,4 +465,43 @@ test("scoring_boutFillsUp_nothingOnTheDeskMoves", async ({ network }) => {
   await expect.element(aka.getByText("Hansoku Chui")).toBeVisible();
 
   expect(places()).toEqual(before);
+});
+
+test("scoring_admin_voidsAnAbandonedBoutWithAReason", async ({ network }) => {
+  const { screen, game, press } = await openBout(
+    network,
+    { status: "FIGHTING", version: 3 },
+    "ADMIN",
+  );
+  await press("إنهاء المباراة");
+  await press("إلغاء المباراة…");
+  const question = screen.getByRole("dialog", { name: "إلغاء المباراة؟" });
+  await expect.element(question.getByLabelText("سبب الإلغاء")).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(question.getByText("يلزم إدخال السبب.")).toBeVisible();
+
+  await userEvent.keyboard("توقفت المباراة{Enter}");
+
+  await expect
+    .element(screen.getByText("أُلغيت المباراة").first())
+    .toBeVisible();
+  expect(game.writes).toMatchObject([
+    {
+      path: "status-changes",
+      body: { kind: "VOID", reason: "توقفت المباراة", expectedVersion: 3 },
+    },
+  ]);
+});
+
+test("scoring_scorekeeper_isNotOfferedToVoid", async ({ network }) => {
+  const { screen, press } = await openBout(network, { status: "FIGHTING" });
+
+  await press("إنهاء المباراة");
+
+  await expect
+    .element(screen.getByRole("button", { name: "إنهاء وإعلان النتيجة" }))
+    .toBeVisible();
+  await expect
+    .element(screen.getByRole("button", { name: "إلغاء المباراة…" }))
+    .not.toBeInTheDocument();
 });

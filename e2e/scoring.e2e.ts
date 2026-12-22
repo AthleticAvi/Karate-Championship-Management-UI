@@ -252,6 +252,7 @@ test("scoring_refusedAndChangedAndLost_eachSayWhatWasNotRecorded", async ({
   await expect(control.getByText(/لم يصل رد من النظام بعد/)).toBeVisible({
     timeout: 15_000,
   });
+  await expect(control.getByText(/لم يُسجَّل: الأحمر، نقطتان\./)).toBeVisible();
   await expect(aka.getByRole("status")).toHaveText("1");
   await context.setOffline(false);
   await expect(
@@ -260,4 +261,29 @@ test("scoring_refusedAndChangedAndLost_eachSayWhatWasNotRecorded", async ({
   await button("إخفاء").click();
   await keyboard.press("KeyL");
   await expect(aka.getByRole("status")).toHaveText("4");
+});
+
+test("scoring_abandonedBout_isVoidedOnTheDisplayToo", async ({
+  browser,
+  request,
+  adminCredentials,
+}) => {
+  const { control, display } = await openBout(
+    browser,
+    request,
+    adminCredentials,
+  );
+  const button = (name: string) =>
+    control.getByRole("button", { name, exact: true });
+  await button("بدء").click();
+  await button("إيقاف").click();
+  await expect(control.getByText("الساعة متوقفة")).toBeVisible();
+
+  await button("إنهاء المباراة").click();
+  await button("إلغاء المباراة…").click();
+  await control.getByLabel("سبب الإلغاء").fill("تجربة");
+  await button("إلغاء المباراة").click();
+
+  await expect(display.getByText("أُلغيت المباراة")).toBeVisible();
+  await expect(button("بدء")).toHaveAttribute("aria-disabled", "true");
 });

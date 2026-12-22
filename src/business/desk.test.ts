@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { deskNotice, emptyDesk, type Failure } from "./desk.ts";
+import { deskNotice, emptyDesk, type Desk, type Failure } from "./desk.ts";
 import { aGame } from "./gameFixture.ts";
 import { unloadedGame, type LiveGame } from "./liveGame.ts";
 import type { Game } from "./game.ts";
@@ -24,40 +24,44 @@ const recorded = {
   warnings: [],
 } as const;
 
-test("deskNotice_unansweredAction_isSettledByTheNextReadOfTheGame", () => {
-  const failure = aFailure("mine");
-  const desk = { ...emptyDesk, failures: [failure] };
+function failedKinds(desk: Desk, held: LiveGame) {
+  const notice = deskNotice(desk, held);
+  return notice?.kind === "failed"
+    ? notice.groups.map(({ kind, failures }) => [
+        kind,
+        ...failures.map(({ entryId }) => entryId),
+      ])
+    : notice;
+}
 
-  expect(deskNotice(desk, unloadedGame)?.kind).toBe("unanswered");
-  expect(deskNotice(desk, live({}, 1000))?.kind).toBe("unanswered");
-  expect(deskNotice(desk, live({}, 1001))).toEqual({
-    kind: "notRecorded",
-    failures: [failure],
-  });
-  expect(deskNotice(desk, live({ entryIds: ["mine"] }))).toBeUndefined();
+test("deskNotice_unansweredAction_isSettledByTheNextReadOfTheGame", () => {
+  const desk = { ...emptyDesk, failures: [aFailure("mine")] };
+
+  expect(failedKinds(desk, unloadedGame)).toEqual([["unanswered", "mine"]]);
+  expect(failedKinds(desk, live({}, 1000))).toEqual([["unanswered", "mine"]]);
+  expect(failedKinds(desk, live({}, 1001))).toEqual([["notRecorded", "mine"]]);
+  expect(failedKinds(desk, live({ entryIds: ["mine"] }, 1001))).toBeUndefined();
 });
 
-test("deskNotice_failure_staysOverWhatWasRecordedSince", () => {
+test("deskNotice_severalFailures_areAllToldOverWhatWasRecordedSince", () => {
   const desk = {
     ...emptyDesk,
     last: recorded,
     failures: [
       aFailure("one", { reason: "refused" }),
-      aFailure("two", { reason: "notSent" }),
-      aFailure("three", { reason: "signedOut" }),
+      aFailure("two"),
+      aFailure("three", { reason: "notSent" }),
+      aFailure("four", { reason: "signedOut" }),
+      aFailure("five", { reason: "changed" }),
     ],
   };
 
-  expect(deskNotice(desk, live())).toMatchObject({
-    kind: "notRecorded",
-    failures: [{ entryId: "two" }, { entryId: "three" }],
-  });
-  expect(
-    deskNotice(
-      { ...desk, failures: [aFailure("four", { reason: "changed" })] },
-      live(),
-    )?.kind,
-  ).toBe("changed");
+  expect(failedKinds(desk, live())).toEqual([
+    ["unanswered", "two"],
+    ["notRecorded", "three", "four"],
+    ["changed", "five"],
+    ["refused", "one"],
+  ]);
 });
 
 test("deskNotice_clockTheBackendStopped_staysUntilTheClockIsStartedOrSet", () => {

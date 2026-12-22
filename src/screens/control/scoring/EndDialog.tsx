@@ -22,11 +22,19 @@ type EndDialogProps = {
   readonly game: Game;
   readonly sides: readonly SideName[];
   readonly onEnd: (result: Result) => void;
+  /** Closes the bout without a result instead; absent for a role that may not. */
+  readonly onVoid: (() => void) | undefined;
   readonly onClose: () => void;
 };
 
 /** Asks who won and why, starting from what the backend suggests. */
-export function EndDialog({ game, sides, onEnd, onClose }: EndDialogProps) {
+export function EndDialog({
+  game,
+  sides,
+  onEnd,
+  onVoid,
+  onClose,
+}: EndDialogProps) {
   const { t } = useTranslation();
   const { reasonText } = useAskedText();
   const [choice, setChoice] = useState(() => firstChoice(game));
@@ -90,6 +98,11 @@ export function EndDialog({ game, sides, onEnd, onClose }: EndDialogProps) {
         )}
         <p className={classes.note}>{t("scoringDesk.end.note")}</p>
         <div className={classes.actions}>
+          {onVoid !== undefined && (
+            <span className={classes.apart}>
+              <Button onClick={onVoid}>{t("scoringDesk.void.open")}</Button>
+            </span>
+          )}
           <Button onClick={onClose}>{t("scoringDesk.end.close")}</Button>
           <Button
             type="submit"

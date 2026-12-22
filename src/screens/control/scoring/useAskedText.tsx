@@ -98,6 +98,7 @@ export function useAskedText() {
       case "pauseClock":
       case "setTime":
       case "end":
+      case "void":
       case "undo":
         return t(`scoringDesk.asked.${asked.kind}`);
       case "score":

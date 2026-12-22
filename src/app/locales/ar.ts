@@ -79,8 +79,6 @@ export const ar = {
   scoring: {
     pickTitle: "اختيار المباراة",
     noBouts: "لا توجد مباريات بعد. يضيفها المشرف من قسم الإعداد.",
-    another: "اختيار مباراة أخرى",
-    gone: "تعذّر العثور على المباراة المختارة. يلزم اختيار مباراة أخرى.",
   },
   // The bout being scored. The states it shares with the display are under `scoreboard`.
   scoringDesk: {
@@ -132,6 +130,7 @@ export const ar = {
       pauseClock: "إيقاف الساعة",
       setTime: "ضبط الوقت",
       end: "إنهاء المباراة",
+      void: "إلغاء المباراة",
       undo: "التراجع",
       cancel: "إلغاء {{entry}}",
     },
@@ -198,6 +197,15 @@ export const ar = {
       chooseReason: "اختيار السبب…",
       note: "تظهر النتيجة على شاشة العرض، ولا يمكن التراجع عنها من هنا.",
       submit: "إنهاء وإعلان النتيجة",
+      close: "رجوع",
+    },
+    void: {
+      open: "إلغاء المباراة…",
+      title: "إلغاء المباراة؟",
+      reason: "سبب الإلغاء",
+      reasonMissing: "يلزم إدخال السبب.",
+      note: "تُغلق المباراة بلا نتيجة، ولا يمكن التراجع عن ذلك.",
+      submit: "إلغاء المباراة",
       close: "رجوع",
     },
     resultFor: "{{side}}، {{reason}}",

@@ -257,5 +257,7 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
 }
 
 function isPress(asked: Press | AbsoluteAction): asked is Press {
-  return asked.kind !== "setTime" && asked.kind !== "end";
+  return (
+    asked.kind !== "setTime" && asked.kind !== "end" && asked.kind !== "void"
+  );
 }

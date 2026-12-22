@@ -14,6 +14,7 @@ type ScoringProps = {
   readonly chosenBout: ChosenBoutStore;
   readonly scoring: ControlScoring;
   readonly settings: Settings;
+  readonly canVoid: boolean;
 };
 
 /** The bout being scored, or the list to pick it from. For a scorekeeper and an admin alike. */
@@ -22,6 +23,7 @@ export function Scoring({
   chosenBout,
   scoring: { bout: scoredBout, openDisplay },
   settings,
+  canVoid,
 }: ScoringProps) {
   const bout = useSyncExternalStore(
     scoredBout.subscribe,
@@ -39,6 +41,7 @@ export function Scoring({
       key={bout.boutId}
       bout={bout}
       settings={settings}
+      canVoid={canVoid}
       openDisplay={openDisplay}
       onAnother={chosenBout.clear}
     />

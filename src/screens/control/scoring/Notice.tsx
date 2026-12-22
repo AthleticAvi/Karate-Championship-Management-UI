@@ -37,13 +37,12 @@ export function Notice({
 
   const text = () => {
     switch (notice?.kind) {
-      case "unanswered":
-      case "notRecorded":
-      case "refused":
-      case "changed":
-        return t(`scoringDesk.notice.${notice.kind}`, {
-          what: texts(notice.failures),
-        });
+      case "failed":
+        return notice.groups
+          .map(({ kind, failures }) =>
+            t(`scoringDesk.notice.${kind}`, { what: texts(failures) }),
+          )
+          .join(" ");
       case "blocked":
         return t(`scoringDesk.blocked.${notice.reason}`);
       case "clockInterrupted":
@@ -63,7 +62,6 @@ export function Notice({
         return undefined;
     }
   };
-  const isFailure = notice !== undefined && "failures" in notice;
   const isAlert =
     isDisplayBlocked || (notice !== undefined && needsLook(notice));
   return (
@@ -79,10 +77,14 @@ export function Notice({
           {t("scoringDesk.notice.recording", { what: askedText(current) })}
         </p>
       )}
-      {isFailure && !isDisplayBlocked && (
+      {notice?.kind === "failed" && !isDisplayBlocked && (
         <Button
           onClick={() => {
-            onDismiss(notice.failures.map(({ entryId }) => entryId));
+            onDismiss(
+              notice.groups.flatMap(({ failures }) =>
+                failures.map(({ entryId }) => entryId),
+              ),
+            );
           }}
         >
           {t("scoringDesk.notice.dismiss")}

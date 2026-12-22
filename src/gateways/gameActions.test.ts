@@ -105,6 +105,12 @@ test.each<{
     to: "amendments",
     body: { kind: "CANCEL", targetId: "score-7" },
   },
+  {
+    name: "void",
+    action: { kind: "void", reason: "abandoned", expectedVersion: 4 },
+    to: "status-changes",
+    body: { kind: "VOID", reason: "abandoned", expectedVersion: 4 },
+  },
 ])("recordAction_$name_sendsItUnderItsId", async ({ action, to, body }) => {
   const { answer, sent } = record(action, recorded);
 

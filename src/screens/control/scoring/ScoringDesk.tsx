@@ -18,12 +18,14 @@ import classes from "./ScoringDesk.module.css";
 import { SetTimeDialog } from "./SetTimeDialog.tsx";
 import { SideDesk } from "./SideDesk.tsx";
 import { TimerStrip } from "./TimerStrip.tsx";
+import { VoidDialog } from "./VoidDialog.tsx";
 import { useAskedText } from "./useAskedText.tsx";
 import { useScoringKeys } from "./useScoringKeys.tsx";
 
 type ScoringDeskProps = {
   readonly bout: ScoredBout;
   readonly settings: Settings;
+  readonly canVoid: boolean;
   readonly openDisplay: OpenDisplay;
   readonly onAnother: () => void;
 };
@@ -32,6 +34,7 @@ type ScoringDeskProps = {
 export function ScoringDesk({
   bout,
   settings,
+  canVoid,
   openDisplay,
   onAnother,
 }: ScoringDeskProps) {
@@ -64,6 +67,7 @@ export function ScoringDesk({
       live={live}
       game={held.game}
       settings={settings}
+      canVoid={canVoid}
       openDisplay={openDisplay}
       onAnother={onAnother}
     />
@@ -72,7 +76,7 @@ export function ScoringDesk({
 
 /** A question open over the view, with the game as it stood when it was asked. */
 type Question = {
-  readonly kind: "setTime" | "end";
+  readonly kind: "setTime" | "end" | "void";
   readonly game: Game;
   readonly timeShownMs: number;
 };
@@ -87,6 +91,7 @@ function OpenDesk({
   live,
   game,
   settings,
+  canVoid,
   openDisplay,
   onAnother,
 }: OpenDeskProps) {
@@ -204,6 +209,25 @@ function OpenDesk({
               kind: "end",
               result,
               timeShownMs: question.timeShownMs,
+              expectedVersion: question.game.version,
+            });
+          }}
+          onVoid={
+            canVoid
+              ? () => {
+                  setQuestion({ ...question, kind: "void" });
+                }
+              : undefined
+          }
+          onClose={close}
+        />
+      )}
+      {question?.kind === "void" && (
+        <VoidDialog
+          onVoid={(reason) => {
+            bout.record({
+              kind: "void",
+              reason,
               expectedVersion: question.game.version,
             });
           }}
