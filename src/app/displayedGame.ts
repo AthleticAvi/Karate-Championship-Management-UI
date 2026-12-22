@@ -1,10 +1,12 @@
 import { createStore, type ReadableStore } from "../data/store.ts";
 import type { OpenedGame } from "./liveGame.ts";
 
-export type DisplayedGame = OpenedGame & { readonly gameId: string };
+type FollowedGame = Pick<OpenedGame, "game" | "mainClock" | "close">;
+
+export type DisplayedGame = FollowedGame & { readonly gameId: string };
 
 export type DisplayedGamePorts = {
-  readonly openGame: (gameId: string) => OpenedGame;
+  readonly openGame: (gameId: string) => FollowedGame;
   /** Hears each game chosen for the display, until the returned function stops it. */
   readonly listenForChosenGame: (
     choose: (gameId: string) => void,

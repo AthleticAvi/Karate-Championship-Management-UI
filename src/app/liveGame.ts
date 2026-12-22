@@ -1,4 +1,5 @@
-import { followGame } from "../business/followGame.ts";
+import { followGame, type FollowGamePorts } from "../business/followGame.ts";
+import type { Game } from "../business/game.ts";
 import type { LiveGame } from "../business/liveGame.ts";
 import { needsTimeUpRead, type MainClock } from "../business/mainClock.ts";
 import { createLiveGameStore } from "../data/liveGameStore.ts";
@@ -21,16 +22,27 @@ const frames: Frames = {
 export type OpenedGame = {
   readonly game: ReadableStore<LiveGame>;
   readonly mainClock: ReadableStore<MainClock | undefined>;
+  /** Holds an answer that came another way than the load and the stream. */
+  readonly hold: (game: Game) => void;
+  readonly reload: () => void;
   /** Closes the stream and stops the clock. */
   readonly close: () => void;
 };
 
-/** Follows one game until it is closed: the stores a window reads, kept current. */
-export function openLiveGame(client: ApiClient, gameId: string): OpenedGame {
+/**
+ * Follows one game until it is closed: the stores a window reads, kept current. `loadGame` reads the
+ * game whole, the public view unless the window may see more.
+ */
+export function openLiveGame(
+  client: ApiClient,
+  gameId: string,
+  loadGame: FollowGamePorts["loadGame"] = (id, signal) =>
+    getGame(client, id, signal),
+): OpenedGame {
   const game = createLiveGameStore();
   const mainClock = createMainClockStore(game, frames);
   const follower = followGame(gameId, {
-    loadGame: (id, signal) => getGame(client, id, signal),
+    loadGame,
     openChanges: openGameChanges,
     store: game,
     nowMs: frames.nowMs,
@@ -55,6 +67,14 @@ export function openLiveGame(client: ApiClient, gameId: string): OpenedGame {
   return {
     game,
     mainClock,
+    hold: (held) => {
+      game.dispatch({
+        kind: "loaded",
+        game: held,
+        receivedAtMs: frames.nowMs(),
+      });
+    },
+    reload: follower.reload,
     close: () => {
       follower.stop();
       mainClock.close();

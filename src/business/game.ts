@@ -11,15 +11,28 @@ export type Athlete = {
   readonly name: string | undefined;
 };
 
-export type Score = {
+/** Where an entry stands in the game's history. */
+type Recorded = {
   readonly entryId: string;
+  /** Its place among every entry of the game, the first being 1. */
+  readonly order: number;
+  /** The time the main clock showed, when it was sent with the entry. */
+  readonly clockRemainingMs: number | undefined;
+};
+
+export type Score = Recorded & {
   readonly level: "IPPON" | "WAZA_ARI" | "YUKO";
   readonly isCancelled: boolean;
 };
 
-export type Penalty = {
-  readonly entryId: string;
+export type Penalty = Recorded & {
   readonly level: "CHUI" | "HANSOKU_CHUI" | "HANSOKU" | "SHIKKAKU";
+  readonly isCancelled: boolean;
+};
+
+export type SenshuRecord = Recorded & {
+  readonly side: SideName;
+  readonly change: "AWARDED" | "WITHDRAWN";
   readonly isCancelled: boolean;
 };
 
@@ -73,6 +86,7 @@ export type Game = {
   /** When the backend read the game, in epoch milliseconds: `mainClock` was true then. */
   readonly serverTimeMs: number;
   readonly status: GameStatus;
+  readonly format: "ELIMINATION" | "ROUND_ROBIN";
   readonly isMedalGame: boolean;
   readonly isExtraGame: boolean;
   /** The CHUI a side may get before the next warning is HANSOKU CHUI. */
@@ -84,6 +98,7 @@ export type Game = {
   readonly aka: Side;
   readonly ao: Side;
   readonly clockActions: readonly ClockAction[];
+  readonly senshuRecords: readonly SenshuRecord[];
   readonly statusChanges: readonly StatusChange[];
   readonly result: Result | undefined;
   readonly suggestedResult: Result | undefined;

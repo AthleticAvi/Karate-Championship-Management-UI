@@ -1,0 +1,123 @@
+import { emptyDesk } from "../business/desk.ts";
+import {
+  recordActions,
+  type RecordActionsPorts,
+} from "../business/recordActions.ts";
+import { createStore, type ReadableStore } from "../data/store.ts";
+import type { ApiClient } from "../gateways/apiClient.ts";
+import { getScoredGame, recordAction } from "../gateways/gameActions.ts";
+import type { ScoredBout } from "../screens/control/scoring/ports.ts";
+import { openLiveGame } from "./liveGame.ts";
+
+// How long an action with no answer is tried again before the scorekeeper is told, and how long
+// between two tries. Longer, and a clock could start long after the key was pressed.
+const giveUpMs = 6000;
+const retryPauseMs = 300;
+
+export type ScoredBoutPorts = {
+  readonly chosenBout: ReadableStore<string | undefined>;
+  readonly openBout: (boutId: string) => OpenedBout;
+  /** Tells the display which game to show. */
+  readonly showOnDisplay: (boutId: string) => void;
+};
+
+export type OpenedBout = ScoredBout & { readonly close: () => void };
+
+/**
+ * The bout being scored: open from the moment it is chosen until another is, whatever the control
+ * window shows meanwhile, so a sign-in or a look at another view loses nothing of it.
+ */
+export function createScoredBout({
+  chosenBout,
+  openBout,
+  showOnDisplay,
+}: ScoredBoutPorts): ReadableStore<ScoredBout | undefined> {
+  const { subscribe, getSnapshot, set } = createStore<OpenedBout | undefined>(
+    undefined,
+  );
+  const follow = () => {
+    const boutId = chosenBout.getSnapshot();
+    const previous = getSnapshot();
+    if (previous?.boutId === boutId) {
+      return;
+    }
+    set(boutId === undefined ? undefined : openBout(boutId));
+    previous?.close();
+    if (boutId !== undefined) {
+      showOnDisplay(boutId);
+    }
+  };
+  chosenBout.subscribe(follow);
+  follow();
+  return { subscribe, getSnapshot };
+}
+
+/** Follows the bout as the scorekeeper may see it, and records what they do on it. */
+export function openScoredBout(client: ApiClient, boutId: string): OpenedBout {
+  const desk = createStore(emptyDesk);
+  const { game, mainClock, hold, reload, close } = openLiveGame(
+    client,
+    boutId,
+    async (id, signal) => {
+      const { interruptionIds, ...lookup } = await getScoredGame(
+        client,
+        id,
+        signal,
+      );
+      recorder.noteInterruptions(interruptionIds);
+      return lookup;
+    },
+  );
+  const ports: RecordActionsPorts = {
+    send: (action, entryId, signal) =>
+      recordAction(client, boutId, action, entryId, signal),
+    read: () => {
+      const held = game.getSnapshot().held;
+      const clock = mainClock.getSnapshot();
+      return held === undefined || clock === undefined
+        ? undefined
+        : { game: held.game, clock };
+    },
+    hold,
+    reload,
+    desk,
+    newId: () => crypto.randomUUID(),
+    nowMs: () => performance.now(),
+    giveUp: () => AbortSignal.timeout(giveUpMs),
+    pause: () =>
+      new Promise((resolve) => {
+        setTimeout(resolve, retryPauseMs);
+      }),
+    reportError: (error) => {
+      console.error(error);
+    },
+  };
+  const recorder = recordActions(ports);
+  // Only the scorekeeper's view tells a stop the backend made itself after it was down, and it can
+  // make it just after this window has loaded the game.
+  let lastActionId: string | undefined;
+  const unsubscribe = game.subscribe(() => {
+    const { latestAction } = game.getSnapshot();
+    if (
+      latestAction?.kind === "CLOCK_ACTION" &&
+      latestAction.entryId !== lastActionId
+    ) {
+      lastActionId = latestAction.entryId;
+      reload();
+    }
+  });
+  return {
+    boutId,
+    game,
+    mainClock,
+    desk,
+    press: recorder.press,
+    record: recorder.record,
+    block: recorder.block,
+    dismiss: recorder.dismiss,
+    close: () => {
+      unsubscribe();
+      close();
+    },
+  };
+}
