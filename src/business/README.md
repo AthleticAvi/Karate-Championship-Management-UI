@@ -74,6 +74,8 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
   change it, so `boutState` and `standing` say nothing.
 - **`connection`** is `connecting`, `live`, `interrupted` (connecting again by itself, the game
   held may be old) or `notFound` (it stopped).
+- **A bout's length is set only before it starts,** as its athletes and panel are, though the
+  backend refuses it only once a game is final.
 - **A bout is the backend's Kumite game.** Setting one up says `Bout`, what happens on it says `Game`,
   and a bout's `id` is the game's.
 - **In progress is started and not yet approved:** `FIGHTING`, `TIME_UP` or `DECIDED`. While any bout

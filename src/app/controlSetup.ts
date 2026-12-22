@@ -1,11 +1,15 @@
-import { assignmentChanges, boutOf } from "../business/bout.ts";
+import {
+  assignmentChanges,
+  boutOf,
+  type DurationOutcome,
+} from "../business/bout.ts";
 import { inNameOrder, type PersonKind } from "../business/person.ts";
 import { createChosenBoutStore } from "../data/chosenBoutStore.ts";
 import { createListingStore } from "../data/listingStore.ts";
 import { createAccount, deleteAccount } from "../gateways/accounts.ts";
 import type { ApiClient } from "../gateways/apiClient.ts";
 import { createBout, listBouts, recordAssignment } from "../gateways/bouts.ts";
-import { getGame } from "../gateways/kumiteGames.ts";
+import { getGame, getGameWithSettings } from "../gateways/kumiteGames.ts";
 import { deletePerson, listPeople, savePerson } from "../gateways/people.ts";
 import type {
   ControlSetup,
@@ -33,6 +37,36 @@ export function createControlSetup(client: ApiClient): ControlSetup {
               : { kind: "unavailable" };
           },
           { kind: "unavailable" },
+        ),
+      offeredDurations: (boutId) =>
+        orUnavailable<readonly number[]>(async () => {
+          const lookup = await getGame(
+            client,
+            boutId,
+            new AbortController().signal,
+          );
+          return lookup.kind === "found" ? lookup.game.durations.offeredMs : [];
+        }, []),
+      setDuration: (boutId, durationMs) =>
+        orUnavailable<DurationOutcome>(
+          async () => {
+            const read = await getGameWithSettings(client, boutId);
+            if (read === undefined) {
+              return "notSaved";
+            }
+            const bout = boutOf(read.game);
+            if (bout.kind !== "found") {
+              return "started";
+            }
+            // Set already, as when a write landed and its answer was lost.
+            if (bout.durations.durationMs === durationMs) {
+              return "saved";
+            }
+            const outcome = await read.writeDuration(durationMs);
+            return outcome === "saved" ? outcome : "notSaved";
+          },
+          "notSaved",
+          bouts,
         ),
       create: (bout) =>
         orUnavailable(
