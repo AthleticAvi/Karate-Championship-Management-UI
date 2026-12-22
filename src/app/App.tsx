@@ -3,12 +3,14 @@ import { Navigate, Route, Routes } from "react-router";
 import type { ReadableStore } from "../data/store.ts";
 import { ControlWindow } from "../screens/control/ControlWindow.tsx";
 import { DisplayWindow } from "../screens/display/DisplayWindow.tsx";
+import type { ControlSetup } from "../screens/control/setup/ports.ts";
 import type { ControlSession } from "./controlSession.ts";
 import type { DisplayedGame } from "./displayedGame.ts";
 import type { SettingsStore } from "./runTimeSettings.ts";
 
 type AppProps = {
   readonly controlSession: ControlSession;
+  readonly controlSetup: ControlSetup;
   readonly displayedGame: ReadableStore<DisplayedGame | undefined>;
   readonly settings: SettingsStore;
 };
@@ -17,6 +19,7 @@ type AppProps = {
 // any other path.
 export function App({
   controlSession: { session, signIn, signOut },
+  controlSetup,
   displayedGame,
   settings: { subscribe, getSnapshot, change },
 }: AppProps) {
@@ -31,6 +34,7 @@ export function App({
             session={session}
             signIn={signIn}
             signOut={signOut}
+            setup={controlSetup}
             settings={settings}
             onSettingsChange={change}
           />

@@ -11,6 +11,7 @@ import {
 } from "../gateways/chosenGame.ts";
 import { aGameView, aSideView } from "../gateways/gameViewFixture.ts";
 import { App } from "./App.tsx";
+import { createControlSetup } from "./controlSetup.ts";
 import { createControlSession } from "./controlSession.ts";
 import { createDisplayedGame } from "./displayedGame.ts";
 import { openLiveGame } from "./liveGame.ts";
@@ -37,6 +38,7 @@ test("display_controlWindowChoosesAGame_showsItInsteadOfTheIdleBoard", async ({
       <MemoryRouter initialEntries={["/display"]}>
         <App
           controlSession={createControlSession()}
+          controlSetup={createControlSetup(createApiClient())}
           settings={unstoredSettings()}
           displayedGame={createDisplayedGame({
             openGame: (gameId) => openLiveGame(createApiClient(), gameId),

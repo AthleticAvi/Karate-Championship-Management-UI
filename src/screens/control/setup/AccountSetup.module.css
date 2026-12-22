@@ -1,0 +1,11 @@
+.forms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, var(--size-form)));
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+}

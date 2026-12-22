@@ -2,6 +2,7 @@ import { MemoryRouter, useLocation } from "react-router";
 import { expect, test, vi } from "vitest";
 import { createStore } from "../data/store.ts";
 import { App } from "./App.tsx";
+import { createControlSetup } from "./controlSetup.ts";
 import { createControlSession } from "./controlSession.ts";
 import { renderWithTranslations } from "./testing/renderWithTranslations.tsx";
 import { unstoredSettings } from "./testing/settings.ts";
@@ -17,10 +18,12 @@ function CurrentPath() {
 }
 
 function renderAt(path: string) {
+  const controlSession = createControlSession();
   return renderWithTranslations(
     <MemoryRouter initialEntries={[path]}>
       <App
-        controlSession={createControlSession()}
+        controlSession={controlSession}
+        controlSetup={createControlSetup(controlSession.client)}
         settings={unstoredSettings()}
         displayedGame={createStore(undefined)}
       />

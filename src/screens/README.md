@@ -19,7 +19,12 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
 ## [owns] Owns
 
 - `control/ControlWindow.tsx`: the control window: `SignIn` until someone is signed in, then
-  `ControlFrame` around the current view. The views themselves are empty so far.
+  `ControlFrame` around the current view.
+- `control/Scoring.tsx`: the scoring view: `BoutList` to choose from, then the chosen bout. Scoring it
+  is not built yet.
+- `control/setup/`: the admin's view. `Setup.tsx` holds its four sections and locks them while a bout
+  is in progress. `PeopleSetup.tsx` is both the athletes and the referees, `BoutSetup.tsx` the bouts,
+  `AccountSetup.tsx` the accounts. `ports.ts` types the calls they need.
 - `control/SettingsView.tsx`: the run-time settings, for every role. Each choice applies as it is
   made.
 - `control/ControlFrame.tsx`: the bar with the views, the account and signing out, over the view.
@@ -31,6 +36,11 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
   - `control/ChoiceGroup.tsx`: one of a few options, as native radio buttons.
   - `control/ProblemNotice.tsx`: what went wrong and what to do next, read out as it appears.
   - `control/AlertMark.tsx`: the mark that says problem without color.
+  - `control/SelectField.tsx`: a labelled choice of one from a few.
+  - `control/ViewNav.tsx`: the buttons that switch between views.
+  - `control/Listed.tsx`: a list from `data`, or that it is loading, failed, old or empty.
+  - `control/BoutList.tsx` and `control/BoutSides.tsx`: the bouts, and one bout's two athletes.
+  - `control/setup/PersonPicker.tsx`: finds one person by name from the keyboard.
 - `display/DisplayWindow.tsx`: the display window: the scoreboard, edge to edge.
 - `shared/`: components and hooks both windows use.
   - `shared/Scoreboard.tsx`: what the audience sees, for the game it is given or idle. It fills the
@@ -48,6 +58,12 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
   screen never imports a gateway.
 - `ControlWindow` takes the session store, `signIn` and `signOut` as props from
   `src/app/controlSession.ts`. It never sees the credentials again once it has handed them over.
+- **The chosen bout is `setup.chosenBout`,** a store in `src/data/`, never a view's state. `Scoring`
+  reads its id and opens the live game with it; whoever moves to another bout calls `choose` or
+  `clear`. Its contract is in `[contract]` of `src/data/README.md`.
+- `setup`, a `ControlSetup` from `src/app/controlSetup.ts`, brings the lists and the calls. A view
+  reloads its lists as it is shown, which is also how a renamed athlete reaches it: a rename is not
+  pushed.
 - Reads a store from `src/data/` with `useSyncExternalStore`, never by copying it into
   state in an Effect: see `[state]` in
   `context/workflow/web-frameworks/react/design/layers.md`.
@@ -82,6 +98,17 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   label under `control.views` in the texts, and its component in `ControlWindow.tsx`.
 - **A field in Latin letters takes `dir="ltr"`,** so it reads right under Arabic: a username is
   `[A-Za-z0-9._-]`, 1 to 64 characters, in the backend's spec.
+- **A hidden view stays mounted,** in React's `Activity`, so a half-typed form and a bout's panel are
+  there on return. Its Effects stop and run again, which is what reloads its lists. Its texts are
+  still in the DOM: a test finds what is visible by role, not by text or label. The lock hides the
+  sections the same way, so what was set up is there when the bout ends.
+- **One edit at a time:** while one is being saved, no other opens and it cannot be cancelled.
+- **A bout that has started is not edited here,** though the backend would take the change with a
+  warning: `boutOf` in `src/business/bout.ts` refuses it, read again just before the save.
+- **Adding a person does not wait for the answer:** the form is ready for the next name at once, and
+  one that failed is kept beside it with its name, to try again or discard.
+- **Deleting a person asks nothing and offers an undo,** which registers them again under a new id.
+  Only someone in no bout can be deleted, so nothing refers to the old one.
 - **Forms use `noValidate`** and show their own messages: the browser's follow the browser's
   language, not the app's.
 - **Motion through `m` only:** `import * as m from "motion/react-m"`, inside the app's

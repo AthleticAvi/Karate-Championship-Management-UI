@@ -8,6 +8,7 @@ import { createApiClient } from "../gateways/apiClient.ts";
 import { aGameView, aSideView } from "../gateways/gameViewFixture.ts";
 import { createStoredSettings } from "../gateways/storedSettings.ts";
 import { App } from "./App.tsx";
+import { createControlSetup } from "./controlSetup.ts";
 import { createControlSession } from "./controlSession.ts";
 import { openLiveGame } from "./liveGame.ts";
 import {
@@ -61,6 +62,7 @@ async function openWindow(path: "/control" | "/display") {
     <MemoryRouter initialEntries={[path]}>
       <App
         controlSession={controlSession}
+        controlSetup={createControlSetup(controlSession.client)}
         displayedGame={createStore(path === "/display" ? displayed : undefined)}
         settings={settings}
       />

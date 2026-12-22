@@ -16,48 +16,6 @@
   border-block-end: var(--size-control-outline) solid var(--color-raised);
 }
 
-.views {
-  display: flex;
-  flex: none;
-  gap: var(--space-1);
-}
-
-.view {
-  min-block-size: var(--size-target-min);
-  min-inline-size: var(--size-target-min);
-  padding-inline: var(--space-2);
-  border: var(--size-control-outline) solid transparent;
-  border-radius: var(--radius);
-  background-color: transparent;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: var(--size-text-md);
-  cursor: pointer;
-}
-
-.view:hover {
-  background-color: var(--color-raised);
-  color: var(--color-text);
-}
-
-.view:active {
-  background-color: var(--color-surface);
-}
-
-/* Weight and a line under it, not color alone. */
-.view[aria-current] {
-  border-block-end-color: var(--color-text);
-  border-end-start-radius: 0;
-  border-end-end-radius: 0;
-  color: var(--color-text);
-  font-weight: var(--font-strong-weight);
-}
-
-.view:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-focus);
-  outline-offset: var(--focus-ring-width);
-}
-
 /* A username is up to 64 characters: it takes a line of its own before it is cut short. */
 .account {
   display: flex;

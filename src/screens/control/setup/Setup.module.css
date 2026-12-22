@@ -1,0 +1,34 @@
+.setup {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--size-text-lg);
+  font-weight: var(--font-strong-weight);
+}
+
+.locked {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: calc(var(--size-form) * 2);
+  font-size: var(--size-text-md);
+}
+
+.reason {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

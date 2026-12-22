@@ -1,0 +1,57 @@
+.list {
+  display: grid;
+  gap: var(--space-2);
+  /* On a wide window the buttons stay near the name they act on. */
+  max-inline-size: calc(var(--size-form) * 2.5);
+}
+
+.count {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.head {
+  color: var(--color-text-muted);
+}
+
+.table th,
+.table td {
+  padding: var(--space-1);
+  font-weight: inherit;
+  text-align: start;
+}
+
+.row {
+  border-block-start: var(--size-control-outline) solid var(--color-raised);
+}
+
+.row:hover,
+.row[aria-current] {
+  background-color: var(--color-raised);
+}
+
+.table .name {
+  inline-size: 100%;
+  overflow-wrap: anywhere;
+  font-size: var(--size-text-md);
+}
+
+/* The name being edited, by weight too, not color alone. */
+.row[aria-current] .name {
+  font-weight: var(--font-strong-weight);
+}
+
+.weight {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-1);
+}

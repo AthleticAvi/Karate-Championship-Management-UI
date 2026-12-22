@@ -18,7 +18,12 @@ transport, no storage: it runs and is tested in Node with nothing else.
 ## [owns] Owns
 
 - `account.ts`: who the caller is. `Role`, `Account`, `Credentials`, and `AccountLookup`,
-  the answer to "who am I": the account found, or the credentials refused.
+  the answer to "who am I": the account found, or the credentials refused. Also a new account:
+  what its username and password must be, and how creating or deleting one ended.
+- `person.ts`: an athlete or referee as registered: what a name and a weight must be, how a name is
+  found and compared, and how saving or deleting one ended.
+- `bout.ts`: a bout as it is set up: who fights and officiates, which bouts are in progress, waiting
+  or finished, and the changes that turn one set of assignments into another.
 - `session.ts`: whether someone is signed in to the control window, how a sign-in ended, and
   `controlViews`, the views a role may open.
 - `game.ts`: `Game`, a Kumite game's public view, `GameChange`, `GameAction` and `GameLookup`.
@@ -69,5 +74,14 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
   change it, so `boutState` and `standing` say nothing.
 - **`connection`** is `connecting`, `live`, `interrupted` (connecting again by itself, the game
   held may be old) or `notFound` (it stopped).
+- **A bout is the backend's Kumite game.** Setting one up says `Bout`, what happens on it says `Game`,
+  and a bout's `id` is the game's.
+- **In progress is started and not yet approved:** `FIGHTING`, `TIME_UP` or `DECIDED`. While any bout
+  is, setup is locked. A bout nobody finishes therefore keeps it locked until it is approved or voided.
+- **Names are compared as they are typed in a hurry:** hamza, vowel marks, ة and ه, ى and ي, and
+  spaces make no difference, so `comparableName` is for finding only, never for showing or storing.
+  The backend's own `name` filter compares the letters as they are, so it is not used.
+- **The backend refuses one athlete on both sides, even between two requests,** so
+  `assignmentChanges` orders the changes, and two athletes of a bout cannot trade sides.
 - `Game` holds the fields the screens planned so far need. Add one here and in `toGame` of
   `src/gateways/kumiteGames.ts` when a screen needs it.

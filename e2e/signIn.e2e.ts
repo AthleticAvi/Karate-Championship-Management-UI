@@ -11,7 +11,7 @@ test("signIn_suiteAdmin_opensTheAdminView", async ({
 
   await expect(page.getByText(adminCredentials.username)).toBeVisible();
   await page.getByRole("button", { name: "الإعداد" }).click();
-  await expect(page.getByRole("heading")).toHaveText("الإعداد");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("الإعداد");
 });
 
 // A browser login prompt would hold the answer back, and the page would never say this.

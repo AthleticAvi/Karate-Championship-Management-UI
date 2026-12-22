@@ -44,6 +44,7 @@ export function aGame(fields: Partial<Game> = {}): Game {
     statusChanges: [],
     result: undefined,
     suggestedResult: undefined,
+    panel: [],
     entryIds: [],
     ...fields,
   };

@@ -320,6 +320,15 @@ by him later. What is dated 2026-12-21 below is that proposal.
 - **Signing in** (2026-12-21): one short centered form. It is placed from the top and its message
   sits under the button, so the message moves nothing. A refused password stays selected, so
   typing replaces it; with no answer from the system both fields stay.
+- **Setup** (2026-12-22): the sections in a row beside the heading; a form 400 px wide beside the
+  list it feeds, in sight however far the list scrolls. A bout's athletes come first, then its
+  button, then what stays the same from bout to bout: format and panel.
+- **Choosing a bout** (2026-12-22): one row a bout, the two athletes on their colors with marker and
+  label, on the sides the settings give the display. In progress first, then waiting in the order created;
+  finished ones are folded away.
+- **Finding a name** (2026-12-22): matches open under the field, the first one marked by a bar and
+  weight; Enter or Tab takes it.
+- **Deleting an athlete or referee** (2026-12-22) asks nothing and offers an undo in its place.
 - **Settings** (2026-12-22): a view of its own, one column as wide as a short form. A choice of
   two shows both as radio buttons in outlined boxes, the chosen one outlined white; a side shows
   its marker and names. On the sign-in page the other language is a quiet button in the top
@@ -554,6 +563,9 @@ the translation in `terms.meaning`.
 | Scorekeeper  | مسجّل النقاط          | Scorekeeper                      |
 | Admin        | المشرف               | Admin                            |
 | Winner       | الفائز               | Winner                           |
+
+Roles on the panel (2026-12-22), under `setup.bouts.roles`: Referee حكم الساحة, Judge قاضٍ, Kansa
+مراقب المباراة (Kansa), Video review judge حكم مراجعة الفيديو.
 
 **Words the display adds** (2026-12-22), drafted by the wording rules: the first four under
 `terms.meaning`, the rest under `scoreboard`.

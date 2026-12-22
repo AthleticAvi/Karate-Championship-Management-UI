@@ -9,14 +9,16 @@ type TextFieldProps = Omit<
   readonly label: string;
   /** What is wrong with the value; the field is marked invalid while there is one. */
   readonly problem?: string | undefined;
+  /** What helps while typing, with nothing wrong. Hidden while there is a problem. */
+  readonly hint?: string | undefined;
   /** `ltr` for a value always in Latin letters, whatever the language. */
   readonly dir?: "ltr" | undefined;
 };
 
 /** A labelled input. */
-export function TextField({ label, problem, ...input }: TextFieldProps) {
+export function TextField({ label, problem, hint, ...input }: TextFieldProps) {
   const id = useId();
-  const problemId = `${id}-problem`;
+  const noteId = `${id}-note`;
   const hasProblem = problem !== undefined;
   return (
     <div className={classes.field}>
@@ -28,12 +30,17 @@ export function TextField({ label, problem, ...input }: TextFieldProps) {
         id={id}
         className={classes.input}
         aria-invalid={hasProblem}
-        aria-describedby={hasProblem ? problemId : undefined}
+        aria-describedby={hasProblem || hint !== undefined ? noteId : undefined}
       />
       {hasProblem && (
-        <p id={problemId} className={classes.problem}>
+        <p id={noteId} className={classes.problem}>
           <AlertMark />
           {problem}
+        </p>
+      )}
+      {!hasProblem && hint !== undefined && (
+        <p id={noteId} className={classes.hint}>
+          {hint}
         </p>
       )}
     </div>

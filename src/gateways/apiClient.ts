@@ -19,9 +19,13 @@ export function basicAuthorization(credentials: Credentials): string {
   return `Basic ${btoa(Array.from(bytes, (byte) => String.fromCodePoint(byte)).join(""))}`;
 }
 
-/** For an answer a read does not handle: names the id the backend logged it under. */
-export function unexpectedAnswer(path: string, response: Response): Error {
+/** For an answer a call does not handle: names the id the backend logged it under. */
+export function unexpectedAnswer(
+  path: string,
+  response: Response,
+  method = "GET",
+): Error {
   return new Error(
-    `GET ${path} answered ${String(response.status)}, correlation id ${response.headers.get("X-Correlation-ID") ?? "none"}`,
+    `${method} ${path} answered ${String(response.status)}, correlation id ${response.headers.get("X-Correlation-ID") ?? "none"}`,
   );
 }
