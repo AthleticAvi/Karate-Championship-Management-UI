@@ -23,10 +23,14 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
 - `control/Scoring.tsx`: the scoring view: `BoutList` to choose from, then the chosen bout's
   `ScoringDesk`.
 - `control/scoring/`: the bout being scored. `ScoringDesk.tsx` lays out `TimerStrip.tsx`, a
-  `SideDesk.tsx` on each side of the preview, `Notice.tsx` and `EventLog.tsx`, and opens the
+  `SideDesk.tsx` on each side of the preview, `AddTime.tsx` under it, and at the foot `Notice.tsx`
+  between the two athletes' `EventLog.tsx`, and opens the
   questions, `EndDialog.tsx`, `SetTimeDialog.tsx` and `ReasonDialog.tsx` (voiding and reopening), in `Dialog.tsx`. `ports.ts`
   types the bout it is given.
   - `PressButton.tsx`: a button that does what a key does, with the key drawn on it.
+  - `ResultCard.tsx`: the suggested result, in the place of `Notice.tsx` when there is nothing else to
+    tell.
+  - `EntryTerm.tsx`: the term an entry goes by, in the log and on the undo.
   - `LostKeys.tsx`: the white frame that says the keys go to another window, on the view and on a
     question over it. It lies in the padding around them, so it covers no button and moves nothing.
   - `useScoringKeys.tsx`: the keyboard map. `useAskedText.tsx`: how a message names what was done.
@@ -44,7 +48,9 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
   - `control/ChoiceGroup.tsx`: one of a few options, as native radio buttons.
   - `control/ProblemNotice.tsx`: what went wrong and what to do next, read out as it appears.
   - `control/AlertMark.tsx`: the mark that says problem without color.
-  - `control/SelectField.tsx`: a labelled choice of one from a few.
+  - `control/SelectField.tsx`: a labelled choice of one from a few. It draws its own arrow: the
+    browser's sits against the edge whatever the padding.
+  - `control/UndoMark.tsx`: the arrow beside the word undo.
   - `control/ViewNav.tsx`: the buttons that switch between views.
   - `control/Listed.tsx`: a list from `data`, or that it is loading, failed, old or empty.
   - `control/BoutList.tsx` and `control/BoutSides.tsx`: the bouts, and one bout's two athletes.
@@ -132,6 +138,8 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   click has the message. The keyboard's clicks have 0.
 - **The desk's parts are drawn left to right:** put a text of its own direction in `bdi`, or its
   full stop lands on the wrong side.
+- **The preview is an item of the desk's own grid,** not of a grid within it: there Edge left the
+  stage at the scale of an earlier size. Checked in `scoring.int.test.tsx`.
 - **The scoring view is not left while the clock runs,** since the keys work there only.
 - **A Hook's file is `.tsx`,** as a component's: only the integration suite can run it, and coverage
   counts `.ts` files.

@@ -1,30 +1,25 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import type { Game } from "../../../business/game.ts";
-import {
-  canReopen,
-  isOver,
-  whyNotSettled,
-} from "../../../business/boutAction.ts";
-import { undoTarget } from "../../../business/boutLog.ts";
+import { canReopen, whyNotSettled } from "../../../business/boutAction.ts";
+import { deskMessages } from "../../../business/desk.ts";
 import type { LiveGame } from "../../../business/liveGame.ts";
 import type { Settings } from "../../../business/settings.ts";
 import { Scoreboard } from "../../shared/Scoreboard.tsx";
 import { sidesFromLeft } from "../../shared/sides.ts";
 import { Button } from "../Button.tsx";
 import { ProblemNotice } from "../ProblemNotice.tsx";
+import { AddTime } from "./AddTime.tsx";
 import { EndDialog } from "./EndDialog.tsx";
 import { EventLog } from "./EventLog.tsx";
 import { LostKeys } from "./LostKeys.tsx";
 import { Notice } from "./Notice.tsx";
 import type { OpenDisplay, ScoredBout } from "./ports.ts";
-import { PressButton } from "./PressButton.tsx";
 import { ReasonDialog } from "./ReasonDialog.tsx";
 import classes from "./ScoringDesk.module.css";
 import { SetTimeDialog } from "./SetTimeDialog.tsx";
 import { SideDesk } from "./SideDesk.tsx";
 import { TimerStrip } from "./TimerStrip.tsx";
-import { useAskedText } from "./useAskedText.tsx";
 import { useScoringKeys } from "./useScoringKeys.tsx";
 
 type ScoringDeskProps = {
@@ -105,13 +100,12 @@ function OpenDesk({
   openDisplay,
   onAnother,
 }: OpenDeskProps) {
-  const { t } = useTranslation();
-  const { entryText } = useAskedText();
+  const { t, i18n } = useTranslation();
   const desk = useSyncExternalStore(bout.desk.subscribe, bout.desk.getSnapshot);
   const [question, setQuestion] = useState<Question | undefined>(undefined);
   useScoringKeys(bout.press, question === undefined);
+  const messages = deskMessages(desk, live);
   const [left, right] = sidesFromLeft(settings.leftSide);
-  const target = undoTarget(game);
   const shared = {
     game,
     digits: settings.digits,
@@ -158,6 +152,7 @@ function OpenDesk({
             bout.block("doubleClick");
           }}
           onSetTime={() => void ask("setTime")}
+          isEndBelow={messages[0]?.kind === "resultSuggested"}
           onEnd={() => void ask("end")}
           onReopen={canOverrule ? () => void ask("reopen") : undefined}
           onAnother={() => void bout.leave(onAnother)}
@@ -171,36 +166,37 @@ function OpenDesk({
         >
           <Scoreboard followed={bout} settings={settings} />
         </div>
+        <div className={classes.addTime} dir={i18n.dir()}>
+          <AddTime game={game} desk={desk} onPress={bout.press} />
+        </div>
         <SideDesk {...shared} side={right} place="right" />
       </div>
-      <div className={classes.bar}>
-        <div className={classes.undo}>
-          <PressButton
-            press={{ kind: "undo" }}
-            look="quiet"
-            isOff={isOver(game) || target === undefined}
-            onPress={bout.press}
-          >
-            {target === undefined
-              ? t("scoringDesk.undo")
-              : t("scoringDesk.undoEntry", {
-                  entry: entryText(target.content),
-                })}
-          </PressButton>
+      {/* Under each athlete, what they were given. */}
+      <div className={classes.foot} dir="ltr">
+        <div className={classes.log} dir={i18n.dir()}>
+          <EventLog {...shared} side={left} />
         </div>
-        <Notice desk={desk} live={live} onDismiss={bout.dismiss} />
-        <Button
-          onClick={() => {
-            if (!openDisplay()) {
-              bout.block("displayBlocked");
-            }
-          }}
-        >
-          {t("scoringDesk.openDisplay")}
-        </Button>
-      </div>
-      <div className={classes.log}>
-        <EventLog {...shared} />
+        <div className={classes.messages} dir={i18n.dir()}>
+          <Notice
+            desk={desk}
+            messages={messages}
+            live={live}
+            onDismiss={bout.dismiss}
+            onEnd={() => void ask("end")}
+          />
+          <Button
+            onClick={() => {
+              if (!openDisplay()) {
+                bout.block("displayBlocked");
+              }
+            }}
+          >
+            {t("scoringDesk.openDisplay")}
+          </Button>
+        </div>
+        <div className={classes.log} dir={i18n.dir()}>
+          <EventLog {...shared} side={right} />
+        </div>
       </div>
       {question?.kind === "setTime" && (
         <SetTimeDialog

@@ -24,7 +24,6 @@ import { MainClock } from "../../shared/MainClock.tsx";
 import { Button } from "../Button.tsx";
 import { PressButton } from "./PressButton.tsx";
 import classes from "./TimerStrip.module.css";
-import { useAskedText } from "./useAskedText.tsx";
 
 type TimerStripProps = {
   readonly game: Game;
@@ -35,6 +34,8 @@ type TimerStripProps = {
   readonly onPress: (press: Press) => void;
   readonly onExtraClick: () => void;
   readonly onSetTime: () => void;
+  /** Whether the suggested result offers to end the bout, and so holds the main button. */
+  readonly isEndBelow: boolean;
   readonly onEnd: () => void;
   /** Absent for a role that may not. */
   readonly onReopen: (() => void) | undefined;
@@ -51,12 +52,12 @@ export function TimerStrip({
   onPress,
   onExtraClick,
   onSetTime,
+  isEndBelow,
   onEnd,
   onReopen,
   onAnother,
 }: TimerStripProps) {
   const { t } = useTranslation();
-  const { resultText } = useAskedText();
   // Primitive snapshots: the clock changes every frame, these only now and then.
   const isRunning = useSyncExternalStore(
     clock.subscribe,
@@ -79,11 +80,6 @@ export function TimerStrip({
   const detail = () => {
     if (connection === "interrupted") {
       return t("scoringDesk.reconnecting");
-    }
-    if (main === "end" && game.suggestedResult !== undefined) {
-      return t("scoringDesk.suggested", {
-        result: resultText(game.suggestedResult),
-      });
     }
     if (isOver(game) && canReopen(game) && onReopen === undefined) {
       return t("scoringDesk.reopen.adminOnly");
@@ -150,7 +146,7 @@ export function TimerStrip({
           </Button>
         ) : (
           <Button
-            look={main === "end" ? "primary" : "quiet"}
+            look={main === "end" && !isEndBelow ? "primary" : "quiet"}
             aria-disabled={whyNot !== undefined}
             onClick={onEnd}
           >

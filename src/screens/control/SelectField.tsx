@@ -33,25 +33,27 @@ export function SelectField<Value extends string>({
           {label}
         </label>
       )}
-      <select
-        {...select}
-        id={id}
-        className={classes.select}
-        aria-label={isLabelHidden ? label : undefined}
-        value={value}
-        onChange={({ target }) => {
-          const chosen = options[target.selectedIndex];
-          if (chosen !== undefined) {
-            onChange(chosen.value);
-          }
-        }}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      <div className={classes.control}>
+        <select
+          {...select}
+          id={id}
+          className={classes.select}
+          aria-label={isLabelHidden ? label : undefined}
+          value={value}
+          onChange={({ target }) => {
+            const chosen = options[target.selectedIndex];
+            if (chosen !== undefined) {
+              onChange(chosen.value);
+            }
+          }}
+        >
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
     </div>
   );
 }

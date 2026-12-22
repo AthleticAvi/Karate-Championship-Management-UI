@@ -65,6 +65,18 @@
   background-color: var(--color-action-active);
 }
 
+.clear {
+  border-color: var(--color-text);
+  background-color: transparent;
+  color: var(--color-text);
+}
+
+.clear:hover,
+.clear:active {
+  background-color: var(--color-text);
+  color: var(--color-surface);
+}
+
 .quiet {
   border-color: var(--color-outline);
   background-color: transparent;

@@ -8,10 +8,28 @@
   font-weight: var(--font-strong-weight);
 }
 
+/* The arrow is drawn here: the browser's own sits against the edge, whatever the padding. */
+.control {
+  position: relative;
+}
+
+.control::after {
+  position: absolute;
+  inset-block-start: calc(50% - var(--space-1) / 2);
+  inset-inline-end: var(--space-2);
+  inline-size: calc(var(--space-1) * 1.5);
+  block-size: var(--space-1);
+  background: var(--color-text);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  content: "";
+  pointer-events: none;
+}
+
 .select {
+  appearance: none;
   min-block-size: var(--size-target-min);
   inline-size: 100%;
-  padding-inline: var(--space-1);
+  padding-inline: var(--space-1) var(--space-5);
   border: var(--size-control-outline) solid var(--color-outline);
   border-radius: var(--radius);
   background-color: var(--color-surface);

@@ -1,18 +1,29 @@
 import { useTranslation } from "react-i18next";
 import type { Press } from "../../../business/boutAction.ts";
 import { isOver } from "../../../business/boutAction.ts";
-import { highestPenalty, nextPenalty } from "../../../business/boutLog.ts";
+import {
+  highestPenalty,
+  nextPenalty,
+  undoTarget,
+} from "../../../business/boutLog.ts";
 import type { Game, SideName } from "../../../business/game.ts";
-import { scoreLevels } from "../../../business/keyMap.ts";
+import { keysOf, scoreLevels } from "../../../business/keyMap.ts";
 import { penaltySteps, standing } from "../../../business/scoreboard.ts";
 import type { Settings } from "../../../business/settings.ts";
 import { formatNumber } from "../../shared/digits.ts";
 import { PenaltyLadder } from "../../shared/PenaltyLadder.tsx";
 import { SideMarker } from "../../shared/SideMarker.tsx";
 import { Term } from "../../shared/Term.tsx";
+import { UndoMark } from "../UndoMark.tsx";
+import { EntryTerm } from "./EntryTerm.tsx";
 import { PressButton } from "./PressButton.tsx";
 import classes from "./SideDesk.module.css";
-import { penaltyKey, scoreKey, sideKey } from "./useAskedText.tsx";
+import {
+  penaltyKey,
+  scoreKey,
+  sideKey,
+  useAskedText,
+} from "./useAskedText.tsx";
 
 type SideDeskProps = {
   readonly side: SideName;
@@ -34,11 +45,15 @@ export function SideDesk({
   onPress,
 }: SideDeskProps) {
   const { t } = useTranslation();
+  const { entryText } = useAskedText();
   const key = sideKey(name);
   const side = game[key];
   const over = isOver(game);
   const next = nextPenalty(game, name);
   const hasOtherSenshu = (name === "AKA" ? game.ao : game.aka).hasSenshu;
+  const target = undoTarget(game, name);
+  // The keys take back the newest entry of the bout, so they show on the side that holds it.
+  const isNewest = undoTarget(game)?.content.side === name;
   const shared = { look: "side", onPress } as const;
   return (
     <section
@@ -114,6 +129,22 @@ export function SideDesk({
           {t("scoringDesk.remove")}
         </PressButton>
       </div>
+      <PressButton
+        {...shared}
+        press={{ kind: "undo", side: name }}
+        keys={isNewest ? keysOf({ kind: "undo" }) : []}
+        isOff={over || target === undefined}
+        label={
+          target &&
+          t("scoringDesk.undoEntry", { entry: entryText(target.content) })
+        }
+      >
+        <span className={classes.undo}>
+          <UndoMark />
+          {t("scoringDesk.undo")}
+          {target !== undefined && <EntryTerm content={target.content} />}
+        </span>
+      </PressButton>
     </section>
   );
 }

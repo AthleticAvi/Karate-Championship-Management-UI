@@ -100,11 +100,13 @@ export const en = {
     nearEnd: "Near the end",
     reconnecting: "Reconnecting…",
     noFocus: "The keys do not reach this window. Click here.",
-    suggested: "Suggested: {{result}}",
+    suggested: "Suggested. The officials decide.",
     clock: {
       start: "Start",
       stop: "Stop",
       set: "Set the time",
+      add: "Add time",
+      addSeconds: "+{{seconds}} s",
     },
     total: "Points",
     nextPenalty: "Next penalty",
@@ -115,10 +117,8 @@ export const en = {
     undo: "Undo",
     undoEntry: "Undo {{entry}}",
     log: {
-      title: "Bout log",
+      title: "Log of {{side}}",
       empty: "Nothing recorded yet.",
-      cancel: "Cancel",
-      cancelEntry: "Cancel {{entry}}",
       cancelled: "Cancelled",
     },
     // What was done, as the messages name it.
@@ -133,12 +133,13 @@ export const en = {
       void: "bout voided",
       reopen: "bout reopened",
       undo: "undo",
-      cancel: "cancel {{entry}}",
+      cancel: "undo of {{entry}}",
+      addTime: "{{seconds}} s added to the clock",
     },
     notice: {
       recording: "Recording: {{what}}",
       recorded: "Done: {{what}}.",
-      refused: "The system refused this, and nothing changed: {{what}}",
+      refused: "The system refused this, and nothing changed: {{what}}.",
       changed:
         "The bout had changed, so this was not recorded: {{what}}. It is shown as it stands now; check it and try again.",
       notRecorded: "Not recorded: {{what}}. Record it again.",
@@ -147,6 +148,10 @@ export const en = {
         "No answer from the system yet: {{what}}. Checking whether it was recorded; do not repeat it now.",
       clockInterrupted:
         "The system stopped during the bout, so the time may be wrong. Check it, then confirm or correct it with “Set the time”.",
+      // The clock runs on until someone stops it.
+      leads_one: "{{winner}} leads by {{count}} point",
+      leads_other: "{{winner}} leads by {{count}} points",
+      stopClock: "Stop the clock.",
       startedLate:
         "A start whose answer was late was recorded, and the clock is running. Stop it if it should not run.",
       dismiss: "Hide",
@@ -156,7 +161,7 @@ export const en = {
       boutOver: "The bout is over, so nothing more is recorded on it.",
       timeUp:
         "Time is up, so the clock did not start. Set the time first to go on.",
-      timeUnconfirmed: "The clock did not start: the time comes first.",
+      timeUnconfirmed: "Nothing changed: confirm the time first.",
       clockRunning: "The clock is running. Stop it first.",
       stillRecording:
         "The last one is still being recorded, so it was not repeated.",
@@ -231,7 +236,13 @@ export const en = {
       adminOnly: "An admin can reopen the bout.",
       timeGone: "The clock is at 0:00. To fight on, set the time first.",
     },
-    resultFor: "{{side}}, {{reason}}",
+    won: "{{winner}} wins",
+    // What a side lost for, beside the name of the winner: it names who it is about.
+    lost: {
+      hansoku: "{{loser}} disqualified from the bout",
+      shikkaku: "{{loser}} disqualified from the tournament",
+      kiken: "{{loser}} withdrew",
+    },
   },
   setup: {
     sections: {

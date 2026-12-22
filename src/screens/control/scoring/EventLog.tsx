@@ -1,39 +1,41 @@
 import { useTranslation } from "react-i18next";
 import type { Press } from "../../../business/boutAction.ts";
 import { isOver } from "../../../business/boutAction.ts";
-import { boutLog, type EntryContent } from "../../../business/boutLog.ts";
-import type { Game } from "../../../business/game.ts";
+import { boutLog } from "../../../business/boutLog.ts";
+import type { Game, SideName } from "../../../business/game.ts";
 import { toMinutesAndSeconds } from "../../../business/mainClock.ts";
 import type { Settings } from "../../../business/settings.ts";
 import { formatNumber } from "../../shared/digits.ts";
 import { SideMarker } from "../../shared/SideMarker.tsx";
-import { Term } from "../../shared/Term.tsx";
+import { UndoMark } from "../UndoMark.tsx";
+import { EntryTerm } from "./EntryTerm.tsx";
 import classes from "./EventLog.module.css";
 import { PressButton } from "./PressButton.tsx";
-import {
-  penaltyKey,
-  scoreKey,
-  sideKey,
-  useAskedText,
-} from "./useAskedText.tsx";
+import { sideKey, useAskedText } from "./useAskedText.tsx";
 
 type EventLogProps = {
+  readonly side: SideName;
   readonly game: Game;
   readonly digits: Settings["digits"];
   readonly onPress: (press: Press) => void;
 };
 
-/** What was recorded, newest first, each with its own way back. */
-export function EventLog({ game, digits, onPress }: EventLogProps) {
+/** What one athlete was given, newest first, each with its own way back. */
+export function EventLog({ side, game, digits, onPress }: EventLogProps) {
   const { t } = useTranslation();
   const { entryText } = useAskedText();
-  const entries = boutLog(game);
+  const entries = boutLog(game).filter(({ content }) => content.side === side);
   const over = isOver(game);
   if (entries.length === 0) {
     return <p className={classes.empty}>{t("scoringDesk.log.empty")}</p>;
   }
   return (
-    <ol className={classes.log} aria-label={t("scoringDesk.log.title")}>
+    <ol
+      className={classes.log}
+      aria-label={t("scoringDesk.log.title", {
+        side: t(`terms.meaning.${sideKey(side)}`),
+      })}
+    >
       {entries.map(({ entryId, content, isCancelled, clockRemainingMs }) => (
         <li
           key={entryId}
@@ -43,10 +45,9 @@ export function EventLog({ game, digits, onPress }: EventLogProps) {
         >
           <span className={classes.side}>
             <SideMarker side={content.side} />
-            <Term text={t(`terms.japanese.${sideKey(content.side)}`)} />
           </span>
           <span className={classes.what}>
-            <What content={content} />
+            <EntryTerm content={content} />
           </span>
           {clockRemainingMs !== undefined && (
             <span className={classes.time} dir="ltr">
@@ -61,13 +62,16 @@ export function EventLog({ game, digits, onPress }: EventLogProps) {
             !over && (
               <PressButton
                 press={{ kind: "cancel", entryId }}
-                look="quiet"
-                label={t("scoringDesk.log.cancelEntry", {
+                look="clear"
+                label={t("scoringDesk.undoEntry", {
                   entry: entryText(content),
                 })}
                 onPress={onPress}
               >
-                {t("scoringDesk.log.cancel")}
+                <span className={classes.undo}>
+                  <UndoMark />
+                  {t("scoringDesk.undo")}
+                </span>
               </PressButton>
             )
           )}
@@ -75,31 +79,6 @@ export function EventLog({ game, digits, onPress }: EventLogProps) {
       ))}
     </ol>
   );
-}
-
-/** The Japanese term, and what was done with it where the term alone does not say. */
-function What({ content }: { readonly content: EntryContent }) {
-  const { t } = useTranslation();
-  switch (content.kind) {
-    case "score":
-      return <Term text={t(`terms.japanese.${scoreKey(content.level)}`)} />;
-    case "penalty":
-      return <Term text={t(`terms.japanese.${penaltyKey(content.level)}`)} />;
-    case "senshu":
-      return (
-        <>
-          <Term text={t("terms.japanese.senshu")} />
-          <Term
-            text={t(
-              content.change === "AWARDED"
-                ? "scoringDesk.award"
-                : "scoringDesk.withdraw",
-            )}
-            weight="plain"
-          />
-        </>
-      );
-  }
 }
 
 function clockTime(remainingMs: number, digits: Settings["digits"]): string {

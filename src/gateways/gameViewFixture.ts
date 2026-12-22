@@ -48,7 +48,7 @@ export function aGameView(fields: Partial<GameView> = {}): GameView {
       lateScoreWindowMs: 1000,
       chuiLimit: 3,
       roundRobinForfeitPoints: 4,
-      addTimeStepsMs: [1000],
+      addTimeStepsMs: [10_000, 20_000, 30_000],
       medicalTimeMs: 600_000,
       timeShownToleranceMs: 1000,
       pauseDelayLimitMs: 1000,

@@ -48,6 +48,7 @@ export function aGame(fields: Partial<Game> = {}): Game {
     isMedalGame: false,
     isExtraGame: false,
     chuiLimit: 3,
+    addTimeStepsMs: [10_000, 20_000, 30_000],
     durations: { durationMs: 180_000, offeredMs: [120_000, 180_000] },
     mainClock: { isRunning: false, remainingMs: 180_000 },
     aka: aSide(),
