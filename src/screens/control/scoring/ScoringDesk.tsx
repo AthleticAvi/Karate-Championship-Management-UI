@@ -15,6 +15,7 @@ import { Button } from "../Button.tsx";
 import { ProblemNotice } from "../ProblemNotice.tsx";
 import { EndDialog } from "./EndDialog.tsx";
 import { EventLog } from "./EventLog.tsx";
+import { LostKeys } from "./LostKeys.tsx";
 import { Notice } from "./Notice.tsx";
 import type { OpenDisplay, ScoredBout } from "./ports.ts";
 import { PressButton } from "./PressButton.tsx";
@@ -144,6 +145,7 @@ function OpenDesk({
   };
   return (
     <div className={classes.desk}>
+      <LostKeys />
       <div className={classes.board} dir="ltr">
         <TimerStrip
           game={game}

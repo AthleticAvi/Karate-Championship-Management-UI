@@ -99,7 +99,7 @@ export const en = {
     },
     nearEnd: "Near the end",
     reconnecting: "Reconnecting…",
-    noFocus: "The keys do not reach this window. Click it.",
+    noFocus: "The keys do not reach this window. Click here.",
     suggested: "Suggested: {{result}}",
     clock: {
       start: "Start",

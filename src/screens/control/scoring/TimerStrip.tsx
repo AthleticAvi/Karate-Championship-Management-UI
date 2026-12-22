@@ -24,7 +24,6 @@ import { Button } from "../Button.tsx";
 import { PressButton } from "./PressButton.tsx";
 import classes from "./TimerStrip.module.css";
 import { useAskedText } from "./useAskedText.tsx";
-import { useHasFocus } from "./useHasFocus.tsx";
 
 type TimerStripProps = {
   readonly game: Game;
@@ -57,7 +56,6 @@ export function TimerStrip({
 }: TimerStripProps) {
   const { t } = useTranslation();
   const { resultText } = useAskedText();
-  const hasFocus = useHasFocus();
   // Primitive snapshots: the clock changes every frame, these only now and then.
   const isRunning = useSyncExternalStore(
     clock.subscribe,
@@ -76,9 +74,6 @@ export function TimerStrip({
 
   const nearEnd = t("scoringDesk.nearEnd");
   const detail = () => {
-    if (!hasFocus) {
-      return t("scoringDesk.noFocus");
-    }
     if (connection === "interrupted") {
       return t("scoringDesk.reconnecting");
     }

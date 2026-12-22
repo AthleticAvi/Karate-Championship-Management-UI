@@ -13,6 +13,10 @@
   opacity: 0.75;
 }
 
+.content {
+  position: relative;
+}
+
 .title {
   margin: 0;
   margin-block-end: var(--space-2);

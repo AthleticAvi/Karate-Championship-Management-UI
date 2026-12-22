@@ -838,3 +838,49 @@ test("scoring_timeLeftAsItWas_isSetToTheMillisecond", async ({ network }) => {
     .poll(() => game.writes[0]?.body)
     .toMatchObject({ action: "SET_TIME", amountMs: 71_400 });
 });
+
+test("scoring_keysGoToAnotherWindow_isSaidAroundTheDeskAndMovesNothing", async ({
+  network,
+}) => {
+  const hasFocus = vi.spyOn(document, "hasFocus").mockReturnValue(true);
+  onTestFinished(() => {
+    vi.restoreAllMocks();
+  });
+  const { screen, press } = await openBout(network);
+  await page.viewport(1366, 690);
+  const said = screen.getByRole("alert").filter({ hasText: /المفاتيح لا تصل/ });
+  const buttons = () => screen.getByRole("button").elements();
+  const places = () =>
+    buttons().map((button) => {
+      const { x, y, width, height } = button.getBoundingClientRect();
+      return [x, y, width, height].map(Math.round);
+    });
+  const before = places();
+  await expect.element(said).not.toBeInTheDocument();
+
+  hasFocus.mockReturnValue(false);
+  window.dispatchEvent(new Event("blur"));
+  await expect.element(said).toBeVisible();
+  expect(places()).toEqual(before);
+  expect(said.element().getBoundingClientRect().width).toBeGreaterThan(1300);
+  const root = document.documentElement;
+  expect(root.scrollHeight).toBeLessThanOrEqual(root.clientHeight);
+  expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+  // No button is under it: a stop is still one click away.
+  buttons().forEach((button) => {
+    const { x, y, width, height } = button.getBoundingClientRect();
+    const onTop = document.elementFromPoint(x + width / 2, y + height / 2);
+    expect(button.contains(onTop), button.textContent).toBe(true);
+  });
+
+  // A question over the view says it too.
+  await press("ضبط الوقت");
+  const question = screen.getByRole("dialog", { name: "ضبط الوقت" });
+  await expect.element(question.getByText(/المفاتيح لا تصل/)).toBeVisible();
+
+  hasFocus.mockReturnValue(true);
+  window.dispatchEvent(new Event("focus"));
+  await expect
+    .element(screen.getByText(/المفاتيح لا تصل/))
+    .not.toBeInTheDocument();
+});
