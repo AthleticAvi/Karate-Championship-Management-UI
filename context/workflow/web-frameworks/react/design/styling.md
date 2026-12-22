@@ -85,7 +85,10 @@ Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
   even in a left-to-right box. Put each number in a `<bdi>`. Checked by: a test in the browser that
   compares the positions of the two.
 - **`:dir(rtl)` with `dir="auto"` picks the font by the text's own script,** when a page mixes
-  scripts and each has its own font family.
+  scripts and each has its own font family. A build whose target browsers predate `:dir()` may
+  rewrite it to a list of `:lang()`, which follows the page's language instead: right in
+  development, wrong in the build. Set the target to browsers that have it. Checked by: an
+  end-to-end test on the built page.
 
 ## [stage] A fixed stage, scaled
 
@@ -160,7 +163,8 @@ Stylelint, run over every stylesheet, in the gate with `--max-warnings 0`.
   edges, newly available in 2026. "Using container size and style queries": `container-type: size`.
 - motion.dev/docs/react-reduce-bundle-size and /react-lazy-motion: `m`, `LazyMotion`, the
   feature bundles and their contents, the dynamic import, `strict`.
-- Learned in practice: the reversed time, the off-center stage and the rounded widths, in Edge.
+- Learned in practice: the reversed time, the off-center stage and the rounded widths, in Edge; `:dir()`
+  rewritten in the built CSS, Vite 8 with its default target.
 - Learned in practice, version 15 with a version 8 bundler: `invariant` in `motion-utils` is
   guarded by `typeof process !== "undefined"`, which stays in the bundled dependency, so `strict`
   never throws in the page; the features in a chunk of their own; the entries that export

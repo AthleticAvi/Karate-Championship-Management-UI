@@ -36,7 +36,7 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
   - `shared/SidePanel.tsx`, `shared/ClockBlock.tsx`, `shared/IdleBoard.tsx`: the board's parts, in
     the grid of `Scoreboard.module.css`.
   - `shared/SideMarker.tsx`, `shared/Term.tsx`, `shared/digits.ts`: a side's shape, a text in the
-    font of its own script, and a number in the digits the settings ask for.
+    font of its own script (`:dir()`, which needs the build target in `vite.config.ts`), and a number in the digits the settings ask for.
 
 ## [contract] Contract
 
