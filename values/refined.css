@@ -1,0 +1,18 @@
+/* B1: today's design, refined. Alexandria, the rounded clock, filled buttons. */
+:root { --radius: 8px; }
+.Stage__stage .MainClock__digits { font-size: 300px; }
+.Stage__stage .ClockBlock__block > :first-child { border-start-start-radius: 40px; border-start-end-radius: 40px; }
+.Stage__stage .ClockBlock__block > :last-child { border-end-start-radius: 40px; border-end-end-radius: 40px; }
+.AthleteName__name { font-weight: 600; letter-spacing: -0.01em; }
+.AthleteName__name[data-lines] { margin-block: 10px -10px; overflow-clip-margin: 24px; }
+.PressButton__side { border-color: transparent; background-color: color-mix(in srgb, var(--field), #000 34%); }
+.PressButton__side:is(:hover, :active, [aria-pressed="true"]) { background-color: var(--ink); }
+.PressButton__side[aria-disabled="true"] { background-color: transparent; }
+.PressButton__key { border-width: 1.5px; border-radius: 6px; }
+
+/* The winner's word beside the label, so a name on two lines keeps clear of it. */
+.SidePanel__header { position: relative; }
+.SidePanel__identity { transform: none !important; }
+.SidePanel__winner { position: absolute; top: 24px; font-size: 100px !important; line-height: 1.1 !important; }
+.SidePanel__right .SidePanel__winner { left: 48px; }
+.SidePanel__left .SidePanel__winner { right: 48px; }

@@ -1,0 +1,153 @@
+/* ALTERNATIVE: "hall signage". One marigold ground carries the time and what is not an athlete;
+   ink on it, as on a road sign. Red and blue are solid panels around it. Font: Alexandria. */
+:root {
+  color-scheme: dark;
+  --marigold: #ffc21f;
+  --ink-black: #1b1710;
+  --paper: #fff8e8;
+  --color-aka: #b3121d;
+  --color-ao: #123c9c;
+  --color-aka-dim: #4b0f12;
+  --color-ao-dim: #0c1f4d;
+  --color-on-side: #ffffff;
+  --color-on-side-dim: #dcd3c4;
+  --color-surface: var(--ink-black);
+  --color-raised: #353025;
+  --color-text: var(--paper);
+  --color-text-muted: #c9bfa9;
+  --color-outline: #978c76;
+  --color-focus: var(--paper);
+  --color-action: var(--marigold);
+  --color-action-hover: #ffd256;
+  --color-action-active: #e5aa08;
+  --color-on-action: var(--ink-black);
+  --color-band: var(--marigold);
+  --color-clock: var(--ink-black);
+  --color-near-end: var(--marigold);
+  --font-arabic: "Mock", "Segoe UI", sans-serif;
+  --font-latin: "Mock", "Segoe UI", sans-serif;
+  --font-digits: "Mock", "Segoe UI", sans-serif;
+  --radius: 12px;
+}
+
+/* ---- The display ---- */
+.Stage__stage {
+  --size-ladder-outline: 5px;
+}
+.Stage__stage .Scoreboard__board {
+  background: var(--marigold);
+}
+.Stage__stage section[data-side] .SidePanel__score {
+  font-size: 380px;
+}
+.Stage__stage .MainClock__digits {
+  font-size: 300px;
+}
+.Stage__stage .ClockBlock__block {
+  /* Starts lower than its row, so the athletes' colors meet over it. */
+  clip-path: inset(56px 0 0 round 56px 56px 0 0);
+  border-radius: 56px 56px 0 0;
+  background: var(--marigold);
+  color: var(--marigold);
+}
+/* This face is wider: one step lighter, a long name still fits one line at 64px. */
+.Stage__stage .AthleteName__name {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+/* Two lines: its letters reach lower than Noto's, so the clip gives way. */
+.Stage__stage .AthleteName__name[data-lines] {
+  margin-block: 10px -10px;
+  overflow-clip-margin: 24px;
+}
+/* Paused is a sign of its own: ink, with the ground's color as its letters. */
+.Stage__stage .ClockBlock__state,
+.Stage__stage .ClockBlock__block > .ClockBlock__notice {
+  justify-self: center;
+  margin-block: 0;
+  padding: 0 56px 6px;
+  min-block-size: 116px;
+  border-radius: 28px;
+  background: var(--ink-black);
+}
+/* The end comes near: the sign inverts. */
+.Stage__stage .ClockBlock__block:has([data-near-end="true"]),
+.Stage__stage .ClockBlock__block:has([data-near-end="true"]) > * {
+  background: var(--ink-black);
+}
+.Stage__stage .ClockBlock__block:has([data-near-end="true"]) {
+  clip-path: inset(56px 0 24px round 56px 56px 0 0);
+}
+/* The penalties stand on the ground, in the athlete's color. */
+.Stage__stage .SidePanel__penalties {
+  margin-block-start: -24px;
+  padding-block-start: 24px;
+  background: var(--marigold);
+}
+.Stage__stage [data-side="AKA"] .SidePanel__penalties {
+  --ink: #a80f19; /* the red a step darker: 4.5:1 on the marigold */
+  --field: #ffffff;
+}
+.Stage__stage [data-side="AO"] .SidePanel__penalties {
+  --ink: var(--color-ao);
+  --field: #ffffff;
+}
+.PenaltyLadder__step {
+  border-radius: 20px;
+}
+
+/* ---- The scoring desk ---- */
+.PenaltyLadder__ladder .PenaltyLadder__step {
+  line-height: 1;
+}
+.SideDesk__ladder .PenaltyLadder__step {
+  border-radius: 8px;
+}
+/* The time and what drives it, on the marigold. */
+.TimerStrip__strip {
+  --color-text: var(--ink-black);
+  --color-text-muted: #4a3d1c;
+  --color-outline: #6b5a2c;
+  --color-raised: #f0b10a;
+  --color-surface: #e5aa08;
+  --color-action: var(--ink-black);
+  --color-action-hover: #3a3322;
+  --color-action-active: #514730;
+  --color-on-action: var(--marigold);
+  --color-focus: var(--ink-black);
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: var(--marigold);
+  color: var(--ink-black);
+}
+.TimerStrip__strip .MainClock__digits[data-near-end="true"] {
+  border-radius: 2px;
+  background: var(--ink-black);
+  box-shadow: 0 0 0 10px var(--ink-black); /* takes no room, so nothing shifts */
+}
+.TimerStrip__strip .TimerStrip__detail[data-near-end="true"] {
+  color: var(--ink-black);
+  font-weight: 600;
+}
+/* Buttons on an athlete are pressed into the color instead of outlined on it. */
+.PressButton__side {
+  border-color: transparent;
+  background-color: color-mix(in srgb, var(--field), #000 34%);
+}
+.PressButton__side:is(:hover, :active, [aria-pressed="true"]) {
+  background-color: var(--ink);
+}
+.PressButton__side[aria-disabled="true"] {
+  background-color: transparent;
+}
+.PressButton__key {
+  border-width: 1.5px;
+  border-radius: 6px;
+}
+
+/* The winner's word beside the label, so a name on two lines keeps clear of it. */
+.SidePanel__header { position: relative; }
+.SidePanel__identity { transform: none !important; }
+.SidePanel__winner { position: absolute; top: 24px; font-size: 100px !important; line-height: 1.1 !important; }
+.SidePanel__right .SidePanel__winner { left: 48px; }
+.SidePanel__left .SidePanel__winner { right: 48px; }

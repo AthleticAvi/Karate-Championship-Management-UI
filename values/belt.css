@@ -1,0 +1,46 @@
+/* B5 "The belt": the mat's green, two belts, and the clock where they are tied. */
+:root {
+  color-scheme: light;
+  --mat: #c5d2a8; --ink-deep: #1a2114; --aka: #b0101f; --ao: #113f9e;
+  --color-aka: var(--aka); --color-ao: var(--ao); --color-aka-dim: #5e2a2c; --color-ao-dim: #2c3a57; --color-on-side-dim: #d9d9d0;
+  --color-surface: #d9e2c6; --color-raised: #c0cda2; --color-text: var(--ink-deep); --color-text-muted: #414b33; --color-outline: #5f6b4c;
+  --color-focus: var(--ink-deep); --color-action: var(--ink-deep); --color-action-hover: #343d2b; --color-action-active: #48523c; --color-on-action: #fff;
+  --color-band: #14150f; --color-clock: #fff; --radius: 8px;
+}
+.AthleteName__name { font-weight: 800; }
+.Scoreboard__board { background: var(--mat); position: relative; isolation: isolate; }
+.Stage__stage section[data-side] { display: block; position: relative; color: var(--ink-deep); box-shadow: none;
+  --stitch: rgb(255 255 255 / 0.28);
+  background:
+    linear-gradient(var(--stitch) 0 3px, transparent 0 16px, var(--stitch) 0 19px, transparent 0) 0 330px / 100% 24px no-repeat,
+    linear-gradient(var(--stitch) 0 3px, transparent 0 16px, var(--stitch) 0 19px, transparent 0) 0 767px / 100% 24px no-repeat,
+    linear-gradient(var(--field), var(--field)) 0 308px / 100% 500px no-repeat; }
+.SidePanel__header { position: absolute; inset: 0 0 auto; block-size: 308px; padding-block-start: 32px; }
+.SidePanel__label > :first-child { color: var(--field); }
+.SidePanel__score { position: absolute; top: 388px; inline-size: 568px; text-align: center; font-size: 355px; font-weight: 900; color: #fff; }
+.SidePanel__senshu { position: absolute; top: 665px; inline-size: 568px; display: grid; justify-items: center; }
+.SidePanel__left :is(.SidePanel__score, .SidePanel__senshu) { left: 0; } .SidePanel__right :is(.SidePanel__score, .SidePanel__senshu) { right: 0; }
+.SenshuBadge__badge { block-size: 96px; background: #fff; font-weight: 900; }
+.SidePanel__penalties { position: absolute; inset: auto 0 0; --ink: var(--field); }
+.Stage__stage [data-side="AKA"] .SidePanel__penalties { --ink: var(--aka); --field: #fff; }
+.Stage__stage [data-side="AO"] .SidePanel__penalties { --ink: var(--ao); --field: #fff; }
+.Stage__stage .PenaltyLadder__step { border-radius: 14px; border-width: 5px; font-weight: 800; }
+.Stage__stage .ClockBlock__block { display: grid; grid-template-rows: 1fr 110px; grid-area: auto; position: absolute; top: 272px; left: 580px; inline-size: 760px; block-size: 572px; border-radius: 56px; background: var(--color-band); padding-block: 40px 28px; }
+.Stage__stage .ClockBlock__block::before { content: ""; position: absolute; inset: 20px; border: 3px dashed rgb(255 255 255 / 0.3); border-radius: 38px; }
+.ClockBlock__block > * { grid-row: auto; background: none; }
+.ClockBlock__state { min-block-size: 110px; margin: 0; padding: 0; }
+.Stage__stage .MainClock__digits { font-size: 340px; font-weight: 900; }
+.SidePanel__identity { transform: none !important; }
+.Stage__stage section[data-standing="won"] .SidePanel__header { background: var(--field); color: #fff; block-size: 312px; }
+.Stage__stage section[data-standing="won"] .SidePanel__label > :first-child { color: #fff; }
+.SidePanel__winner { position: absolute; top: 24px; font-size: 96px !important; line-height: 1 !important; font-weight: 900; }
+.SidePanel__right .SidePanel__winner { left: 48px; } .SidePanel__left .SidePanel__winner { right: 48px; }
+.Stage__stage section[data-standing="lost"] .SidePanel__score { color: var(--color-on-side-dim); }
+/* desk */
+.ScoringDesk__board > section { background: linear-gradient(rgb(255 255 255 / .3) 0 2px, transparent 0 5px, rgb(255 255 255 / .3) 0 7px, transparent 0) 0 6px / 100% 8px no-repeat, var(--field); }
+.TimerStrip__strip { --color-text: #fff; --color-text-muted: #cfd3c4; --color-outline: #9aa08a; --color-raised: #34372b; --color-surface: #48523c; --color-action: #fff; --color-action-hover: #e2e4da; --color-action-active: #cfd3c4; --color-on-action: #14150f; --color-focus: #fff; padding: 8px 16px; border-radius: 14px; background: #14150f; color: #fff; }
+.PressButton__side { border-color: transparent; background-color: color-mix(in srgb, var(--field), #000 36%); }
+.PressButton__side:is(:hover, :active, [aria-pressed="true"]) { background-color: var(--ink); }
+.PressButton__side[aria-disabled="true"] { background: none; }
+.PressButton__key { border-width: 1.5px; }
+.EventLog__side { color: #fff; }

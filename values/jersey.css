@@ -1,0 +1,42 @@
+/* B4 "Shirt number": loud and sporty. The scores are the numbers on a jersey. */
+:root {
+  --pitch: #0c0c0e; --aka: #d1001f; --ao: #1237e0;
+  --color-aka: var(--aka); --color-ao: var(--ao); --color-aka-dim: #3a0b12; --color-ao-dim: #10194d; --color-on-side-dim: #c9c9d2;
+  --color-surface: var(--pitch); --color-raised: #2a2a30; --color-text-muted: #c4c4cc; --color-outline: #8f8f99; --color-band: var(--pitch); --radius: 0px;
+}
+.AthleteName__name, .Term__strong { font-weight: 800; }
+.Stage__stage section[data-side] { display: block; position: relative; }
+.SidePanel__header { position: absolute; inset: 0; padding: 0; }
+.SidePanel__label { position: absolute; top: 40px; inset-inline-start: auto; }
+.SidePanel__left .SidePanel__label { left: 48px; } .SidePanel__right .SidePanel__label { right: 48px; }
+.SidePanel__senshu { position: absolute; top: 158px; }
+.SidePanel__left .SidePanel__senshu { left: 48px; } .SidePanel__right .SidePanel__senshu { right: 48px; }
+.SenshuBadge__badge { font-weight: 900; block-size: 112px; padding-inline: 32px; }
+.SidePanel__score { position: absolute; top: 350px; inset-inline: 0; text-align: center; font-size: 600px; font-weight: 900; color: #fff; -webkit-text-stroke: 36px var(--pitch); paint-order: stroke fill; }
+.SidePanel__identity { position: absolute; top: 788px; left: 48px; right: 48px; inline-size: auto; transform: none !important; }
+.SidePanel__penalties { position: absolute; inset: auto 0 0; }
+.PenaltyLadder__step { font-weight: 900; }
+.Stage__stage .ClockBlock__block { display: block; grid-area: auto; position: absolute; top: 0; left: 640px; inline-size: 640px; border-radius: 0 0 44px 44px; background: var(--pitch); padding-block: 44px 8px; block-size: 324px; }
+.ClockBlock__state { min-block-size: 104px; margin: 0; padding: 0; background: none; }
+.ClockBlock__clock { background: none; }
+.Stage__stage .MainClock__digits { font-size: 240px; font-weight: 900; }
+.Scoreboard__board { position: relative; }
+.SidePanel__winner { position: absolute; top: -626px; font-size: 96px !important; line-height: 1 !important; font-weight: 900; }
+.SidePanel__right .SidePanel__winner { left: 296px; } .SidePanel__left .SidePanel__winner { right: 296px; }
+.Stage__stage section[data-side][data-standing="won"] { --ink: var(--aka); --field: #fff; background: #fff; }
+.Stage__stage section[data-side="AO"][data-standing="won"] { --ink: var(--ao); }
+.Stage__stage section[data-standing="won"] .SidePanel__header { background: none; color: var(--ink); }
+.Stage__stage section[data-standing="won"] .SidePanel__score { color: var(--ink); }
+.Stage__stage section[data-standing="lost"] .SidePanel__score { color: var(--color-on-side-dim); }
+/* desk */
+.TimerStrip__strip { --color-text: #0c0c0e; --color-text-muted: #4a4a52; --color-outline: #6d6d77; --color-raised: #e2e2e6; --color-surface: #c9c9d0; --color-action: #0c0c0e; --color-action-hover: #33333b; --color-action-active: #4a4a52; --color-on-action: #fff; --color-clock: #0c0c0e; --color-focus: #0c0c0e; margin: -24px -24px 8px; padding: 10px 24px; background: #fff; color: #0c0c0e; }
+.TimerStrip__digits { font-weight: 900; }
+.PressButton__side { border-color: transparent; background: var(--pitch); }
+.PressButton__side:is(:hover, :active, [aria-pressed="true"]) { background: #fff; }
+.PressButton__side[aria-disabled="true"] { background: none; }
+.SideDesk__total { font-size: 60px; font-weight: 900; }
+.SideDesk__header { block-size: 48px; }
+.EventLog__entry[data-side]:not([data-cancelled="true"]) { background: color-mix(in srgb, var(--field), #000 45%); --color-text-muted: #fff; }
+/* Near the end: amber fails on the white strip, so the digits stand in a black box. No room taken, nothing shifts. */
+.TimerStrip__strip .MainClock__digits[data-near-end="true"] { background: #0c0c0e; box-shadow: 0 0 0 9px #0c0c0e; }
+.TimerStrip__strip .TimerStrip__detail[data-near-end="true"] { color: #8a4b00; font-weight: 700; }

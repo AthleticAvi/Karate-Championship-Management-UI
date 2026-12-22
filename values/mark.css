@@ -1,0 +1,51 @@
+/* B3 "The mark": calm and formal. The app's own signs, circle and square, hold the scores. */
+:root {
+  color-scheme: light;
+  --stone: #dbe2e0; --ink-deep: #17252a; --aka: #ab1020; --ao: #0b3f91;
+  --color-aka: var(--aka); --color-ao: var(--ao); --color-aka-dim: #546165; --color-ao-dim: #546165; --color-on-side-dim: #fff;
+  --color-surface: #eef2f1; --color-raised: #d7dfdd; --color-text: var(--ink-deep); --color-text-muted: #46565b; --color-outline: #66767b;
+  --color-focus: var(--ink-deep); --color-action: var(--ink-deep); --color-action-hover: #2c3f45; --color-action-active: #46565b; --color-on-action: #fff;
+  --color-band: var(--stone); --color-clock: var(--ink-deep); --color-near-end: #8a4b00; --radius: 2px;
+}
+.Scoreboard__board { background: var(--stone); }
+.Stage__stage section[data-side] { display: block; position: relative; background: none; box-shadow: none; color: var(--ink-deep); --side: var(--aka); }
+.Stage__stage section[data-side="AO"] { --side: var(--ao); }
+.Stage__stage section[data-standing="lost"] { --side: #546165; color: #4d5a5e; }
+.SidePanel__header { position: absolute; inset: 0 0 auto; }
+.SidePanel__label { color: var(--side); }
+.AthleteName__name { font-weight: 700; }
+.AthleteName__name[data-lines] { margin-block: 0; }
+.SidePanel__score { position: absolute; top: 300px; display: grid; place-items: center; inline-size: 470px; block-size: 470px; background: var(--side); color: #fff; font-size: 350px; font-weight: 700; text-box: none; }
+.SidePanel__score { padding-block-start: 104px; }
+.SidePanel__label > :not(:first-child) { translate: 0 9px; }
+.AthleteName__name { translate: 0 8px; }
+.SideDesk__total { translate: 0 4px; }
+.SidePanel__left .SidePanel__score { left: 48px; } .SidePanel__right .SidePanel__score { right: 48px; }
+section[data-side="AKA"] .SidePanel__score { border-radius: 50%; }
+section[data-side="AO"] .SidePanel__score { inline-size: 430px; block-size: 430px; margin: 20px; }
+.SidePanel__senshu { position: absolute; top: 792px; inline-size: 470px; display: grid; justify-items: center; }
+.SidePanel__left .SidePanel__senshu { left: 48px; } .SidePanel__right .SidePanel__senshu { right: 48px; }
+.SenshuBadge__badge { block-size: 100px; background: var(--side); color: #fff; font-weight: 700; }
+.SidePanel__penalties { position: absolute; inset: auto 0 0; --ink: var(--side); --field: #fff; }
+.Stage__stage .PenaltyLadder__step { border-width: 5px; }
+.Stage__stage .MainClock__digits { font-size: 370px; font-weight: 700; }
+.ClockBlock__block { color: var(--ink-deep); }
+.ClockBlock__clock { border-block: 5px solid var(--ink-deep); margin-inline: 20px; background: none; }
+.ClockBlock__state { background: none; }
+.Stage__stage section[data-standing="won"] .SidePanel__header { background: var(--side); color: #fff; block-size: 268px; }
+.Stage__stage section[data-standing="won"] .SidePanel__label { color: #fff; }
+.SidePanel__identity { transform: none !important; }
+.SidePanel__winner { position: absolute; top: 14px; font-size: 100px !important; line-height: 1.1 !important; }
+.SidePanel__right .SidePanel__winner { left: 60px; } .SidePanel__left .SidePanel__winner { right: 60px; }
+/* desk */
+.SideDesk__left, .SideDesk__right { --side: var(--aka); background: #fff; color: var(--ink-deep); padding-block-start: 0; border: 2px solid var(--side); overflow: hidden; }
+.ScoringDesk__board > section[data-side] { --ink: var(--side); --field: #fff; }
+.ScoringDesk__board > section[data-side="AO"] { --side: var(--ao); }
+.SideDesk__header { margin-inline: -16px; padding-inline: 16px; background: var(--side); color: #fff; block-size: 50px; }
+.PressButton__button.PressButton__side { border-width: 1.5px; }
+.PressButton__side[aria-disabled="true"] { color: #5d6b70; border-color: transparent; }
+.PressButton__key { border-width: 1px; }
+.EventLog__side { color: #fff; }
+/* Naskh sits high on its line: brought to the middle of the boxes that hold it. */
+.PenaltyLadder__step, .SenshuBadge__badge { padding-block-start: 0.22em; }
+.PressButton__key { padding-block-start: 2px; }
