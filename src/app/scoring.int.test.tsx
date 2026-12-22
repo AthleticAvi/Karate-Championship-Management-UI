@@ -938,9 +938,13 @@ test("scoring_keysGoToAnotherWindow_isSaidAroundTheDeskAndMovesNothing", async (
   const root = document.documentElement;
   expect(root.scrollHeight).toBeLessThanOrEqual(root.clientHeight);
   expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
-  // No button is under it: a stop is still one click away.
+  // No button is under any of it: a stop is still one click away.
+  const band = said.element().getBoundingClientRect();
   buttons().forEach((button) => {
-    const { x, y, width, height } = button.getBoundingClientRect();
+    const { x, y, width, height, bottom } = button.getBoundingClientRect();
+    expect(y >= band.bottom || bottom <= band.top, button.textContent).toBe(
+      true,
+    );
     const onTop = document.elementFromPoint(x + width / 2, y + height / 2);
     expect(button.contains(onTop), button.textContent).toBe(true);
   });
