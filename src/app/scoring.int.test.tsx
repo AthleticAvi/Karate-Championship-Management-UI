@@ -838,3 +838,167 @@ test("scoring_timeLeftAsItWas_isSetToTheMillisecond", async ({ network }) => {
     .poll(() => game.writes[0]?.body)
     .toMatchObject({ action: "SET_TIME", amountMs: 71_400 });
 });
+
+test(
+  "scoring_stopLostAsTheBackendRestarts_putsTheTimeFirstAndStartsOnlyAfterIt",
+  { timeout: 20_000 },
+  async ({ network }) => {
+    const { screen, game, press } = await openBout(network, {
+      status: "FIGHTING",
+      mainClock: { running: true, remainingMs: 146_000 },
+    });
+    const lose = () => {
+      game.answerNext = lose;
+      return HttpResponse.error();
+    };
+    game.answerNext = lose;
+    await userEvent.keyboard("[Space]");
+    await expect.poll(() => game.writes.length).toBeGreaterThan(0);
+
+    // Back again, with the clock stopped at the entry recorded last.
+    game.interruptionIds = ["recover-1"];
+    game.view = {
+      ...game.view,
+      version: 2,
+      mainClock: { running: false, remainingMs: 168_000 },
+      clockActions: [
+        {
+          timer: "MAIN",
+          side: null,
+          action: "PAUSE",
+          timeShownMs: 168_000,
+          amountMs: null,
+          pauseReason: null,
+          meta: {
+            id: "recover-1",
+            order: 1,
+            recordedAt: "2027-01-02T09:00:00Z",
+          },
+        },
+      ],
+    };
+    const both = /^توقف النظام أثناء المباراة.*لم يصل رد.*إيقاف الساعة/;
+    await expect
+      .element(screen.getByText(both), { timeout: 10_000 })
+      .toBeVisible();
+    game.answerNext = undefined;
+    game.writes.length = 0;
+
+    const start = screen.getByRole("button", { name: "بدء" });
+    await expect.element(start).toHaveAttribute("aria-disabled", "true");
+    await userEvent.keyboard("[Space]");
+    await expect
+      .element(screen.getByText(/^توقف النظام أثناء المباراة.*لم تبدأ الساعة/))
+      .toBeVisible();
+    // Hiding what failed does not hide that the time may be wrong.
+    await press("إخفاء");
+    await expect.element(screen.getByText(/لم يصل رد/)).not.toBeInTheDocument();
+    await expect
+      .element(screen.getByText(/توقف النظام أثناء المباراة/))
+      .toBeVisible();
+    expect(game.writes).toEqual([]);
+
+    // Left as it is, the time is confirmed.
+    await press("ضبط الوقت");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(screen.getByText("تم: ضبط الوقت.")).toBeVisible();
+    await userEvent.keyboard("[Space]");
+    await expect.element(screen.getByText("الساعة تعمل")).toBeVisible();
+    expect(game.writes).toMatchObject([
+      { body: { action: "SET_TIME", amountMs: 168_000 } },
+      { body: { action: "START" } },
+    ]);
+  },
+);
+
+test("scoring_keysGoToAnotherWindow_isSaidAroundTheDeskAndMovesNothing", async ({
+  network,
+}) => {
+  const hasFocus = vi.spyOn(document, "hasFocus").mockReturnValue(true);
+  onTestFinished(() => {
+    vi.restoreAllMocks();
+  });
+  const { screen, press } = await openBout(network);
+  await page.viewport(1366, 690);
+  const said = screen.getByRole("alert").filter({ hasText: /المفاتيح لا تصل/ });
+  const buttons = () => screen.getByRole("button").elements();
+  const places = () =>
+    buttons().map((button) => {
+      const { x, y, width, height } = button.getBoundingClientRect();
+      return [x, y, width, height].map(Math.round);
+    });
+  const before = places();
+  await expect.element(said).not.toBeInTheDocument();
+
+  hasFocus.mockReturnValue(false);
+  window.dispatchEvent(new Event("blur"));
+  await expect.element(said).toBeVisible();
+  expect(places()).toEqual(before);
+  expect(said.element().getBoundingClientRect().width).toBeGreaterThan(1300);
+  const root = document.documentElement;
+  expect(root.scrollHeight).toBeLessThanOrEqual(root.clientHeight);
+  expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+  // No button is under any of it: a stop is still one click away.
+  const band = said.element().getBoundingClientRect();
+  buttons().forEach((button) => {
+    const { x, y, width, height, bottom } = button.getBoundingClientRect();
+    expect(y >= band.bottom || bottom <= band.top, button.textContent).toBe(
+      true,
+    );
+    const onTop = document.elementFromPoint(x + width / 2, y + height / 2);
+    expect(button.contains(onTop), button.textContent).toBe(true);
+  });
+
+  // A question over the view says it too.
+  await press("ضبط الوقت");
+  const question = screen.getByRole("dialog", { name: "ضبط الوقت" });
+  await expect.element(question.getByText(/المفاتيح لا تصل/)).toBeVisible();
+
+  hasFocus.mockReturnValue(true);
+  window.dispatchEvent(new Event("focus"));
+  await expect
+    .element(screen.getByText(/المفاتيح لا تصل/))
+    .not.toBeInTheDocument();
+});
+
+test("scoring_spaceInTheTimeFields_leavesTheTimeAsItWas", async ({
+  network,
+}) => {
+  const { screen, game, press } = await openBout(network, {
+    status: "FIGHTING",
+    mainClock: { running: false, remainingMs: 168_000 },
+  });
+  await press("ضبط الوقت");
+  await expect.element(screen.getByLabelText("الدقائق")).toHaveFocus();
+
+  await userEvent.keyboard("[Space]{Tab}[Space]");
+  await expect.element(screen.getByLabelText("الدقائق")).toHaveValue("2");
+  await expect.element(screen.getByLabelText("الثواني")).toHaveValue("48");
+  // On a button it still presses it.
+  await userEvent.keyboard("{Tab}[Space]");
+  await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+  expect(game.writes).toEqual([]);
+
+  await press("ضبط الوقت");
+  await userEvent.keyboard("[Space]{Enter}");
+  await expect
+    .poll(() => game.writes[0]?.body)
+    .toMatchObject({ action: "SET_TIME", amountMs: 168_000 });
+});
+
+test.for(["الدقائق", "الثواني"])(
+  "scoring_timeFieldLeftEmpty_%s_isRefusedWithAMessage",
+  async (field, { network }) => {
+    const { screen, game, press } = await openBout(network, {
+      status: "FIGHTING",
+      mainClock: { running: false, remainingMs: 168_000 },
+    });
+    await press("ضبط الوقت");
+    await userEvent.clear(screen.getByLabelText(field));
+    await userEvent.keyboard("{Enter}");
+
+    await expect.element(screen.getByText(/بين 0:01 و59:59/)).toBeVisible();
+    await expect.element(screen.getByRole("dialog")).toBeVisible();
+    expect(game.writes).toEqual([]);
+  },
+);

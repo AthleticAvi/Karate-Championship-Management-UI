@@ -3,10 +3,12 @@
 
 import { defineConfig, devices } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import type { Credentials } from "./e2e/fixtures.ts";
+import type { SuiteOptions } from "./e2e/fixtures.ts";
 
 // The backend's local profile: IPv4 only, so never "localhost".
 const backendUrl = "http://127.0.0.1:8787";
+// Where scripts/e2eBackend.ts is told to stop the backend and to start it again.
+const controlPort = "8788";
 
 // A backend already running is reused only when the environment names the database and Admin it
 // was started with. Read before the values below are generated.
@@ -16,8 +18,7 @@ const reuse = Boolean(
   process.env.E2E_ADMIN_PASSWORD,
 );
 
-const backendDir = process.env.BACKEND_DIR;
-if (!backendDir) {
+if (!process.env.BACKEND_DIR) {
   throw new Error(
     "Set BACKEND_DIR to the backend repo's folder: the suite starts the backend from there.",
   );
@@ -29,8 +30,12 @@ if (!backendDir) {
 process.env.E2E_DATABASE ??= `ui-e2e-${randomUUID()}`;
 process.env.E2E_ADMIN_USERNAME ??= `e2e-${randomUUID()}`;
 process.env.E2E_ADMIN_PASSWORD ??= randomUUID();
+// None for a reused backend: it is not the suite's to stop. A worker would take every one for reused.
+process.env.E2E_BACKEND_CONTROL ??= reuse
+  ? ""
+  : `http://127.0.0.1:${controlPort}`;
 
-export default defineConfig<{ adminCredentials: Credentials }>({
+export default defineConfig<SuiteOptions>({
   testDir: "e2e",
   // The suffix selects the suite.
   testMatch: "**/*.e2e.ts",
@@ -45,6 +50,7 @@ export default defineConfig<{ adminCredentials: Credentials }>({
       username: process.env.E2E_ADMIN_USERNAME,
       password: process.env.E2E_ADMIN_PASSWORD,
     },
+    backendControlUrl: process.env.E2E_BACKEND_CONTROL,
   },
   projects: [
     {
@@ -55,8 +61,8 @@ export default defineConfig<{ adminCredentials: Credentials }>({
   // https://playwright.dev/docs/test-webserver
   webServer: {
     name: "backend",
-    // Builds the UI, then runs the backend from its source with the profile of the offline laptop.
-    command: `npm run build && mvn --quiet --file "${backendDir}" spring-boot:run -Dspring-boot.run.profiles=local`,
+    // Builds the UI, then runs the backend from its source.
+    command: `npm run build && node scripts/e2eBackend.ts ${controlPort}`,
     // Answers 503 until the datastore is reachable, and the first Admin is created before that.
     url: `${backendUrl}/actuator/health/readiness`,
     // Otherwise a backend already listening fails the run: it was not started with these settings.

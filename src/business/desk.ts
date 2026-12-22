@@ -1,9 +1,10 @@
-import type {
-  AbsoluteAction,
-  BlockedReason,
-  BoutAction,
-  ClockPress,
-  MeantPress,
+import {
+  isOver,
+  type AbsoluteAction,
+  type BlockedReason,
+  type BoutAction,
+  type ClockPress,
+  type MeantPress,
 } from "./boutAction.ts";
 import type { Game } from "./game.ts";
 import type { LiveGame } from "./liveGame.ts";
@@ -59,6 +60,11 @@ export type Failure = {
    * at work on it. On the client's monotonic clock, as `HeldGame.receivedAtMs` is.
    */
   readonly settledFromMs: number;
+  /**
+   * A press on the clock that an interruption overtook. Doing it again would act on a time that may
+   * be wrong, so the time comes first, and once that is set the press has nothing left to do.
+   */
+  readonly isTimeFirst: boolean;
 };
 
 export type Pending = { readonly entryId: string; readonly asked: Asked };
@@ -138,63 +144,78 @@ export function unseenClockPress(
 export type FailedGroup = {
   readonly kind:
     /** A start given up on was recorded after all, and runs the clock. */
-    "startedLate" | "unanswered" | "notRecorded" | "refused" | "changed";
+    | "startedLate"
+    | "unanswered"
+    | "notRecorded"
+    /** Not recorded, and not to be done again: see `isTimeFirst`. */
+    | "timeFirst"
+    | "changed"
+    | "refused";
   readonly failures: readonly Failure[];
 };
 
-export type DeskNotice =
-  /** At least one group: every failure is told at once, so none waits behind another. */
-  | {
-      readonly kind: "failed";
-      readonly groups: readonly FailedGroup[];
-      /** Why a press since then was not taken: a failure must not hide that. */
-      readonly blocked: BlockedReason | undefined;
-    }
+export type DeskMessage =
+  | FailedGroup
   | { readonly kind: "clockInterrupted" }
   | NonNullable<Desk["last"]>;
 
 /**
- * What the scorekeeper is told now. A failure stays until it is dismissed, so a quick next
- * press never hides it; one that turns out to be recorded goes by itself.
+ * What the scorekeeper is told now, the one that protects the result first: a clock that runs
+ * unasked, a time that may be wrong, what became of the last press, then what failed. None hides
+ * another. Only a press recorded with nothing to add gives way to all of them.
+ *
+ * A failure stays until it is dismissed, so a quick next press never hides it; one that turns out
+ * to be recorded goes by itself.
  */
-export function deskNotice(desk: Desk, live: LiveGame): DeskNotice | undefined {
-  const groups = (
-    ["startedLate", "unanswered", "notRecorded", "changed", "refused"] as const
-  )
-    .map((kind) => ({
-      kind,
-      failures: desk.failures.filter(
-        (failure) => verdict(failure, live) === kind,
-      ),
-    }))
-    .filter(({ failures }) => failures.length > 0);
-  if (groups.length > 0) {
-    return {
-      kind: "failed",
-      groups,
-      blocked: desk.last?.kind === "blocked" ? desk.last.reason : undefined,
-    };
-  }
-  if (desk.last?.kind === "blocked") {
-    return desk.last;
-  }
-  return isClockInterrupted(live.held?.game, desk.interruptionIds)
-    ? { kind: "clockInterrupted" }
-    : desk.last;
+export function deskMessages(
+  desk: Desk,
+  live: LiveGame,
+): readonly DeskMessage[] {
+  const { last } = desk;
+  const failed = (kind: FailedGroup["kind"]): readonly FailedGroup[] => {
+    const failures = desk.failures.filter(
+      (failure) => verdict(failure, live) === kind,
+    );
+    return failures.length > 0 ? [{ kind, failures }] : [];
+  };
+  const toLookAt: readonly DeskMessage[] = [
+    ...failed("startedLate"),
+    ...(isClockInterrupted(desk, live.held?.game)
+      ? [{ kind: "clockInterrupted" } as const]
+      : []),
+    ...(last !== undefined && needsLook(last) ? [last] : []),
+    ...failed("unanswered"),
+    ...failed("notRecorded"),
+    ...failed("timeFirst"),
+    ...failed("changed"),
+    ...failed("refused"),
+  ];
+  return toLookAt.length > 0 || last === undefined ? toLookAt : [last];
+}
+
+/** Whether the message asks for something, and does not only say that all is well. */
+export function needsLook(message: DeskMessage): boolean {
+  return message.kind !== "recorded" || message.warnings.length > 0;
 }
 
 /**
- * Whether the time is still the backend's own guess: nobody has started or set the clock since. A
- * stop that came after it kept that guess.
+ * Whether the time is still the backend's own guess, from before it stopped with the clock running:
+ * nobody has set it since. Neither a stop nor a start, such as one that landed late, makes it right.
  */
-function isClockInterrupted(
+export function isClockInterrupted(
+  { interruptionIds }: Desk,
   game: Game | undefined,
-  interruptionIds: readonly string[],
 ): boolean {
-  const last = game?.clockActions.findLast(
+  if (game === undefined || isOver(game)) {
+    return false;
+  }
+  const last = game.clockActions.findLast(
     ({ timer, action, entryId }) =>
       timer === "MAIN" &&
-      (action !== "PAUSE" || interruptionIds.includes(entryId)),
+      (interruptionIds.includes(entryId) ||
+        action === "SET_TIME" ||
+        action === "RESTART" ||
+        action === "TIME_UP"),
   );
   return last !== undefined && interruptionIds.includes(last.entryId);
 }
@@ -206,22 +227,23 @@ function isRunBy({ mainClock, clockActions }: Game, entryId: string): boolean {
 }
 
 function verdict(
-  { entryId, reason, settledFromMs }: Failure,
+  { entryId, reason, settledFromMs, isTimeFirst }: Failure,
   { held }: LiveGame,
 ): "recorded" | FailedGroup["kind"] {
+  const notRecorded = isTimeFirst ? "timeFirst" : "notRecorded";
   switch (reason) {
     case "refused":
     case "changed":
       return reason;
     case "signedOut":
     case "notSent":
-      return "notRecorded";
+      return notRecorded;
     case "unanswered":
       if (held?.game.entryIds.includes(entryId) === true) {
         return isRunBy(held.game, entryId) ? "startedLate" : "recorded";
       }
       return held !== undefined && held.receivedAtMs > settledFromMs
-        ? "notRecorded"
+        ? notRecorded
         : "unanswered";
   }
 }

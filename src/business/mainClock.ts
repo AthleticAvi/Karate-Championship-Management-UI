@@ -76,7 +76,7 @@ export function isNearEnd(
 
 /**
  * The time typed as minutes and seconds, in Western or Arabic digits, or undefined for one no bout
- * has: none left, or an hour and more.
+ * has: none left, or an hour and more. A field left empty is no zero: it would shorten the bout.
  */
 export function readTime(minutes: string, seconds: string): number | undefined {
   const [wholeMinutes, wholeSeconds] = [minutes, seconds].map(readNumber);
@@ -92,8 +92,7 @@ export function readTime(minutes: string, seconds: string): number | undefined {
   return timeMs > 0 ? timeMs : undefined;
 }
 
-/** A field left empty is none of its unit. */
 function readNumber(typed: string): number | undefined {
   const text = withWesternDigits(typed.trim());
-  return /^\d*$/.test(text) ? Number(text) : undefined;
+  return /^\d+$/.test(text) ? Number(text) : undefined;
 }
