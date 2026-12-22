@@ -85,7 +85,8 @@
   place-items: center;
   inline-size: var(--size-text-lg);
   block-size: calc(var(--size-text-sm) * 1.25);
-  border-radius: var(--radius);
+  /* A small part, never so round that it is taken for a marker. */
+  border-radius: var(--key-radius);
   color: var(--color-on-side);
   font-size: var(--size-text-sm);
 }

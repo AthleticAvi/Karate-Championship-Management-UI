@@ -1,4 +1,6 @@
 .window {
   position: fixed;
   inset: 0;
+  /* What a window of another shape leaves around the stage. */
+  background: var(--color-band);
 }

@@ -1,13 +1,29 @@
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { msw } from "msw/vite";
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import { configDefaults } from "vitest/config";
+
+// The page's surface is in the stylesheet and the chosen theme in the script, so a page painted
+// between the two would flash the default theme. Vite writes the script's tag itself and keeps no
+// attribute of index.html's, so this adds it to the built page. Checked by e2e/servedUi.e2e.ts.
+// https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script#blocking
+const scriptBeforeFirstPaint: Plugin = {
+  name: "script-before-first-paint",
+  transformIndexHtml: {
+    order: "post",
+    handler: (html) =>
+      html.replace(
+        '<script type="module"',
+        '<script blocking="render" type="module"',
+      ),
+  },
+};
 
 // https://vite.dev/config/
 // The arrow returns the object directly: Vitest's threshold update edits only that shape.
 export default defineConfig(({ mode }) => ({
-  plugins: [react()],
+  plugins: [react(), scriptBeforeFirstPaint],
   // https://vite.dev/guide/features#css-modules
   css: {
     modules: {

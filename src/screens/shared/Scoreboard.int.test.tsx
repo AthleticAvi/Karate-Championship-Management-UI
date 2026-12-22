@@ -99,6 +99,17 @@ function color(locator: { readonly element: () => Element }) {
   return getComputedStyle(locator.element()).color;
 }
 
+/** The clock's block, as the outer box its parts are in. */
+function blockOf(clock: { readonly element: () => Element }) {
+  const block = clock.element().parentElement?.parentElement;
+  if (!block) {
+    throw new Error("The clock is in no block");
+  }
+  return block;
+}
+
+// The rounding of the clock's block, in stage px.
+const radius = 40;
 const amber = "rgb(255, 184, 28)";
 
 test("scoreboard_game_showsEachSidesNameScoreSenshuAndPenalties", async () => {
@@ -306,7 +317,8 @@ test("scoreboard_everyReasonInBothLanguages_fitsTheClocksBlock", async () => {
         expect(
           term.getBoundingClientRect().width,
           `${reason} ${language}`,
-        ).toBeLessThanOrEqual(784);
+          // Clear of the rounded corners, on the last line too.
+        ).toBeLessThanOrEqual(784 - 2 * radius);
       });
     }
     await screen.unmount();
@@ -522,13 +534,13 @@ test.each(nameCases)(
         words.element().closest("div") as Element,
       );
       await expect.poll(() => linesOf(name.element())).toHaveLength(2);
-      const clockBlock = shown.clock.element().parentElement?.parentElement;
-      const block = clockBlock?.getBoundingClientRect() ?? new DOMRect();
+      const block = blockOf(shown.clock).getBoundingClientRect();
 
       expect(block.width).toBeCloseTo(784, 0);
       expect(fontSize(word.element())).toBe("64px");
       expect(box(word).top).toBeGreaterThanOrEqual(box(name).bottom);
-      expect(box(name).bottom).toBeLessThanOrEqual(block.top + 0.5);
+      // Clear of the row over the block too, which a lost connection grows it into.
+      expect(box(name).bottom).toBeLessThanOrEqual(block.top - 120 + 0.5);
       expect(
         box(word).right <= block.left || box(word).left >= block.right,
       ).toBe(true);
@@ -656,16 +668,13 @@ function offTheBand(
   return worst;
 }
 
-/** The box of the whole paragraph the words are in: a part of the clock's block. */
-function partWith(words: { readonly element: () => Element }) {
-  const part = words.element().closest("p");
-  if (part === null) {
-    throw new Error("The words are in no part of the block");
-  }
-  for (const animation of part.getAnimations()) {
+/** The box of the clock's whole block, once a lost connection has been said. */
+function wholeBlock(clock: { readonly element: () => Element }) {
+  const block = blockOf(clock);
+  for (const animation of block.getAnimations({ subtree: true })) {
     animation.finish();
   }
-  return part.getBoundingClientRect();
+  return block.getBoundingClientRect();
 }
 
 /** How far a color is from the closest mix of two others, in its worst channel. */
@@ -690,33 +699,132 @@ const bandNearBlack = [18, 18, 18];
 const unseen = 2;
 
 test("scoreboard_clockBlockAtAFractionOfAPixel_isOneShape", async () => {
-  const { screen } = await show(
+  const { clock } = await show(
     {
       connection: "interrupted",
       game: { mainClock: { isRunning: false, remainingMs: 90_000 } },
     },
     fractional,
+    0.25,
   );
-  const notice = partWith(screen.getByText("انقطع الاتصال"));
-  const state = partWith(screen.getByText("إيقاف مؤقت"));
+  const block = wholeBlock(clock);
+  const corner = radius * (fractional.width / 1920);
+  const straight = [block.top + corner + 1, block.bottom - corner - 1] as const;
 
   const at = await pixels();
 
   // Just inside the block's edge, where no letter reaches.
-  expect(
-    offTheBand(at, notice.left + 4, [notice.top + 2, state.bottom - 2]),
-  ).toBeLessThanOrEqual(unseen);
+  expect(offTheBand(at, block.left + 4, straight)).toBeLessThanOrEqual(unseen);
+  // On the edge itself, a mix of the block and the half: the same mix all the way down. Drawn twice
+  // where two parts meet, it would step there.
+  for (const x of [Math.floor(block.left), Math.floor(block.right)]) {
+    const edge = at(x, Math.ceil(straight[0]));
+    for (let y = Math.ceil(straight[0]); y < straight[1]; y += 1) {
+      expect(apart(at(x, y), edge), String(y)).toBeLessThanOrEqual(unseen);
+    }
+  }
 });
 
+test.each([
+  { name: "clock", shown: {}, top: 0, bottom: 0 },
+  {
+    name: "state",
+    shown: { game: { mainClock: { isRunning: false, remainingMs: 90_000 } } },
+    top: 0,
+    bottom: 120,
+  },
+  {
+    name: "lostConnection",
+    shown: { connection: "interrupted" },
+    top: 120,
+    bottom: 0,
+  },
+] as const)(
+  "scoreboard_clockBlock_isRoundAtItsOuterCornersOnly $name",
+  async ({ shown, top, bottom }) => {
+    const { clock } = await show(shown);
+    const digits = box(clock);
+    const block = wholeBlock(clock);
+
+    // It grew by a whole row, and the clock did not move.
+    expect(block.height).toBeCloseTo(360.4 + top + bottom, 0);
+    expect(box(clock)).toEqual(digits);
+    const middle = digits.top + digits.height / 2;
+    expect(middle - block.top - top).toBeCloseTo(180, 0);
+
+    const at = await pixels();
+
+    const isBand = (x: number, y: number) =>
+      apart(at(x, y), bandNearBlack) <= unseen;
+    for (const y of [block.top, block.bottom]) {
+      // Inside the block, whichever end it is.
+      const inward = y === block.top ? 1 : -1;
+      for (const x of [block.left, block.right]) {
+        const along = x === block.left ? 1 : -1;
+        // A circle of 40 leaves 11.7 px at the corner's diagonal.
+        expect(isBand(x + along * 9, y + inward * 9)).toBe(false);
+        expect(isBand(x + along * 15, y + inward * 15)).toBe(true);
+      }
+    }
+  },
+);
+
+test("scoreboard_connectionJustLost_doesNotGrowTheBlockYet", async () => {
+  const { clock } = await show({ connection: "interrupted" });
+
+  expect(blockOf(clock).getBoundingClientRect().height).toBeCloseTo(360.4, 0);
+  expect(wholeBlock(clock).height).toBeCloseTo(480.4, 0);
+});
+
+test.each([
+  { name: "score", banner: { kind: "score", side: "AO", level: "IPPON" } },
+  { name: "hajime", banner: { kind: "hajime" } },
+] as const)(
+  "scoreboard_bannerOutOfTheClocksBlock_hidesTheCornersItTakesThePlaceOf $name",
+  async ({ banner }) => {
+    const { clock, screen } = await show({
+      banner: { ...banner, entryId: "1" },
+    });
+    const block = wholeBlock(clock);
+    const shown = screen
+      .getByText(banner.kind === "score" ? "Ippon" : "Hajime")
+      .element()
+      .closest(banner.kind === "score" ? "[data-side]" : "[dir]")
+      ?.closest("[style]");
+    if (!shown) {
+      throw new Error("No banner");
+    }
+    await expect
+      .poll(() => shown.getBoundingClientRect().right)
+      .toBeCloseTo(block.right, 0);
+    await expect
+      .poll(() => shown.getBoundingClientRect().bottom)
+      .toBeCloseTo(block.top + radius, 0);
+
+    const at = await pixels();
+
+    // Down the block's edge past where its own corner was: the half never shows.
+    expect(
+      offTheBand(at, block.right - 2, [block.top, block.top + 100]),
+    ).toBeLessThanOrEqual(unseen);
+    // The corner is the banner's now.
+    const { top } = shown.getBoundingClientRect();
+    expect(apart(at(block.right - 5, top + 5), bandNearBlack)).toBeGreaterThan(
+      unseen,
+    );
+  },
+);
+
 test("scoreboard_bannerOverTheClocksBlock_showsNoLineOutsideItsEdge", async () => {
-  const { screen } = await show(
+  const { clock, screen } = await show(
     {
       connection: "interrupted",
       banner: { kind: "score", entryId: "1", side: "AKA", level: "IPPON" },
     },
     fractional,
   );
-  const notice = partWith(screen.getByText("انقطع الاتصال"));
+  const notice = wholeBlock(clock);
+  const corner = radius * (fractional.width / 1920);
   const banner = screen.getByText("Ippon").element().closest("[data-side]");
   if (banner === null) {
     throw new Error("No banner");
@@ -730,8 +838,9 @@ test("scoreboard_bannerOverTheClocksBlock_showsNoLineOutsideItsEdge", async () =
   const at = await pixels();
 
   // From the block above the banner into the banner's own edge, 8 stage px of the band's color.
+  // Past the corner of both.
   expect(
-    offTheBand(at, notice.left + 8, [notice.top + 2, top + 3]),
+    offTheBand(at, notice.left + corner + 2, [notice.top + 2, top + 3]),
   ).toBeLessThanOrEqual(unseen);
 });
 
@@ -753,8 +862,8 @@ test("scoreboard_bannerOverAHalf_showsNoLineInsideItsEdge", async () => {
 
   const at = await pixels();
 
-  // From the edge into the fill, never anything but the two.
-  const x = left + 8;
+  // From the edge into the fill, past the rounded corner, never anything but the two.
+  const x = left + radius;
   const [edge, fill] = [at(x, top + 2), at(x, top + 10)];
   expect(apart(edge, bandNearBlack)).toBeLessThanOrEqual(unseen);
   for (let y = Math.ceil(top + 2); y < top + 10; y += 1) {

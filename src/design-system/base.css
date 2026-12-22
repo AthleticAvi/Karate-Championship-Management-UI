@@ -26,6 +26,10 @@
   --base-color-white: #ffffff;
   --base-color-near-black: #121212;
   --base-color-amber: #ffb81c;
+  /* The amber dark enough for text on a light surface. */
+  --base-color-amber-dark: #8a4b00;
+  /* No fill: what is behind shows. */
+  --base-color-clear: transparent;
   /* The accents with the light turned down. */
   --base-color-red-dark: #4a0a14;
   --base-color-blue-dark: #06254a;
@@ -34,6 +38,14 @@
   --base-color-grey-2: #bdbdbd;
   --base-color-grey-3: #8c8c8c;
   --base-color-grey-4: #242424;
+  /* Cool greys, for a light surface: a higher step is darker here too. */
+  --base-color-slate-1: #f3f5f8;
+  --base-color-slate-2: #dfe4ea;
+  --base-color-slate-3: #6b7480;
+  --base-color-slate-4: #5c6570;
+  --base-color-slate-5: #4a535e;
+  --base-color-slate-6: #323a44;
+  --base-color-slate-7: #14181d;
 
   /* Font families. The first is named as its package registers it: the variable faces add
      " Variable" to the font's own name. The rest are the fallback, on the machine already. */
@@ -68,9 +80,14 @@
   --base-size-canvas-block: 1080px;
   /* The smallest click target. */
   --base-size-target-min: 44px;
-  --base-size-radius: 4px;
+  /* Corners: none, a small part inside a box, a box. */
+  --base-size-radius-none: 0px;
+  --base-size-radius-sm: 6px;
+  --base-size-radius-md: 12px;
   /* Longer than any box is tall, so the ends are round: a pill. */
   --base-size-radius-full: 9999px;
+  /* The corners of a box read at a distance. */
+  --base-size-radius-lg: 40px;
   /* The outline of a box read at a distance. */
   --base-size-outline: 6px;
   /* The outline of a box read up close. */

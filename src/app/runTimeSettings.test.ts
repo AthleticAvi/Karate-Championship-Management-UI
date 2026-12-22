@@ -4,6 +4,7 @@ import { startI18n } from "./i18n.ts";
 import {
   createRunTimeSettings,
   followSettingsLanguage,
+  followSettingsLook,
 } from "./runTimeSettings.ts";
 
 function fakeStorage(initial?: unknown) {
@@ -68,6 +69,56 @@ describe("createRunTimeSettings", () => {
     storage.writeFromAnotherWindow({ digits: "western" });
 
     expect(settings.getSnapshot().digits).toBe("easternArabic");
+  });
+});
+
+describe("followSettingsLook", () => {
+  function fakeRoot() {
+    const attributes = new Map<string, string>();
+    return {
+      setAttribute: (name: string, value: string) => {
+        attributes.set(name, value);
+      },
+      look: () => [
+        attributes.get("data-theme"),
+        attributes.get("data-corners"),
+      ],
+    };
+  }
+
+  it("starts dark and rounded when nothing is stored", () => {
+    const root = fakeRoot();
+
+    followSettingsLook(createRunTimeSettings(fakeStorage()), "control", root);
+
+    expect(root.look()).toEqual(["dark", "rounded"]);
+  });
+
+  it("starts with what is stored, and follows each choice until stopped", () => {
+    const storage = fakeStorage({ theme: "light", corners: "square" });
+    const settings = createRunTimeSettings(storage);
+    const root = fakeRoot();
+
+    const stop = followSettingsLook(settings, "control", root);
+    expect(root.look()).toEqual(["light", "square"]);
+    settings.change({ theme: "dark" });
+    expect(root.look()).toEqual(["dark", "square"]);
+    storage.writeFromAnotherWindow({ theme: "light" });
+    expect(root.look()).toEqual(["light", "rounded"]);
+    stop();
+    settings.change({ theme: "dark" });
+
+    expect(root.look()).toEqual(["light", "rounded"]);
+  });
+
+  it("gives the display its own theme, and the corners chosen", () => {
+    const settings = createRunTimeSettings(fakeStorage({ theme: "light" }));
+    const root = fakeRoot();
+
+    followSettingsLook(settings, "display", root);
+    settings.change({ corners: "square" });
+
+    expect(root.look()).toEqual(["dark", "square"]);
   });
 });
 

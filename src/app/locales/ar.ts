@@ -389,6 +389,16 @@ export const ar = {
   },
   settings: {
     language: "اللغة",
+    theme: {
+      label: "مظهر لوحة التحكم",
+      dark: "داكن",
+      light: "فاتح",
+    },
+    corners: {
+      label: "زوايا الشاشتين",
+      rounded: "مستديرة",
+      square: "قائمة",
+    },
     leftSide: "الجهة على يسار لوحة النتائج",
     digits: {
       label: "أرقام لوحة النتائج",

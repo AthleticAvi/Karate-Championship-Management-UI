@@ -41,7 +41,7 @@
 
 /* The color of the clock's digits then, beside the words that say the same. */
 .detail[data-near-end="true"] {
-  color: var(--color-near-end);
+  color: var(--timer-color-near-end);
 }
 
 .clock,
@@ -52,8 +52,10 @@
 }
 
 .digits {
-  /* The display's clock, at the size of this window. */
+  /* The display's clock, at the size and on the surface of this window. */
   --size-display-digits: var(--size-text-xl);
+  --color-clock: var(--timer-color);
+  --color-near-end: var(--timer-color-near-end);
 }
 
 /* The largest target of the view. */

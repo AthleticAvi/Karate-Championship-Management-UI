@@ -1,10 +1,10 @@
 import { LazyMotion, type FeatureBundle } from "motion/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router";
+import { BrowserRouter, matchPath } from "react-router";
 import "../design-system/base.css";
-import "../design-system/roles.css";
 import "./theme.css";
+import "./corners.css";
 import "./page.css";
 import { createApiClient } from "../gateways/apiClient.ts";
 import { listenForChosenGame } from "../gateways/chosenGame.ts";
@@ -21,7 +21,11 @@ import { cueClock, openLiveGame } from "./liveGame.ts";
 import {
   createRunTimeSettings,
   followSettingsLanguage,
+  followSettingsLook,
 } from "./runTimeSettings.ts";
+
+// Every theme there is, so a new one is loaded by being there.
+import.meta.glob("./themes/*.css", { eager: true });
 
 const root = document.getElementById("root");
 if (root === null) {
@@ -46,6 +50,15 @@ async function loadMotionFeatures(): Promise<FeatureBundle> {
 // Once per page load, before the first render, so the first frame is already translated, in the
 // stored language. index.html starts as Arabic, right to left, for the paint before this runs.
 const settings = createRunTimeSettings(createStoredSettings());
+// Before anything is waited for: the page paints nothing until this has run (vite.config.ts), so
+// no other look shows first.
+followSettingsLook(
+  settings,
+  matchPath("/display", window.location.pathname) === null
+    ? "control"
+    : "display",
+  document.documentElement,
+);
 const translations = await startI18n(settings.getSnapshot().language);
 followSettingsLanguage(settings, translations);
 followLanguage(translations, document.documentElement);

@@ -2,13 +2,14 @@ import type { SetupWorker } from "msw/browser";
 import type { HttpHandler } from "msw/http";
 import type { MiddlewareCallbackParams } from "openapi-fetch";
 import { MemoryRouter } from "react-router";
-import { expect } from "vitest";
+import { expect, onTestFinished } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { createStore } from "../../data/store.ts";
 import { App } from "../App.tsx";
 import { controlParts } from "./controlParts.ts";
 import { createControlSession } from "../controlSession.ts";
 import "./appStyles.ts";
+import { followSettingsLook } from "../runTimeSettings.ts";
 import { unstoredSettings } from "./settings.ts";
 import { renderWithTranslations } from "./renderWithTranslations.tsx";
 
@@ -42,6 +43,9 @@ export async function openControlWindow(
   const signIn = () => controlSession.signIn({ username, password: "secret" });
   await signIn();
   const settings = unstoredSettings();
+  onTestFinished(
+    followSettingsLook(settings, "control", document.documentElement),
+  );
   const { screen, translations } = await renderWithTranslations(
     <MemoryRouter initialEntries={start}>
       <App

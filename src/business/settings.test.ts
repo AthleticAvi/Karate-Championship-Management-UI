@@ -6,6 +6,8 @@ const changed: Settings = {
   leftSide: "AKA",
   language: "en",
   digits: "easternArabic",
+  theme: "light",
+  corners: "square",
 };
 
 describe("readSettings", () => {
@@ -30,6 +32,8 @@ describe("readSettings", () => {
     ["leftSide", "RED"],
     ["language", "fr"],
     ["digits", null],
+    ["theme", "sepia"],
+    ["corners", true],
   ] as const)(
     "takes the default for a bad %s of %j and keeps the other fields",
     (field, value) => {
@@ -39,6 +43,17 @@ describe("readSettings", () => {
       });
     },
   );
+
+  it("reads settings stored before there were themes and corners", () => {
+    const { nearEndMs, leftSide, language, digits } = changed;
+    const older = { nearEndMs, leftSide, language, digits };
+
+    expect(readSettings(older)).toEqual({
+      ...older,
+      theme: "dark",
+      corners: "rounded",
+    });
+  });
 
   it.each([1000, 600_000])("keeps a near-end warning of %i ms", (nearEndMs) => {
     expect(readSettings({ nearEndMs }).nearEndMs).toBe(nearEndMs);

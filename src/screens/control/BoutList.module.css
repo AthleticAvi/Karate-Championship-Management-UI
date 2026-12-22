@@ -10,7 +10,9 @@
   font-weight: var(--font-strong-weight);
 }
 
+/* The corners are its focus ring's. */
 .summary {
+  border-radius: var(--button-radius);
   min-block-size: var(--size-target-min);
   cursor: pointer;
 }
@@ -52,13 +54,18 @@
 .choice {
   padding: 0;
   border: var(--size-control-outline) solid var(--color-outline);
-  border-radius: var(--radius);
+  border-radius: var(--button-radius);
   background-color: transparent;
   color: var(--color-text);
   font: inherit;
   font-size: var(--size-text-md);
   text-align: start;
   cursor: pointer;
+}
+
+/* Inside the border, so its corners are that much tighter. */
+.choice > :first-child {
+  border-radius: calc(var(--button-radius) - var(--size-control-outline));
 }
 
 .choice:hover {

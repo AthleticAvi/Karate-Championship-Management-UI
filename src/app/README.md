@@ -29,7 +29,9 @@ view of its own.
   list answers once the list has been read again.
 - `page.css`: what both windows' pages share: box sizing, the surface behind everything, the font
   of the active language and one line height for both.
-- `theme.css`: the app's theme, every name in `[tokens]` of `README.md` and no other, each
+- `themes/`: a file per theme, every value of its look: see "How a theme is made" in `[tokens]` of
+  `README.md`. `corners.css`: the two ways to draw corners.
+- `theme.css`: the app's names, those in `[tokens]` of `README.md` and no other, each
   mapped onto a role or base value of the design system. Display sizes are px on the
   1920 × 1080 stage.
 - `i18n.ts`: starts i18next with react-i18next, Arabic first, English switchable, and types the
@@ -43,7 +45,8 @@ view of its own.
   for one game and its main clock, and `close`. Open it once per game, not
   per render, and close it with the window.
 - `runTimeSettings.ts`: `createRunTimeSettings`, the settings both windows follow, wired to their
-  storage, and `followSettingsLanguage`, which has the translations follow the language.
+  storage, `followSettingsLanguage`, which has the translations follow the language, and
+  `followSettingsLook`, which writes `data-theme` and `data-corners` on `<html>`.
 - `controlScoring.ts`: `createControlScoring`, the bout being scored: open from the moment it is chosen
   until another is, whatever the window shows, and told to the display; and opening the display window.
 - `displayedGame.ts`: `createDisplayedGame`, the game the display shows: the one the control window
@@ -66,8 +69,9 @@ view of its own.
   redirects to `/control` in the client.
 - Requires: an element with id `root` in `index.html`, and `<html lang="ar" dir="rtl">` there, so
   the first paint is right to left before the script runs.
-- Stylesheet order: `src/design-system/base.css`, `src/design-system/roles.css`, `theme.css`, then
-  `page.css`, so each can point at the one before.
+- Stylesheets: `src/design-system/base.css`, `theme.css`, `corners.css`, `page.css`, and every file in
+  `themes/`, found by `import.meta.glob`. Their order does not matter: no two set one name with the
+  same weight.
 
 ## [may-call] May call
 
@@ -109,14 +113,20 @@ test or another fixture may import one: the rule `no-fixtures-outside-tests`.
 - **`lang` and `dir` are set here, not in a screen:** once per page load, outside React, as the
   entry point's work. `followLanguage` takes the element as a parameter, so its unit test runs in
   Node.
-- **The theme is checked against the record.** `npm run check:theme` fails when a `[tokens]`
+- **The names are worked out again under each `data-theme`,** since a custom property's `var()` is
+  resolved where it is declared. That is what lets the preview be dark on a light page.
+- **The look is on `<html>` before the first paint.** The built page's script blocks rendering
+  (`vite.config.ts`), and sets the look before it waits for anything. Checked by `e2e/servedUi.e2e.ts`.
+- **The display's window takes the corners setting and not the theme:** `main.tsx` tells
+  `followSettingsLook` which window it is.
+- **The themes are checked against the record.** `npm run check:theme` fails when a `[tokens]`
   name is missing from `theme.css` or another name is there, when one holds anything but a
-  `var()` of a role or base value, and when a name does not come to the value `[tokens]` gives.
-  A value change is made in `src/design-system/base.css` and in `[tokens]` together. A
+  `var()` of a role or base value, and when a name does not come to the value `[tokens]` gives, under
+  each theme and corner style. A value change is made in the theme's file and in `[tokens]` together. A
   font is a list, compared whole: the family the variable package registers, then the fallback.
-- **Two names may share a base value and still change apart.** `--color-band` points at the base
-  near-black and `--color-surface` at the surface role, so the control's surface can change
-  without the clock's band; `--color-clock` and `--color-text` likewise.
+- **Two names may share a value and still change apart.** `--color-band` points at the block role
+  and `--color-surface` at the surface role, so the control's surface changes without the clock's
+  band; `--color-clock` and `--color-text` likewise.
 - React Router in declarative mode: `<Routes>` and `<Route>` elements, not a route object.
 - **A test reaches the translations through `testing/renderWithTranslations.tsx`,** never by
   importing `i18n.ts`: a screen may not import `src/app/`, and the helper starts them as the

@@ -13,8 +13,8 @@
   inline-size: 100%;
   padding-inline: var(--space-2);
   border: var(--size-control-outline) solid var(--color-outline);
-  border-radius: var(--radius);
-  background-color: transparent;
+  border-radius: var(--field-radius);
+  background-color: var(--field-fill);
   color: var(--color-text);
   font: inherit;
   font-size: var(--size-text-md);
@@ -37,7 +37,7 @@
 .input:disabled {
   border-color: var(--color-raised);
   background-color: var(--color-raised);
-  color: var(--color-outline);
+  color: var(--color-text-off);
 }
 
 .problem {

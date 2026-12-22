@@ -100,12 +100,18 @@ in `src/app/README.md` names. Checked by the `allowed` rules in `.dependency-cru
   and how, is `CLAUDE.md` hard rule 14.
 - **Styles are CSS Modules** next to the component, `<Name>.module.css`, imported as the default
   export: `classes.camelCase` for a kebab-case class. They use the theme's names from
-  `src/app/theme.css` through `var()`, never a design-system name (review-only). `npm run
+  `src/app/theme.css` through `var()`, never a design-system name: `npm run check:theme` fails on a
+  name that neither the theme nor a component declares. `npm run
 lint:css` fails a physical property, value or unit, a raw color, an absolute or font-relative
   length (`px`, `rem`, `em`, `ch` and the like), and a class that is not kebab-case. A percentage,
   `fr` and viewport units such as `dvb` pass. A size with no theme name needs a new token, not a
   literal. A raw duration passes (review-only). A `composes` across the two windows passes the
   architecture test unseen (review-only).
+- **No component asks which theme or corners are on.** It draws with names, and one whose value differs
+  for that component alone has a name of its own, such as `--log-row-fill` or `--button-radius`.
+  A color on a side's color is not the surface's: a side sets `--color-focus` for what is on it, and
+  the bout form's `--color-outline` too.
+- **The board always has the display's theme:** `Stage.tsx` sets it on its own box.
 - **Every label from `t()`:** `const { t } = useTranslation()`, keys typed from the Arabic texts
   in `src/app/locales/`. `npm run lint` fails a literal in JSX text, in a label attribute of a DOM
   or SVG element, and in any prop of a component but those `unreadProps` in `eslint.config.js`
@@ -163,8 +169,9 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   `LazyMotion`. Checked by `no-restricted-imports` in `eslint.config.js`.
 - **A row of the board has its height whether or not anything is in it** (`Scoreboard.module.css`),
   so no value moves another. Add to a row that is there; a new row changes every position.
-- **Parts of the board that must read as one surface overlap** (the clock's block, the two halves):
-  touching ones show a line at a display scaling. A new part that touches another does too. The
+- **Parts of the board that must read as one surface are one box or overlap:** touching ones show a line
+  at a display scaling. The clock's block is one box that holds the notice, the clock and the
+  state, since overlapping edges still show a step where two are drawn. The two halves overlap. The
   banner's color is layered inside its edges for the same reason; the CSS says why.
 - **A half sets `--field` and `--ink`,** its color and what is drawn on it, and its parts use only
   those: winning swaps them in the header, losing points both at the dim colors.

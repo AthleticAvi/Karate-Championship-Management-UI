@@ -29,7 +29,7 @@
 }
 
 /*
- * The halves only touch, and at a fraction of a pixel the dark around the stage shows through as a
+ * The halves only touch, and at a fraction of a pixel what is around the stage shows through as a
  * line. The left one's color reaches on under the right one, which is drawn after it.
  */
 .left {

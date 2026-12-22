@@ -17,8 +17,8 @@
   gap: var(--space-1);
   align-items: center;
   min-block-size: var(--size-target-min);
-  border-radius: var(--radius);
-  background: var(--color-raised);
+  border-radius: var(--log-row-radius);
+  background: var(--log-row-fill);
   line-height: 1.25;
 }
 
@@ -32,8 +32,8 @@
   align-items: center;
   align-self: stretch;
   padding-inline: var(--space-1);
-  border-start-start-radius: var(--radius);
-  border-end-start-radius: var(--radius);
+  border-start-start-radius: var(--log-row-radius);
+  border-end-start-radius: var(--log-row-radius);
   color: var(--color-on-side);
 }
 

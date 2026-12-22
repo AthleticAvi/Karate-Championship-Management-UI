@@ -31,11 +31,16 @@
   inline-size: 100%;
   padding-inline: var(--space-1) var(--space-5);
   border: var(--size-control-outline) solid var(--color-outline);
-  border-radius: var(--radius);
-  background-color: var(--color-surface);
+  border-radius: var(--field-radius);
+  background-color: var(--field-fill);
   color: var(--color-text);
   font: inherit;
   font-size: var(--size-text-sm);
+}
+
+/* The open list is a window of its own, with nothing behind a field that has no fill. */
+.select > option {
+  background-color: var(--color-surface);
 }
 
 .select:hover {

@@ -9,7 +9,7 @@
   inset-inline: 0;
   margin-block-start: var(--space-1);
   border: var(--size-control-outline) solid var(--color-text);
-  border-radius: var(--radius);
+  border-radius: var(--field-radius);
   background-color: var(--color-surface);
   color: var(--color-text);
 }
