@@ -1,6 +1,6 @@
 # Integration tests in a real browser
 
-Applies when: an integration test of React components, Vitest browser mode, a browser test project, @vitest/browser-playwright, a test in Edge or Chrome, vitest-browser-react, Testing Library in browser mode, cleanup between tests, user-event, jest-dom, expect.element, MSW in tests, mocking the network, mockServiceWorker.js, the worker script in the build output, worker.start throws, the worker is already started, onUnhandledRequest, onUnhandledFrame, a test helper shared across layers, rendering with translations in a test, a screen test that cannot reach the composition root, "Cannot find element with locator: locator('html')", the second test finds two elements, a test that fails only in a shuffled run, toHaveTextContent, toMatchTextContent, test.for, page.viewport, an element "not visible" in a narrow test page
+Applies when: an integration test of React components, Vitest browser mode, a browser test project, @vitest/browser-playwright, a test in Edge or Chrome, vitest-browser-react, Testing Library in browser mode, cleanup between tests, user-event, jest-dom, expect.element, MSW in tests, mocking the network, mockServiceWorker.js, the worker script in the build output, worker.start throws, the worker is already started, onUnhandledRequest, onUnhandledFrame, a test helper shared across layers, rendering with translations in a test, a screen test that cannot reach the composition root, "Cannot find element with locator: locator('html')", the second test finds two elements, a test that fails only in a shuffled run, a test that fails only on a busy or slow machine, a button detached from the DOM during a click, typing that lands in the wrong form, toHaveTextContent, toMatchTextContent, test.for, page.viewport, an element "not visible" in a narrow test page
 Status: enforced
 Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
 
@@ -54,6 +54,14 @@ Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
 - **State a test changes outlives it** in a module the file imports once, such as the app's entry
   module. Read what a test checks right after the import, in the `beforeAll`, so the tests pass
   in any order. Checked by: a run with `--sequence.shuffle`.
+- **Wait for the view that reads before it appears** before typing into it. Until then the one it
+  replaces may still be there, with fields of the same name, and takes the input. Assert a value
+  only the new view has. Checked by: review-only; a run with each mocked read delayed shows it.
+- **Change a mock's state only once the app's reads of it are done.** What the screen shows may
+  come from an earlier read while another is on its way, so seeing it is not enough: that read
+  then answers with the new state. Count the reads of the client the test built, with its
+  request, response and error middleware, and wait for none pending. Counting at the mock also counts
+  what the previous test's app, still mounted, sends late. Checked by: as above.
 - A component that renders nothing distinguishable yet can be replaced with `vi.mock` and a
   stand-in that names it. A stand-in keeps the export's PascalCase name, which a camelCase naming
   rule on object keys refuses: allow it for the integration test files in the lint config. Test the real
