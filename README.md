@@ -333,6 +333,22 @@ by him later. What is dated 2026-12-21 below is that proposal.
   two shows both as radio buttons in outlined boxes, the chosen one outlined white; a side shows
   its marker and names. On the sign-in page the other language is a quiet button in the top
   corner.
+- **The scoring view** (2026-12-22), for 1366 × 690 and up with nothing but the log scrolling:
+  - **The clock and scores read at a glance from the preview,** the display itself in the middle at
+    about twice the size of the strip's 32 px, which stays as decided.
+  - **The buttons sit as their keys do:** Senshu above, scores in the middle, penalties below, left
+    to right in both languages. Held Senshu is filled white, as on the display.
+  - **One primary button:** start or stop; ending the bout once the time is up or a result is
+    suggested; another bout once it is over.
+  - **State:** a word at the strip's end, boxed while the clock stands still mid-bout; under it, one
+    line for the keys not reaching the window, reconnecting, the suggested result or the near end.
+  - **One message line,** always there: what was recorded, or in a white outline what was not and why.
+    A failure stays until hidden.
+  - **The log** holds scores, penalties and Senshu, newest first, each with its own cancel. Starts and
+    stops are left out: they cannot be cancelled and would push the rest out of sight.
+  - **Ending** asks who won and why, starting from the backend's suggestion. The question opens with
+    nothing focused that a late Space or Enter could press. An admin can void the bout from there.
+  - **Leaving:** the clock must stop first, as the keys work it in this view only.
 - Admin separate from live scoring and locked while a bout runs. Admin is a view inside
   `/control`: see `[scope]`.
 
@@ -566,6 +582,9 @@ the translation in `terms.meaning`.
 
 Roles on the panel (2026-12-22), under `setup.bouts.roles`: Referee حكم الساحة, Judge قاضٍ, Kansa
 مراقب المباراة (Kansa), Video review judge حكم مراجعة الفيديو.
+
+**The scoring view's words** (2026-12-22) are under `scoringDesk`: its states, buttons, questions, and
+one sentence for each reason nothing was recorded and each warning of the backend.
 
 **Words the display adds** (2026-12-22), drafted by the wording rules: the first four under
 `terms.meaning`, the rest under `scoreboard`.

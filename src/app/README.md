@@ -44,6 +44,8 @@ view of its own.
   per render, and close it with the window.
 - `runTimeSettings.ts`: `createRunTimeSettings`, the settings both windows follow, wired to their
   storage, and `followSettingsLanguage`, which has the translations follow the language.
+- `controlScoring.ts`: `createControlScoring`, the bout being scored: open from the moment it is chosen
+  until another is, whatever the window shows, and told to the display; and opening the display window.
 - `displayedGame.ts`: `createDisplayedGame`, the game the display shows: the one the control window
   chose, or `?game=<id>` in the address, for development and tests. It connects while something
   reads it and closes with the last reader.
@@ -52,7 +54,8 @@ view of its own.
 - `testing/`: support for the integration suite only, in every layer. `renderWithTranslations`
   renders with the app's translations started and `<html lang dir>` following them;
   `network.ts` gives `test` with MSW's worker as the `network` fixture. `championshipFixture.ts` stands
-  in for the backend's setup endpoints and remembers what it is told; `openControlWindow.tsx` opens
+  in for the backend's setup endpoints and remembers what it is told; `scoredGameFixture.ts` does the
+  same for one game being scored; `controlParts.ts` builds what the control window needs; `openControlWindow.tsx` opens
   the control window signed in on one.
   `settings.ts` gives settings kept in memory; `appStyles.ts` loads the app's stylesheets, for a test
   that reads a size or a color.

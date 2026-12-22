@@ -20,8 +20,14 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
 
 - `control/ControlWindow.tsx`: the control window: `SignIn` until someone is signed in, then
   `ControlFrame` around the current view.
-- `control/Scoring.tsx`: the scoring view: `BoutList` to choose from, then the chosen bout. Scoring it
-  is not built yet.
+- `control/Scoring.tsx`: the scoring view: `BoutList` to choose from, then the chosen bout's
+  `ScoringDesk`.
+- `control/scoring/`: the bout being scored. `ScoringDesk.tsx` lays out `TimerStrip.tsx`, a
+  `SideDesk.tsx` on each side of the preview, `Notice.tsx` and `EventLog.tsx`, and opens the
+  questions, `EndDialog.tsx`, `SetTimeDialog.tsx` and `VoidDialog.tsx`, in `Dialog.tsx`. `ports.ts`
+  types the bout it is given.
+  - `PressButton.tsx`: a button that does what a key does, with the key drawn on it.
+  - `useScoringKeys.tsx`: the keyboard map. `useAskedText.tsx`: how a message names what was done.
 - `control/setup/`: the admin's view. `Setup.tsx` holds its four sections and locks them while a bout
   is in progress. `PeopleSetup.tsx` is both the athletes and the referees, `BoutSetup.tsx` the bouts,
   `AccountSetup.tsx` the accounts. `ports.ts` types the calls they need.
@@ -58,8 +64,8 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
   screen never imports a gateway.
 - `ControlWindow` takes the session store, `signIn` and `signOut` as props from
   `src/app/controlSession.ts`. It never sees the credentials again once it has handed them over.
-- **The chosen bout is `setup.chosenBout`,** a store in `src/data/`, never a view's state. `Scoring`
-  reads its id and opens the live game with it; whoever moves to another bout calls `choose` or
+- **The chosen bout is `setup.chosenBout`,** a store in `src/data/`, never a view's state.
+  `src/app/controlScoring.ts` opens the live game with it; whoever moves to another bout calls `choose` or
   `clear`. Its contract is in `[contract]` of `src/data/README.md`.
 - `setup`, a `ControlSetup` from `src/app/controlSetup.ts`, brings the lists and the calls. A view
   reloads its lists as it is shown, which is also how a renamed athlete reaches it: a rename is not
@@ -105,6 +111,17 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
 - **One edit at a time:** while one is being saved, no other opens and it cannot be cancelled.
 - **A bout that has started is not edited here,** though the backend would take the change with a
   warning: `boutOf` in `src/business/bout.ts` refuses it, read again just before the save.
+- **Every press goes through `bout.press`,** from a key or a `PressButton`: it is queued, decided and
+  answered in `src/business/recordActions.ts`. A button that is off stays clickable and says why.
+- **Space works the clock, never the focused button too:** the listener on `window` prevents the
+  default of every key in the map, and of a repeated Enter. Checked in `scoring.int.test.tsx`.
+- **A click with `detail` over 1 is the rest of a double click** and is not recorded; the keyboard's
+  clicks have 0.
+- **The desk's parts are drawn left to right:** put a text of its own direction in `bdi`, or its
+  full stop lands on the wrong side.
+- **The scoring view is not left while the clock runs,** since the keys work there only.
+- **A Hook's file is `.tsx`,** as a component's: only the integration suite can run it, and coverage
+  counts `.ts` files.
 - **Adding a person does not wait for the answer:** the form is ready for the next name at once, and
   one that failed is kept beside it with its name, to try again or discard.
 - **Deleting a person asks nothing and offers an undo,** which registers them again under a new id.

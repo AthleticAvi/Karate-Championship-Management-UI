@@ -65,6 +65,9 @@ Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
 - **A parametrised test that needs a fixture is `test.for`,** which passes the case, then the
   context: `test.for(cases)(name, ([first], { network }) => ...)`. `test.each` passes no
   context, and spreads array cases into the arguments. Checked by: the compiler, where the cases are typed.
+- **A locator's text and name match whole by default in Vitest 5,** `exact: true`: a button with a
+  second line is not found by its first. Pass a RegExp, or `exact: false`. Learned in practice.
+  Checked by: the suite, which times out with `exact: true` in the locator it prints.
 - **A hidden element still matches by text or label,** such as a view kept in `Activity`: only
   `getByRole` leaves it out. Symptom: "strict mode violation" on a text seen once on the page.
   `getByRole("option")` also finds the `<option>`s of every `select`: start from the list. Learned

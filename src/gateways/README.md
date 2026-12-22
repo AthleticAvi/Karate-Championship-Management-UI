@@ -30,7 +30,10 @@ backend's call, and what an answer means is business's (review-only).
 - `bouts.ts`: `listBouts`, `createBout` and `recordAssignment`, on the backend's Kumite games.
 - `pages.ts`: `readAllPages`, a paged list read whole.
 - `backendFixture.ts`: a client whose backend gives the answers a test names, and what it was sent.
-- `chosenGame.ts`: `listenForChosenGame`, the game the control window chose for the display.
+- `chosenGame.ts`: the channel between the windows: `listenForChosenGame` for the display and
+  `createGameChooser` for the control window.
+- `gameActions.ts`: `getScoredGame`, the scorekeeper's view of a game, and `recordAction`, every write
+  of the scoring view.
 - `storedSettings.ts`: `createStoredSettings`, the settings as `localStorage` keeps them, one JSON
   value under `settingsKey`, and the other windows' writes. It checks nothing: business does.
 - `gameViewFixture.ts`: made-up public views and a stand-in `EventSource`, for tests.
@@ -59,6 +62,9 @@ backend's call, and what an answer means is business's (review-only).
 - `listenForChosenGame(choose)`: returns the stop. The messages are `DisplayMessage`, on the
   `BroadcastChannel` named `displayChannelName`: the display posts `whichGame` when it opens, and
   the control window answers, and tells every later choice, with `showGame`.
+- `recordAction(client, gameId, action, entryId, signal)`: resolves to `recorded` with the game and its
+  warnings, `changed` with the game a 409 carries, `refused`, or `signedOut` on a 401. It rejects when
+  the answer leaves open whether it was recorded; sent again with the same `entryId`, it applies once.
 - Requires: for `getAccount`, the caller's `Credentials`. The control window keeps them in
   memory, never stored: see `[stack]` in `README.md`.
 
@@ -136,4 +142,14 @@ Built in backend milestone 5, "Frontend support and local installer" (#218 to #2
 - **Crash recovery (local):** a clock running at startup gets a PAUSE with
   `CLOCK_INTERRUPTED`, shown in the scorekeeper's full view only; the public view shows a
   paused clock. The scorekeeper confirms the time with SET_TIME.
+- **An ending puts the clock at 0:00,** whatever was left: its first step is a TIME_UP while fighting.
+- **An ending's `approvalId` tells whether it landed:** the approval is recorded last, with the rest or
+  not at all. The other two ids follow from it, so a retry sends the same three.
+- **A 409's `current` is not in the spec's schema,** only in its words, so `gameActions.ts` casts it. A
+  409 without it is a refusal.
+- **Voiding is an Admin's, with a reason,** in any status. So is reopening an approved game.
+- **A clock stopped by recovery is marked in the full view only,** and can be pushed after the window
+  loaded, so the control window reads the full view again after each clock action.
+- **Every authorised request costs about 75 ms,** the password check; a write about 110 ms (measured
+  2026-12-22 on the development machine).
 - **Not pushed:** renaming an athlete or referee.
