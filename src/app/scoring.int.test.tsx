@@ -252,10 +252,13 @@ test("scoring_endAskedJustAsTimeRunsOut_stillStartsFromTheSuggestion", async ({
     mainClock: { running: true, remainingMs: 1500 },
   });
   // The read at zero, whose answer is held back until the question is open.
-  const { promise: opened, resolve: open } = Promise.withResolvers<undefined>();
+  let release: () => void = () => undefined;
+  const isOpened = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   network.use(
     http.get("/api/v1/kumite-games/game-1/full-view", async () => {
-      await opened;
+      await isOpened;
       return HttpResponse.json({
         ...game.view,
         status: "TIME_UP",
@@ -272,7 +275,7 @@ test("scoring_endAskedJustAsTimeRunsOut_stillStartsFromTheSuggestion", async ({
   await userEvent.click(end);
   await expect.element(screen.getByRole("dialog")).toBeVisible();
 
-  open(undefined);
+  release();
 
   await expect.element(screen.getByRole("radio", { name: /AO/ })).toBeChecked();
 });
