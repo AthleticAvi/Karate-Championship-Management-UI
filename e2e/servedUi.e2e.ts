@@ -27,6 +27,64 @@ test("display_noGame_drawsEachTextInTheFontOfItsScript", async ({ page }) => {
   );
 });
 
+test.describe("a light and square look stored", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        "kumite.settings",
+        JSON.stringify({ theme: "light", corners: "square" }),
+      );
+      // When the page first drew a frame, and when it took the look on. The browser's own mark of the
+      // first paint leaves out one that is only a background, which is what would flash.
+      requestAnimationFrame(() => {
+        performance.mark("frame");
+      });
+      const observer = new MutationObserver(() => {
+        if (document.documentElement.dataset.theme !== undefined) {
+          performance.mark("look");
+          observer.disconnect();
+        }
+      });
+      observer.observe(document, { subtree: true, attributes: true });
+    });
+  });
+
+  // Only the build can break this: it is the script's tag that holds the paint back.
+  test("control_reload_hasTheLookFromTheFirstPaint", async ({ page }) => {
+    // A script slow enough for a paint to come before it, if one could.
+    await page.route("**/assets/index-*.js", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      await route.continue();
+    });
+    await page.goto("/control");
+
+    for (const load of ["first", "again"]) {
+      const html = page.locator("html");
+      await expect(page.getByRole("textbox").first()).toBeVisible();
+      await expect(html).toHaveCSS("background-color", "rgb(243, 245, 248)");
+      await expect(html).toHaveAttribute("data-corners", "square");
+      const [look, frame] = await page.evaluate(() =>
+        ["look", "frame"].map(
+          (name) => performance.getEntriesByName(name)[0]?.startTime,
+        ),
+      );
+      expect(look, load).toBeGreaterThan(0);
+      expect(frame, load).toBeGreaterThan(look ?? Infinity);
+      await page.reload();
+    }
+  });
+
+  test("display_takesTheCornersAndStaysDark", async ({ page }) => {
+    await page.goto("/display");
+    const html = page.locator("html");
+
+    await expect(page.getByRole("region", { name: "AKA" })).toBeVisible();
+    await expect(html).toHaveAttribute("data-corners", "square");
+    await expect(html).toHaveCSS("background-color", "rgb(18, 18, 18)");
+    await expect(html).toHaveCSS("color-scheme", "dark");
+  });
+});
+
 test("page_root_redirectsToTheControlWindow", async ({ page, baseURL }) => {
   await page.goto("/");
 
