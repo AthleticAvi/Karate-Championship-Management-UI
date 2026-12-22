@@ -25,12 +25,15 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
 - `control/setup/`: the admin's view. `Setup.tsx` holds its four sections and locks them while a bout
   is in progress. `PeopleSetup.tsx` is both the athletes and the referees, `BoutSetup.tsx` the bouts,
   `AccountSetup.tsx` the accounts. `ports.ts` types the calls they need.
+- `control/SettingsView.tsx`: the run-time settings, for every role. Each choice applies as it is
+  made.
 - `control/ControlFrame.tsx`: the bar with the views, the account and signing out, over the view.
 - The control window's shared parts, used by every view rather than styled again:
   - `control/Button.tsx`: `look` is `primary`, for a view's one main action, or `quiet`. While its
     own action is pending, give it `aria-disabled` and ignore the press: `disabled` drops the
     keyboard focus.
   - `control/TextField.tsx`: a labelled input with the problem of its value.
+  - `control/ChoiceGroup.tsx`: one of a few options, as native radio buttons.
   - `control/ProblemNotice.tsx`: what went wrong and what to do next, read out as it appears.
   - `control/AlertMark.tsx`: the mark that says problem without color.
   - `control/SelectField.tsx`: a labelled choice of one from a few.
@@ -90,8 +93,7 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   or SVG element, and in any prop of a component but those `unreadProps` in `eslint.config.js`
   names (`className`, `to`, `path`, Motion's and the like). A new prop that holds a key or an
   option is typed as a union of literals, which passes, or added there. A literal built outside
-  JSX, such as a label map, passes (review-only). A language change is `i18n.changeLanguage` in an
-  event handler, never an Effect.
+  JSX, such as a label map, passes (review-only).
 - **The role decides the views:** `controlViews` in `src/business/session.ts`. Add a view there, its
   label under `control.views` in the texts, and its component in `ControlWindow.tsx`.
 - **A field in Latin letters takes `dir="ltr"`,** so it reads right under Arabic: a username is
@@ -115,7 +117,8 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   so no value moves another. Add to a row that is there; a new row changes every position.
 - **A half sets `--field` and `--ink`,** its color and what is drawn on it, and its parts use only
   those: winning swaps them in the header, losing points both at the dim colors.
-- **The settings come in as one prop,** `Settings` from `src/business/settings.ts`. `App.tsx` passes
-  the defaults until the settings are stored.
+- **The settings come in as one prop,** `Settings` from `src/business/settings.ts`, and the control
+  window changes them through `onSettingsChange`. A language change is that too, never
+  `i18n.changeLanguage`: the other window follows the setting.
 - The control window tells the display window which game to show, over a `BroadcastChannel`:
   `[stack]` in `README.md`.

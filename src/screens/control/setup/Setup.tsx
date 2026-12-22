@@ -7,6 +7,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { isInProgress } from "../../../business/bout.ts";
+import type { SideName } from "../../../business/game.ts";
 import { BoutSides } from "../BoutSides.tsx";
 import { Button } from "../Button.tsx";
 import { Listed } from "../Listed.tsx";
@@ -24,12 +25,14 @@ type SetupProps = {
   readonly setup: ControlSetup;
   /** Who is signed in. */
   readonly username: string;
+  /** The side on the left of the display. */
+  readonly leftSide: SideName;
   /** Goes on to scoring a bout. */
   readonly onScore: (boutId: string) => void;
 };
 
 /** What an admin prepares, locked while a bout is in progress. */
-export function Setup({ setup, username, onScore }: SetupProps) {
+export function Setup({ setup, username, leftSide, onScore }: SetupProps) {
   const { t } = useTranslation();
   const [section, setSection] = useState<(typeof sections)[number]>("athletes");
   const { list } = setup.bouts;
@@ -55,6 +58,7 @@ export function Setup({ setup, username, onScore }: SetupProps) {
         bouts={setup.bouts}
         athletes={setup.athletes.list}
         referees={setup.referees.list}
+        leftSide={leftSide}
         onScore={onScore}
       />
     ),
@@ -96,7 +100,7 @@ export function Setup({ setup, username, onScore }: SetupProps) {
       {running !== undefined && (
         <section className={classes.locked}>
           <p className={classes.reason}>{t("setup.locked")}</p>
-          <BoutSides aka={running.aka} ao={running.ao} />
+          <BoutSides aka={running.aka} ao={running.ao} leftSide={leftSide} />
           <div className={classes.actions}>
             <Button
               look="primary"

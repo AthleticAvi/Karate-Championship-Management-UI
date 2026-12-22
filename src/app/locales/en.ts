@@ -1,10 +1,11 @@
 import type { ar } from "./ar.ts";
-import { japaneseTerms, ladderMarks } from "./japaneseTerms.ts";
+import { japaneseTerms, ladderMarks, languageNames } from "./japaneseTerms.ts";
 import type { TextsLike } from "./textsLike.ts";
 
 // The English texts. They hold the keys the Arabic texts hold, no more and no fewer: tsc fails
 // here on a difference.
 export const en = {
+  languageNames,
   terms: {
     japanese: japaneseTerms,
     meaning: {
@@ -49,6 +50,7 @@ export const en = {
       label: "Control panel sections",
       scoring: "Bout",
       admin: "Setup",
+      settings: "Settings",
     },
     signOut: "Sign out",
   },
@@ -196,6 +198,19 @@ export const en = {
         "The system does not list accounts. Delete one by typing its username.",
       unavailable:
         "The system did not answer, and the change may have been made. Check that it is running, then try again.",
+    },
+  },
+  settings: {
+    language: "Language",
+    leftSide: "Side on the left of the scoreboard",
+    digits: {
+      label: "Scoreboard digits",
+      western: "Western",
+      easternArabic: "Eastern Arabic",
+    },
+    nearEnd: {
+      label: "Clock warning (seconds left)",
+      invalid: "Enter a whole number of seconds from {{min}} to {{max}}.",
     },
   },
   signIn: {

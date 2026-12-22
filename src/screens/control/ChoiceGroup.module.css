@@ -1,0 +1,56 @@
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-block-end: var(--space-1);
+  padding: 0;
+  font-weight: var(--font-strong-weight);
+}
+
+.option {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--size-target-min);
+  padding-inline: var(--space-2);
+  border: var(--size-control-outline) solid var(--color-outline);
+  border-radius: var(--radius);
+  font-size: var(--size-text-md);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.option:hover {
+  border-color: var(--color-text);
+  background-color: var(--color-raised);
+}
+
+.option:active {
+  background-color: var(--color-surface);
+}
+
+/* The filled radio and the white outline, not color alone. */
+.option:has(:checked) {
+  border-color: var(--color-text);
+  font-weight: var(--font-strong-weight);
+}
+
+.option:has(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-width);
+}
+
+.radio {
+  flex: none;
+  margin: 0;
+  accent-color: var(--color-action);
+  outline: none;
+}

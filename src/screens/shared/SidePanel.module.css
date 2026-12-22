@@ -81,14 +81,22 @@
   flex-direction: row-reverse;
 }
 
+/* text-align is what a name on two lines takes its edge from: AthleteName.module.css. */
 .right .header {
   justify-items: end;
+  text-align: end;
 }
 
 /* In the row a lost connection has beside it: free while the bout runs. */
 .winner {
   font-size: var(--size-display-names);
   line-height: 0.8;
+}
+
+/* Under a name on two lines (AthleteName.tsx), the word takes the label's size, to stay clear. */
+[data-lines] ~ .winner {
+  font-size: var(--size-display-label);
+  line-height: 1.4;
 }
 
 .score {

@@ -42,6 +42,8 @@ view of its own.
 - `liveGame.ts`: `openLiveGame(client, gameId)`, the live game wired: the stores a window reads
   for one game and its main clock, and `close`. Open it once per game, not
   per render, and close it with the window.
+- `runTimeSettings.ts`: `createRunTimeSettings`, the settings both windows follow, wired to their
+  storage, and `followSettingsLanguage`, which has the translations follow the language.
 - `displayedGame.ts`: `createDisplayedGame`, the game the display shows: the one the control window
   chose, or `?game=<id>` in the address, for development and tests. It connects while something
   reads it and closes with the last reader.
@@ -52,7 +54,8 @@ view of its own.
   `network.ts` gives `test` with MSW's worker as the `network` fixture. `championshipFixture.ts` stands
   in for the backend's setup endpoints and remembers what it is told; `openControlWindow.tsx` opens
   the control window signed in on one.
-  `appStyles.ts` loads the app's stylesheets, for a test that reads a size or a color.
+  `settings.ts` gives settings kept in memory; `appStyles.ts` loads the app's stylesheets, for a test
+  that reads a size or a color.
 
 ## [contract] Contract
 
@@ -93,9 +96,13 @@ test or another fixture may import one: the rule `no-fixtures-outside-tests`.
 - **A term is two texts:** `terms.japanese.<term>` in Latin letters and `terms.meaning.<term>`
   in the active language. Words with no Japanese term, such as `bout` and `winner`, are in
   `terms.meaning` only. The table and the wording rules are in `[texts]` of `README.md`.
-- **Each window starts its own instance,** in Arabic, so today a language change in one window
-  does not reach the other, and a reload returns to Arabic. Decided, not built: the settings store
-  carries the language to both. See `[stack]` in `README.md`.
+- **Each window starts its own instance** in the stored language. The language is a setting: a
+  screen changes the setting, never i18next, and `followSettingsLanguage` changes the language
+  of this window, and of the other when its storage event arrives.
+- **Integration test files share one origin, so one `localStorage`.** A test takes
+  `testing/settings.ts`, or a storage key of its own; only `main.int.test.ts` writes the app's key.
+- **The `storage` event never fires in the document that wrote,** so a test writes from an
+  `iframe` to stand for the other window.
 - **`lang` and `dir` are set here, not in a screen:** once per page load, outside React, as the
   entry point's work. `followLanguage` takes the element as a parameter, so its unit test runs in
   Node.

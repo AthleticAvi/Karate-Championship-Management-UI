@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import type { Bout } from "../../business/bout.ts";
+import type { SideName } from "../../business/game.ts";
 import type { ChosenBoutStore } from "../../data/chosenBoutStore.ts";
 import type { ListingStore } from "../../data/listingStore.ts";
 import { BoutList } from "./BoutList.tsx";
@@ -13,10 +14,12 @@ import classes from "./Scoring.module.css";
 type ScoringProps = {
   readonly bouts: ListingStore<Bout>;
   readonly chosenBout: ChosenBoutStore;
+  /** The side on the left of the display. */
+  readonly leftSide: SideName;
 };
 
 /** The bout being scored, or the list to pick it from. For a scorekeeper and an admin alike. */
-export function Scoring({ bouts, chosenBout }: ScoringProps) {
+export function Scoring({ bouts, chosenBout, leftSide }: ScoringProps) {
   const { t } = useTranslation();
   const { reload } = bouts;
   const listing = useSyncExternalStore(bouts.subscribe, bouts.getSnapshot);
@@ -45,6 +48,7 @@ export function Scoring({ bouts, chosenBout }: ScoringProps) {
         <BoutList
           listing={listing}
           empty={t("scoring.noBouts")}
+          leftSide={leftSide}
           onRetry={retry}
           onChoose={({ id }) => {
             chosenBout.choose(id);
@@ -59,7 +63,7 @@ export function Scoring({ bouts, chosenBout }: ScoringProps) {
                 <ProblemNotice>{t("scoring.gone")}</ProblemNotice>
               ) : (
                 <div className={classes.bout}>
-                  <BoutSides aka={bout.aka} ao={bout.ao} />
+                  <BoutSides aka={bout.aka} ao={bout.ao} leftSide={leftSide} />
                 </div>
               );
             }}

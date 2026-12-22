@@ -1,0 +1,5 @@
+.heading {
+  margin: 0;
+  font-size: var(--size-text-lg);
+  font-weight: var(--font-strong-weight);
+}

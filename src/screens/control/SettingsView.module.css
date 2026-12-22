@@ -1,0 +1,7 @@
+/* One column, as wide as a short form. */
+.settings {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: var(--size-form);
+  margin-block-start: var(--space-3);
+}

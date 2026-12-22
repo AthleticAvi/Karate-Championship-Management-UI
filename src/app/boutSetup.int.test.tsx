@@ -483,3 +483,16 @@ test.for(["NOT_STARTED", "FIGHTING"] as const)(
       .toMatchTextContent(/تعذّر التحقق من وجود مباراة جارية/);
   },
 );
+
+test("scoring_sidesSwappedInTheSettings_akaIsOnTheLeft", async ({
+  network,
+}) => {
+  const opened = await openControlWindow(network, withGames(aGame()), "keeper");
+  await expect.element(opened.screen.getByText("AKA")).toBeVisible();
+
+  opened.settings.change({ leftSide: "AKA" });
+
+  await expect
+    .element(opened.screen.getByRole("listitem"))
+    .toMatchTextContent(/أحمد علي.*بدر سالم/);
+});

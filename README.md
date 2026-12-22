@@ -169,7 +169,7 @@ possible. They are combined with the backend only at packaging.
   whether the launcher opens both windows or the control window opens the display. (2026-12-21)
 - **Settings** live in `localStorage`, per machine, and reach the other window through the
   `storage` event. So the display follows the control window's language, and the choice survives
-  a reload. (2026-12-21)
+  a reload. (2026-12-21) Both windows must run in one Edge profile, at the same address.
 - Clock ownership: PAUSE records the time on the scorekeeper's screen, bounded by the server
   (clamped with a warning, never refused), because of delay. The server derives time up
   when a running clock passes zero.
@@ -252,9 +252,13 @@ by him later. What is dated 2026-12-21 below is that proposal.
   names and ladders get the full 960 px. Clock and score digits 300 to 365 px. Measured at
   340 px: the clock (3:00) is 687 px wide and a two-digit score 393 px, so a score centered in
   its whole half would run under the clock. It is centered in what the clock's block leaves.
-- **Names:** one line, 110 px, shrinking to fit but never below 64 px; past that it ends in an
-  ellipsis. An unknown or missing name shows the side's label alone. No club line: the backend
-  gives one `name` per athlete and no club.
+- **Names:** one line, 110 px, shrinking to fit but never below 64 px. A name too long for that
+  takes two balanced lines at 64 px, in the height of the one line, breaking between words only (a
+  hyphen does not break); past two lines it ends in an ellipsis. This replaces "one line, then an
+  ellipsis", which lost family names: changed in issue #42, after the board was built in #18.
+  (2026-12-22) Nothing keeps a compound such as عبد الرحمن on one line: the platform has no such
+  rule, and a non-breaking space typed into the name does it. An unknown or missing name shows the
+  side's label alone. No club line: the backend gives one `name` per athlete and no club.
 - **Penalty ladder,** per athlete: C1 to Cn, HC, then H, where n is the backend's
   `settings.chuiLimit`. At least 100 px tall, labels at least 64 px. SHIKKAKU is shown as the
   bout's result, never as a step. A level given without the ones below it fills its own step only.
@@ -277,6 +281,9 @@ by him later. What is dated 2026-12-21 below is that proposal.
   loser's half goes to its dim color. The reason sits under the clock. A draw dims neither side;
   a double disqualification dims both, except in a medal bout, which still has a winner: "both
   disqualified" then stands under how it was won. Shown once the result is approved, not before.
+- **The winner under a two-line name** (2026-12-22, proposed in issue #42): the word stays under
+  the name, at 64 px instead of 110 px, so both fit in the filled header, clear of each other and
+  of the clock's block.
 - **Nothing shifts when a value changes.**
 - No text under 64 px. Only the clock and scores read across the hall.
 - **Sides follow the mat, not the language:** AO left, AKA right by default, with a setup
@@ -317,11 +324,15 @@ by him later. What is dated 2026-12-21 below is that proposal.
   list it feeds, in sight however far the list scrolls. A bout's athletes come first, then its
   button, then what stays the same from bout to bout: format and panel.
 - **Choosing a bout** (2026-12-22): one row a bout, the two athletes on their colors with marker and
-  label, AKA on the right as on the mat. In progress first, then waiting in the order created;
+  label, on the sides the settings give the display. In progress first, then waiting in the order created;
   finished ones are folded away.
 - **Finding a name** (2026-12-22): matches open under the field, the first one marked by a bar and
   weight; Enter or Tab takes it.
 - **Deleting an athlete or referee** (2026-12-22) asks nothing and offers an undo in its place.
+- **Settings** (2026-12-22): a view of its own, one column as wide as a short form. A choice of
+  two shows both as radio buttons in outlined boxes, the chosen one outlined white; a side shows
+  its marker and names. On the sign-in page the other language is a quiet button in the top
+  corner.
 - Admin separate from live scoring and locked while a bout runs. Admin is a view inside
   `/control`: see `[scope]`.
 
@@ -340,6 +351,20 @@ in `[tokens]`):
   as a ladder step. (2026-12-21)
 - **Control window:** a dark surface with the same red and blue halves; text 16, 20, 24 and
   32 px; spacing on an 8 px grid; corners 4 px; a 3 px white focus ring.
+
+**Words the settings add** (2026-12-22), drafted by the wording rules. Each language is named in
+itself (`languageNames`): العربية, English.
+
+| Word                        | Arabic                                               | English                                                  |
+| --------------------------- | ---------------------------------------------------- | -------------------------------------------------------- |
+| The view's name             | الخيارات                                             | Settings                                                 |
+| Language                    | اللغة                                                | Language                                                 |
+| The side on the left        | الجهة على يسار لوحة النتائج                          | Side on the left of the scoreboard                       |
+| Digits                      | أرقام لوحة النتائج                                   | Scoreboard digits                                        |
+| Western, before 123         | عادية                                                | Western                                                  |
+| Eastern Arabic, before ١٢٣  | مشرقية                                               | Eastern Arabic                                           |
+| Near-end warning            | تنبيه اقتراب النهاية (بالثواني المتبقية)             | Clock warning (seconds left)                             |
+| A warning time not accepted | يلزم إدخال عدد صحيح من الثواني بين {{min}} و{{max}}. | Enter a whole number of seconds from {{min}} to {{max}}. |
 
 ## [colors] Colors
 
@@ -426,7 +451,7 @@ generic tokens. The values hold either way.
 | `--font-label-weight`   | `700`                                                         | names, labels and the bout's state on the display                  |
 | `--font-meaning-weight` | `400`                                                         | a term's translation beside the term                               |
 | `--size-display-digits` | `340px`                                                       | clock and scores (stage px; range 300 to 365)                      |
-| `--size-display-names`  | `110px`                                                       | names, shrinking to `--size-display-label` at the least (stage px) |
+| `--size-display-names`  | `110px`                                                       | names, shrinking to `--size-display-label`, then 2 rows (stage px) |
 | `--size-display-label`  | `64px`                                                        | ladder and Senshu labels; the smallest text on the display         |
 | `--size-text-sm`        | `16px`                                                        | control: body                                                      |
 | `--size-text-md`        | `20px`                                                        | control: buttons                                                   |
@@ -478,6 +503,11 @@ generic tokens. The values hold either way.
 | Language          | Arabic                                       | English                                                                                        |
 | Scoreboard digits | Western (0-9)                                | Eastern Arabic (٠-٩)                                                                           |
 | Sound             | off until "enable sound" is clicked in setup | buzzer 500 to 1500 Hz: one short burst at the warning, two at time up; not built for the pilot |
+
+All but sound are chosen in the control window's settings view, which every role has, and each
+applies at once. The near-end warning is a whole number of seconds from 1 to 600, applied on
+Enter or on leaving the field, so a half-typed number never reaches the display. The language
+also switches on the sign-in page. (2026-12-22)
 
 ## [texts] Texts
 

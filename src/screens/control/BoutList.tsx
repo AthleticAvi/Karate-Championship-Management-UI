@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { arrangeBouts, boutNames, type Bout } from "../../business/bout.ts";
-import type { GameStatus } from "../../business/game.ts";
+import type { GameStatus, SideName } from "../../business/game.ts";
 import { findByName } from "../../business/person.ts";
 import type { Listing } from "../../data/listingStore.ts";
 import classes from "./BoutList.module.css";
@@ -12,6 +12,7 @@ import { TextField } from "./TextField.tsx";
 type BoutListProps = {
   readonly listing: Listing<Bout>;
   readonly empty: string;
+  readonly leftSide: SideName;
   readonly onRetry: () => void;
   /** Makes each row a button. */
   readonly onChoose?: (bout: Bout) => void;
@@ -23,6 +24,7 @@ type BoutListProps = {
 export function BoutList({
   listing,
   empty,
+  leftSide,
   onRetry,
   onChoose,
   action,
@@ -41,7 +43,7 @@ export function BoutList({
           <ul className={classes.list}>
             {bouts.map((bout) => (
               <li key={bout.id} className={classes.item}>
-                <BoutRow bout={bout} onChoose={onChoose} />
+                <BoutRow bout={bout} leftSide={leftSide} onChoose={onChoose} />
                 {action?.(bout)}
               </li>
             ))}
@@ -98,14 +100,15 @@ export function BoutList({
 
 type BoutRowProps = {
   readonly bout: Bout;
+  readonly leftSide: SideName;
   readonly onChoose: ((bout: Bout) => void) | undefined;
 };
 
-function BoutRow({ bout, onChoose }: BoutRowProps) {
+function BoutRow({ bout, leftSide, onChoose }: BoutRowProps) {
   const { t } = useTranslation();
   const content = (
     <>
-      <BoutSides aka={bout.aka} ao={bout.ao} />
+      <BoutSides aka={bout.aka} ao={bout.ao} leftSide={leftSide} />
       {/* Those not started have a heading that says so. */}
       {bout.status !== "NOT_STARTED" && (
         <span className={classes.status}>

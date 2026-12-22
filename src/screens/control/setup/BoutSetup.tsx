@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import type { Bout } from "../../../business/bout.ts";
+import type { SideName } from "../../../business/game.ts";
 import type { Person } from "../../../business/person.ts";
 import type { ListingStore } from "../../../data/listingStore.ts";
 import { BoutList } from "../BoutList.tsx";
@@ -15,6 +16,7 @@ type BoutSetupProps = {
   readonly bouts: BoutsSetup;
   readonly athletes: ListingStore<Person>;
   readonly referees: ListingStore<Person>;
+  readonly leftSide: SideName;
   readonly onScore: (boutId: string) => void;
 };
 
@@ -29,6 +31,7 @@ export function BoutSetup({
   bouts,
   athletes,
   referees,
+  leftSide,
   onScore,
 }: BoutSetupProps) {
   const { t } = useTranslation();
@@ -145,6 +148,7 @@ export function BoutSetup({
       <BoutList
         listing={listing}
         empty={t("setup.bouts.empty")}
+        leftSide={leftSide}
         onRetry={() => void bouts.list.reload()}
         action={(bout) =>
           bout.status === "NOT_STARTED" && (
