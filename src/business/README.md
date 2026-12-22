@@ -29,7 +29,11 @@ transport, no storage: it runs and is tested in Node with nothing else.
 - `game.ts`: `Game`, a Kumite game's public view, `GameChange`, `GameAction` and `GameLookup`.
 - `liveGame.ts`: `LiveGame`, what a window knows of the game it follows, and `applyEvent`, the
   reducer that decides what each answer does to it. `hasGap` tells a missed change.
-- `mainClock.ts`: `readMainClock`, the time left at a moment, and `needsTimeUpRead`.
+- `mainClock.ts`: `readMainClock`, the time left at a moment, `needsTimeUpRead`,
+  `toMinutesAndSeconds` and `isNearEnd`.
+- `scoreboard.ts`: what the scoreboard says beyond the numbers: `boutState`, `standing` and
+  `penaltySteps`.
+- `settings.ts`: `Settings`, what the app changes at run time, and their defaults.
 - `followGame.ts`: `followGame`, when to load, subscribe, reload and connect again, through the
   ports it is given.
 - `gameFixture.ts`: made-up games for tests in any layer that may import business.
@@ -63,6 +67,8 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
   offset from server time anew, so the offset cancels out and is not stored.
 - **Time up is `isTimeUp`, zero on the clock, not the status.** At zero the held game still reads
   `FIGHTING`, so it is read again for the backend's status and suggested result.
+- **A result is announced once the game is `APPROVED`.** At `DECIDED` the officials can still
+  change it, so `boutState` and `standing` say nothing.
 - **`connection`** is `connecting`, `live`, `interrupted` (connecting again by itself, the game
   held may be old) or `notFound` (it stopped).
 - **A bout is the backend's Kumite game.** Setting one up says `Bout`, what happens on it says `Game`,

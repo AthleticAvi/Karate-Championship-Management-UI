@@ -10,6 +10,10 @@
   --role-secondary: var(--base-color-blue);
   /* Text and marks on either accent. */
   --role-on-accent: var(--base-color-white);
+  /* The accents stepping back, and the text and marks on them. */
+  --role-primary-dim: var(--base-color-red-dark);
+  --role-secondary-dim: var(--base-color-blue-dark);
+  --role-on-accent-dim: var(--base-color-grey-2);
   --role-surface: var(--base-color-near-black);
   --role-on-surface: var(--base-color-white);
   --role-surface-raised: var(--base-color-grey-4);

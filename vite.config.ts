@@ -16,6 +16,12 @@ export default defineConfig(({ mode }) => ({
       localsConvention: "camelCaseOnly",
     },
   },
+  // https://vite.dev/config/build-options#build-target
+  build: {
+    // The one browser it runs in. For the older default, the build rewrites :dir() to a list of
+    // :lang(), which reads the page's language and not the text's own direction.
+    target: "edge120",
+  },
   server: {
     // The backend listens on IPv4 only, and "localhost" may resolve to IPv6 first.
     host: "127.0.0.1",

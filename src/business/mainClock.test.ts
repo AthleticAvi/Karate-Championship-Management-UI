@@ -2,7 +2,13 @@ import { expect, test } from "vitest";
 import type { GameStatus } from "./game.ts";
 import { aGame } from "./gameFixture.ts";
 import { applyEvent, unloadedGame, type LiveGame } from "./liveGame.ts";
-import { needsTimeUpRead, readMainClock } from "./mainClock.ts";
+import {
+  isNearEnd,
+  needsTimeUpRead,
+  readMainClock,
+  toMinutesAndSeconds,
+} from "./mainClock.ts";
+import { defaultSettings } from "./settings.ts";
 
 type Answer = {
   readonly version: number;
@@ -113,3 +119,27 @@ test.each<[GameStatus, boolean, number, boolean]>([
     expect(needsTimeUpRead(live, readMainClock(live, 0))).toBe(expected);
   },
 );
+
+test.each([
+  { remainingMs: 180_000, minutes: 3, seconds: 0 },
+  { remainingMs: 60_001, minutes: 1, seconds: 1 },
+  { remainingMs: 1, minutes: 0, seconds: 1 },
+  { remainingMs: 0, minutes: 0, seconds: 0 },
+])(
+  "toMinutesAndSeconds_$remainingMs_ms_roundsUpToTheSecond",
+  ({ remainingMs, minutes, seconds }) => {
+    expect(toMinutesAndSeconds(remainingMs)).toEqual({ minutes, seconds });
+  },
+);
+
+const { nearEndMs } = defaultSettings;
+
+test("isNearEnd_whileTheBoutIsOpen_warnsFromTheSettingDown", () => {
+  expect(isNearEnd("FIGHTING", 15_001, nearEndMs)).toBe(false);
+  expect(isNearEnd("FIGHTING", 15_000, nearEndMs)).toBe(true);
+  expect(isNearEnd("TIME_UP", 0, nearEndMs)).toBe(true);
+});
+
+test("isNearEnd_onceDecided_noLongerWarns", () => {
+  expect(isNearEnd("APPROVED", 0, nearEndMs)).toBe(false);
+});

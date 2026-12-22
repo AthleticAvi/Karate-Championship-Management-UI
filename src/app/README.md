@@ -40,8 +40,11 @@ view of its own.
 - `documentLanguage.ts`: writes `lang` and `dir` on `<html>` from the active language, after the
   start and on every change.
 - `liveGame.ts`: `openLiveGame(client, gameId)`, the live game wired: the stores a window reads
-  for one game and its main clock, and `close`. No window uses it yet. Open it once per game, not
+  for one game and its main clock, and `close`. Open it once per game, not
   per render, and close it with the window.
+- `displayedGame.ts`: `createDisplayedGame`, the game the display shows: the one the control window
+  chose, or `?game=<id>` in the address, for development and tests. It connects while something
+  reads it and closes with the last reader.
 - `motionFeatures.ts`: the Motion features, `domAnimation`, which `LazyMotion` loads through a
   dynamic import, so the build puts them in a chunk of their own.
 - `testing/`: support for the integration suite only, in every layer. `renderWithTranslations`
@@ -49,6 +52,7 @@ view of its own.
   `network.ts` gives `test` with MSW's worker as the `network` fixture. `championshipFixture.ts` stands
   in for the backend's setup endpoints and remembers what it is told; `openControlWindow.tsx` opens
   the control window signed in on one.
+  `appStyles.ts` loads the app's stylesheets, for a test that reads a size or a color.
 
 ## [contract] Contract
 

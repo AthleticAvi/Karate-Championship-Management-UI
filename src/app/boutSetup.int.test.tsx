@@ -282,7 +282,7 @@ test("scoring_scorekeeper_picksABoutThatSurvivesA401", async ({ network }) => {
   await expect.element(screen.getByRole("listitem")).toHaveLength(2);
   await expect
     .element(screen.getByRole("listitem").first())
-    .toMatchTextContent(/أحمد علي.*بدر سالم/);
+    .toMatchTextContent(/بدر سالم.*أحمد علي/);
   await userEvent.click(screen.getByRole("button", { name: /عبد الرحمن/ }));
   await expect.element(screen.getByText("عبد الرحمن")).toBeVisible();
 
@@ -310,7 +310,7 @@ test("scoring_searchByEitherAthlete_findsAFinishedBoutToo", async ({
 
   await expect
     .element(opened.screen.getByRole("listitem"))
-    .toMatchTextContent(/أحمد علي.*عبد الرحمن.*معتمدة/);
+    .toMatchTextContent(/عبد الرحمن.*أحمد علي.*معتمدة/);
 });
 
 test("scoring_noBouts_saysWhereTheyComeFrom", async ({ network }) => {

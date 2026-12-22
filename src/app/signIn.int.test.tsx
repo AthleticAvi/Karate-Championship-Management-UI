@@ -7,6 +7,7 @@ import "../design-system/base.css";
 import "../design-system/roles.css";
 import "./theme.css";
 import "./page.css";
+import { createStore } from "../data/store.ts";
 import { App } from "./App.tsx";
 import { createControlSetup } from "./controlSetup.ts";
 import { createControlSession } from "./controlSession.ts";
@@ -56,6 +57,7 @@ async function openControlWindow() {
       <App
         controlSession={controlSession}
         controlSetup={createControlSetup(controlSession.client)}
+        displayedGame={createStore(undefined)}
       />
     </MemoryRouter>,
   );

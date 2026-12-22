@@ -86,6 +86,8 @@ export type Game = {
   readonly status: GameStatus;
   readonly isMedalGame: boolean;
   readonly isExtraGame: boolean;
+  /** The CHUI a side may get before the next warning is HANSOKU CHUI. */
+  readonly chuiLimit: number;
   readonly mainClock: {
     readonly isRunning: boolean;
     readonly remainingMs: number;

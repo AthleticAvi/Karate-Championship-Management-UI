@@ -1,0 +1,18 @@
+.strong,
+.plain {
+  font-family: var(--font-latin);
+  white-space: nowrap;
+}
+
+.strong:dir(rtl),
+.plain:dir(rtl) {
+  font-family: var(--font-arabic);
+}
+
+.strong {
+  font-weight: var(--font-label-weight);
+}
+
+.plain {
+  font-weight: var(--font-meaning-weight);
+}

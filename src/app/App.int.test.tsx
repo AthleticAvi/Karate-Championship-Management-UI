@@ -1,17 +1,15 @@
 import { MemoryRouter, useLocation } from "react-router";
 import { expect, test, vi } from "vitest";
+import { createStore } from "../data/store.ts";
 import { App } from "./App.tsx";
 import { createControlSetup } from "./controlSetup.ts";
 import { createControlSession } from "./controlSession.ts";
 import { renderWithTranslations } from "./testing/renderWithTranslations.tsx";
 
-// Both windows render an empty <main> until the design arrives, so each is replaced by a stand-in
-// that names it. https://vitest.dev/guide/mocking/modules
+// A stand-in names the control window, whose own tests are in signIn.int.test.tsx.
+// https://vitest.dev/guide/mocking/modules
 vi.mock("../screens/control/ControlWindow.tsx", () => ({
   ControlWindow: () => <h1>control window</h1>,
-}));
-vi.mock("../screens/display/DisplayWindow.tsx", () => ({
-  DisplayWindow: () => <h1>display window</h1>,
 }));
 
 function CurrentPath() {
@@ -25,19 +23,20 @@ function renderAt(path: string) {
       <App
         controlSession={controlSession}
         controlSetup={createControlSetup(controlSession.client)}
+        displayedGame={createStore(undefined)}
       />
       <CurrentPath />
     </MemoryRouter>,
   );
 }
 
-test.each([
-  ["/control", "control window"],
-  ["/display", "display window"],
-])("route_%s_rendersItsWindow", async (path, window) => {
-  const { screen } = await renderAt(path);
+// display.int.test.tsx shows the display window at /display.
+test("route_control_rendersTheControlWindow", async () => {
+  const { screen } = await renderAt("/control");
 
-  await expect.element(screen.getByRole("heading")).toHaveTextContent(window);
+  await expect
+    .element(screen.getByRole("heading"))
+    .toHaveTextContent("control window");
 });
 
 test("route_root_redirectsToTheControlWindow", async () => {

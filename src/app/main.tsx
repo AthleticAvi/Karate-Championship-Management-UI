@@ -6,11 +6,15 @@ import "../design-system/base.css";
 import "../design-system/roles.css";
 import "./theme.css";
 import "./page.css";
+import { createApiClient } from "../gateways/apiClient.ts";
+import { listenForChosenGame } from "../gateways/chosenGame.ts";
 import { App } from "./App.tsx";
 import { createControlSetup } from "./controlSetup.ts";
 import { createControlSession } from "./controlSession.ts";
+import { createDisplayedGame } from "./displayedGame.ts";
 import { followLanguage } from "./documentLanguage.ts";
 import { startI18n } from "./i18n.ts";
+import { openLiveGame } from "./liveGame.ts";
 
 const root = document.getElementById("root");
 if (root === null) {
@@ -31,13 +35,27 @@ followLanguage(await startI18n(), document.documentElement);
 const controlSession = createControlSession();
 const controlSetup = createControlSetup(controlSession.client);
 
+// Connects once the display window reads it, so the control window opens nothing here.
+const publicClient = createApiClient();
+const displayedGame = createDisplayedGame({
+  openGame: (gameId) => openLiveGame(publicClient, gameId),
+  listenForChosenGame,
+  // For development and tests: /display?game=<id> shows a game with no control window open.
+  firstGameId:
+    new URLSearchParams(window.location.search).get("game") ?? undefined,
+});
+
 // Only `m` components keep the features lazy. strict throws on a `motion` component only where a
 // `process` global exists, never in the page: the lint rule against importing one is the check.
 createRoot(root).render(
   <StrictMode>
     <LazyMotion features={loadMotionFeatures} strict>
       <BrowserRouter>
-        <App controlSession={controlSession} controlSetup={controlSetup} />
+        <App
+          controlSession={controlSession}
+          controlSetup={controlSetup}
+          displayedGame={displayedGame}
+        />
       </BrowserRouter>
     </LazyMotion>
   </StrictMode>,

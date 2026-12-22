@@ -1,0 +1,22 @@
+.name {
+  /* --fit is set by AthleteName.tsx: the box's width over the name's. */
+  max-inline-size: 100%;
+  margin: 0;
+  overflow: clip;
+  /* A final Arabic letter can reach past its own width. */
+  overflow-clip-margin: var(--space-1);
+  font-family: var(--font-latin);
+  font-size: max(
+    var(--size-display-label),
+    calc(var(--size-display-names) * var(--fit, 1))
+  );
+  font-weight: var(--font-label-weight);
+  /* Not relative to the text, so a name that shrinks keeps the row and its middle. */
+  line-height: calc(var(--size-display-names) * 1.4);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name:dir(rtl) {
+  font-family: var(--font-arabic);
+}

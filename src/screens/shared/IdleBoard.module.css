@@ -1,0 +1,36 @@
+.board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  block-size: 100%;
+}
+
+.side {
+  display: grid;
+  gap: var(--space-6);
+  place-content: center;
+  justify-items: center;
+  color: var(--color-on-side);
+}
+
+.side[data-side="AKA"] {
+  background: var(--color-aka);
+}
+
+.side[data-side="AO"] {
+  background: var(--color-ao);
+}
+
+/* As tall as a score. One height for both shapes, so the names under them line up. */
+.mark {
+  display: grid;
+  place-items: center;
+  block-size: var(--size-display-digits);
+  font-size: var(--size-display-digits);
+}
+
+.name {
+  display: grid;
+  justify-items: center;
+  font-size: var(--size-display-names);
+  line-height: 1.4;
+}

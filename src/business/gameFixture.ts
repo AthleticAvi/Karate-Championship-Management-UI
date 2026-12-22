@@ -1,19 +1,32 @@
-import type { Game, GameAction, GameChange, Side } from "./game.ts";
+import type { Game, GameAction, GameChange, Result, Side } from "./game.ts";
 
 // Made-up games for tests, each stating only the field its test is about.
 
-const side: Side = {
-  athlete: undefined,
-  total: 0,
-  hasSenshu: false,
-  chuiCount: 0,
-  hansokuChuiCount: 0,
-  hansokuCount: 0,
-  shikkakuCount: 0,
-  isDisqualified: false,
-  scores: [],
-  penalties: [],
-};
+export function aSide(fields: Partial<Side> = {}): Side {
+  return {
+    athlete: undefined,
+    total: 0,
+    hasSenshu: false,
+    chuiCount: 0,
+    hansokuChuiCount: 0,
+    hansokuCount: 0,
+    shikkakuCount: 0,
+    isDisqualified: false,
+    scores: [],
+    penalties: [],
+    ...fields,
+  };
+}
+
+export function aResult(fields: Partial<Result> = {}): Result {
+  return {
+    outcome: "WIN",
+    winner: "AKA",
+    reason: "POINTS",
+    isBothDisqualified: false,
+    ...fields,
+  };
+}
 
 export function aGame(fields: Partial<Game> = {}): Game {
   return {
@@ -23,9 +36,10 @@ export function aGame(fields: Partial<Game> = {}): Game {
     status: "FIGHTING",
     isMedalGame: false,
     isExtraGame: false,
+    chuiLimit: 3,
     mainClock: { isRunning: false, remainingMs: 180_000 },
-    aka: side,
-    ao: side,
+    aka: aSide(),
+    ao: aSide(),
     clockActions: [],
     statusChanges: [],
     result: undefined,

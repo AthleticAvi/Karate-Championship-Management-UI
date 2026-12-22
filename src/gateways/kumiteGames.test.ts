@@ -141,6 +141,7 @@ test("getGame_found_translatesTheViewIntoAGame", async () => {
         { referee: { id: "referee-1", name: "ماجد" }, role: "REFEREE" },
         { referee: { id: "referee-2", name: undefined }, role: "JUDGE" },
       ],
+      chuiLimit: 3,
       mainClock: { isRunning: true, remainingMs: 1234 },
       aka: {
         athlete: { id: "athlete-1", name: "عبد الرحمن" },

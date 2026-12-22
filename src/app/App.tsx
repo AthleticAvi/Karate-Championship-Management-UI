@@ -1,12 +1,16 @@
 import { Navigate, Route, Routes } from "react-router";
+import { defaultSettings } from "../business/settings.ts";
+import type { ReadableStore } from "../data/store.ts";
 import { ControlWindow } from "../screens/control/ControlWindow.tsx";
 import { DisplayWindow } from "../screens/display/DisplayWindow.tsx";
 import type { ControlSetup } from "../screens/control/setup/ports.ts";
 import type { ControlSession } from "./controlSession.ts";
+import type { DisplayedGame } from "./displayedGame.ts";
 
 type AppProps = {
   readonly controlSession: ControlSession;
   readonly controlSetup: ControlSetup;
+  readonly displayedGame: ReadableStore<DisplayedGame | undefined>;
 };
 
 // Every path here needs a matching row in the backend's security configuration, which denies
@@ -14,6 +18,7 @@ type AppProps = {
 export function App({
   controlSession: { session, signIn, signOut },
   controlSetup,
+  displayedGame,
 }: AppProps) {
   return (
     <Routes>
@@ -29,7 +34,15 @@ export function App({
           />
         }
       />
-      <Route path="display" element={<DisplayWindow />} />
+      <Route
+        path="display"
+        element={
+          <DisplayWindow
+            displayedGame={displayedGame}
+            settings={defaultSettings}
+          />
+        }
+      />
     </Routes>
   );
 }
