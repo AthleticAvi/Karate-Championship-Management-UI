@@ -10,6 +10,7 @@ import {
   type Press,
 } from "./boutAction.ts";
 import {
+  isClockInterrupted,
   nextClockPress,
   unseenClockPress,
   type Asked,
@@ -267,15 +268,12 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
     const settledFromMs =
       ports.nowMs() +
       (reason === "unanswered" ? ports.timing.lateLandingMs : 0);
-    if (
-      all.some(
-        ({ asked }) =>
-          asked.kind === "startClock" || asked.kind === "pauseClock",
-      )
-    ) {
+    if (all.some(({ asked }) => isOnClock(asked))) {
       holdOffStart();
     }
-    const { failures, last } = desk.getSnapshot();
+    const now = desk.getSnapshot();
+    const { failures, last } = now;
+    const isInterrupted = isClockInterrupted(now, ports.read()?.game);
     update({
       // Told until now, and no reason for this failure.
       last: last?.kind === "blocked" ? undefined : last,
@@ -286,6 +284,7 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
           asked,
           reason,
           settledFromMs,
+          isTimeFirst: isInterrupted && isOnClock(asked),
         })),
       ],
     });
@@ -360,7 +359,14 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
         entryId: ports.newId(),
         asked: meant,
         pressedAtMs: ports.nowMs(),
-        decide: () => decide(meant, (ports.read() ?? shown).game, clock),
+        decide: () => {
+          const { game } = ports.read() ?? shown;
+          // Only a start: a stop always goes.
+          return meant.kind === "startClock" &&
+            isClockInterrupted(desk.getSnapshot(), game)
+            ? { kind: "blocked", reason: "timeUnconfirmed" }
+            : decide(meant, game, clock);
+        },
       });
     },
     record: (action) => {
@@ -402,14 +408,26 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
       }
     },
     noteInterruptions: (entryIds) => {
-      // Added to those known: a slower, older read may not hold the latest one yet.
+      const { interruptionIds, failures } = desk.getSnapshot();
+      const added = entryIds.filter((id) => !interruptionIds.includes(id));
+      if (added.length === 0) {
+        return;
+      }
       update({
-        interruptionIds: [
-          ...new Set([...desk.getSnapshot().interruptionIds, ...entryIds]),
-        ],
+        // Added to those known: a slower, older read may not hold the latest one yet.
+        interruptionIds: [...interruptionIds, ...added],
+        failures: failures.map((failure) =>
+          isOnClock(failure.asked)
+            ? { ...failure, isTimeFirst: true }
+            : failure,
+        ),
       });
     },
   };
+}
+
+function isOnClock({ kind }: Asked): boolean {
+  return kind === "startClock" || kind === "pauseClock";
 }
 
 function isPress(asked: MeantPress | AbsoluteAction): asked is MeantPress {

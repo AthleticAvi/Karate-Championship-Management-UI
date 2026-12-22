@@ -839,6 +839,78 @@ test("scoring_timeLeftAsItWas_isSetToTheMillisecond", async ({ network }) => {
     .toMatchObject({ action: "SET_TIME", amountMs: 71_400 });
 });
 
+test(
+  "scoring_stopLostAsTheBackendRestarts_putsTheTimeFirstAndStartsOnlyAfterIt",
+  { timeout: 20_000 },
+  async ({ network }) => {
+    const { screen, game, press } = await openBout(network, {
+      status: "FIGHTING",
+      mainClock: { running: true, remainingMs: 146_000 },
+    });
+    const lose = () => {
+      game.answerNext = lose;
+      return HttpResponse.error();
+    };
+    game.answerNext = lose;
+    await userEvent.keyboard("[Space]");
+    await expect.poll(() => game.writes.length).toBeGreaterThan(0);
+
+    // Back again, with the clock stopped at the entry recorded last.
+    game.interruptionIds = ["recover-1"];
+    game.view = {
+      ...game.view,
+      version: 2,
+      mainClock: { running: false, remainingMs: 168_000 },
+      clockActions: [
+        {
+          timer: "MAIN",
+          side: null,
+          action: "PAUSE",
+          timeShownMs: 168_000,
+          amountMs: null,
+          pauseReason: null,
+          meta: {
+            id: "recover-1",
+            order: 1,
+            recordedAt: "2027-01-02T09:00:00Z",
+          },
+        },
+      ],
+    };
+    const both = /^توقف النظام أثناء المباراة.*لم يصل رد.*إيقاف الساعة/;
+    await expect
+      .element(screen.getByText(both), { timeout: 10_000 })
+      .toBeVisible();
+    game.answerNext = undefined;
+    game.writes.length = 0;
+
+    const start = screen.getByRole("button", { name: "بدء" });
+    await expect.element(start).toHaveAttribute("aria-disabled", "true");
+    await userEvent.keyboard("[Space]");
+    await expect
+      .element(screen.getByText(/^توقف النظام أثناء المباراة.*لم تبدأ الساعة/))
+      .toBeVisible();
+    // Hiding what failed does not hide that the time may be wrong.
+    await press("إخفاء");
+    await expect.element(screen.getByText(/لم يصل رد/)).not.toBeInTheDocument();
+    await expect
+      .element(screen.getByText(/توقف النظام أثناء المباراة/))
+      .toBeVisible();
+    expect(game.writes).toEqual([]);
+
+    // Left as it is, the time is confirmed.
+    await press("ضبط الوقت");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(screen.getByText("تم: ضبط الوقت.")).toBeVisible();
+    await userEvent.keyboard("[Space]");
+    await expect.element(screen.getByText("الساعة تعمل")).toBeVisible();
+    expect(game.writes).toMatchObject([
+      { body: { action: "SET_TIME", amountMs: 168_000 } },
+      { body: { action: "START" } },
+    ]);
+  },
+);
+
 test("scoring_keysGoToAnotherWindow_isSaidAroundTheDeskAndMovesNothing", async ({
   network,
 }) => {

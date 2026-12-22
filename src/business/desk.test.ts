@@ -1,11 +1,13 @@
 import { expect, test } from "vitest";
 import {
-  deskNotice,
+  deskMessages,
   emptyDesk,
+  isClockInterrupted,
   isLeftRunning,
   nextClockPress,
   type Asked,
   type Desk,
+  type DeskMessage,
   type Failure,
 } from "./desk.ts";
 import { aGame } from "./gameFixture.ts";
@@ -22,6 +24,7 @@ function aFailure(entryId: string, fields: Partial<Failure> = {}): Failure {
     asked: { kind: "startClock" },
     reason: "unanswered",
     settledFromMs: 1000,
+    isTimeFirst: false,
     ...fields,
   };
 }
@@ -63,32 +66,6 @@ test("nextClockPress_pressSeenInTheGame_countsAsSeenOnly", () => {
   ).toBe("pauseClock");
 });
 
-test("deskNotice_startGivenUpOnThatRunsTheClock_saysSoUntilItIsStopped", () => {
-  const desk: Desk = {
-    ...emptyDesk,
-    failures: [aFailure("late")],
-    last: {
-      kind: "recorded",
-      action: { kind: "pauseClock", timeShownMs: 1 },
-      warnings: [],
-    },
-  };
-  const start = { entryId: "late", timer: "MAIN", action: "START" } as const;
-  const stop = { entryId: "stop", timer: "MAIN", action: "PAUSE" } as const;
-  const entryIds = ["stop", "late"];
-  const mainClock = { isRunning: true, remainingMs: 1 };
-
-  expect(
-    deskNotice(
-      desk,
-      live({ clockActions: [stop, start], entryIds, mainClock }),
-    ),
-  ).toMatchObject({ groups: [{ kind: "startedLate" }] });
-  expect(
-    deskNotice(desk, live({ clockActions: [start, stop], entryIds })),
-  ).toEqual(desk.last);
-});
-
 test("isLeftRunning_onlyWithoutAStopOnItsWay", () => {
   const waiting = (kind: "startClock" | "pauseClock"): Desk => ({
     ...emptyDesk,
@@ -101,104 +78,153 @@ test("isLeftRunning_onlyWithoutAStopOnItsWay", () => {
   expect(isLeftRunning(waiting("pauseClock"), aGame(), true)).toBe(false);
 });
 
-test("deskNotice_blockedBesideAFailure_saysBoth", () => {
-  const desk: Desk = {
-    ...emptyDesk,
-    failures: [aFailure("mine", { reason: "refused" })],
-    last: { kind: "blocked", reason: "alreadyStopped" },
-  };
-
-  expect(deskNotice(desk, live())).toMatchObject({
-    kind: "failed",
-    blocked: "alreadyStopped",
-  });
-});
-
 const recorded = {
   kind: "recorded",
   action: { kind: "startClock", timeShownMs: 1 },
   warnings: [],
 } as const;
 
-function failedKinds(desk: Desk, held: LiveGame) {
-  const notice = deskNotice(desk, held);
-  return notice?.kind === "failed"
-    ? notice.groups.map(({ kind, failures }) => [
-        kind,
-        ...failures.map(({ entryId }) => entryId),
-      ])
-    : notice;
+const backendStop = {
+  entryId: "recover-1",
+  timer: "MAIN",
+  action: "PAUSE",
+} as const;
+
+/** Each message by its kind, with the presses it names. */
+function told(desk: Desk, held: LiveGame) {
+  return deskMessages(desk, held).map((message: DeskMessage) =>
+    "failures" in message
+      ? [message.kind, ...message.failures.map(({ entryId }) => entryId)]
+      : message.kind,
+  );
 }
 
-test("deskNotice_unansweredAction_isSettledByTheNextReadOfTheGame", () => {
+test("deskMessages_startGivenUpOnThatRunsTheClock_saysSoUntilItIsStopped", () => {
+  const desk: Desk = {
+    ...emptyDesk,
+    failures: [aFailure("late")],
+    last: { ...recorded, action: { kind: "pauseClock", timeShownMs: 1 } },
+  };
+  const start = { entryId: "late", timer: "MAIN", action: "START" } as const;
+  const stop = { entryId: "stop", timer: "MAIN", action: "PAUSE" } as const;
+  const entryIds = ["stop", "late"];
+  const mainClock = { isRunning: true, remainingMs: 1 };
+
+  expect(
+    told(desk, live({ clockActions: [stop, start], entryIds, mainClock })),
+  ).toEqual([["startedLate", "late"]]);
+  expect(
+    deskMessages(desk, live({ clockActions: [start, stop], entryIds })),
+  ).toEqual([desk.last]);
+});
+
+test("deskMessages_unansweredAction_isSettledByTheNextReadOfTheGame", () => {
   const desk = { ...emptyDesk, failures: [aFailure("mine")] };
 
-  expect(failedKinds(desk, unloadedGame)).toEqual([["unanswered", "mine"]]);
-  expect(failedKinds(desk, live({}, 1000))).toEqual([["unanswered", "mine"]]);
-  expect(failedKinds(desk, live({}, 1001))).toEqual([["notRecorded", "mine"]]);
-  expect(failedKinds(desk, live({ entryIds: ["mine"] }, 1001))).toBeUndefined();
+  expect(told(desk, unloadedGame)).toEqual([["unanswered", "mine"]]);
+  expect(told(desk, live({}, 1000))).toEqual([["unanswered", "mine"]]);
+  expect(told(desk, live({}, 1001))).toEqual([["notRecorded", "mine"]]);
+  expect(told(desk, live({ entryIds: ["mine"] }, 1001))).toEqual([]);
 });
 
-test("deskNotice_severalFailures_areAllToldOverWhatWasRecordedSince", () => {
-  const desk = {
+// Every message at once, so every pair of them is in its order.
+test("deskMessages_everythingAtOnce_isAllToldTheOneThatProtectsTheResultFirst", () => {
+  const start = { entryId: "late", timer: "MAIN", action: "START" } as const;
+  const held = live({
+    clockActions: [backendStop, start],
+    entryIds: ["recover-1", "late"],
+    mainClock: { isRunning: true, remainingMs: 1 },
+  });
+  const desk: Desk = {
     ...emptyDesk,
-    last: recorded,
+    interruptionIds: ["recover-1"],
     failures: [
       aFailure("one", { reason: "refused" }),
-      aFailure("two"),
-      aFailure("three", { reason: "notSent" }),
-      aFailure("four", { reason: "signedOut" }),
-      aFailure("five", { reason: "changed" }),
+      aFailure("two", { reason: "changed" }),
+      aFailure("three", { reason: "notSent", isTimeFirst: true }),
+      aFailure("four", { reason: "notSent" }),
+      aFailure("five", { reason: "signedOut" }),
+      aFailure("six"),
+      aFailure("late"),
     ],
+    last: { kind: "blocked", reason: "noPenalty" },
   };
-
-  expect(failedKinds(desk, live())).toEqual([
-    ["unanswered", "two"],
-    ["notRecorded", "three", "four"],
-    ["changed", "five"],
+  const failures = [
+    ["unanswered", "six"],
+    ["notRecorded", "four", "five"],
+    ["timeFirst", "three"],
+    ["changed", "two"],
     ["refused", "one"],
+  ];
+
+  expect(told(desk, held)).toEqual([
+    ["startedLate", "late"],
+    "clockInterrupted",
+    "blocked",
+    ...failures,
   ]);
+  // Recorded with a remark, it is told in the same place; with none, it gives way.
+  const remarked = { ...recorded, warnings: ["START_AFTER_TIME_UP"] } as const;
+  expect(told({ ...desk, last: remarked }, held)).toEqual([
+    ["startedLate", "late"],
+    "clockInterrupted",
+    "recorded",
+    ...failures,
+  ]);
+  expect(told({ ...desk, last: recorded }, held)).toEqual([
+    ["startedLate", "late"],
+    "clockInterrupted",
+    ...failures,
+  ]);
+  expect(told({ ...emptyDesk, last: recorded }, held)).toEqual(["recorded"]);
 });
 
-test("deskNotice_clockTheBackendStopped_staysUntilTheClockIsStartedOrSet", () => {
-  const stoppedByBackend = {
-    entryId: "recover-1",
-    timer: "MAIN",
-    action: "PAUSE",
-  } as const;
-  const desk = { ...emptyDesk, last: recorded, interruptionIds: ["recover-1"] };
+test("deskMessages_unansweredStopThatAnInterruptionOvertook_isNotToBeRepeated", () => {
+  const desk = {
+    ...emptyDesk,
+    failures: [aFailure("mine", { isTimeFirst: true })],
+  };
 
-  expect(deskNotice(desk, live({ clockActions: [stoppedByBackend] }))).toEqual({
-    kind: "clockInterrupted",
-  });
+  expect(told(desk, live({}, 1000))).toEqual([["unanswered", "mine"]]);
+  expect(told(desk, live({}, 1001))).toEqual([["timeFirst", "mine"]]);
+});
+
+test.each([
+  { since: [], isInterrupted: true },
+  { since: ["PAUSE"], isInterrupted: true },
+  // One that landed late, or came from another window: the time is still a guess.
+  { since: ["START"], isInterrupted: true },
+  { since: ["ADD_TIME"], isInterrupted: true },
+  { since: ["SET_TIME"], isInterrupted: false },
+  { since: ["SET_TIME", "START", "PAUSE"], isInterrupted: false },
+  { since: ["RESTART"], isInterrupted: false },
+  { since: ["TIME_UP"], isInterrupted: false },
+] as const)(
+  "isClockInterrupted_staysUntilTheTimeIsSet: $since, $isInterrupted",
+  ({ since, isInterrupted }) => {
+    const desk = { ...emptyDesk, interruptionIds: ["recover-1"] };
+    const later = since.map((action, index) => ({
+      entryId: `mine-${String(index)}`,
+      timer: "MAIN" as const,
+      action,
+    }));
+    const clockActions = [backendStop, ...later];
+
+    expect(isClockInterrupted(desk, aGame({ clockActions }))).toBe(
+      isInterrupted,
+    );
+    expect(isClockInterrupted(emptyDesk, aGame({ clockActions }))).toBe(false);
+  },
+);
+
+test("isClockInterrupted_boutOver_noTimeLeftToCheck", () => {
+  const desk = { ...emptyDesk, interruptionIds: ["recover-1"] };
+
   expect(
-    deskNotice(
-      { ...desk, last: { kind: "blocked", reason: "timeUp" } },
-      live({ clockActions: [stoppedByBackend] }),
-    ),
-  ).toEqual({ kind: "blocked", reason: "timeUp" });
-  expect(
-    deskNotice(
+    isClockInterrupted(
       desk,
-      live({
-        clockActions: [
-          stoppedByBackend,
-          { entryId: "mine", timer: "MAIN", action: "SET_TIME" },
-        ],
-      }),
+      aGame({ status: "VOIDED", clockActions: [backendStop] }),
     ),
-  ).toEqual(recorded);
-  // A stop on the clock the backend stopped keeps its guess, so nobody has looked at it yet.
-  expect(
-    deskNotice(
-      desk,
-      live({
-        clockActions: [
-          stoppedByBackend,
-          { entryId: "mine", timer: "MAIN", action: "PAUSE" },
-        ],
-      }),
-    ),
-  ).toEqual({ kind: "clockInterrupted" });
-  expect(deskNotice(emptyDesk, live())).toBeUndefined();
+  ).toBe(false);
+  expect(isClockInterrupted(desk, undefined)).toBe(false);
 });

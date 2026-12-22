@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Press } from "./boutAction.ts";
-import { deskNotice, emptyDesk, nextClockPress, type Desk } from "./desk.ts";
+import { deskMessages, emptyDesk, nextClockPress, type Desk } from "./desk.ts";
 import type { Game } from "./game.ts";
 import { aGame, aScoreEntry, aSide } from "./gameFixture.ts";
 import { applyEvent, unloadedGame, type LiveGameEvent } from "./liveGame.ts";
@@ -262,13 +262,15 @@ async function playBout(seed: number, lossRate: number) {
     });
   }
   await timeline.runAll();
-  const notice = deskNotice(desk, live)?.kind;
+  const isFailureTold = deskMessages(desk, live).some(
+    (message) => "failures" in message,
+  );
   return {
     pressed,
     recordedKinds,
     desk,
     stored,
-    notice,
+    isFailureTold,
     isShownRunning: isRunning(),
   };
 }
@@ -312,7 +314,7 @@ test.each([
       // The bout stands as last meant, or the screen says why not.
       const lastMeant = pressed.findLast(({ isClock }) => isClock)?.label;
       if (stored.mainClock.isRunning !== (lastMeant === "startClock")) {
-        expect(bout.notice, at).toBe("failed");
+        expect(bout.isFailureTold, at).toBe(true);
       }
       expect(bout.isShownRunning, at).toBe(stored.mainClock.isRunning);
       expect(desk.pending, at).toEqual([]);

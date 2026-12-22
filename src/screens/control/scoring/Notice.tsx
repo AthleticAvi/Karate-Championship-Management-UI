@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next";
 import {
-  deskNotice,
+  deskMessages,
+  needsLook,
   type Asked,
   type Desk,
-  type DeskNotice,
+  type DeskMessage,
   type Warning,
 } from "../../../business/desk.ts";
 import type { LiveGame } from "../../../business/liveGame.ts";
@@ -18,45 +19,47 @@ type NoticeProps = {
   readonly onDismiss: (entryIds: readonly string[]) => void;
 };
 
-/** What became of the last press, in a place always kept for it. */
+/** What the scorekeeper is told, in a place always kept for it. */
 export function Notice({ desk, live, onDismiss }: NoticeProps) {
   const { t } = useTranslation();
   const { askedText } = useAskedText();
-  const notice = deskNotice(desk, live);
+  const messages = deskMessages(desk, live);
+  const failures = messages.flatMap((message) =>
+    "failures" in message ? message.failures : [],
+  );
   const [current] = desk.pending;
   const texts = (all: readonly { readonly asked: Asked }[]) =>
     new Intl.ListFormat(document.documentElement.lang, {
       type: "conjunction",
     }).format(all.map(({ asked }) => askedText(asked)));
 
-  const text = () => {
-    switch (notice?.kind) {
-      case "failed":
-        return [
-          // First: it is the newest, and the last of the others ends with no full stop.
-          ...(notice.blocked === undefined
-            ? []
-            : [t(`scoringDesk.blocked.${notice.blocked}`)]),
-          ...notice.groups.map(({ kind, failures }) =>
-            t(`scoringDesk.notice.${kind}`, { what: texts(failures) }),
-          ),
-        ].join(" ");
+  const text = (message: DeskMessage) => {
+    switch (message.kind) {
+      case "startedLate":
+      case "unanswered":
+      case "notRecorded":
+      case "timeFirst":
+      case "changed":
+      case "refused":
+        return t(`scoringDesk.notice.${message.kind}`, {
+          what: texts(message.failures),
+        });
       case "blocked":
-        return t(`scoringDesk.blocked.${notice.reason}`);
+        return t(`scoringDesk.blocked.${message.reason}`);
       case "clockInterrupted":
         return t("scoringDesk.notice.clockInterrupted");
       case "recorded": {
         const done = t("scoringDesk.notice.recorded", {
-          what: askedText(notice.action),
+          what: askedText(message.action),
         });
-        const warnings = notice.warnings.map((warning) =>
+        const warnings = message.warnings.map((warning) =>
           t(`scoringDesk.warning.${warningKey(warning)}`),
         );
         // The one entry that did nothing: the clock stays at zero.
-        const isDone = !notice.warnings.includes("START_AFTER_TIME_UP");
+        const isDone = !message.warnings.includes("START_AFTER_TIME_UP");
         // An ending takes what was left on the clock, and reopening does not give it back.
         const isTimeGone =
-          notice.action.kind === "reopen" &&
+          message.action.kind === "reopen" &&
           live.held?.game.mainClock.remainingMs === 0;
         return [
           ...(isDone ? [done] : []),
@@ -64,16 +67,14 @@ export function Notice({ desk, live, onDismiss }: NoticeProps) {
           ...new Set(warnings),
         ].join(" ");
       }
-      case undefined:
-        return undefined;
     }
   };
-  const isAlert = notice !== undefined && needsLook(notice);
+  const isAlert = messages.some(needsLook);
   return (
     <div className={classes.notice} data-alert={isAlert}>
       <p className={classes.text} role={isAlert ? "alert" : "status"}>
         {isAlert && <AlertMark />}
-        <span>{text()}</span>
+        <span>{messages.map(text).join(" ")}</span>
       </p>
       {current !== undefined && (
         <p className={classes.recording}>
@@ -82,14 +83,10 @@ export function Notice({ desk, live, onDismiss }: NoticeProps) {
           })}
         </p>
       )}
-      {notice?.kind === "failed" && (
+      {failures.length > 0 && (
         <Button
           onClick={() => {
-            onDismiss(
-              notice.groups.flatMap(({ failures }) =>
-                failures.map(({ entryId }) => entryId),
-              ),
-            );
+            onDismiss(failures.map(({ entryId }) => entryId));
           }}
         >
           {t("scoringDesk.notice.dismiss")}
@@ -97,10 +94,6 @@ export function Notice({ desk, live, onDismiss }: NoticeProps) {
       )}
     </div>
   );
-}
-
-function needsLook(notice: DeskNotice): boolean {
-  return notice.kind !== "recorded" || notice.warnings.length > 0;
 }
 
 function warningKey(warning: Warning) {

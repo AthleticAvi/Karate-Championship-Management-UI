@@ -742,3 +742,108 @@ test("leave_clockRunning_staysAndSaysWhy", async () => {
   expect(log).toEqual([]);
   expect(state.desk.last).toEqual({ kind: "blocked", reason: "clockRunning" });
 });
+
+const backendStop = {
+  entryId: "recover-1",
+  timer: "MAIN",
+  action: "PAUSE",
+} as const;
+const interrupted = {
+  clockActions: [backendStop],
+  entryIds: ["recover-1"],
+} as const;
+
+test("press_startWhileTheTimeIsTheBackendsGuess_waitsForTheTimeToBeSet", async () => {
+  const { recorder, sent, state, settle } = open(aGame(interrupted));
+  recorder.noteInterruptions(["recover-1"]);
+
+  recorder.press({ kind: "clock" });
+  await recorder.settled();
+  expect(sent).toEqual([]);
+  expect(state.desk.last).toEqual({
+    kind: "blocked",
+    reason: "timeUnconfirmed",
+  });
+
+  recorder.record({
+    kind: "setTime",
+    expectedVersion: 1,
+    timeShownMs: 60_000,
+    remainingMs: 60_000,
+  });
+  // Pressed while the time is still on its way: it is decided once that is set.
+  recorder.press({ kind: "clock" });
+  const timeSet = {
+    entryId: "id-2",
+    timer: "MAIN",
+    action: "SET_TIME",
+  } as const;
+  sent[0]?.answer(recorded({ clockActions: [backendStop, timeSet] }));
+  await settle();
+  expect(sent.map(({ action }) => action.kind)).toEqual([
+    "setTime",
+    "startClock",
+  ]);
+});
+
+test("press_stopWhileTheTimeIsTheBackendsGuess_isSentAllTheSame", () => {
+  const { recorder, sent, show } = open(aGame(interrupted));
+  recorder.noteInterruptions(["recover-1"]);
+  // A start given up on has landed late.
+  show(interrupted, true);
+
+  recorder.press({ kind: "clock" });
+
+  expect(sent.map(({ action }) => action.kind)).toEqual(["pauseClock"]);
+});
+
+test("fail_clockPressAnInterruptionOvertook_isNotToBeDoneAgainEvenOnceTheTimeIsSet", async () => {
+  const { recorder, sent, state, settle, show, showClock } = open();
+  const timeFirst = () =>
+    state.desk.failures.map(({ asked, isTimeFirst }) => [
+      asked.kind,
+      isTimeFirst,
+    ]);
+  const loseAll = async () => {
+    state.deadline.abort();
+    sent.at(-1)?.lose();
+    await settle();
+    state.deadline = new AbortController();
+  };
+  showClock(true);
+  recorder.press({ kind: "clock" });
+  recorder.press(yuko);
+  await loseAll();
+  expect(timeFirst()).toEqual([
+    ["pauseClock", false],
+    ["score", false],
+  ]);
+
+  // The backend is back, and told what it did to the clock.
+  recorder.noteInterruptions(["recover-1"]);
+  show(interrupted, false);
+  expect(timeFirst()).toEqual([
+    ["pauseClock", true],
+    ["score", false],
+  ]);
+  // One more fails while the time is still to be confirmed: a stop, for the start may have landed.
+  show(interrupted, true);
+  recorder.press({ kind: "clock" });
+  await loseAll();
+  expect(timeFirst().at(-1)).toEqual(["pauseClock", true]);
+
+  // Told of the same one again after the time was set, a later failure is one like any other.
+  show(
+    {
+      clockActions: [
+        backendStop,
+        { ...backendStop, entryId: "set", action: "SET_TIME" },
+      ],
+    },
+    true,
+  );
+  recorder.press({ kind: "clock" });
+  await loseAll();
+  recorder.noteInterruptions(["recover-1"]);
+  expect(timeFirst().at(-1)).toEqual(["pauseClock", false]);
+});
