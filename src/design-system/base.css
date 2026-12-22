@@ -98,7 +98,7 @@
   --base-duration-dwell: 2500ms;
   /* How long a fault lasts before it is announced: most mend themselves sooner. */
   --base-duration-grace: 25000ms;
-  /* How long a color holds in place of movement, under reduced motion. */
+  /* The shortest time in which something is sure to be noticed. */
   --base-duration-hold: 1000ms;
   /* The shortest time from one flash to the next: at most three fall inside one second. */
   --base-duration-flash-period-min: 350ms;

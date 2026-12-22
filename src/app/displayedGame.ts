@@ -1,7 +1,13 @@
+import type { Cues, CueTiming } from "../business/cues.ts";
+import { createCueStore, type CueClock } from "../data/cueStore.ts";
 import { createStore, type ReadableStore } from "../data/store.ts";
 import type { OpenedGame } from "./liveGame.ts";
 
-export type DisplayedGame = OpenedGame & { readonly gameId: string };
+export type DisplayedGame = OpenedGame & {
+  readonly gameId: string;
+  /** What the display animates. Only this window has it, so a thumbnail stays still. */
+  readonly cues: ReadableStore<Cues>;
+};
 
 export type DisplayedGamePorts = {
   readonly openGame: (gameId: string) => OpenedGame;
@@ -9,6 +15,8 @@ export type DisplayedGamePorts = {
   readonly listenForChosenGame: (
     choose: (gameId: string) => void,
   ) => () => void;
+  readonly cueClock: CueClock;
+  readonly cueTiming: CueTiming;
   /** Shown until another is chosen. */
   readonly firstGameId: string | undefined;
 };
@@ -20,6 +28,8 @@ export type DisplayedGamePorts = {
 export function createDisplayedGame({
   openGame,
   listenForChosenGame,
+  cueClock,
+  cueTiming,
   firstGameId,
 }: DisplayedGamePorts): ReadableStore<DisplayedGame | undefined> {
   const { subscribe, getSnapshot, set } = createStore<
@@ -31,7 +41,17 @@ export function createDisplayedGame({
   function show(gameId: string): void {
     const previous = getSnapshot();
     if (previous?.gameId !== gameId) {
-      set({ gameId, ...openGame(gameId) });
+      const opened = openGame(gameId);
+      const cues = createCueStore(opened.game, cueClock, cueTiming);
+      set({
+        gameId,
+        ...opened,
+        cues,
+        close: () => {
+          cues.close();
+          opened.close();
+        },
+      });
       previous?.close();
     }
   }

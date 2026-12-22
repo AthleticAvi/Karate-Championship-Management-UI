@@ -1,9 +1,12 @@
+import { useReducedMotion } from "motion/react";
+import * as m from "motion/react-m";
 import { useTranslation } from "react-i18next";
 import type { Game, Result } from "../../business/game.ts";
 import type { MainClock as Clock } from "../../business/mainClock.ts";
 import { boutState } from "../../business/scoreboard.ts";
 import type { Settings } from "../../business/settings.ts";
 import type { ReadableStore } from "../../data/store.ts";
+import { beat } from "./beat.ts";
 import classes from "./ClockBlock.module.css";
 import { MainClock } from "./MainClock.tsx";
 import { Term } from "./Term.tsx";
@@ -12,6 +15,9 @@ type ClockBlockProps = {
   readonly game: Game;
   readonly clock: ReadableStore<Clock | undefined>;
   readonly isInterrupted: boolean;
+  /** Whether the result was announced just now. */
+  readonly isResultNew: boolean;
+  readonly isAnimated: boolean;
   readonly settings: Settings;
 };
 
@@ -23,10 +29,17 @@ export function ClockBlock({
   game,
   clock,
   isInterrupted,
+  isResultNew,
+  isAnimated,
   settings,
 }: ClockBlockProps) {
   const { t } = useTranslation();
   const state = boutState(game);
+  // With no winner to name, the reason is the whole announcement.
+  const isBeating =
+    useReducedMotion() !== true &&
+    isResultNew &&
+    game.result?.winner === undefined;
   return (
     <div className={classes.block}>
       {isInterrupted && (
@@ -35,16 +48,23 @@ export function ClockBlock({
         </p>
       )}
       <div className={classes.clock}>
-        <MainClock clock={clock} status={game.status} settings={settings} />
+        <MainClock
+          clock={clock}
+          status={game.status}
+          isAnimated={isAnimated}
+          settings={settings}
+        />
       </div>
       {state !== undefined && (
         <p className={classes.state}>
           {state.kind === "ended" ? (
-            state.isBothDisqualified ? (
-              <BothDisqualified reason={state.reason} />
-            ) : (
-              <Reason reason={state.reason} />
-            )
+            <m.span className={classes.result} {...beat(isBeating)}>
+              {state.isBothDisqualified ? (
+                <BothDisqualified reason={state.reason} />
+              ) : (
+                <Reason reason={state.reason} />
+              )}
+            </m.span>
           ) : (
             <Term text={t(`scoreboard.${state.kind}`)} />
           )}

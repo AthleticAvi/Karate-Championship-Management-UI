@@ -9,13 +9,14 @@ import "./page.css";
 import { createApiClient } from "../gateways/apiClient.ts";
 import { listenForChosenGame } from "../gateways/chosenGame.ts";
 import { createStoredSettings } from "../gateways/storedSettings.ts";
+import { durationMs } from "../screens/shared/motionTokens.ts";
 import { App } from "./App.tsx";
 import { createControlSetup } from "./controlSetup.ts";
 import { createControlSession } from "./controlSession.ts";
 import { createDisplayedGame } from "./displayedGame.ts";
 import { followLanguage } from "./documentLanguage.ts";
 import { startI18n } from "./i18n.ts";
-import { openLiveGame } from "./liveGame.ts";
+import { cueClock, openLiveGame } from "./liveGame.ts";
 import {
   createRunTimeSettings,
   followSettingsLanguage,
@@ -48,6 +49,11 @@ const publicClient = createApiClient();
 const displayedGame = createDisplayedGame({
   openGame: (gameId) => openLiveGame(publicClient, gameId),
   listenForChosenGame,
+  cueClock,
+  cueTiming: {
+    bannerMs: durationMs("--duration-banner"),
+    bannerMinMs: durationMs("--duration-banner-min"),
+  },
   // For development and tests: /display?game=<id> shows a game with no control window open.
   firstGameId:
     new URLSearchParams(window.location.search).get("game") ?? undefined,

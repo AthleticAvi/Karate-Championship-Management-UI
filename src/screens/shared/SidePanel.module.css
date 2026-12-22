@@ -70,6 +70,21 @@
   color: var(--field);
 }
 
+/* The name and the word winner, as wide as the half. They beat as one: useBeat.ts. */
+.identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  inline-size: 100%;
+  /* The outer edge stays where it is. */
+  transform-origin: 0% 50%;
+}
+
+.right .identity {
+  justify-items: end;
+  transform-origin: 100% 50%;
+}
+
 .label {
   display: flex;
   gap: var(--space-3);
@@ -113,20 +128,9 @@
 }
 
 .senshu {
-  display: grid;
   grid-row: 4;
   grid-column: var(--outer-column);
-  place-items: center;
   place-self: start center;
-  block-size: var(--size-senshu-badge);
-  padding-inline: var(--space-5);
-  border-radius: var(--radius-senshu-badge);
-  background: var(--ink);
-  color: var(--field);
-  font-family: var(--font-latin);
-  font-weight: var(--font-senshu-weight);
-  line-height: 1;
-  text-transform: uppercase;
 }
 
 .penalties {
@@ -134,4 +138,84 @@
   grid-column: 1 / -1;
   padding-block-end: var(--space-5);
   padding-inline: var(--space-5);
+}
+
+/*
+ * What just happened, marked where it happened. The value itself has already changed; only its
+ * element moves, once, and never over anything else.
+ */
+.score[data-new="true"] {
+  animation: score-flash var(--duration-slow) var(--ease-enter);
+}
+
+.penalties[data-new="true"] {
+  --lean: -1;
+
+  animation: foul-shake var(--duration-slow) var(--ease-enter);
+}
+
+/* The first swing follows the reading direction. */
+:root:dir(rtl) .penalties[data-new="true"] {
+  --lean: 1;
+}
+
+@keyframes score-flash {
+  from {
+    opacity: 0.4;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes foul-shake {
+  20% {
+    transform: translateX(calc(var(--lean) * 2.5%));
+  }
+
+  45% {
+    transform: translateX(calc(var(--lean) * -2%));
+  }
+
+  70% {
+    transform: translateX(calc(var(--lean) * 1%));
+  }
+}
+
+/* A color hold instead of movement: the part that changed is inverted, then goes back. */
+@media (prefers-reduced-motion: reduce) {
+  .score[data-new="true"] {
+    animation: score-hold var(--duration-reduced-hold) step-end;
+  }
+
+  .penalties[data-new="true"] {
+    --held-ink: var(--field);
+    --held-field: var(--ink);
+
+    animation: foul-hold var(--duration-reduced-hold) step-end;
+  }
+
+  .penalties[data-new="true"] > * {
+    animation: foul-swap var(--duration-reduced-hold) step-end;
+  }
+}
+
+@keyframes score-hold {
+  from {
+    background: var(--ink);
+    box-shadow: 0 0 0 var(--space-3) var(--ink);
+    color: var(--field);
+  }
+}
+
+@keyframes foul-hold {
+  from {
+    background: var(--ink);
+  }
+}
+
+/* The ladder draws with these two, so swapping them inverts every step. */
+@keyframes foul-swap {
+  from {
+    --ink: var(--held-ink);
+    --field: var(--held-field);
+  }
 }

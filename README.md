@@ -487,6 +487,7 @@ generic tokens. The values hold either way.
 | `--duration-fast`         | `100ms`    | shortest motion                                                                         |
 | `--duration-slow`         | `500ms`    | longest motion; any value from 100 to 500 ms is allowed, one outside needs his sign-off |
 | `--duration-banner`       | `2500ms`   | how long an event banner stays                                                          |
+| `--duration-banner-min`   | `1000ms`   | how long a banner is sure to stay when another event waits for it                       |
 | `--duration-notice-delay` | `25000ms`  | how long a connection is lost before the display says so                                |
 | `--duration-reduced-hold` | `1000ms`   | under reduced motion: how long the color of a score or foul holds                       |
 | `--flash-period-min`      | `350ms`    | at most 3 flashes a second                                                              |

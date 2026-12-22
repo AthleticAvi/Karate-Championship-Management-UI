@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { GameStatus } from "../../business/game.ts";
 import {
   isNearEnd,
@@ -13,6 +13,7 @@ import classes from "./MainClock.module.css";
 type MainClockProps = {
   readonly clock: ReadableStore<Clock | undefined>;
   readonly status: GameStatus;
+  readonly isAnimated: boolean;
   readonly settings: Settings;
 };
 
@@ -20,9 +21,16 @@ type MainClockProps = {
 export function MainClock({
   clock,
   status,
+  isAnimated,
   settings: { nearEndMs, digits },
 }: MainClockProps) {
   const now = useSyncExternalStore(clock.subscribe, clock.getSnapshot);
+  const phase = now && phaseOf(status, now, nearEndMs);
+  const [seen, setSeen] = useState({ phase, isNew: false });
+  // Only a phase that began while this clock was watched is news: a reload finds it begun.
+  if (seen.phase !== phase) {
+    setSeen({ phase, isNew: seen.phase !== undefined });
+  }
   if (now === undefined) {
     return null;
   }
@@ -31,7 +39,8 @@ export function MainClock({
     <div
       className={classes.digits}
       role="timer"
-      data-near-end={isNearEnd(status, now.remainingMs, nearEndMs)}
+      data-near-end={phase !== "calm"}
+      data-new={isAnimated && seen.isNew ? phase : undefined}
     >
       {/* Isolated, or Eastern Arabic digits put the seconds before the minutes. */}
       <bdi>{formatNumber(minutes, digits)}</bdi>
@@ -39,4 +48,13 @@ export function MainClock({
       <bdi>{formatNumber(seconds, digits, 2)}</bdi>
     </div>
   );
+}
+
+type Phase = "calm" | "nearEnd" | "timeUp";
+
+function phaseOf(status: GameStatus, now: Clock, nearEndMs: number): Phase {
+  if (!isNearEnd(status, now.remainingMs, nearEndMs)) {
+    return "calm";
+  }
+  return now.isTimeUp ? "timeUp" : "nearEnd";
 }

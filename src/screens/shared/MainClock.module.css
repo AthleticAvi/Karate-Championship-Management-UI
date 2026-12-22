@@ -20,3 +20,34 @@
   display: inline-block;
   transform: translateY(-9%);
 }
+
+/* One beat as the end comes near, two as the time is up: the rulebook's one buzzer burst and two. */
+.digits[data-new="nearEnd"] {
+  animation: near-end-beat var(--duration-slow) var(--ease-enter);
+}
+
+.digits[data-new="timeUp"] {
+  animation: time-up-beat var(--duration-slow) var(--ease-enter) 2;
+}
+
+@keyframes near-end-beat {
+  40% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes time-up-beat {
+  from {
+    opacity: 0.3;
+  }
+
+  40% {
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .digits[data-new] {
+    animation: none;
+  }
+}

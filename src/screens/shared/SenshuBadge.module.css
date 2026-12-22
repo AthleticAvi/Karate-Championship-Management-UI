@@ -1,0 +1,14 @@
+/* Uses the side's --ink and --field: SidePanel.module.css. */
+.badge {
+  display: grid;
+  place-items: center;
+  block-size: var(--size-senshu-badge);
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-senshu-badge);
+  background: var(--ink);
+  color: var(--field);
+  font-family: var(--font-latin);
+  font-weight: var(--font-senshu-weight);
+  line-height: 1;
+  text-transform: uppercase;
+}

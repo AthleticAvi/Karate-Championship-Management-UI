@@ -1,6 +1,7 @@
 import { followGame } from "../business/followGame.ts";
 import type { LiveGame } from "../business/liveGame.ts";
 import { needsTimeUpRead, type MainClock } from "../business/mainClock.ts";
+import type { CueClock } from "../data/cueStore.ts";
 import { createLiveGameStore } from "../data/liveGameStore.ts";
 import { createMainClockStore, type Frames } from "../data/mainClockStore.ts";
 import type { ReadableStore } from "../data/store.ts";
@@ -18,6 +19,19 @@ const frames: Frames = {
   },
 };
 
+/** Times the cues of a game by the clock its answers are stamped with. */
+export const cueClock: CueClock = {
+  nowMs: frames.nowMs,
+  schedule,
+};
+
+function schedule(task: () => void, delayMs: number): () => void {
+  const timer = setTimeout(task, delayMs);
+  return () => {
+    clearTimeout(timer);
+  };
+}
+
 export type OpenedGame = {
   readonly game: ReadableStore<LiveGame>;
   readonly mainClock: ReadableStore<MainClock | undefined>;
@@ -34,12 +48,7 @@ export function openLiveGame(client: ApiClient, gameId: string): OpenedGame {
     openChanges: openGameChanges,
     store: game,
     nowMs: frames.nowMs,
-    scheduleRetry: (task) => {
-      const timer = setTimeout(task, retryDelayMs);
-      return () => {
-        clearTimeout(timer);
-      };
-    },
+    scheduleRetry: (task) => schedule(task, retryDelayMs),
     reportError: (error) => {
       console.error(error);
     },
