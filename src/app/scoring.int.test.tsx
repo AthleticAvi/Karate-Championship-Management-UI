@@ -14,6 +14,7 @@ import { openLiveGame } from "./liveGame.ts";
 import { controlParts } from "./testing/controlParts.ts";
 import { test } from "./testing/network.ts";
 import { openControlWindow } from "./testing/openControlWindow.tsx";
+import { unstoredSettings } from "./testing/settings.ts";
 import { aScoredGame, type ScoredGame } from "./testing/scoredGameFixture.ts";
 
 // Scoring a bout as the page builds it, from the key or the button to the request and back.
@@ -307,6 +308,41 @@ test("scoring_clockRunning_asksToStopItBeforeTheEnd", async ({ network }) => {
   await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
 });
 
+test("scoring_clockRunning_isNotLeftForAnotherView", async ({ network }) => {
+  const { screen, press } = await openBout(network, {
+    status: "FIGHTING",
+    mainClock: { running: true, remainingMs: 90_000 },
+  });
+
+  await press("الخيارات");
+  await press("تسجيل الخروج");
+
+  await expect
+    .element(screen.getByText("الساعة تعمل. يلزم إيقافها أولًا."))
+    .toBeVisible();
+  await userEvent.keyboard("[Space]");
+  await expect.element(screen.getByText("الساعة متوقفة")).toBeVisible();
+  await press("الخيارات");
+  await expect
+    .element(screen.getByRole("heading", { name: "الخيارات" }))
+    .toBeVisible();
+});
+
+test("scoring_sidesSwapped_swapsTheHalvesAndKeepsEachAthletesKeys", async ({
+  network,
+}) => {
+  const { aka, ao, settings, sent: writes } = await openBout(network);
+  const left = (half: typeof aka) =>
+    half.element().getBoundingClientRect().left;
+  expect(left(ao)).toBeLessThan(left(aka));
+
+  settings.change({ leftSide: "AKA" });
+
+  await expect.poll(() => left(aka) < left(ao)).toBe(true);
+  await userEvent.keyboard("a");
+  await expect.poll(writes).toEqual([["scores", "AO", "YUKO"]]);
+});
+
 test("scoring_clockStoppedByTheBackend_asksForTheTimeUntilItIsSet", async ({
   network,
 }) => {
@@ -356,6 +392,7 @@ test("scoring_boutChosen_isWhatADisplayShows", async ({ network }) => {
       <App
         controlSession={controlSession}
         {...controlParts(controlSession)}
+        settings={unstoredSettings()}
         displayedGame={createDisplayedGame({
           openGame: (gameId) => openLiveGame(createApiClient(), gameId),
           listenForChosenGame,

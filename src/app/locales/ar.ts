@@ -1,9 +1,10 @@
-import { japaneseTerms, ladderMarks } from "./japaneseTerms.ts";
+import { japaneseTerms, ladderMarks, languageNames } from "./japaneseTerms.ts";
 
 // The Arabic texts: the source language, whose keys type every t() call. `as const` keeps each
 // value literal, so tsc checks a text's {{variables}} and a plural's count. The wording rules
 // are in [texts] of README.md.
 export const ar = {
+  languageNames,
   terms: {
     japanese: japaneseTerms,
     meaning: {
@@ -48,6 +49,7 @@ export const ar = {
       label: "أقسام لوحة التحكم",
       scoring: "المباراة",
       admin: "الإعداد",
+      settings: "الخيارات",
     },
     signOut: "تسجيل الخروج",
   },
@@ -323,6 +325,19 @@ export const ar = {
         "لا يعرض النظام قائمة بالحسابات. يُحذف الحساب بكتابة اسم المستخدم.",
       unavailable:
         "لم يصل رد من النظام، وقد يكون التغيير قد تم. يلزم التأكد من أنه يعمل ثم المحاولة مرة أخرى.",
+    },
+  },
+  settings: {
+    language: "اللغة",
+    leftSide: "الجهة على يسار لوحة النتائج",
+    digits: {
+      label: "أرقام لوحة النتائج",
+      western: "عادية",
+      easternArabic: "مشرقية",
+    },
+    nearEnd: {
+      label: "تنبيه اقتراب النهاية (بالثواني المتبقية)",
+      invalid: "يلزم إدخال عدد صحيح من الثواني بين {{min}} و{{max}}.",
     },
   },
   signIn: {

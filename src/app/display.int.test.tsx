@@ -17,6 +17,7 @@ import { createDisplayedGame } from "./displayedGame.ts";
 import { openLiveGame } from "./liveGame.ts";
 import { test } from "./testing/network.ts";
 import { renderWithTranslations } from "./testing/renderWithTranslations.tsx";
+import { unstoredSettings } from "./testing/settings.ts";
 
 // The display window as the app wires it, with the control window's end of the channel here.
 test("display_controlWindowChoosesAGame_showsItInsteadOfTheIdleBoard", async ({
@@ -39,6 +40,7 @@ test("display_controlWindowChoosesAGame_showsItInsteadOfTheIdleBoard", async ({
         <App
           controlSession={controlSession}
           {...controlParts(controlSession)}
+          settings={unstoredSettings()}
           displayedGame={createDisplayedGame({
             openGame: (gameId) => openLiveGame(createApiClient(), gameId),
             listenForChosenGame,

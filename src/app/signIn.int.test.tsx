@@ -13,7 +13,9 @@ import { controlParts } from "./testing/controlParts.ts";
 import { createControlSession } from "./controlSession.ts";
 import { aPage } from "./testing/championshipFixture.ts";
 import { test as base } from "./testing/network.ts";
+import { followSettingsLanguage } from "./runTimeSettings.ts";
 import { renderWithTranslations } from "./testing/renderWithTranslations.tsx";
+import { unstoredSettings } from "./testing/settings.ts";
 
 // The control window as the page builds it, from the form to the request.
 
@@ -52,15 +54,18 @@ async function openControlWindow() {
   // The laptop the control window runs on.
   await page.viewport(1366, 768);
   const controlSession = createControlSession();
-  const { screen } = await renderWithTranslations(
+  const settings = unstoredSettings();
+  const { screen, translations } = await renderWithTranslations(
     <MemoryRouter initialEntries={["/control"]}>
       <App
         controlSession={controlSession}
         displayedGame={createStore(undefined)}
         {...controlParts(controlSession)}
+        settings={settings}
       />
     </MemoryRouter>,
   );
+  followSettingsLanguage(settings, translations);
   const username = screen.getByLabelText("اسم المستخدم");
   const passwordField = screen.getByLabelText("كلمة المرور");
   const submit = screen.getByRole("button", { name: "تسجيل الدخول" });
@@ -287,6 +292,31 @@ test("controls_everyOne_isAtLeastTheSmallestTarget", async ({ network }) => {
   await expect.element(screen.getByText("admin")).toBeVisible();
 
   const all = [...signedOut, ...heights()];
-  expect(all).toHaveLength(6);
+  expect(all).toHaveLength(8);
   expect(all.filter((height) => height < 44)).toEqual([]);
+});
+
+test("signIn_beforeSigningIn_theLanguageCanBeSwitched", async () => {
+  const { screen, username } = await openControlWindow();
+  await userEvent.fill(username, "keeper");
+
+  await userEvent.click(screen.getByRole("button", { name: "English" }));
+
+  await expect.element(screen.getByLabelText("Username")).toHaveValue("keeper");
+  expect(document.documentElement).toHaveAttribute("dir", "ltr");
+  await userEvent.click(screen.getByRole("button", { name: "العربية" }));
+  await expect.element(username).toBeVisible();
+  expect(document.documentElement).toHaveAttribute("dir", "rtl");
+});
+
+test("signIn_languageSwitchedByKeyboard_keepsTheFocusOnTheSwitch", async () => {
+  const { screen } = await openControlWindow();
+  const toEnglish = screen.getByRole("button", { name: "English" });
+  toEnglish.element().focus();
+
+  await userEvent.keyboard("{Enter}");
+
+  await expect
+    .element(screen.getByRole("button", { name: "العربية" }))
+    .toHaveFocus();
 });

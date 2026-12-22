@@ -28,7 +28,11 @@ export function Scoring({
     scoredBout.getSnapshot,
   );
   return bout === undefined ? (
-    <BoutChoice bouts={bouts} onChoose={chosenBout.choose} />
+    <BoutChoice
+      bouts={bouts}
+      leftSide={settings.leftSide}
+      onChoose={chosenBout.choose}
+    />
   ) : (
     // A bout starts with nothing of the one before it, such as an open question.
     <ScoringDesk
@@ -43,10 +47,12 @@ export function Scoring({
 
 type BoutChoiceProps = {
   readonly bouts: ListingStore<Bout>;
+  /** The side on the left of the display. */
+  readonly leftSide: Settings["leftSide"];
   readonly onChoose: (boutId: string) => void;
 };
 
-function BoutChoice({ bouts, onChoose }: BoutChoiceProps) {
+function BoutChoice({ bouts, leftSide, onChoose }: BoutChoiceProps) {
   const { t } = useTranslation();
   const { reload } = bouts;
   const listing = useSyncExternalStore(bouts.subscribe, bouts.getSnapshot);
@@ -60,6 +66,7 @@ function BoutChoice({ bouts, onChoose }: BoutChoiceProps) {
       <BoutList
         listing={listing}
         empty={t("scoring.noBouts")}
+        leftSide={leftSide}
         onRetry={() => {
           void reload();
         }}

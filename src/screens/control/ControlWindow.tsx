@@ -9,8 +9,10 @@ import {
 import type { Settings } from "../../business/settings.ts";
 import type { ReadableStore } from "../../data/store.ts";
 import { ControlFrame } from "./ControlFrame.tsx";
+import classes from "./ControlWindow.module.css";
 import { Scoring } from "./Scoring.tsx";
 import type { ControlScoring } from "./scoring/ports.ts";
+import { SettingsView } from "./SettingsView.tsx";
 import type { ControlSetup } from "./setup/ports.ts";
 import { Setup } from "./setup/Setup.tsx";
 import { SignIn } from "./SignIn.tsx";
@@ -22,12 +24,15 @@ type ControlWindowProps = {
   readonly setup: ControlSetup;
   readonly scoring: ControlScoring;
   readonly settings: Settings;
+  readonly onSettingsChange: (change: Partial<Settings>) => void;
 };
 
 export function ControlWindow({
   session,
   signIn,
   signOut,
+  settings,
+  onSettingsChange,
   ...views
 }: ControlWindowProps) {
   const { t } = useTranslation();
@@ -36,9 +41,22 @@ export function ControlWindow({
     <>
       <title>{t("control.title")}</title>
       {current.kind === "signedIn" ? (
-        <SignedIn account={current.account} signOut={signOut} {...views} />
+        <SignedIn
+          {...views}
+          account={current.account}
+          signOut={signOut}
+          settings={settings}
+          onSettingsChange={onSettingsChange}
+        />
       ) : (
-        <SignIn signIn={signIn} wasRefused={current.kind === "refused"} />
+        <SignIn
+          signIn={signIn}
+          wasRefused={current.kind === "refused"}
+          language={settings.language}
+          onLanguageChange={(language) => {
+            onSettingsChange({ language });
+          }}
+        />
       )}
     </>
   );
@@ -54,16 +72,38 @@ function SignedIn({
   setup,
   scoring,
   settings,
+  onSettingsChange,
 }: SignedInProps) {
+  const { t } = useTranslation();
   const views = controlViews(account.role);
   const [view, setView] = useState(views[0]);
+  // The keys work the clock in the scoring view only, so it is not left while the clock runs.
+  const unlessRunning = (leave: () => void) => {
+    const bout = scoring.bout.getSnapshot();
+    if (
+      view === "scoring" &&
+      bout?.mainClock.getSnapshot()?.isRunning === true
+    ) {
+      bout.block("clockRunning");
+    } else {
+      leave();
+    }
+  };
   return (
     <ControlFrame
       account={account}
       views={views}
       currentView={view}
-      onViewChange={setView}
-      onSignOut={signOut}
+      onViewChange={(next) => {
+        if (next !== view) {
+          unlessRunning(() => {
+            setView(next);
+          });
+        }
+      }}
+      onSignOut={() => {
+        unlessRunning(signOut);
+      }}
     >
       {view === "scoring" && (
         <Scoring
@@ -79,12 +119,19 @@ function SignedIn({
           <Setup
             setup={setup}
             username={account.username}
+            leftSide={settings.leftSide}
             onScore={(boutId) => {
               setup.chosenBout.choose(boutId);
               setView("scoring");
             }}
           />
         </Activity>
+      )}
+      {view === "settings" && (
+        <>
+          <h1 className={classes.heading}>{t("control.views.settings")}</h1>
+          <SettingsView settings={settings} onChange={onSettingsChange} />
+        </>
       )}
     </ControlFrame>
   );

@@ -1,16 +1,64 @@
 import type { SideName } from "./game.ts";
 
-/** What the app changes at run time: the settings table in [tokens] of README.md. */
+// What the app changes at run time: the settings table in [tokens] of README.md. The one place
+// their options, bounds and defaults are configured. Sound is left out of the pilot.
+
+export const languages = ["ar", "en"] as const;
+export const sides = ["AO", "AKA"] as const satisfies readonly SideName[];
+export const digitStyles = ["western", "easternArabic"] as const;
+
+/** The near-end warning is set in whole seconds, within these. */
+export const nearEndSeconds = { min: 1, max: 600 } as const;
+
 export type Settings = {
   /** The clock warns from this much time left. */
   readonly nearEndMs: number;
   /** The side on the left of the screen, to match the mat. */
   readonly leftSide: SideName;
-  readonly digits: "western" | "easternArabic";
+  readonly language: (typeof languages)[number];
+  readonly digits: (typeof digitStyles)[number];
 };
 
 export const defaultSettings: Settings = {
   nearEndMs: 15_000,
   leftSide: "AO",
+  language: "ar",
   digits: "western",
 };
+
+export function isNearEndMs(value: unknown): value is number {
+  if (typeof value !== "number") {
+    return false;
+  }
+  const seconds = value / 1000;
+  return (
+    Number.isInteger(seconds) &&
+    seconds >= nearEndSeconds.min &&
+    seconds <= nearEndSeconds.max
+  );
+}
+
+function oneOf<Option extends string>(
+  options: readonly Option[],
+  value: unknown,
+  fallback: Option,
+): Option {
+  return options.find((option) => option === value) ?? fallback;
+}
+
+/**
+ * The settings a stored value holds. It is untrusted: each field is checked on its own, and one
+ * that is missing or not valid takes its default without losing the others.
+ */
+export function readSettings(stored: unknown): Settings {
+  const fields: Partial<Record<keyof Settings, unknown>> =
+    typeof stored === "object" && stored !== null ? stored : {};
+  return {
+    nearEndMs: isNearEndMs(fields.nearEndMs)
+      ? fields.nearEndMs
+      : defaultSettings.nearEndMs,
+    leftSide: oneOf(sides, fields.leftSide, defaultSettings.leftSide),
+    language: oneOf(languages, fields.language, defaultSettings.language),
+    digits: oneOf(digitStyles, fields.digits, defaultSettings.digits),
+  };
+}

@@ -348,3 +348,221 @@ test("stage_windowOfAnotherShape_fitsWholeInTheMiddle", async () => {
   expect(box(ao).top).toBeCloseTo(270, 0);
   expect(box(ao).height).toBeCloseTo(540, 0);
 });
+
+/** The lines a name is laid out on, a third one and on hidden or not, in stage px. */
+function linesOf(element: Element) {
+  const text = document.createRange();
+  text.selectNodeContents(element);
+  const lines = new Map<number, { left: number; right: number }>();
+  for (const { top, left, right } of text.getClientRects()) {
+    const line = lines.get(Math.round(top)) ?? { left, right };
+    lines.set(Math.round(top), {
+      left: Math.min(line.left, left),
+      right: Math.max(line.right, right),
+    });
+  }
+  return [...lines.values()];
+}
+
+function fontSize(element: Element) {
+  return getComputedStyle(element).fontSize;
+}
+
+/** How many lines each word of a name is on. */
+function linesPerWord(element: Element) {
+  const text = element.firstChild;
+  const word = document.createRange();
+  return [...(text?.textContent ?? "").matchAll(/[^ ]+/g)].map((match) => {
+    word.setStart(text as Text, match.index);
+    word.setEnd(text as Text, match.index + match[0].length);
+    return new Set([...word.getClientRects()].map(({ top }) => Math.round(top)))
+      .size;
+  });
+}
+
+const shortNames = ["محمد علي", "Sam Lee"] as const;
+const longNames = [
+  "عبد الرحمن محمد عبد اللطيف نور الدين الشهابي",
+  "Abdelrahman Mohamed Abdellatif Elshahaby",
+] as const;
+const endlessNames = [
+  `${longNames[0]} الحسيني عبد المنعم عبد الحميد السيد إبراهيم مصطفى`,
+  `${longNames[1]} Elhusseiny Abdelmoneim Abdelhamid Elsayed Ibrahim`,
+] as const;
+
+const nameCases = ["ar", "en"].flatMap((language) =>
+  (["AKA", "AO"] as const).map((leftSide) => ({ language, leftSide })),
+);
+
+/** One name per half, then the halves' names the other way round. */
+async function showNames(
+  [first, second]: readonly [string, string],
+  { language, leftSide }: (typeof nameCases)[number],
+  game: Partial<Game> = {},
+) {
+  const shown = await show({
+    settings: { leftSide },
+    game: {
+      aka: named(leftSide === "AKA" ? first : second),
+      ao: named(leftSide === "AKA" ? second : first),
+      ...game,
+    },
+  });
+  await shown.translations.changeLanguage(language);
+  const left = leftSide === "AKA" ? shown.aka : shown.ao;
+  const right = leftSide === "AKA" ? shown.ao : shown.aka;
+  return {
+    ...shown,
+    left,
+    right,
+    names: [left.getByText(first), right.getByText(second)] as const,
+  };
+}
+
+test.each(nameCases)(
+  "scoreboard_shortName_takesOneLineAtFullSize $language, $leftSide on the left",
+  async (shownAs) => {
+    const { names, left, translations } = await showNames(shortNames, shownAs, {
+      status: "APPROVED",
+      result: aResult({ winner: shownAs.leftSide, reason: "HANSOKU" }),
+    });
+    const word = left.getByText(translations.t("terms.meaning.winner"));
+
+    // Under a name on one line, the word keeps the names' size.
+    await expect.element(word).toBeVisible();
+    expect(fontSize(word.element())).toBe("110px");
+    for (const name of names) {
+      // Shrink to fit keeps a pixel to spare, so a hair under the full size.
+      await expect
+        .poll(() => parseFloat(fontSize(name.element())))
+        .toBeCloseTo(110, 0);
+      expect(linesOf(name.element())).toHaveLength(1);
+    }
+  },
+);
+
+test.each(nameCases)(
+  "scoreboard_longName_takesTwoLinesAtTheOuterEdge $language, $leftSide on the left",
+  async (shownAs) => {
+    for (const pair of [longNames, [longNames[1], longNames[0]] as const]) {
+      const { names, screen } = await showNames(pair, shownAs);
+
+      for (const [place, name] of names.entries()) {
+        const element = name.element();
+        await expect.poll(() => linesOf(element)).toHaveLength(2);
+        expect(fontSize(element)).toBe("64px");
+        // Room under the second line for the letters that reach below it.
+        expect(getComputedStyle(element).overflowClipMargin).toBe("16px");
+        expect(element.scrollWidth).toBeLessThanOrEqual(element.clientWidth);
+        expect(new Set(linesPerWord(element))).toEqual(new Set([1]));
+        for (const line of linesOf(element)) {
+          // The half's padding, at the board's edge.
+          expect(place === 0 ? line.left : 1920 - line.right).toBeCloseTo(
+            48,
+            0,
+          );
+        }
+      }
+      await screen.unmount();
+    }
+  },
+);
+
+test.each(nameCases)(
+  "scoreboard_nameBeyondTwoLines_isCutAfterTheSecond $language, $leftSide on the left",
+  async (shownAs) => {
+    const { names } = await showNames(endlessNames, shownAs);
+
+    for (const name of names) {
+      const element = name.element();
+      await expect.poll(() => linesOf(element).length).toBeGreaterThan(2);
+      expect(getComputedStyle(element).webkitLineClamp).toBe("2");
+      // Two lines of 77 px show, and nothing of the third.
+      expect(box(name).height).toBeCloseTo(154, 0);
+      expect(getComputedStyle(element).overflowClipMargin).toBe("8px");
+      // Both lines filled, not balanced with the ones that are cut.
+      expect(getComputedStyle(element).textWrapStyle).toBe("auto");
+    }
+  },
+);
+
+test.each(nameCases)(
+  "scoreboard_winnerWithATwoLineName_keepsBothClearOfTheClock $language, $leftSide on the left",
+  async (shownAs) => {
+    for (const winner of ["AKA", "AO"] as const) {
+      const shown = await showNames(longNames, shownAs, {
+        status: "APPROVED",
+        result: aResult({ winner, reason: "HANSOKU" }),
+      });
+      const side = winner === "AKA" ? shown.aka : shown.ao;
+      const name = side === shown.left ? shown.names[0] : shown.names[1];
+      const words = side.getByText(
+        shownAs.language === "ar" ? "الفائز" : "Winner",
+      );
+      await expect.element(words).toBeVisible();
+      // The row the word is in: its own letters reach past a line height under 1.
+      const word = page.elementLocator(
+        words.element().closest("div") as Element,
+      );
+      await expect.poll(() => linesOf(name.element())).toHaveLength(2);
+      const clockBlock = shown.clock.element().parentElement?.parentElement;
+      const block = clockBlock?.getBoundingClientRect() ?? new DOMRect();
+
+      expect(block.width).toBeCloseTo(784, 0);
+      expect(fontSize(word.element())).toBe("64px");
+      expect(box(word).top).toBeGreaterThanOrEqual(box(name).bottom);
+      expect(box(name).bottom).toBeLessThanOrEqual(block.top + 0.5);
+      expect(
+        box(word).right <= block.left || box(word).left >= block.right,
+      ).toBe(true);
+      await shown.screen.unmount();
+    }
+  },
+);
+
+test.each(["-", "\u2010"])(
+  "scoreboard_hyphenatedName_breaksBetweenWordsOnly %s",
+  async (hyphen) => {
+    const { aka } = await show({
+      game: { aka: named(`Mohamed Aly Abdellatif${hyphen}Elshahaby Omar`) },
+    });
+    const name = aka.getByRole("paragraph");
+
+    await expect.poll(() => linesOf(name.element())).toHaveLength(2);
+    expect(new Set(linesPerWord(name.element()))).toEqual(new Set([1]));
+  },
+);
+
+test("scoreboard_oneWordTooLongForALine_keepsTheNamesHeight", async () => {
+  const { aka } = await show({
+    game: { aka: named("Abdelrahman-Abdelmoneim-Abdellatif-Elshahaby") },
+  });
+  const name = aka.getByRole("paragraph");
+
+  await expect.poll(() => fontSize(name.element())).toBe("64px");
+  expect(linesOf(name.element())).toHaveLength(1);
+  expect(box(name).height).toBeCloseTo(154, 0);
+});
+
+test("scoreboard_namesOfAnyLength_moveNothingElse", async () => {
+  const positions = async (name: string) => {
+    const { aka, ao, clock, screen } = await show({
+      game: { aka: named(name), ao: named(name), status: "APPROVED" },
+    });
+    const parts = [
+      clock,
+      aka.getByRole("list"),
+      ao.getByRole("list"),
+      aka.getByText("الأحمر"),
+    ].map((part) => {
+      const { y, height } = box(part);
+      return [y, height].map(Math.round);
+    });
+    await screen.unmount();
+    return parts;
+  };
+  const short = await positions(shortNames[0]);
+
+  expect(await positions(longNames[0])).toEqual(short);
+  expect(await positions(endlessNames[1])).toEqual(short);
+});

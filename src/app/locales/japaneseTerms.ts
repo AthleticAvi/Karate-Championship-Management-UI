@@ -18,6 +18,12 @@ export const japaneseTerms = {
   hikiwake: "Hikiwake",
 } as const;
 
+// Each language is named in itself, so it is found whatever language is showing.
+export const languageNames = {
+  ar: "العربية",
+  en: "English",
+} as const;
+
 // The penalty ladder's step marks, the same in every language: C1, C2, then HC and H.
 export const ladderMarks = {
   chui: "C{{number}}",

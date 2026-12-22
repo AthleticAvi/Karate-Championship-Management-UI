@@ -7,6 +7,7 @@ import { App } from "../App.tsx";
 import { controlParts } from "./controlParts.ts";
 import { createControlSession } from "../controlSession.ts";
 import "./appStyles.ts";
+import { unstoredSettings } from "./settings.ts";
 import { renderWithTranslations } from "./renderWithTranslations.tsx";
 
 const start = ["/control"];
@@ -24,12 +25,14 @@ export async function openControlWindow(
   const controlSession = createControlSession();
   const signIn = () => controlSession.signIn({ username, password: "secret" });
   await signIn();
+  const settings = unstoredSettings();
   const { screen, translations } = await renderWithTranslations(
     <MemoryRouter initialEntries={start}>
       <App
         controlSession={controlSession}
         {...controlParts(controlSession)}
         displayedGame={noGame}
+        settings={settings}
       />
     </MemoryRouter>,
   );
@@ -39,6 +42,7 @@ export async function openControlWindow(
     screen,
     translations,
     controlSession,
+    settings,
     signIn,
     press,
     /** Opens a section of the setup view. */
