@@ -1,0 +1,43 @@
+.panel {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0;
+  font-size: var(--size-text-sm);
+  font-weight: var(--font-strong-weight);
+}
+
+.none {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.members {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The name has a line of its own: beside the role and the button a long one has no room. */
+.member {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1);
+  padding-block: var(--space-1);
+  border-block-start: var(--size-control-outline) solid var(--color-raised);
+}
+
+.name {
+  grid-column: 1 / -1;
+  justify-self: start;
+  overflow-wrap: anywhere;
+}

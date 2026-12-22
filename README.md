@@ -313,6 +313,15 @@ by him later. What is dated 2026-12-21 below is that proposal.
 - **Signing in** (2026-12-21): one short centered form. It is placed from the top and its message
   sits under the button, so the message moves nothing. A refused password stays selected, so
   typing replaces it; with no answer from the system both fields stay.
+- **Setup** (2026-12-22): the sections in a row beside the heading; a form 400 px wide beside the
+  list it feeds, in sight however far the list scrolls. A bout's athletes come first, then its
+  button, then what stays the same from bout to bout: format and panel.
+- **Choosing a bout** (2026-12-22): one row a bout, the two athletes on their colors with marker and
+  label, AKA on the right as on the mat. In progress first, then waiting in the order created;
+  finished ones are folded away.
+- **Finding a name** (2026-12-22): matches open under the field, the first one marked by a bar and
+  weight; Enter or Tab takes it.
+- **Deleting an athlete or referee** (2026-12-22) asks nothing and offers an undo in its place.
 - Admin separate from live scoring and locked while a bout runs. Admin is a view inside
   `/control`: see `[scope]`.
 
@@ -542,6 +551,9 @@ the translation in `terms.meaning`.
 
 - A win by most `IPPON` or `WAZA_ARI` shows the Japanese term alone: the translation in the table
   above names one score, not the reason.
+
+Roles on the panel (2026-12-22), under `setup.bouts.roles`: Referee حكم الساحة, Judge قاضٍ, Kansa
+مراقب المباراة (Kansa), Video review judge حكم مراجعة الفيديو.
 
 - **The point words are fixed, the points are not.** They match the backend's defaults (1, 2 and
   3), which its configuration can change. A number on screen comes from `settings.pointValues`,

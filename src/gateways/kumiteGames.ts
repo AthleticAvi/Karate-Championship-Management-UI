@@ -109,6 +109,10 @@ export function toGame(game: Schemas["KumiteGameResponse_Public"]): Game {
     })),
     result: toResult(game.currentResult),
     suggestedResult: toResult(game.suggestedResult),
+    panel: game.panel.map(({ referee, role }) => ({
+      referee: { id: referee.id, name: referee.name ?? undefined },
+      role,
+    })),
     entryIds: [
       ...game.aka.scores,
       ...game.aka.penalties,

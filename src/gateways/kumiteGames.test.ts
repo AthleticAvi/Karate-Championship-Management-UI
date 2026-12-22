@@ -58,6 +58,16 @@ test("getGame_found_translatesTheViewIntoAGame", async () => {
   const { client } = backend(
     200,
     aGameView({
+      panel: [
+        {
+          referee: { id: "referee-1", name: "ماجد", known: true },
+          role: "REFEREE",
+        },
+        {
+          referee: { id: "referee-2", name: null, known: false },
+          role: "JUDGE",
+        },
+      ],
       version: 9,
       serverTime: "2027-01-02T09:00:01.250Z",
       status: "DECIDED",
@@ -128,6 +138,10 @@ test("getGame_found_translatesTheViewIntoAGame", async () => {
       isMedalGame: true,
       isExtraGame: false,
       chuiLimit: 3,
+      panel: [
+        { referee: { id: "referee-1", name: "ماجد" }, role: "REFEREE" },
+        { referee: { id: "referee-2", name: undefined }, role: "JUDGE" },
+      ],
       mainClock: { isRunning: true, remainingMs: 1234 },
       aka: {
         athlete: { id: "athlete-1", name: "عبد الرحمن" },

@@ -12,5 +12,10 @@ export type ScoredBout = FollowedGame &
     readonly desk: ReadableStore<Desk>;
   };
 
-/** `false` when the browser refused to open the window. */
+/** Opens the display window, or brings it forward. `false` when the browser refused. */
 export type OpenDisplay = () => boolean;
+
+export type ControlScoring = {
+  readonly bout: ReadableStore<ScoredBout | undefined>;
+  readonly openDisplay: OpenDisplay;
+};

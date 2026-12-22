@@ -1,5 +1,5 @@
-import type { Press } from "./boutAction.ts";
-import type { Score, SideName } from "./game.ts";
+import { isSamePress, type Press } from "./boutAction.ts";
+import type { Score } from "./game.ts";
 
 // The keyboard map of the scoring view, decided in [design] of README.md. By physical key, so an
 // Arabic layout does not break it: https://developer.mozilla.org/docs/Web/API/KeyboardEvent/code
@@ -16,24 +16,31 @@ export const scoreLevels = [
   "IPPON",
 ] as const satisfies readonly Score["level"][];
 
-type SideKeys = {
-  readonly scores: Readonly<Record<Score["level"], string>>;
-  readonly penalty: string;
-  readonly senshu: string;
+type Binding = {
+  /** The letter on the key, as a Western layout prints it. */
+  readonly key: string;
+  readonly press: Press;
+  readonly isShifted?: true;
 };
 
-const sideKeys: Readonly<Record<SideName, SideKeys>> = {
-  AO: {
-    scores: { YUKO: "A", WAZA_ARI: "S", IPPON: "D" },
-    penalty: "Z",
-    senshu: "Q",
+const letters: readonly Binding[] = [
+  { key: "Q", press: { kind: "senshu", side: "AO" } },
+  { key: "A", press: { kind: "score", side: "AO", level: "YUKO" } },
+  { key: "S", press: { kind: "score", side: "AO", level: "WAZA_ARI" } },
+  { key: "D", press: { kind: "score", side: "AO", level: "IPPON" } },
+  { key: "Z", press: { kind: "nextPenalty", side: "AO" } },
+  { key: "Z", press: { kind: "previousPenalty", side: "AO" }, isShifted: true },
+  { key: "P", press: { kind: "senshu", side: "AKA" } },
+  { key: "J", press: { kind: "score", side: "AKA", level: "YUKO" } },
+  { key: "K", press: { kind: "score", side: "AKA", level: "WAZA_ARI" } },
+  { key: "L", press: { kind: "score", side: "AKA", level: "IPPON" } },
+  { key: "M", press: { kind: "nextPenalty", side: "AKA" } },
+  {
+    key: "M",
+    press: { kind: "previousPenalty", side: "AKA" },
+    isShifted: true,
   },
-  AKA: {
-    scores: { YUKO: "J", WAZA_ARI: "K", IPPON: "L" },
-    penalty: "M",
-    senshu: "P",
-  },
-};
+];
 
 /** What the keys do. Shift changes the penalty keys only, so a held Shift loses no other press. */
 export function pressOf({
@@ -52,9 +59,10 @@ export function pressOf({
   if (code === "Space") {
     return { kind: "clock" };
   }
-  return (["AO", "AKA"] as const)
-    .map((side) => sidePress(side, code, shiftKey))
-    .find((press) => press !== undefined);
+  const ofKey = letters.filter(({ key }) => code === `Key${key}`);
+  return (
+    ofKey.find(({ isShifted = false }) => isShifted === shiftKey) ?? ofKey[0]
+  )?.press;
 }
 
 /** The key caps drawn on the press's button; none for a press no key makes. */
@@ -65,30 +73,17 @@ export function keysOf(press: Press): readonly string[] {
     case "undo":
       return ["Ctrl", "Z"];
     case "score":
-      return [sideKeys[press.side].scores[press.level]];
     case "nextPenalty":
-      return [sideKeys[press.side].penalty];
     case "previousPenalty":
-      return ["Shift", sideKeys[press.side].penalty];
     case "senshu":
-      return [sideKeys[press.side].senshu];
-    case "cancel":
-      return [];
+    case "cancel": {
+      const binding = letters.find((each) => isSamePress(each.press, press));
+      if (binding === undefined) {
+        return [];
+      }
+      return binding.isShifted === true
+        ? ["Shift", binding.key]
+        : [binding.key];
+    }
   }
-}
-
-function sidePress(
-  side: SideName,
-  code: string,
-  isShifted: boolean,
-): Press | undefined {
-  const { scores, penalty, senshu } = sideKeys[side];
-  const level = scoreLevels.find((each) => code === `Key${scores[each]}`);
-  if (level !== undefined) {
-    return { kind: "score", side, level };
-  }
-  if (code === `Key${penalty}`) {
-    return { kind: isShifted ? "previousPenalty" : "nextPenalty", side };
-  }
-  return code === `Key${senshu}` ? { kind: "senshu", side } : undefined;
 }

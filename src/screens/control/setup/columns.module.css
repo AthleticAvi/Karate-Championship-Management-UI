@@ -1,0 +1,52 @@
+/* A form beside the list it feeds. The form stays in sight however long the list is. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, var(--size-form)) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.side {
+  position: sticky;
+  inset-block-start: var(--space-3);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--size-text-md);
+  font-weight: var(--font-strong-weight);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* As tall as one line, so the first answer moves nothing. */
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--size-target-min);
+  font-size: var(--size-text-md);
+}
+
+.status:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-width);
+}
+
+.status p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

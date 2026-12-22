@@ -1,0 +1,46 @@
+.notice {
+  display: flex;
+  flex: 1;
+  gap: var(--space-2);
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: calc(var(--size-target-min) + var(--space-1));
+  padding-inline: var(--space-2);
+  border: var(--size-control-outline) solid transparent;
+  border-radius: var(--radius);
+}
+
+.notice[data-alert="true"] {
+  border-color: var(--color-text);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  gap: var(--space-1);
+  align-items: center;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.notice[data-alert="true"] .text {
+  font-weight: var(--font-strong-weight);
+}
+
+.text > svg {
+  flex: none;
+}
+
+/* Only when the answer takes longer than anyone would notice. */
+.recording {
+  flex: none;
+  margin: 0;
+  color: var(--color-text-muted);
+  animation: appear var(--duration-fast) var(--duration-slow) backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

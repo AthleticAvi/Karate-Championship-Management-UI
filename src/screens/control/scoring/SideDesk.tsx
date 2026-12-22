@@ -1,0 +1,120 @@
+import { useTranslation } from "react-i18next";
+import type { BlockedReason, Press } from "../../../business/boutAction.ts";
+import { isOver } from "../../../business/boutAction.ts";
+import { highestPenalty, nextPenalty } from "../../../business/boutLog.ts";
+import type { Game, SideName } from "../../../business/game.ts";
+import { scoreLevels } from "../../../business/keyMap.ts";
+import { penaltySteps, standing } from "../../../business/scoreboard.ts";
+import type { Settings } from "../../../business/settings.ts";
+import { formatNumber } from "../../shared/digits.ts";
+import { PenaltyLadder } from "../../shared/PenaltyLadder.tsx";
+import { SideMarker } from "../../shared/SideMarker.tsx";
+import { Term } from "../../shared/Term.tsx";
+import { PressButton } from "./PressButton.tsx";
+import classes from "./SideDesk.module.css";
+import { penaltyKey, scoreKey, sideKey } from "./useAskedText.ts";
+
+type SideDeskProps = {
+  readonly side: SideName;
+  readonly place: "left" | "right";
+  readonly game: Game;
+  readonly digits: Settings["digits"];
+  readonly onPress: (press: Press) => void;
+  readonly onBlocked: (reason: BlockedReason) => void;
+};
+
+/**
+ * One athlete's half: who, how they stand, and everything that can be given to them. The rows are
+ * the keyboard's, Senshu above the scores and the penalties below, so a button sits as its key does.
+ */
+export function SideDesk({
+  side: name,
+  place,
+  game,
+  digits,
+  onPress,
+  onBlocked,
+}: SideDeskProps) {
+  const { t } = useTranslation();
+  const key = sideKey(name);
+  const side = game[key];
+  const over = isOver(game);
+  const next = nextPenalty(game, name);
+  const hasOtherSenshu = (name === "AKA" ? game.ao : game.aka).hasSenshu;
+  const shared = { look: "side", onPress, onBlocked } as const;
+  return (
+    <section
+      className={classes[place]}
+      aria-label={t(`terms.japanese.${key}`)}
+      data-side={name}
+      data-standing={standing(game, name)}
+    >
+      <header className={classes.header}>
+        <span className={classes.label}>
+          <SideMarker side={name} />
+          <Term text={t(`terms.japanese.${key}`)} />
+        </span>
+        <span className={classes.name} dir="auto">
+          {side.athlete?.name ?? t(`terms.meaning.${key}`)}
+        </span>
+        <output className={classes.total} aria-label={t("scoringDesk.total")}>
+          {formatNumber(side.total, digits)}
+        </output>
+      </header>
+      <div className={classes.row}>
+        <PressButton
+          {...shared}
+          press={{ kind: "senshu", side: name }}
+          isPressed={side.hasSenshu}
+          isOff={over || hasOtherSenshu}
+        >
+          <Term text={t("terms.japanese.senshu")} />
+        </PressButton>
+        <div className={classes.ladder}>
+          <PenaltyLadder steps={penaltySteps(side, game.chuiLimit)} />
+        </div>
+      </div>
+      <div className={classes.scores}>
+        {scoreLevels.map((level) => (
+          <PressButton
+            {...shared}
+            key={level}
+            press={{ kind: "score", side: name, level }}
+            size="large"
+            isOff={over}
+          >
+            <span className={classes.score}>
+              <Term text={t(`terms.japanese.${scoreKey(level)}`)} />
+              <span className={classes.meaning}>
+                <Term
+                  text={t(`terms.meaning.${scoreKey(level)}`)}
+                  weight="plain"
+                />
+              </span>
+            </span>
+          </PressButton>
+        ))}
+      </div>
+      <div className={classes.penalties}>
+        <PressButton
+          {...shared}
+          press={{ kind: "nextPenalty", side: name }}
+          isOff={over || next === undefined}
+        >
+          {next === undefined ? (
+            t("scoringDesk.nextPenalty")
+          ) : (
+            <Term text={t(`terms.japanese.${penaltyKey(next)}`)} />
+          )}
+        </PressButton>
+        <PressButton
+          {...shared}
+          press={{ kind: "previousPenalty", side: name }}
+          isOff={over || highestPenalty(game, name) === undefined}
+        >
+          {t("scoringDesk.previousPenalty")}
+        </PressButton>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,175 @@
+import { useSyncExternalStore } from "react";
+import { useTranslation } from "react-i18next";
+import type { BlockedReason, Press } from "../../../business/boutAction.ts";
+import { whyNotSettled } from "../../../business/boutAction.ts";
+import type { Game } from "../../../business/game.ts";
+import type { Connection } from "../../../business/liveGame.ts";
+import {
+  isNearEnd,
+  type MainClock as Clock,
+} from "../../../business/mainClock.ts";
+import type { Settings } from "../../../business/settings.ts";
+import type { ReadableStore } from "../../../data/store.ts";
+import { MainClock } from "../../shared/MainClock.tsx";
+import { Button } from "../Button.tsx";
+import { PressButton } from "./PressButton.tsx";
+import classes from "./TimerStrip.module.css";
+import { useAskedText } from "./useAskedText.ts";
+import { useHasFocus } from "./useHasFocus.ts";
+
+type TimerStripProps = {
+  readonly game: Game;
+  readonly connection: Connection;
+  readonly clock: ReadableStore<Clock | undefined>;
+  readonly settings: Settings;
+  readonly onPress: (press: Press) => void;
+  readonly onBlocked: (reason: BlockedReason) => void;
+  readonly onSetTime: () => void;
+  readonly onEnd: () => void;
+  readonly onAnother: () => void;
+};
+
+/** Where the bout stands, its clock, and the one main action of the moment. */
+export function TimerStrip({
+  game,
+  connection,
+  clock,
+  settings,
+  onPress,
+  onBlocked,
+  onSetTime,
+  onEnd,
+  onAnother,
+}: TimerStripProps) {
+  const { t } = useTranslation();
+  const { resultText } = useAskedText();
+  const hasFocus = useHasFocus();
+  // Primitive snapshots: the clock changes every frame, these only now and then.
+  const isRunning = useSyncExternalStore(
+    clock.subscribe,
+    () => clock.getSnapshot()?.isRunning ?? false,
+  );
+  const isNear = useSyncExternalStore(clock.subscribe, () => {
+    const now = clock.getSnapshot();
+    return (
+      now !== undefined &&
+      isNearEnd(game.status, now.remainingMs, settings.nearEndMs)
+    );
+  });
+  const main = mainAction(game, isRunning);
+  const whyNot = whyNotSettled(game, isRunning);
+  const unless = (reason: BlockedReason | undefined, act: () => void) => () => {
+    if (reason === undefined) {
+      act();
+    } else {
+      onBlocked(reason);
+    }
+  };
+  const state = stateKey(game, isRunning);
+
+  const detail = () => {
+    if (!hasFocus) {
+      return t("scoringDesk.noFocus");
+    }
+    if (connection === "interrupted") {
+      return t("scoringDesk.reconnecting");
+    }
+    if (main === "end" && game.suggestedResult !== undefined) {
+      return t("scoringDesk.suggested", {
+        result: resultText(game.suggestedResult),
+      });
+    }
+    return isNear && game.status === "FIGHTING"
+      ? t("scoringDesk.nearEnd")
+      : undefined;
+  };
+
+  return (
+    <div className={classes.strip}>
+      <div className={classes.state}>
+        <p className={classes.word} data-running={isRunning}>
+          {t(state)}
+        </p>
+        <p className={classes.detail}>{detail()}</p>
+      </div>
+      <div className={classes.clock}>
+        <div className={classes.digits} dir="ltr">
+          <MainClock clock={clock} status={game.status} settings={settings} />
+        </div>
+        <div className={classes.start}>
+          <PressButton
+            press={{ kind: "clock" }}
+            look={main === "clock" ? "primary" : "quiet"}
+            size="large"
+            isOff={whyNot === "boutOver"}
+            onPress={onPress}
+            onBlocked={onBlocked}
+          >
+            {t(
+              isRunning ? "scoringDesk.clock.stop" : "scoringDesk.clock.start",
+            )}
+          </PressButton>
+        </div>
+        <Button
+          aria-disabled={whyNot !== undefined}
+          onClick={unless(whyNot, onSetTime)}
+        >
+          {t("scoringDesk.clock.set")}
+        </Button>
+      </div>
+      <div className={classes.end}>
+        <Button
+          look={main === "end" ? "primary" : "quiet"}
+          aria-disabled={whyNot !== undefined}
+          onClick={unless(whyNot, onEnd)}
+        >
+          {t("scoringDesk.end.open")}
+        </Button>
+        <Button
+          look={main === "another" ? "primary" : "quiet"}
+          aria-disabled={isRunning}
+          onClick={unless(isRunning ? "clockRunning" : undefined, onAnother)}
+        >
+          {t("scoringDesk.another")}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** What the view is for right now, so only one button stands out. */
+function mainAction(
+  { status, suggestedResult }: Game,
+  isRunning: boolean,
+): "clock" | "end" | "another" {
+  switch (status) {
+    case "APPROVED":
+    case "VOIDED":
+      return "another";
+    case "TIME_UP":
+    case "DECIDED":
+      return "end";
+    case "NOT_STARTED":
+    case "FIGHTING":
+      return suggestedResult !== undefined && !isRunning ? "end" : "clock";
+  }
+}
+
+function stateKey({ status }: Game, isRunning: boolean) {
+  switch (status) {
+    case "NOT_STARTED":
+      return "scoringDesk.state.notStarted";
+    case "FIGHTING":
+      return isRunning
+        ? "scoringDesk.state.running"
+        : "scoringDesk.state.stopped";
+    case "TIME_UP":
+      return "scoreboard.timeUp";
+    case "DECIDED":
+      return "scoringDesk.state.decided";
+    case "APPROVED":
+      return "scoringDesk.state.approved";
+    case "VOIDED":
+      return "scoreboard.voided";
+  }
+}

@@ -6,13 +6,48 @@ import {
 import { createStore, type ReadableStore } from "../data/store.ts";
 import type { ApiClient } from "../gateways/apiClient.ts";
 import { getScoredGame, recordAction } from "../gateways/gameActions.ts";
-import type { ScoredBout } from "../screens/control/scoring/ports.ts";
+import { createGameChooser } from "../gateways/chosenGame.ts";
+import type {
+  ControlScoring,
+  OpenDisplay,
+  ScoredBout,
+} from "../screens/control/scoring/ports.ts";
 import { openLiveGame } from "./liveGame.ts";
 
 // How long an action with no answer is tried again before the scorekeeper is told, and how long
 // between two tries. Longer, and a clock could start long after the key was pressed.
 const giveUpMs = 6000;
 const retryPauseMs = 300;
+
+/** What the control window scores a bout with, wired to the signed-in user's client. */
+export function createControlScoring(
+  client: ApiClient,
+  chosenBout: ReadableStore<string | undefined>,
+): ControlScoring {
+  return {
+    bout: createScoredBout({
+      chosenBout,
+      openBout: (boutId) => openScoredBout(client, boutId),
+      showOnDisplay: createGameChooser(),
+    }),
+    openDisplay: createDisplayOpener((url, target, features) =>
+      window.open(url, target, features),
+    ),
+  };
+}
+
+/** Opens one display window, and brings that one forward from then on. */
+export function createDisplayOpener(open: typeof window.open): OpenDisplay {
+  let opened: Window | null = null;
+  return () => {
+    if (opened === null || opened.closed) {
+      opened = open("/display", "display", "popup");
+    } else {
+      opened.focus();
+    }
+    return opened !== null;
+  };
+}
 
 export type ScoredBoutPorts = {
   readonly chosenBout: ReadableStore<string | undefined>;

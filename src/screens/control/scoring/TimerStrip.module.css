@@ -1,0 +1,53 @@
+/* The same three columns as the row under it, so the clock stands over the preview. */
+.strip {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+}
+
+.state {
+  min-inline-size: 0;
+}
+
+.word,
+.detail {
+  margin: 0;
+}
+
+.word {
+  font-size: var(--size-text-lg);
+  font-weight: var(--font-strong-weight);
+  line-height: 1.25;
+}
+
+/* Its line is there whether or not anything is on it, so nothing moves. */
+.detail {
+  min-block-size: calc(var(--size-text-sm) * 1.5);
+  overflow: hidden;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clock,
+.end {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.digits {
+  /* The display's clock, at the size of this window. */
+  --size-display-digits: var(--size-text-xl);
+}
+
+/* The largest target of the view. */
+.start {
+  display: grid;
+  flex: 1;
+}
+
+.end {
+  justify-content: flex-end;
+}

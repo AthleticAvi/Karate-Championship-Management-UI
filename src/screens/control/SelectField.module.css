@@ -1,0 +1,30 @@
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.label {
+  font-size: var(--size-text-sm);
+  font-weight: var(--font-strong-weight);
+}
+
+.select {
+  min-block-size: var(--size-target-min);
+  inline-size: 100%;
+  padding-inline: var(--space-1);
+  border: var(--size-control-outline) solid var(--color-outline);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--size-text-sm);
+}
+
+.select:hover {
+  border-color: var(--color-text);
+}
+
+.select:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-width);
+}
