@@ -28,7 +28,8 @@ transport, no storage: it runs and is tested in Node with nothing else.
   `toMinutesAndSeconds` and `isNearEnd`.
 - `scoreboard.ts`: what the scoreboard says beyond the numbers: `boutState`, `standing` and
   `penaltySteps`.
-- `settings.ts`: `Settings`, what the app changes at run time, and their defaults.
+- `settings.ts`: `Settings`, what the app changes at run time, their options, bounds and
+  defaults, and `readSettings`, which makes settings of a stored value.
 - `followGame.ts`: `followGame`, when to load, subscribe, reload and connect again, through the
   ports it is given.
 - `gameFixture.ts`: made-up games for tests in any layer that may import business.
@@ -47,6 +48,8 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
 
 ## [facts] Facts
 
+- **A stored setting is untrusted:** `readSettings` checks each field on its own, so one bad field
+  takes its default and keeps the others.
 - `Role` spells the backend's values, `SCOREKEEPER` and `ADMIN`. The gateway assigns the
   backend's value to it, so a role the backend adds fails the type check until it is handled
   here.
