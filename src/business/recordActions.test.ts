@@ -317,8 +317,8 @@ test("noteInterruptions_slowerOlderRead_losesNone", () => {
   const { recorder, state } = open();
 
   recorder.noteInterruptions(["one"]);
-  recorder.noteInterruptions([]);
   recorder.noteInterruptions(["one", "two"]);
+  recorder.noteInterruptions([]);
 
   expect(state.desk.interruptionIds).toEqual(["one", "two"]);
 });
