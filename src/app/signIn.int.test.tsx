@@ -296,3 +296,15 @@ test("signIn_beforeSigningIn_theLanguageCanBeSwitched", async () => {
   await expect.element(username).toBeVisible();
   expect(document.documentElement).toHaveAttribute("dir", "rtl");
 });
+
+test("signIn_languageSwitchedByKeyboard_keepsTheFocusOnTheSwitch", async () => {
+  const { screen } = await openControlWindow();
+  const toEnglish = screen.getByRole("button", { name: "English" });
+  toEnglish.element().focus();
+
+  await userEvent.keyboard("{Enter}");
+
+  await expect
+    .element(screen.getByRole("button", { name: "العربية" }))
+    .toHaveFocus();
+});

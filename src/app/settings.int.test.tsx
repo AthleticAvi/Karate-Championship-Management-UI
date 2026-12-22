@@ -168,6 +168,7 @@ test("settingsView_scorekeeperChoosesEach_storesItForTheOtherWindow", async ({
   await userEvent.click(screen.getByRole("radio", { name: /AKA/ }));
   await userEvent.click(screen.getByRole("radio", { name: /مشرقية/ }));
   await userEvent.fill(screen.getByRole("spinbutton"), "30");
+  await userEvent.keyboard("{Enter}");
   await userEvent.click(screen.getByRole("radio", { name: "English" }));
 
   expect(other.read()).toEqual({
@@ -226,4 +227,48 @@ test("settingsView_everyChoiceAndField_isAtLeastTheSmallestTarget", async ({
 
   expect(targets).toHaveLength(7);
   expect(targets.filter((height) => height < 44)).toEqual([]);
+});
+
+test("settingsView_warningBeingTyped_appliesOnlyOnLeavingTheField", async ({
+  network,
+}) => {
+  network.use(
+    http.get("/api/v1/me", () =>
+      HttpResponse.json({ username: "keeper", role: "SCOREKEEPER" }),
+    ),
+  );
+  const { screen, settings, controlSession } = await openWindow("/control");
+  await controlSession.signIn({ username: "keeper", password: "a-secret" });
+  await userEvent.click(screen.getByRole("button", { name: "الخيارات" }));
+  const field = screen.getByRole("spinbutton");
+
+  await userEvent.fill(field, "");
+  await userEvent.type(field, "700");
+  await userEvent.tab();
+
+  expect(settings.getSnapshot().nearEndMs).toBe(15_000);
+  await expect.element(field).toHaveValue(700);
+
+  await userEvent.fill(field, "45");
+  expect(settings.getSnapshot().nearEndMs).toBe(15_000);
+  await userEvent.tab();
+  expect(settings.getSnapshot().nearEndMs).toBe(45_000);
+});
+
+test("settingsView_warningChangedByAnotherWindow_showsIt", async ({
+  network,
+}) => {
+  network.use(
+    http.get("/api/v1/me", () =>
+      HttpResponse.json({ username: "keeper", role: "SCOREKEEPER" }),
+    ),
+  );
+  const { screen, controlSession } = await openWindow("/control");
+  await controlSession.signIn({ username: "keeper", password: "a-secret" });
+  await userEvent.click(screen.getByRole("button", { name: "الخيارات" }));
+  await expect.element(screen.getByRole("spinbutton")).toHaveValue(15);
+
+  openOtherWindow().write({ nearEndMs: 30_000 });
+
+  await expect.element(screen.getByRole("spinbutton")).toHaveValue(30);
 });

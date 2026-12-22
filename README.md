@@ -489,7 +489,8 @@ generic tokens. The values hold either way.
 | Sound             | off until "enable sound" is clicked in setup | buzzer 500 to 1500 Hz: one short burst at the warning, two at time up; not built for the pilot |
 
 All but sound are chosen in the control window's settings view, which every role has, and each
-applies at once. The near-end warning is a whole number of seconds from 1 to 600. The language
+applies at once. The near-end warning is a whole number of seconds from 1 to 600, applied on
+Enter or on leaving the field, so a half-typed number never reaches the display. The language
 also switches on the sign-in page. (2026-12-22)
 
 ## [texts] Texts

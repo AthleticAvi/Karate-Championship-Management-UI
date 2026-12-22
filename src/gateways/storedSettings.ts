@@ -25,13 +25,17 @@ type StoredSettingsOptions = {
 
 export function createStoredSettings({
   key = settingsKey,
-  storage = window.localStorage,
+  storage,
   events = window,
 }: StoredSettingsOptions = {}): StoredSettings {
+  // Read at each use: with site data blocked, the property itself throws a SecurityError.
+  function area() {
+    return storage ?? window.localStorage;
+  }
   return {
     load: () => {
       try {
-        const text = storage.getItem(key);
+        const text = area().getItem(key);
         return text === null ? undefined : (JSON.parse(text) as unknown);
       } catch {
         // Not JSON, or storage is refused: there is nothing to read, and the app still starts.
@@ -39,7 +43,7 @@ export function createStoredSettings({
       }
     },
     save: (settings) => {
-      storage.setItem(key, JSON.stringify(settings));
+      area().setItem(key, JSON.stringify(settings));
     },
     listen: (changed) => {
       // Fires in the other windows only, never in the one that wrote. A null key: all cleared.

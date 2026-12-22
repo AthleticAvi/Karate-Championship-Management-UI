@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import type { Settings } from "../business/settings.ts";
 import { createStoredSettings, settingsKey } from "./storedSettings.ts";
 
@@ -56,6 +56,21 @@ describe("createStoredSettings", () => {
       },
       events: new EventTarget(),
     });
+
+    expect(stored.load()).toBeUndefined();
+  });
+
+  it("starts, and loads undefined, when the browser blocks storage itself", () => {
+    vi.stubGlobal("window", {
+      get localStorage(): never {
+        throw new Error("SecurityError");
+      },
+    });
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+
+    const stored = createStoredSettings({ events: new EventTarget() });
 
     expect(stored.load()).toBeUndefined();
   });

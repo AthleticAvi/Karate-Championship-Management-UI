@@ -88,31 +88,55 @@ type NearEndFieldProps = {
   readonly onChange: SettingsViewProps["onChange"];
 };
 
-/** What is typed stays as typed; only a valid number of seconds changes the setting. */
+/**
+ * What is typed is a draft until Enter or leaving the field: each keystroke of a longer number
+ * would otherwise reach the display. A draft that is not valid stays, with its problem.
+ */
 function NearEndField({ nearEndMs, onChange }: NearEndFieldProps) {
   const { t } = useTranslation();
-  const [typed, setTyped] = useState(String(nearEndMs / 1000));
+  // Undefined while nothing is being typed, so a change made elsewhere shows.
+  const [draft, setDraft] = useState<string>();
+  const shown = draft ?? String(nearEndMs / 1000);
+
+  function apply() {
+    const ms = Number(shown) * 1000;
+    if (isNearEndMs(ms)) {
+      setDraft(undefined);
+      onChange({ nearEndMs: ms });
+    }
+  }
+
   return (
-    <TextField
-      type="number"
-      inputMode="numeric"
-      dir="ltr"
-      min={nearEndSeconds.min}
-      max={nearEndSeconds.max}
-      label={t("settings.nearEnd.label")}
-      problem={
-        isNearEndMs(Number(typed) * 1000)
-          ? undefined
-          : t("settings.nearEnd.invalid", nearEndSeconds)
-      }
-      value={typed}
-      onChange={(event) => {
-        setTyped(event.target.value);
-        const ms = Number(event.target.value) * 1000;
-        if (isNearEndMs(ms)) {
-          onChange({ nearEndMs: ms });
-        }
+    // A form for the platform's Enter. noValidate: the problem is the app's own, in its language.
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        apply();
       }}
-    />
+    >
+      <TextField
+        type="number"
+        inputMode="numeric"
+        dir="ltr"
+        min={nearEndSeconds.min}
+        max={nearEndSeconds.max}
+        label={t("settings.nearEnd.label")}
+        problem={
+          isNearEndMs(Number(shown) * 1000)
+            ? undefined
+            : t("settings.nearEnd.invalid", nearEndSeconds)
+        }
+        value={shown}
+        onChange={(event) => {
+          setDraft(event.target.value);
+        }}
+        onBlur={() => {
+          if (draft !== undefined) {
+            apply();
+          }
+        }}
+      />
+    </form>
   );
 }

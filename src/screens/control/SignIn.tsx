@@ -7,7 +7,7 @@ import {
 import { useTranslation } from "react-i18next";
 import type { Credentials } from "../../business/account.ts";
 import type { SignInOutcome } from "../../business/session.ts";
-import { languages, type Settings } from "../../business/settings.ts";
+import type { Settings } from "../../business/settings.ts";
 import { Button } from "./Button.tsx";
 import { ProblemNotice } from "./ProblemNotice.tsx";
 import classes from "./SignIn.module.css";
@@ -36,6 +36,7 @@ export function SignIn({
   onLanguageChange,
 }: SignInProps) {
   const { t } = useTranslation();
+  const otherLanguage = language === "ar" ? "en" : "ar";
   const usernameRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const [attempt, submit, isPending] = useActionState<Attempt, Credentials>(
@@ -113,21 +114,17 @@ export function SignIn({
           <ProblemNotice>{t(`signIn.${attempt.problem}`)}</ProblemNotice>
         )}
       </form>
-      {/* After the form, so the username stays first. Each language is named in itself. */}
+      {/* After the form, so the username stays first. The other language is named in itself. */}
       <div className={classes.languages}>
-        {languages
-          .filter((other) => other !== language)
-          .map((other) => (
-            <Button
-              key={other}
-              lang={other}
-              onClick={() => {
-                onLanguageChange(other);
-              }}
-            >
-              {t(`languageNames.${other}`)}
-            </Button>
-          ))}
+        {/* Not keyed by language: the same button stays, and keeps the focus. */}
+        <Button
+          lang={otherLanguage}
+          onClick={() => {
+            onLanguageChange(otherLanguage);
+          }}
+        >
+          {t(`languageNames.${otherLanguage}`)}
+        </Button>
       </div>
     </main>
   );
