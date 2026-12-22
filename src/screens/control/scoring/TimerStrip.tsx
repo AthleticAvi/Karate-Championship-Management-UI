@@ -6,7 +6,11 @@ import {
   isOver,
   whyNotSettled,
 } from "../../../business/boutAction.ts";
-import { nextClockPress, type Desk } from "../../../business/desk.ts";
+import {
+  isLeftRunning,
+  nextClockPress,
+  type Desk,
+} from "../../../business/desk.ts";
 import type { Game } from "../../../business/game.ts";
 import type { Connection } from "../../../business/liveGame.ts";
 import {
@@ -115,8 +119,8 @@ export function TimerStrip({
             isOff={whyNot === "boutOver"}
             onPress={onPress}
             onExtraClick={() => {
-              // A click meant to stop it, perhaps: it runs on, so say so.
-              if (isRunning) {
+              // Perhaps meant to stop it.
+              if (isLeftRunning(desk, game, isRunning)) {
                 onExtraClick();
               }
             }}

@@ -312,7 +312,7 @@ test.each([
       // The bout stands as last meant, or the screen says why not.
       const lastMeant = pressed.findLast(({ isClock }) => isClock)?.label;
       if (stored.mainClock.isRunning !== (lastMeant === "startClock")) {
-        expect(["failed", "startedLate"], at).toContain(bout.notice);
+        expect(bout.notice, at).toBe("failed");
       }
       expect(bout.isShownRunning, at).toBe(stored.mainClock.isRunning);
       expect(desk.pending, at).toEqual([]);

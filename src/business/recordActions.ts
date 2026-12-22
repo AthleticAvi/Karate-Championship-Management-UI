@@ -195,6 +195,13 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
     const answer = await send(action, queued.entryId, leftMs);
     switch (answer?.kind) {
       case "recorded":
+        // A stop of a clock never seen running shows only here that it was recorded.
+        if (
+          action.kind === "pauseClock" &&
+          ports.read()?.game.entryIds.includes(queued.entryId) !== true
+        ) {
+          holdOffStart();
+        }
         ports.hold(answer.game);
         update({
           last: {
@@ -215,9 +222,6 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
       case "signedOut":
         return failed(queued.entryId, action, answer.kind);
       case undefined:
-        if (action.kind === "startClock" || action.kind === "pauseClock") {
-          holdOffStart();
-        }
         return failed(queued.entryId, action, "unanswered");
     }
   }
@@ -263,9 +267,20 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
     const settledFromMs =
       ports.nowMs() +
       (reason === "unanswered" ? ports.timing.lateLandingMs : 0);
+    if (
+      all.some(
+        ({ asked }) =>
+          asked.kind === "startClock" || asked.kind === "pauseClock",
+      )
+    ) {
+      holdOffStart();
+    }
+    const { failures, last } = desk.getSnapshot();
     update({
+      // Told until now, and no reason for this failure.
+      last: last?.kind === "blocked" ? undefined : last,
       failures: [
-        ...desk.getSnapshot().failures,
+        ...failures,
         ...all.map(({ entryId, asked }) => ({
           entryId,
           asked,

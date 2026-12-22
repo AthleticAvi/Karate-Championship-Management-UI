@@ -110,6 +110,16 @@ export function nextClockPress(
     : "startClock";
 }
 
+/** Whether the clock runs, or is about to, with no stop on its way. */
+export function isLeftRunning(
+  desk: Desk,
+  game: Game,
+  isRunning: boolean,
+): boolean {
+  const unseen = unseenClockPress(desk, game);
+  return unseen === "startClock" || (isRunning && unseen === undefined);
+}
+
 /**
  * The last clock press on its way that the game shown does not hold yet. The stream can bring an
  * entry before its answer comes, and what is seen already is not counted again.
@@ -126,7 +136,9 @@ export function unseenClockPress(
 
 /** What failed alike, told in one sentence. */
 export type FailedGroup = {
-  readonly kind: "unanswered" | "notRecorded" | "refused" | "changed";
+  readonly kind:
+    /** A start given up on was recorded after all, and runs the clock. */
+    "startedLate" | "unanswered" | "notRecorded" | "refused" | "changed";
   readonly failures: readonly Failure[];
 };
 
@@ -135,11 +147,9 @@ export type DeskNotice =
   | {
       readonly kind: "failed";
       readonly groups: readonly FailedGroup[];
-      /** Why the last press was not taken: what failed before it must not hide that. */
+      /** Why a press since then was not taken: a failure must not hide that. */
       readonly blocked: BlockedReason | undefined;
     }
-  /** A start given up on was recorded after all, and runs the clock. */
-  | { readonly kind: "startedLate" }
   | { readonly kind: "clockInterrupted" }
   | NonNullable<Desk["last"]>;
 
@@ -148,10 +158,9 @@ export type DeskNotice =
  * press never hides it; one that turns out to be recorded goes by itself.
  */
 export function deskNotice(desk: Desk, live: LiveGame): DeskNotice | undefined {
-  if (isStartedLate(desk, live.held?.game)) {
-    return { kind: "startedLate" };
-  }
-  const groups = (["unanswered", "notRecorded", "changed", "refused"] as const)
+  const groups = (
+    ["startedLate", "unanswered", "notRecorded", "changed", "refused"] as const
+  )
     .map((kind) => ({
       kind,
       failures: desk.failures.filter(
@@ -190,15 +199,10 @@ function isClockInterrupted(
   return last !== undefined && interruptionIds.includes(last.entryId);
 }
 
-function isStartedLate({ failures }: Desk, game: Game | undefined): boolean {
-  const last = game?.clockActions.findLast(({ timer }) => timer === "MAIN");
-  return (
-    game?.mainClock.isRunning === true &&
-    failures.some(
-      ({ entryId, reason }) =>
-        reason === "unanswered" && entryId === last?.entryId,
-    )
-  );
+/** Whether the clock runs, and this entry is what started it. */
+function isRunBy({ mainClock, clockActions }: Game, entryId: string): boolean {
+  const last = clockActions.findLast(({ timer }) => timer === "MAIN");
+  return mainClock.isRunning && last?.entryId === entryId;
 }
 
 function verdict(
@@ -214,7 +218,7 @@ function verdict(
       return "notRecorded";
     case "unanswered":
       if (held?.game.entryIds.includes(entryId) === true) {
-        return "recorded";
+        return isRunBy(held.game, entryId) ? "startedLate" : "recorded";
       }
       return held !== undefined && held.receivedAtMs > settledFromMs
         ? "notRecorded"

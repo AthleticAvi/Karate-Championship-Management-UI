@@ -40,8 +40,6 @@ export function Notice({ desk, live, onDismiss }: NoticeProps) {
             ? []
             : [t(`scoringDesk.blocked.${notice.blocked}`)]),
         ].join(" ");
-      case "startedLate":
-        return t("scoringDesk.notice.startedLate");
       case "blocked":
         return t(`scoringDesk.blocked.${notice.reason}`);
       case "clockInterrupted":

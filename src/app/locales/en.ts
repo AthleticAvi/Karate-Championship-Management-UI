@@ -159,7 +159,7 @@ export const en = {
       stillRecording:
         "The last one is still being recorded, so it was not repeated.",
       alreadyStopped: "The clock has already stopped.",
-      doubleClick: "A double click counts once, and the clock is running.",
+      doubleClick: "A double click counts once, so the clock was not stopped.",
       senshuHeld:
         "The other side holds the advantage. Withdraw it there first.",
       noNextPenalty: "The athlete is at the last penalty.",

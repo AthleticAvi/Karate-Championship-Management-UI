@@ -483,6 +483,7 @@ test("press_rightAfterAStartIsGivenUpOn_isAStop", async () => {
   recorder.press(clockPress);
   expect(kinds(sent)).toEqual(["startClock", "pauseClock"]);
   sent[1]?.answer(recorded());
+  await settle();
   state.react();
   await settle();
 
@@ -515,6 +516,35 @@ test("press_stopBehindAStartWithNoAnswer_isSentAllTheSame", async () => {
     kind: "recorded",
     action: { kind: "pauseClock" },
   });
+});
+
+test("press_stopRecordedOnAClockNeverSeenToRun_isFollowedByNoStartAtOnce", async () => {
+  const { recorder, sent, state, settle } = open();
+  recorder.press(clockPress);
+  recorder.press(clockPress);
+  sent[0]?.answer({ kind: "refused" });
+  await settle();
+  state.react();
+  await settle();
+  sent[1]?.answer(recorded());
+  await settle();
+
+  recorder.press(clockPress);
+
+  expect(kinds(sent)).toEqual(["startClock", "pauseClock"]);
+});
+
+test("press_failsAfterAnotherWasBlocked_isNotToldWithThatReason", async () => {
+  const { recorder, sent, state } = open();
+  recorder.press({ kind: "undo" });
+  await recorder.settled();
+  expect(state.desk.last).toMatchObject({ reason: "nothingToUndo" });
+
+  recorder.press(yuko);
+  sent[0]?.answer({ kind: "refused" });
+  await recorder.settled();
+
+  expect(state.desk.last).toBeUndefined();
 });
 
 test("press_stopBehindATimeThatWasNotSet_isNotSentWithThatTime", async () => {

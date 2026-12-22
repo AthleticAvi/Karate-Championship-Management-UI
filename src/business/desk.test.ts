@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import {
   deskNotice,
   emptyDesk,
+  isLeftRunning,
   nextClockPress,
   type Asked,
   type Desk,
@@ -82,10 +83,22 @@ test("deskNotice_startGivenUpOnThatRunsTheClock_saysSoUntilItIsStopped", () => {
       desk,
       live({ clockActions: [stop, start], entryIds, mainClock }),
     ),
-  ).toEqual({ kind: "startedLate" });
+  ).toMatchObject({ groups: [{ kind: "startedLate" }] });
   expect(
     deskNotice(desk, live({ clockActions: [start, stop], entryIds })),
   ).toEqual(desk.last);
+});
+
+test("isLeftRunning_onlyWithoutAStopOnItsWay", () => {
+  const waiting = (kind: "startClock" | "pauseClock"): Desk => ({
+    ...emptyDesk,
+    pending: [{ entryId: "mine", asked: { kind } }],
+  });
+
+  expect(isLeftRunning(emptyDesk, aGame(), true)).toBe(true);
+  expect(isLeftRunning(emptyDesk, aGame(), false)).toBe(false);
+  expect(isLeftRunning(waiting("startClock"), aGame(), false)).toBe(true);
+  expect(isLeftRunning(waiting("pauseClock"), aGame(), true)).toBe(false);
 });
 
 test("deskNotice_blockedBesideAFailure_saysBoth", () => {
