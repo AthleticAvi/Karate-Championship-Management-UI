@@ -895,6 +895,22 @@ test("press_startBehindTimeThatWasRefused_isNotSentFromZero", async () => {
   expect(state.desk.last).toEqual({ kind: "blocked", reason: "timeUp" });
 });
 
+test("press_timeAddedLongAfterItsPress_hasNoTimeToCheck", async () => {
+  const { recorder, sent, state } = open();
+  const warnings = [
+    "TIME_SHOWN_OUT_OF_TOLERANCE",
+    "CLOCK_ACTION_AFTER_RESULT",
+  ] as const;
+
+  recorder.press(tenMore);
+  sent[0]?.answer({ kind: "recorded", game: aGame(), warnings });
+  await recorder.settled();
+
+  expect(state.desk.last).toMatchObject({
+    warnings: ["CLOCK_ACTION_AFTER_RESULT"],
+  });
+});
+
 test("press_addTimeTwiceAtOnce_addsBothAndEachOnce", async () => {
   const { recorder, sent, state, settle } = open();
 

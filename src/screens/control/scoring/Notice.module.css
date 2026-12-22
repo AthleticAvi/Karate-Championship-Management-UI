@@ -11,8 +11,7 @@
   overflow: auto;
   background: var(--color-surface);
   min-block-size: calc(var(--size-target-min) + var(--space-1));
-  /* The block padding holds what the letters reach past their lines, or it would scroll for them. */
-  padding: var(--space-1) var(--space-2);
+  padding: calc(var(--space-1) / 2) var(--space-2);
   border: var(--size-control-outline) solid transparent;
   border-radius: var(--radius);
 }
@@ -27,6 +26,9 @@
   gap: var(--space-1);
   align-items: center;
   margin: 0;
+  /* What its letters reach past their lines is drawn, and is nothing to scroll to. */
+  overflow: clip;
+  overflow-clip-margin: calc(var(--space-1) / 2);
   line-height: 1.25;
 }
 

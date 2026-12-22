@@ -31,7 +31,7 @@ export function Notice({
   onEnd,
 }: NoticeProps) {
   const { t } = useTranslation();
-  const { askedText, whyStop } = useAskedText();
+  const { askedText, resultLines, whyStop } = useAskedText();
   const [first] = messages;
   const failures = messages.flatMap((message) =>
     "failures" in message ? message.failures : [],
@@ -60,7 +60,7 @@ export function Notice({
       case "resultWhileRunning":
         return `${whyStop(message.result, message.leadPoints)} ${t("scoringDesk.notice.stopClock")}`;
       case "resultSuggested":
-        return t("scoringDesk.suggested");
+        return `${t("scoringDesk.suggested")} ${resultLines(message.result).join(". ")}.`;
       case "recorded": {
         const done = t("scoringDesk.notice.recorded", {
           what: askedText(message.action),
@@ -82,12 +82,21 @@ export function Notice({
       }
     }
   };
+  const recording = current && (
+    <p className={classes.recording}>
+      {t("scoringDesk.notice.recording", { what: askedText(current.asked) })}
+    </p>
+  );
   // Alone, a result has the place to itself. With more to tell, its line is one of them.
   if (
     messages.length === 1 &&
     (first?.kind === "resultSuggested" || first?.kind === "resultWhileRunning")
   ) {
-    return <ResultCard message={first} onEnd={onEnd} />;
+    return (
+      <ResultCard message={first} onEnd={onEnd}>
+        {recording}
+      </ResultCard>
+    );
   }
   const isAlert = messages.some(needsLook);
   return (
@@ -96,13 +105,7 @@ export function Notice({
         {isAlert && <AlertMark />}
         <span>{messages.map(text).join(" ")}</span>
       </p>
-      {current !== undefined && (
-        <p className={classes.recording}>
-          {t("scoringDesk.notice.recording", {
-            what: askedText(current.asked),
-          })}
-        </p>
-      )}
+      {recording}
       {failures.length > 0 && (
         <Button
           onClick={() => {

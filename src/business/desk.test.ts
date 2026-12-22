@@ -363,6 +363,17 @@ test("deskMessages_resultSuggestedAtRest_givesWayToAllThereIsToLookAt", () => {
   expect(
     deskMessages({ ...emptyDesk, failures: [refused] }, live(decidedAtRest)),
   ).toMatchObject([{ kind: "refused" }]);
+  // The last press stays until the next, with nothing to hide it by.
+  const blocked = { kind: "blocked", reason: "timeUp" } as const;
+  expect(
+    deskMessages({ ...emptyDesk, last: blocked }, live(decidedAtRest)),
+  ).toEqual([blocked, suggested]);
+  expect(
+    deskMessages(
+      { ...emptyDesk, last: blocked, failures: [refused] },
+      live(decidedAtRest),
+    ),
+  ).toMatchObject([blocked, { kind: "refused" }]);
   expect(needsLook(suggested)).toBe(false);
   const reopened = {
     ...recorded,

@@ -152,7 +152,7 @@ function OpenDesk({
             bout.block("doubleClick");
           }}
           onSetTime={() => void ask("setTime")}
-          isEndBelow={messages.some(({ kind }) => kind === "resultSuggested")}
+          isEndBelow={messages[0]?.kind === "resultSuggested"}
           onEnd={() => void ask("end")}
           onReopen={canOverrule ? () => void ask("reopen") : undefined}
           onAnother={() => void bout.leave(onAnother)}

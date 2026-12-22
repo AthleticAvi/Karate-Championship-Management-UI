@@ -1,5 +1,6 @@
 /* Dashed, for it is only a suggestion. As tall as the place for messages gives it, up to its own size. */
 .card {
+  position: relative;
   display: flex;
   gap: var(--space-2);
   align-items: center;
@@ -12,6 +13,18 @@
 .card[data-alert="true"] {
   border-color: var(--color-text);
   border-style: solid;
+}
+
+/* Over the card, so it moves nothing when it comes. */
+.foot {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: var(--space-2);
+  line-height: 1.25;
+}
+
+.foot > p {
+  max-inline-size: 100%;
 }
 
 .lines {

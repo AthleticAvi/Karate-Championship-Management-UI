@@ -167,17 +167,27 @@ export function useAskedText() {
   const resultLines = ({
     winner,
     reason,
-  }: Result): readonly [string, string?] =>
-    winner === undefined
-      ? [reasonText(reason)]
-      : [
-          t("scoringDesk.won", { winner: sideText(winner) }),
-          reasonText(reason, winner),
-        ];
+    isBothDisqualified,
+  }: Result): readonly [string, string | undefined] => {
+    // A medal bout still has its winner then, or the judges to name one.
+    const both =
+      isBothDisqualified && reason !== "DOUBLE_DISQUALIFICATION"
+        ? t("terms.meaning.doubleDisqualification")
+        : undefined;
+    if (winner === undefined) {
+      return [reasonText(reason), both];
+    }
+    const own = reasonText(reason, winner);
+    const why = both === undefined ? own : `${both}. ${own}`;
+    return [t("scoringDesk.won", { winner: sideText(winner) }), why];
+  };
 
   /** What there is to stop the clock for: a lead by its points, a side that is out by its name. */
   const whyStop = (result: Result, leadPoints: number): string => {
-    const { winner, reason } = result;
+    const { winner, reason, isBothDisqualified } = result;
+    if (isBothDisqualified) {
+      return `${t("terms.meaning.doubleDisqualification")}.`;
+    }
     if (winner !== undefined && reason === "LEAD") {
       return `${t("scoringDesk.notice.leads", {
         winner: sideText(winner),

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { DeskMessage } from "../../../business/desk.ts";
 import type { SideName } from "../../../business/game.ts";
@@ -13,10 +14,12 @@ type ResultCardProps = {
     { readonly kind: "resultSuggested" | "resultWhileRunning" }
   >;
   readonly onEnd: () => void;
+  /** What is being recorded, at the foot. */
+  readonly children?: ReactNode;
 };
 
 /** The result the system suggests: to stop the clock for, then to end the bout with. */
-export function ResultCard({ message, onEnd }: ResultCardProps) {
+export function ResultCard({ message, onEnd, children }: ResultCardProps) {
   const { t } = useTranslation();
   const { resultLines, whyStop } = useAskedText();
   if (message.kind === "resultWhileRunning") {
@@ -29,6 +32,7 @@ export function ResultCard({ message, onEnd }: ResultCardProps) {
           <span>{whyStop(message.result, message.leadPoints)}</span>{" "}
           <span>{t("scoringDesk.notice.stopClock")}</span>
         </p>
+        <div className={classes.foot}>{children}</div>
       </div>
     );
   }
@@ -54,6 +58,7 @@ export function ResultCard({ message, onEnd }: ResultCardProps) {
       <Button look="primary" onClick={onEnd}>
         {t("scoringDesk.end.open")}
       </Button>
+      <div className={classes.foot}>{children}</div>
     </div>
   );
 }

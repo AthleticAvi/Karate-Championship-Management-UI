@@ -219,7 +219,13 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
             // The entry waited its turn while the clock ran on. It keeps the time of the press, so
             // there is nothing to look at.
             warnings: answer.warnings.filter(
-              (warning) => warning !== "CLOCK_REMAINING_OUT_OF_TOLERANCE",
+              (warning) =>
+                warning !== "CLOCK_REMAINING_OUT_OF_TOLERANCE" &&
+                // Time is added to what the backend has, whatever was shown.
+                !(
+                  action.kind === "addTime" &&
+                  warning === "TIME_SHOWN_OUT_OF_TOLERANCE"
+                ),
             ),
           },
         });

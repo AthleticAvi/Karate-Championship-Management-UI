@@ -126,7 +126,7 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
   4. What failed: no answer yet, not recorded, not recorded and not to be repeated, the bout had
      changed, refused.
   5. That a result is suggested while the clock runs, which someone must stop.
-  6. With nothing of the above: the result suggested once the clock stands still, before a bout has
+  6. With nothing of the above but the last press: the result suggested once the clock stands still, before a bout has
      one, except just after a reopening, whose message says what to do first.
   7. That the last press was recorded, only when there is nothing else to tell.
 - **After the backend stopped with the clock running, the time comes first.** Its restart puts the

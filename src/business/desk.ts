@@ -192,8 +192,8 @@ export type DeskMessage =
 /**
  * What the scorekeeper is told now, the one that protects the result first: a clock that runs
  * unasked, a time that may be wrong, what became of the last press, what failed, then a clock to
- * stop for a result. None hides another. A result to end the bout with gives way to all of them, and
- * a press recorded with nothing to add to that too.
+ * stop for a result. None hides another. A result to end the bout with gives way to all of them but
+ * the last press, and a press recorded with nothing to add to that too.
  *
  * A failure stays until it is dismissed, so a quick next press never hides it; one that turns out
  * to be recorded goes by itself.
@@ -222,14 +222,19 @@ export function deskMessages(
     ...failed("refused"),
     ...resultWhileRunning(live.held?.game),
   ];
-  if (toLookAt.length > 0) {
-    return toLookAt;
-  }
   const result = resultToEndWith(live.held?.game);
+  const suggested: readonly DeskMessage[] =
+    result === undefined ? [] : [{ kind: "resultSuggested", result }];
+  if (toLookAt.length > 0) {
+    // The last press stays told until the next one, and nothing hides it: the result comes after it.
+    return toLookAt.every((message) => message === last)
+      ? [...toLookAt, ...suggested]
+      : toLookAt;
+  }
   // A bout reopened to be corrected comes with what to do first, and with its old suggestion.
   const isReopened = last?.kind === "recorded" && last.action.kind === "reopen";
-  if (result !== undefined && !isReopened) {
-    return [{ kind: "resultSuggested", result }];
+  if (suggested.length > 0 && !isReopened) {
+    return suggested;
   }
   return last === undefined ? [] : [last];
 }

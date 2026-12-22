@@ -368,7 +368,8 @@ by him later. What is dated 2026-12-21 below is that proposal.
     outline with the alert mark: "Blue leads by 8 points. Stop the clock." It only informs, and holds no
     button: a second click on one would land on ending the bout, which takes its place.
   - **The card gives way to messages** (2026-12-23): whatever failed, or must be looked at, has the place
-    to itself, and the primary button is the strip's again. While the clock runs, the notice follows it.
+    to itself, and the primary button is the strip's again. The notice to stop the clock, and a result
+    after a press that was not taken, follow as its last sentence.
   - **Adding time** (2026-12-23): under the preview, one button for each step the backend offers, 10, 20
     and 30 s by default. It works while the clock runs, which runs on, and after the time is up, which
     takes the bout up again. It is off once the bout is over and while the time waits to be confirmed.

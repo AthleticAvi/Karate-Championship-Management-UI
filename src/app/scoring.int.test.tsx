@@ -603,7 +603,7 @@ test("scoring_boutFillsUp_nothingOnTheDeskMoves", async ({ network }) => {
   expect(places()).toEqual(before);
 
   // Nor under more to tell than the place for it holds.
-  for (const key of ["s", "l", "z", "p", "d", "k", "j", "m", "a"]) {
+  for (const key of "slzpdkjmslzpdkjma") {
     game.answerNext = () => HttpResponse.json({ status: 409 }, { status: 409 });
     const { length } = writes();
     await userEvent.keyboard(key);
@@ -1583,5 +1583,74 @@ test.for(["ar", "en"])(
     const place = alert.element().parentElement;
     expect(place?.scrollHeight).toBeLessThanOrEqual(place?.clientHeight ?? 0);
     expect(place?.getBoundingClientRect().bottom).toBeLessThanOrEqual(690);
+  },
+);
+
+test("scoring_pressNotTakenAtTimeUp_leavesTheSuggestionTold", async ({
+  network,
+}) => {
+  const { screen } = await openBout(network, {
+    status: "TIME_UP",
+    mainClock: { running: false, remainingMs: 0 },
+    suggestedResult: outByHansoku,
+  });
+
+  await userEvent.keyboard("[Space]");
+
+  await expect
+    .element(screen.getByRole("alert"))
+    .toMatchTextContent(
+      /^انتهى الوقت، فلم تبدأ الساعة.*اقتراح النظام.*يفوز الأحمر\. استبعاد الأزرق من المباراة\.$/,
+    );
+  expect(mainButtons(screen)).toHaveLength(1);
+});
+
+test.for([true, false])(
+  "scoring_slowAnswerUnderASuggestion_saysWhatIsBeingRecorded, clock running %s",
+  async (running, { network }) => {
+    const { screen, game } = await openBout(network, {
+      status: "FIGHTING",
+      mainClock: { running, remainingMs: 60_000 },
+      suggestedResult: outByHansoku,
+    });
+    let release: () => void = () => undefined;
+    game.waits.recording = new Promise((resolve) => {
+      release = resolve;
+    });
+
+    await userEvent.keyboard("a");
+
+    const recording = screen.getByText("جارٍ التسجيل: الأزرق، نقطة");
+    await expect.element(recording).toBeVisible();
+    release();
+    await expect.element(recording).not.toBeInTheDocument();
+  },
+);
+
+test.for([
+  { winner: "AKA", reason: "POINTS", lines: /يفوز الأحمر.*استبعاد الطرفين/ },
+  { winner: null, reason: "HANTEI", lines: /قرار الحكام.*استبعاد الطرفين/ },
+] as const)(
+  "scoring_medalBoutBothDisqualified, by $reason, saysSo",
+  async ({ winner, reason, lines }, { network }) => {
+    const { screen } = await openBout(network, {
+      status: "FIGHTING",
+      mainClock: { running: true, remainingMs: 60_000 },
+      suggestedResult: {
+        outcome: "WIN",
+        winner,
+        reason,
+        bothDisqualified: true,
+      },
+    });
+    await expect
+      .element(screen.getByRole("alert"))
+      .toMatchTextContent(/^استبعاد الطرفين\.\s*يلزم إيقاف الساعة\.$/);
+
+    await userEvent.keyboard("[Space]");
+
+    await expect
+      .element(screen.getByRole("status").filter({ hasText: /^اقتراح/ }))
+      .toMatchTextContent(lines);
   },
 );
