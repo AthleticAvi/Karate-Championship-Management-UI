@@ -960,3 +960,45 @@ test("scoring_keysGoToAnotherWindow_isSaidAroundTheDeskAndMovesNothing", async (
     .element(screen.getByText(/المفاتيح لا تصل/))
     .not.toBeInTheDocument();
 });
+
+test("scoring_spaceInTheTimeFields_leavesTheTimeAsItWas", async ({
+  network,
+}) => {
+  const { screen, game, press } = await openBout(network, {
+    status: "FIGHTING",
+    mainClock: { running: false, remainingMs: 168_000 },
+  });
+  await press("ضبط الوقت");
+  await expect.element(screen.getByLabelText("الدقائق")).toHaveFocus();
+
+  await userEvent.keyboard("[Space]{Tab}[Space]");
+  await expect.element(screen.getByLabelText("الدقائق")).toHaveValue("2");
+  await expect.element(screen.getByLabelText("الثواني")).toHaveValue("48");
+  // On a button it still presses it.
+  await userEvent.keyboard("{Tab}[Space]");
+  await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+  expect(game.writes).toEqual([]);
+
+  await press("ضبط الوقت");
+  await userEvent.keyboard("[Space]{Enter}");
+  await expect
+    .poll(() => game.writes[0]?.body)
+    .toMatchObject({ action: "SET_TIME", amountMs: 168_000 });
+});
+
+test.for(["الدقائق", "الثواني"])(
+  "scoring_timeFieldLeftEmpty_%s_isRefusedWithAMessage",
+  async (field, { network }) => {
+    const { screen, game, press } = await openBout(network, {
+      status: "FIGHTING",
+      mainClock: { running: false, remainingMs: 168_000 },
+    });
+    await press("ضبط الوقت");
+    await userEvent.clear(screen.getByLabelText(field));
+    await userEvent.keyboard("{Enter}");
+
+    await expect.element(screen.getByText(/بين 0:01 و59:59/)).toBeVisible();
+    await expect.element(screen.getByRole("dialog")).toBeVisible();
+    expect(game.writes).toEqual([]);
+  },
+);

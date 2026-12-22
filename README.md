@@ -353,7 +353,8 @@ by him later. What is dated 2026-12-21 below is that proposal.
     state beside it says what the clock is doing.
   - **After the system stopped with the clock running** (proposed in issue #56): start is off, and "Set
     the time" is the primary button, until the time there is confirmed as it is or corrected. The
-    message line says so first, whatever else it holds.
+    message line says so first, whatever else it holds. In that question Space types nothing, and an
+    empty field is refused, never taken for zero.
   - **State:** a word at the strip's end, boxed while the clock stands still mid-bout; under it, one
     line for reconnecting, the suggested result or the near end, the first that applies.
   - **Keys that do not reach the window** (proposed in issue #56): a white frame around the whole view,
