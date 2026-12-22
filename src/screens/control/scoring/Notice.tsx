@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 import {
-  deskMessages,
   needsLook,
   type Asked,
   type Desk,
@@ -11,19 +10,29 @@ import type { LiveGame } from "../../../business/liveGame.ts";
 import { AlertMark } from "../AlertMark.tsx";
 import { Button } from "../Button.tsx";
 import classes from "./Notice.module.css";
+import { ResultCard } from "./ResultCard.tsx";
 import { useAskedText } from "./useAskedText.tsx";
 
 type NoticeProps = {
   readonly desk: Desk;
+  /** What there is to tell, in order. */
+  readonly messages: readonly DeskMessage[];
   readonly live: LiveGame;
   readonly onDismiss: (entryIds: readonly string[]) => void;
+  readonly onEnd: () => void;
 };
 
 /** What the scorekeeper is told, in a place always kept for it. */
-export function Notice({ desk, live, onDismiss }: NoticeProps) {
+export function Notice({
+  desk,
+  messages,
+  live,
+  onDismiss,
+  onEnd,
+}: NoticeProps) {
   const { t } = useTranslation();
-  const { askedText } = useAskedText();
-  const messages = deskMessages(desk, live);
+  const { askedText, whyStop } = useAskedText();
+  const [first] = messages;
   const failures = messages.flatMap((message) =>
     "failures" in message ? message.failures : [],
   );
@@ -48,6 +57,10 @@ export function Notice({ desk, live, onDismiss }: NoticeProps) {
         return t(`scoringDesk.blocked.${message.reason}`);
       case "clockInterrupted":
         return t("scoringDesk.notice.clockInterrupted");
+      case "resultWhileRunning":
+        return `${whyStop(message.result, message.leadPoints)} ${t("scoringDesk.notice.stopClock")}`;
+      case "resultSuggested":
+        return t("scoringDesk.suggested");
       case "recorded": {
         const done = t("scoringDesk.notice.recorded", {
           what: askedText(message.action),
@@ -69,6 +82,13 @@ export function Notice({ desk, live, onDismiss }: NoticeProps) {
       }
     }
   };
+  // Alone, a result has the place to itself. With more to tell, its line is one of them.
+  if (
+    messages.length === 1 &&
+    (first?.kind === "resultSuggested" || first?.kind === "resultWhileRunning")
+  ) {
+    return <ResultCard message={first} onEnd={onEnd} />;
+  }
   const isAlert = messages.some(needsLook);
   return (
     <div className={classes.notice} data-alert={isAlert}>

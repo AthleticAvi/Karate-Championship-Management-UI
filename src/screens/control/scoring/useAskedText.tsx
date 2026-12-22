@@ -14,6 +14,10 @@ export function sideKey(side: SideName) {
   return side === "AKA" ? "aka" : "ao";
 }
 
+export function otherSide(side: SideName): SideName {
+  return side === "AKA" ? "AO" : "AKA";
+}
+
 export function scoreKey(level: Score["level"]) {
   switch (level) {
     case "YUKO":
@@ -66,6 +70,11 @@ function reasonKey(reason: Result["reason"]) {
   }
 }
 
+/** Whether the winner has it from what the other side did. */
+export function isOut(reason: Result["reason"]): boolean {
+  return ["HANSOKU", "SHIKKAKU", "KIKEN"].includes(reason);
+}
+
 export function useAskedText() {
   const { t } = useTranslation();
   const sideText = (side: SideName) => t(`terms.meaning.${sideKey(side)}`);
@@ -101,6 +110,10 @@ export function useAskedText() {
       case "reopen":
       case "undo":
         return t(`scoringDesk.asked.${asked.kind}`);
+      case "addTime":
+        return t("scoringDesk.asked.addTime", {
+          seconds: asked.amountMs / 1000,
+        });
       case "score":
         return entryText(asked);
       case "record":
@@ -121,20 +134,62 @@ export function useAskedText() {
           ? t("scoringDesk.asked.cancel", {
               entry: entryText(asked.target.content),
             })
-          : t("scoringDesk.log.cancel");
+          : t("scoringDesk.asked.undo");
     }
   };
 
-  const reasonText = (reason: Result["reason"]): string => t(reasonKey(reason));
+  /** Beside its winner, a reason that is the other side's doing names that side. */
+  const reasonText = (reason: Result["reason"], winner?: SideName): string => {
+    if (winner === undefined) {
+      return t(reasonKey(reason));
+    }
+    const loser = sideText(otherSide(winner));
+    switch (reason) {
+      case "HANSOKU":
+        return t("scoringDesk.lost.hansoku", { loser });
+      case "SHIKKAKU":
+        return t("scoringDesk.lost.shikkaku", { loser });
+      case "KIKEN":
+        return t("scoringDesk.lost.kiken", { loser });
+      case "LEAD":
+      case "POINTS":
+      case "SENSHU":
+      case "IPPON":
+      case "WAZA_ARI":
+      case "HANTEI":
+      case "HIKIWAKE":
+      case "DOUBLE_DISQUALIFICATION":
+        return t(reasonKey(reason));
+    }
+  };
 
-  /** A draw has only its reason, and no winner only that both were disqualified. */
-  const resultText = ({ winner, reason }: Result): string =>
+  /** Who won, then why. A draw has only its reason, and no winner only that both were disqualified. */
+  const resultLines = ({
+    winner,
+    reason,
+  }: Result): readonly [string, string?] =>
     winner === undefined
-      ? reasonText(reason)
-      : t("scoringDesk.resultFor", {
-          side: sideText(winner),
-          reason: reasonText(reason),
-        });
+      ? [reasonText(reason)]
+      : [
+          t("scoringDesk.won", { winner: sideText(winner) }),
+          reasonText(reason, winner),
+        ];
 
-  return { entryText, askedText, reasonText, resultText };
+  /** What there is to stop the clock for: a lead by its points, a side that is out by its name. */
+  const whyStop = (result: Result, leadPoints: number): string => {
+    const { winner, reason } = result;
+    if (winner !== undefined && reason === "LEAD") {
+      return `${t("scoringDesk.notice.leads", {
+        winner: sideText(winner),
+        count: leadPoints,
+      })}.`;
+    }
+    const [who, why] = resultLines(result);
+    // A side that is out says all of it.
+    return why === undefined || isOut(reason)
+      ? `${why ?? who}.`
+      : `${who}. ${why}.`;
+  };
+
+  return { entryText, askedText, reasonText, resultLines, whyStop };
 }

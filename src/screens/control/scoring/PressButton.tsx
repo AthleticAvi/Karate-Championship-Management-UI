@@ -6,8 +6,10 @@ import classes from "./PressButton.module.css";
 type PressButtonProps = {
   /** What it does, and so the key drawn on it. */
   readonly press: Press;
-  /** `side` sits on its athlete's color. */
-  readonly look: "primary" | "quiet" | "side";
+  /** `side` sits on its athlete's color. `clear` is a quiet one that must be found at once. */
+  readonly look: "primary" | "quiet" | "clear" | "side";
+  /** The keys drawn on it, where they are not the press's own. */
+  readonly keys?: readonly string[];
   readonly size?: "large" | "normal";
   /** For a button that is on or off, such as Senshu. */
   readonly isPressed?: boolean;
@@ -24,6 +26,7 @@ type PressButtonProps = {
 export function PressButton({
   press,
   look,
+  keys = keysOf(press),
   size = "normal",
   isPressed,
   isOff = false,
@@ -32,7 +35,6 @@ export function PressButton({
   onExtraClick,
   children,
 }: PressButtonProps) {
-  const keys = keysOf(press);
   return (
     <button
       type="button"

@@ -1,11 +1,7 @@
-/* Filled row by row from the start, so the newest is always in the first place. */
+/* One under the other, so the newest is always in the first place. */
 .log {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(calc(var(--size-form) * 0.75), 1fr)
-  );
-  gap: var(--space-1) var(--space-2);
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -54,6 +50,12 @@
   flex: 1;
   gap: calc(var(--space-1) / 2);
   min-inline-size: 0;
+}
+
+.undo {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
 }
 
 .time {
