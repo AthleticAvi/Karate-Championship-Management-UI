@@ -18,8 +18,16 @@
   background: var(--color-band);
 }
 
+/* Late on purpose: a stream that only reopens can read as lost for a heartbeat. */
 .notice {
   grid-row: 1;
+  animation: appear 0s var(--duration-notice-delay) backwards;
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
 }
 
 .clock {

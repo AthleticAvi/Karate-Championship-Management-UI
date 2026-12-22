@@ -12,7 +12,6 @@
 .step {
   display: grid;
   place-items: center;
-  box-sizing: border-box;
   block-size: var(--size-ladder-height);
   border: var(--size-ladder-outline) solid var(--ink);
   font-family: var(--font-latin);

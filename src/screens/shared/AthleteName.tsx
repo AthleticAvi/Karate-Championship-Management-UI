@@ -1,8 +1,12 @@
 import { useLayoutEffect, useRef } from "react";
 import classes from "./AthleteName.module.css";
 
+type AthleteNameProps = {
+  readonly name: string;
+};
+
 /** One line, shrunk to fit its box; at the smallest size allowed it ends in an ellipsis. */
-export function AthleteName({ name }: { readonly name: string }) {
+export function AthleteName({ name }: AthleteNameProps) {
   const line = useRef<HTMLParagraphElement>(null);
 
   // How wide a name is, only the browser knows, and only once its font has loaded.

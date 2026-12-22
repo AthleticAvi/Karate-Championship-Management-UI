@@ -8,6 +8,13 @@ import classes from "./ClockBlock.module.css";
 import { MainClock } from "./MainClock.tsx";
 import { Term } from "./Term.tsx";
 
+type ClockBlockProps = {
+  readonly game: Game;
+  readonly clock: ReadableStore<Clock | undefined>;
+  readonly isInterrupted: boolean;
+  readonly settings: Settings;
+};
+
 /**
  * The clock between the scores. The block grows into slots kept free for it: down for the bout's
  * state, up for a lost connection. The clock itself never moves.
@@ -17,12 +24,7 @@ export function ClockBlock({
   clock,
   isInterrupted,
   settings,
-}: {
-  readonly game: Game;
-  readonly clock: ReadableStore<Clock | undefined>;
-  readonly isInterrupted: boolean;
-  readonly settings: Settings;
-}) {
+}: ClockBlockProps) {
   const { t } = useTranslation();
   const state = boutState(game);
   return (
@@ -48,8 +50,12 @@ export function ClockBlock({
   );
 }
 
+type ReasonProps = {
+  readonly reason: Result["reason"];
+};
+
 /** Why the bout ended: the Japanese term, where there is one, and what it means here. */
-function Reason({ reason }: { readonly reason: Result["reason"] }) {
+function Reason({ reason }: ReasonProps) {
   const { t } = useTranslation();
   switch (reason) {
     case "LEAD":

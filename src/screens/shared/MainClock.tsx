@@ -10,16 +10,18 @@ import type { ReadableStore } from "../../data/store.ts";
 import { formatNumber } from "./digits.ts";
 import classes from "./MainClock.module.css";
 
+type MainClockProps = {
+  readonly clock: ReadableStore<Clock | undefined>;
+  readonly status: GameStatus;
+  readonly settings: Settings;
+};
+
 /** The digits of the main clock. The store changes every frame, so nothing else reads it. */
 export function MainClock({
   clock,
   status,
   settings: { nearEndMs, digits },
-}: {
-  readonly clock: ReadableStore<Clock | undefined>;
-  readonly status: GameStatus;
-  readonly settings: Settings;
-}) {
+}: MainClockProps) {
   const now = useSyncExternalStore(clock.subscribe, clock.getSnapshot);
   if (now === undefined) {
     return null;

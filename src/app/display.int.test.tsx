@@ -3,12 +3,17 @@ import { sse } from "msw/sse";
 import { StrictMode } from "react";
 import { MemoryRouter } from "react-router";
 import { expect, onTestFinished } from "vitest";
+import { createApiClient } from "../gateways/apiClient.ts";
 import {
   displayChannelName,
+  listenForChosenGame,
   type DisplayMessage,
 } from "../gateways/chosenGame.ts";
 import { aGameView, aSideView } from "../gateways/gameViewFixture.ts";
 import { App } from "./App.tsx";
+import { createControlSession } from "./controlSession.ts";
+import { createDisplayedGame } from "./displayedGame.ts";
+import { openLiveGame } from "./liveGame.ts";
 import { test } from "./testing/network.ts";
 import { renderWithTranslations } from "./testing/renderWithTranslations.tsx";
 
@@ -29,7 +34,14 @@ test("display_controlWindowChoosesAGame_showsItInsteadOfTheIdleBoard", async ({
   const { screen } = await renderWithTranslations(
     <StrictMode>
       <MemoryRouter initialEntries={["/display"]}>
-        <App />
+        <App
+          controlSession={createControlSession()}
+          displayedGame={createDisplayedGame({
+            openGame: (gameId) => openLiveGame(createApiClient(), gameId),
+            listenForChosenGame,
+            firstGameId: undefined,
+          })}
+        />
       </MemoryRouter>
     </StrictMode>,
   );

@@ -26,10 +26,14 @@
   --base-color-white: #ffffff;
   --base-color-near-black: #121212;
   --base-color-amber: #ffb81c;
-  /* The accents with the light turned down, and the text on them. */
+  /* The accents with the light turned down. */
   --base-color-red-dark: #4a0a14;
   --base-color-blue-dark: #06254a;
-  --base-color-grey: #a6a6a6;
+  /* Greys, named by lightness: a higher step is darker. */
+  --base-color-grey-1: #e0e0e0;
+  --base-color-grey-2: #bdbdbd;
+  --base-color-grey-3: #8c8c8c;
+  --base-color-grey-4: #242424;
 
   /* Font families. The first is named as its package registers it: the variable faces add
      " Variable" to the font's own name. The rest are the fallback, on the machine already. */
@@ -40,6 +44,7 @@
   --base-font-family-latin:
     "Noto Sans Variable", "Segoe UI", Tahoma, sans-serif;
   --base-font-weight-regular: 400;
+  --base-font-weight-semibold: 600;
   --base-font-weight-bold: 700;
   --base-font-weight-extrabold: 800;
   /* For font-variant-numeric: every digit the same width. */
@@ -68,6 +73,10 @@
   --base-size-radius-full: 9999px;
   /* The outline of a box read at a distance. */
   --base-size-outline: 6px;
+  /* The outline of a box read up close. */
+  --base-size-outline-sm: 2px;
+  /* The width of a short form, one field to a row. */
+  --base-size-column-sm: 400px;
   /* Marks beside a label, sized by the label's own text: em resolves where the token is used.
      The square is smaller, so both look the same size: nearly equal in area. */
   --base-size-mark-circle: 1em;
@@ -87,6 +96,8 @@
   --base-duration-slow: 500ms;
   /* How long a message stays on screen. */
   --base-duration-dwell: 2500ms;
+  /* How long a fault lasts before it is announced: most mend themselves sooner. */
+  --base-duration-grace: 25000ms;
   /* How long a color holds in place of movement, under reduced motion. */
   --base-duration-hold: 1000ms;
   /* The shortest time from one flash to the next: at most three fall inside one second. */

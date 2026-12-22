@@ -9,18 +9,15 @@ import { SideMarker } from "./SideMarker.tsx";
 import classes from "./SidePanel.module.css";
 import { Term } from "./Term.tsx";
 
-/** One athlete's half: who it is, the score, Senshu and the penalties. */
-export function SidePanel({
-  side: name,
-  place,
-  game,
-  digits,
-}: {
+type SidePanelProps = {
   readonly side: SideName;
   readonly place: "left" | "right";
   readonly game: Game;
   readonly digits: Settings["digits"];
-}) {
+};
+
+/** One athlete's half: who it is, the score, Senshu and the penalties. */
+export function SidePanel({ side: name, place, game, digits }: SidePanelProps) {
   const { t } = useTranslation();
   const key = name === "AKA" ? "aka" : "ao";
   const side = game[key];

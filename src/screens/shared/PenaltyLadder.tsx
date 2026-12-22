@@ -2,12 +2,12 @@ import { useTranslation } from "react-i18next";
 import type { PenaltyStep } from "../../business/scoreboard.ts";
 import classes from "./PenaltyLadder.module.css";
 
-/** Every step always there, outlined until it is given and filled from then on. */
-export function PenaltyLadder({
-  steps,
-}: {
+type PenaltyLadderProps = {
   readonly steps: readonly PenaltyStep[];
-}) {
+};
+
+/** Every step always there, outlined until it is given and filled from then on. */
+export function PenaltyLadder({ steps }: PenaltyLadderProps) {
   const { t } = useTranslation();
   return (
     <ol className={classes.ladder} dir="auto">

@@ -1,9 +1,11 @@
 import { MemoryRouter, useLocation } from "react-router";
 import { expect, test, vi } from "vitest";
+import { createStore } from "../data/store.ts";
 import { App } from "./App.tsx";
+import { createControlSession } from "./controlSession.ts";
 import { renderWithTranslations } from "./testing/renderWithTranslations.tsx";
 
-// The control window renders an empty <main> until its screens arrive, so a stand-in names it.
+// A stand-in names the control window, whose own tests are in signIn.int.test.tsx.
 // https://vitest.dev/guide/mocking/modules
 vi.mock("../screens/control/ControlWindow.tsx", () => ({
   ControlWindow: () => <h1>control window</h1>,
@@ -16,7 +18,10 @@ function CurrentPath() {
 function renderAt(path: string) {
   return renderWithTranslations(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <App
+        controlSession={createControlSession()}
+        displayedGame={createStore(undefined)}
+      />
       <CurrentPath />
     </MemoryRouter>,
   );

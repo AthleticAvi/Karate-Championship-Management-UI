@@ -6,8 +6,12 @@ import { sidesFromLeft } from "./sides.ts";
 import { SideMarker } from "./SideMarker.tsx";
 import { Term } from "./Term.tsx";
 
+type IdleBoardProps = {
+  readonly settings: Settings;
+};
+
 /** Before a game is chosen: whose half is whose, and nothing that reads as a score. */
-export function IdleBoard({ settings }: { readonly settings: Settings }) {
+export function IdleBoard({ settings }: IdleBoardProps) {
   return (
     <div className={classes.board}>
       {sidesFromLeft(settings.leftSide).map((side) => (
@@ -17,7 +21,11 @@ export function IdleBoard({ settings }: { readonly settings: Settings }) {
   );
 }
 
-function IdleSide({ side }: { readonly side: SideName }) {
+type IdleSideProps = {
+  readonly side: SideName;
+};
+
+function IdleSide({ side }: IdleSideProps) {
   const { t } = useTranslation();
   const key = side === "AKA" ? "aka" : "ao";
   const japanese = t(`terms.japanese.${key}`);

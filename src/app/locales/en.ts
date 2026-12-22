@@ -37,9 +37,35 @@ export const en = {
     mark: ladderMarks,
   },
   scoreboard: {
+    title: "Scoreboard",
     paused: "Paused",
     timeUp: "Time up",
     voided: "Bout voided",
     connectionLost: "Connection lost",
+  },
+  control: {
+    title: "Control panel",
+    views: {
+      label: "Control panel sections",
+      scoring: "Bout",
+      admin: "Setup",
+    },
+    noBout: "No bout chosen",
+    signOut: "Sign out",
+  },
+  signIn: {
+    title: "Sign in",
+    username: "Username",
+    password: "Password",
+    submit: "Sign in",
+    pending: "Signing in…",
+    usernameMissing: "Enter the username.",
+    passwordMissing: "Enter the password.",
+    refused:
+      "The username or password is not right. Check both, then try again.",
+    unavailable:
+      "The system did not answer. Check that it is running, then try again.",
+    sessionRefused:
+      "These sign-in details are no longer accepted. Sign in again to continue.",
   },
 } as const satisfies TextsLike<typeof ar>;

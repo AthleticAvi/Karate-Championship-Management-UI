@@ -2,3 +2,4 @@
 import "../../design-system/base.css";
 import "../../design-system/roles.css";
 import "../theme.css";
+import "../page.css";

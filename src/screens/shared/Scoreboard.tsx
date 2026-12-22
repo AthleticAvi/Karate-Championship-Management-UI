@@ -16,17 +16,16 @@ export type FollowedGame = {
   readonly mainClock: ReadableStore<MainClock | undefined>;
 };
 
+type ScoreboardProps = {
+  readonly followed: FollowedGame | undefined;
+  readonly settings: Settings;
+};
+
 /**
  * What the audience sees, filling the box it is put in: the display window, or a thumbnail of it.
  * With no game to show it is idle.
  */
-export function Scoreboard({
-  followed,
-  settings,
-}: {
-  readonly followed: FollowedGame | undefined;
-  readonly settings: Settings;
-}) {
+export function Scoreboard({ followed, settings }: ScoreboardProps) {
   return (
     <Stage>
       {followed === undefined ? (
@@ -38,13 +37,15 @@ export function Scoreboard({
   );
 }
 
+type GameBoardProps = {
+  readonly followed: FollowedGame;
+  readonly settings: Settings;
+};
+
 function GameBoard({
   followed: { game: store, mainClock },
   settings,
-}: {
-  readonly followed: FollowedGame;
-  readonly settings: Settings;
-}) {
+}: GameBoardProps) {
   const { held, connection } = useSyncExternalStore(
     store.subscribe,
     store.getSnapshot,

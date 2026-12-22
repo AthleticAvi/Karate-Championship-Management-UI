@@ -13,9 +13,19 @@
   /* The accents stepping back, and the text and marks on them. */
   --role-primary-dim: var(--base-color-red-dark);
   --role-secondary-dim: var(--base-color-blue-dark);
-  --role-on-accent-dim: var(--base-color-grey);
+  --role-on-accent-dim: var(--base-color-grey-2);
   --role-surface: var(--base-color-near-black);
   --role-on-surface: var(--base-color-white);
+  --role-surface-raised: var(--base-color-grey-4);
+  /* Text that ranks below the rest, on either surface. */
+  --role-on-surface-muted: var(--base-color-grey-2);
+  /* The edge of a box a user acts on, and the text of one that is off. */
+  --role-outline: var(--base-color-grey-3);
+  /* The one main action of a view. Neutral, so neither accent is taken for it. */
+  --role-action: var(--base-color-white);
+  --role-action-hover: var(--base-color-grey-1);
+  --role-action-active: var(--base-color-grey-2);
+  --role-on-action: var(--base-color-near-black);
   --role-warning: var(--base-color-amber);
   --role-focus: var(--base-color-white);
 }

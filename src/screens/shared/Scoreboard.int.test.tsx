@@ -243,7 +243,7 @@ test("scoreboard_winner_isNamedWithTheReasonAndTheLoserDims", async () => {
   await expect.element(aka.getByText("الفائز")).not.toBeInTheDocument();
   await expect.element(screen.getByText("Hansoku")).toBeVisible();
   await expect.element(screen.getByText("استبعاد")).toBeVisible();
-  expect(color(aka)).toBe("rgb(166, 166, 166)");
+  expect(color(aka)).toBe("rgb(189, 189, 189)");
   expect(color(ao)).toBe("rgb(255, 255, 255)");
   // The bout is over, so its clock no longer warns.
   expect(color(clock)).toBe("rgb(255, 255, 255)");
@@ -282,12 +282,20 @@ test("scoreboard_everyReasonInBothLanguages_fitsTheClocksBlock", async () => {
   }
 });
 
-test("scoreboard_connectionLost_saysSo", async () => {
+test("scoreboard_connectionLost_saysSoOnlyOnceItLasts", async () => {
   const { screen } = await show({ connection: "interrupted" });
+  const words = screen.getByText("انقطع الاتصال");
+  const delay = words.element().closest("p")?.getAnimations()[0];
+  if (delay === undefined) {
+    throw new Error("The notice has no delay");
+  }
 
-  await expect
-    .element(screen.getByRole("status"))
-    .toHaveTextContent("انقطع الاتصال");
+  // Longer than the 20 s a stream that only reopened can read as lost.
+  delay.currentTime = 21_000;
+  await expect.element(words).not.toBeVisible();
+  delay.finish();
+
+  await expect.element(words).toBeVisible();
 });
 
 test.each([
