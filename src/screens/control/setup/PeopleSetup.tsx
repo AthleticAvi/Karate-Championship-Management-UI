@@ -50,6 +50,8 @@ export function PeopleSetup({ kind, people }: PeopleSetupProps) {
     people.list.getSnapshot,
   );
   const [edited, setEdited] = useState<Person>();
+  /** An edit is on its way: another opened now would be closed, or its failure lost, with it. */
+  const [isSaving, setIsSaving] = useState(false);
   const [done, setDone] = useState<Done>();
   const [failures, setFailures] = useState<readonly Failure[]>([]);
   const statusRef = useRef<HTMLDivElement>(null);
@@ -107,6 +109,8 @@ export function PeopleSetup({ kind, people }: PeopleSetupProps) {
           kind={kind}
           people={everyone}
           edited={edited}
+          isSaving={isSaving}
+          onSavingChange={setIsSaving}
           onAdd={(person) => void add(person)}
           onEdit={(person, id) => people.save(person, id)}
           onEnd={(saved) => {
@@ -173,6 +177,7 @@ export function PeopleSetup({ kind, people }: PeopleSetupProps) {
         kind={kind}
         listing={listing}
         editedId={edited?.id}
+        isSaving={isSaving}
         onRetry={() => void reload()}
         onEdit={setEdited}
         onDelete={(person) => void remove(person)}
@@ -185,6 +190,8 @@ type PersonFormProps = {
   readonly kind: PersonKind;
   readonly people: readonly Person[];
   readonly edited: Person | undefined;
+  readonly isSaving: boolean;
+  readonly onSavingChange: (isSaving: boolean) => void;
   readonly onAdd: (person: PersonDetails) => void;
   readonly onEdit: PeoplePort["save"];
   /** The edit is over: saved with these details, or cancelled. */
@@ -195,6 +202,8 @@ function PersonForm({
   kind,
   people,
   edited,
+  isSaving,
+  onSavingChange,
   onAdd,
   onEdit,
   onEnd,
@@ -203,7 +212,6 @@ function PersonForm({
   const [name, setName] = useState(edited?.name ?? "");
   const [weight, setWeight] = useState(String(edited?.weightKg ?? ""));
   const [isChecked, setIsChecked] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
   const [problem, setProblem] = useState<
     "refused" | "unavailable" | "people.gone"
   >();
@@ -229,10 +237,10 @@ function PersonForm({
       nameRef.current?.focus();
       return;
     }
-    setIsSaving(true);
+    onSavingChange(true);
     setProblem(undefined);
     const outcome = await onEdit(person, edited.id);
-    setIsSaving(false);
+    onSavingChange(false);
     if (outcome === "saved") {
       onEnd(person);
     } else {
@@ -310,8 +318,11 @@ function PersonForm({
         </Button>
         {edited !== undefined && (
           <Button
+            aria-disabled={isSaving}
             onClick={() => {
-              onEnd();
+              if (!isSaving) {
+                onEnd();
+              }
             }}
           >
             {t("setup.cancel")}

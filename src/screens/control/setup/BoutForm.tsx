@@ -37,6 +37,8 @@ type BoutFormProps = {
   readonly onRetryReferees: () => void;
   /** Absent for a new bout. */
   readonly edited?: EditedBout;
+  readonly isSaving: boolean;
+  readonly onSavingChange: (isSaving: boolean) => void;
   readonly onSaved: (boutId: string, names: string) => void;
   readonly onCancel?: () => void;
   /** Shown under the buttons. */
@@ -51,6 +53,8 @@ export function BoutForm({
   referees,
   onRetryReferees,
   edited,
+  isSaving,
+  onSavingChange,
   onSaved,
   onCancel,
   children,
@@ -65,9 +69,8 @@ export function BoutForm({
   const [isMedalBout, setIsMedalBout] = useState(false);
   const [isExtraBout, setIsExtraBout] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
   const [problem, setProblem] = useState<
-    "bouts.swap" | "bouts.refused" | "unavailable"
+    "bouts.swap" | "bouts.refused" | "bouts.started" | "unavailable"
   >();
   const akaRef = useRef<HTMLInputElement>(null);
   const aoRef = useRef<HTMLInputElement>(null);
@@ -86,7 +89,9 @@ export function BoutForm({
     }
     // Read again: a save that stopped half way has already changed some of it.
     const before = await bouts.read(edited.id);
-    if (before.kind === "unavailable") {
+    if (before.kind !== "found") {
+      // Started since: the lock follows from the list.
+      void bouts.list.reload();
       return { outcome: before.kind, boutId: "" };
     }
     return {
@@ -109,6 +114,7 @@ export function BoutForm({
       (aka === undefined ? akaRef : aoRef).current?.focus();
       return;
     }
+    const submittedFrom = document.activeElement;
     const assignments = { akaId: aka.id, aoId: ao.id, panel: toSeats(panel) };
     if (
       isSideSwap(
@@ -119,12 +125,12 @@ export function BoutForm({
       setProblem("bouts.swap");
       return;
     }
-    setIsSaving(true);
+    onSavingChange(true);
     setProblem(undefined);
     const { outcome, boutId } = await save(assignments);
-    setIsSaving(false);
+    onSavingChange(false);
     if (outcome !== "saved") {
-      setProblem(outcome === "refused" ? "bouts.refused" : outcome);
+      setProblem(outcome === "unavailable" ? outcome : `bouts.${outcome}`);
       return;
     }
     onSaved(
@@ -132,10 +138,15 @@ export function BoutForm({
       t("setup.bouts.versus", { aka: nameOf(aka), ao: nameOf(ao) }),
     );
     // The format and the panel stay: the next bout most likely has the same.
-    setAka(undefined);
-    setAo(undefined);
+    setIsMedalBout(false);
+    setIsExtraBout(false);
+    // Whoever was picked for the next one meanwhile stays.
+    setAka((current) => (current?.id === aka.id ? undefined : current));
+    setAo((current) => (current?.id === ao.id ? undefined : current));
     setIsChecked(false);
-    akaRef.current?.focus();
+    if (document.activeElement === submittedFrom) {
+      akaRef.current?.focus();
+    }
   }
 
   function handleSubmit(event: SubmitEvent) {
@@ -196,7 +207,16 @@ export function BoutForm({
           )}
         </Button>
         {onCancel !== undefined && (
-          <Button onClick={onCancel}>{t("setup.cancel")}</Button>
+          <Button
+            aria-disabled={isSaving}
+            onClick={() => {
+              if (!isSaving) {
+                onCancel();
+              }
+            }}
+          >
+            {t("setup.cancel")}
+          </Button>
         )}
       </div>
       {problem !== undefined && (

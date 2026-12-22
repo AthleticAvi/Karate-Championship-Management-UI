@@ -215,6 +215,8 @@ export const en = {
     },
     locked:
       "Setup is locked while a bout is in progress. It opens once the result is approved.",
+    unchecked:
+      "Whether a bout is in progress could not be checked. Make sure of it before you change anything.",
     goToBout: "Go to the bout",
     checkAgain: "Check again",
     unavailable:
@@ -294,6 +296,7 @@ export const en = {
       swap: "The athletes of an existing bout cannot trade sides. Add a new bout.",
       refused:
         "The system did not accept the bout. Check the athletes and referees, then try again.",
+      started: "This bout has started, so it cannot be edited.",
       notOpened: "The bout could not be opened for editing. Try again.",
       versus: "{{aka}} against {{ao}}",
     },

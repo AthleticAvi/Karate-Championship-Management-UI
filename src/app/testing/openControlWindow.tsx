@@ -2,14 +2,11 @@ import type { SetupWorker } from "msw/browser";
 import type { HttpHandler } from "msw/http";
 import { MemoryRouter } from "react-router";
 import { page, userEvent } from "vitest/browser";
-import "../../design-system/base.css";
-import "../../design-system/roles.css";
-import "../theme.css";
-import "../page.css";
 import { createStore } from "../../data/store.ts";
 import { App } from "../App.tsx";
 import { controlParts } from "./controlParts.ts";
 import { createControlSession } from "../controlSession.ts";
+import "./appStyles.ts";
 import { renderWithTranslations } from "./renderWithTranslations.tsx";
 
 const start = ["/control"];

@@ -59,7 +59,7 @@ test("setup_athletesToABout_isReadyToScore", async ({
   await expect(page.getByRole("alert")).toContainText("مسجّل في مباراة");
 
   await page.getByRole("button", { name: "المباراة", exact: true }).click();
-  await page.getByRole("button", { name: /عبد الرحمن.*أحمد سالم/ }).click();
+  await page.getByRole("button", { name: /أحمد سالم.*عبد الرحمن/ }).click();
   await expect(
     page.getByRole("button", { name: "اختيار مباراة أخرى" }),
   ).toBeVisible();

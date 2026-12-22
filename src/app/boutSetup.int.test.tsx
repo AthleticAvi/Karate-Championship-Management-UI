@@ -282,7 +282,7 @@ test("scoring_scorekeeper_picksABoutThatSurvivesA401", async ({ network }) => {
   await expect.element(screen.getByRole("listitem")).toHaveLength(2);
   await expect
     .element(screen.getByRole("listitem").first())
-    .toMatchTextContent(/أحمد علي.*بدر سالم/);
+    .toMatchTextContent(/بدر سالم.*أحمد علي/);
   await userEvent.click(screen.getByRole("button", { name: /عبد الرحمن/ }));
   await expect.element(screen.getByText("عبد الرحمن")).toBeVisible();
 
@@ -310,7 +310,7 @@ test("scoring_searchByEitherAthlete_findsAFinishedBoutToo", async ({
 
   await expect
     .element(opened.screen.getByRole("listitem"))
-    .toMatchTextContent(/أحمد علي.*عبد الرحمن.*معتمدة/);
+    .toMatchTextContent(/عبد الرحمن.*أحمد علي.*معتمدة/);
 });
 
 test("scoring_noBouts_saysWhereTheyComeFrom", async ({ network }) => {
@@ -360,5 +360,126 @@ test.for(["ar", "en"])(
         .getBoundingClientRect().left;
     await expect.element(opened.screen.getByText("AKA")).toBeVisible();
     expect(left("AKA")).toBeGreaterThan(left("AO"));
+  },
+);
+
+test("bout_startedWhileEdited_isNotChanged", async ({ network }) => {
+  const championship = withGames(aGame());
+  const opened = await openControlWindow(network, championship);
+  await opened.openSection("المباريات");
+  await opened.press("تعديل أحمد علي ضد بدر سالم");
+  await userEvent.fill(picker(opened, "AO"), "عبد");
+  await userEvent.keyboard("{Enter}");
+
+  championship.games = [aGame({ status: "FIGHTING" })];
+  await opened.press("حفظ");
+
+  await expect.element(opened.screen.getByText(/الإعداد مقفل/)).toBeVisible();
+  expect(championship.writes).toEqual([]);
+});
+
+test("bout_typedOverButNotTaken_isNobody", async ({ network }) => {
+  const championship = withGames(aGame());
+  const opened = await openControlWindow(network, championship);
+  await opened.openSection("المباريات");
+  await opened.press("تعديل أحمد علي ضد بدر سالم");
+  await expect.element(picker(opened, "AO")).toHaveValue("بدر سالم");
+
+  await userEvent.fill(picker(opened, "AO"), "عبد");
+  await opened.press("حفظ");
+
+  await expect
+    .element(picker(opened, "AO"))
+    .toHaveAccessibleDescription("يلزم اختيار لاعب من القائمة.");
+  expect(championship.writes).toEqual([]);
+});
+
+test("bout_medal_isForOneBoutOnly", async ({ network }) => {
+  const opened = await openControlWindow(network, withGames());
+  await opened.openSection("المباريات");
+  const medal = opened.screen.getByRole("checkbox");
+  await userEvent.click(medal);
+  await userEvent.fill(picker(opened, "AKA"), "أحمد");
+  await userEvent.keyboard("{Tab}");
+  await userEvent.fill(picker(opened, "AO"), "بدر");
+  await userEvent.keyboard("{Enter}{Enter}");
+
+  await expect.element(opened.screen.getByText(/أُضيفت المباراة/)).toBeVisible();
+  await expect.element(medal).not.toBeChecked();
+});
+
+test("bout_nextPickedWhileSaving_stays", async ({ network }) => {
+  const opened = await openControlWindow(network, withGames());
+  await opened.openSection("المباريات");
+  let answer: (() => void) | undefined;
+  network.use(
+    http.post("/api/v1/kumite-games", async () => {
+      await new Promise<void>((resolve) => {
+        answer = resolve;
+      });
+      return HttpResponse.json({ game: { id: "g9" } }, { status: 201 });
+    }),
+  );
+  await userEvent.fill(picker(opened, "AKA"), "أحمد");
+  await userEvent.keyboard("{Tab}");
+  await userEvent.fill(picker(opened, "AO"), "بدر");
+  await userEvent.keyboard("{Enter}{Enter}");
+  await expect
+    .element(opened.screen.getByRole("button", { name: "جارٍ الحفظ…" }))
+    .toBeVisible();
+
+  await userEvent.fill(picker(opened, "AKA"), "عبد");
+  await userEvent.keyboard("{Enter}");
+  answer?.();
+
+  await expect.element(picker(opened, "AO")).toHaveValue("");
+  await expect.element(picker(opened, "AKA")).toHaveValue("عبد الرحمن");
+});
+
+test("setup_lockedMeanwhile_keepsThePanelForTheNextBout", async ({
+  network,
+}) => {
+  const championship = withGames(aGame());
+  const opened = await openControlWindow(network, championship);
+  await opened.openSection("المباريات");
+  await userEvent.fill(picker(opened, addReferee), "ماجد");
+  await userEvent.keyboard("{Enter}");
+
+  championship.games = [aGame({ status: "FIGHTING" })];
+  await opened.press("المباراة");
+  await opened.press("الإعداد");
+  await expect.element(opened.screen.getByText(/الإعداد مقفل/)).toBeVisible();
+  championship.games = [aGame({ status: "APPROVED" })];
+  await opened.press("التحقق مجددًا");
+
+  await expect
+    .element(
+      opened.screen.getByRole("button", { name: "إزالة ماجد من الهيئة" }),
+    )
+    .toBeVisible();
+});
+
+test.for(["NOT_STARTED", "FIGHTING"] as const)(
+  "setup_boutsNotReadAgain%s_saysTheLockIsUnsure",
+  async (status, { network }) => {
+    const opened = await openControlWindow(
+      network,
+      withGames(aGame({ status })),
+    );
+    await opened.press("الإعداد");
+    await expect
+      .element(
+        opened.screen.getByRole("button", {
+          name: status === "FIGHTING" ? "التحقق مجددًا" : "الحكام",
+        }),
+      )
+      .toBeVisible();
+    network.use(http.get("/api/v1/kumite-games", () => HttpResponse.error()));
+
+    await opened.press(status === "FIGHTING" ? "التحقق مجددًا" : "الحكام");
+
+    await expect
+      .element(opened.screen.getByRole("alert"))
+      .toMatchTextContent(/تعذّر التحقق من وجود مباراة جارية/);
   },
 );

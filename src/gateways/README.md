@@ -25,12 +25,12 @@ backend's call, and what an answer means is business's (review-only).
   credentials.
 - `account.ts`: `getAccount`, `GET /api/v1/me`.
 - `kumiteGames.ts`: `getGame`, a game's public view, and `openGameChanges`, its stream.
-- `chosenGame.ts`: `listenForChosenGame`, the game the control window chose for the display.
 - `people.ts`: `listPeople`, `savePerson` and `deletePerson`, for athletes and referees alike.
 - `accounts.ts`: `createAccount` and `deleteAccount`. The backend lists none.
 - `bouts.ts`: `listBouts`, `createBout` and `recordAssignment`, on the backend's Kumite games.
 - `pages.ts`: `readAllPages`, a paged list read whole.
 - `backendFixture.ts`: a client whose backend gives the answers a test names, and what it was sent.
+- `chosenGame.ts`: `listenForChosenGame`, the game the control window chose for the display.
 - `gameViewFixture.ts`: made-up public views and a stand-in `EventSource`, for tests.
 - `apiSchema.ts`: the API types, generated from `api/openapi.yaml` by openapi-typescript.
   Never edit it by hand: `npm run api:generate` rewrites it.

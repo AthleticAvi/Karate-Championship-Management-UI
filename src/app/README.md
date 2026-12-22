@@ -49,10 +49,10 @@ view of its own.
   dynamic import, so the build puts them in a chunk of their own.
 - `testing/`: support for the integration suite only, in every layer. `renderWithTranslations`
   renders with the app's translations started and `<html lang dir>` following them;
-  `network.ts` gives `test` with MSW's worker as the `network` fixture; `appStyles.ts` loads the
-  app's stylesheets, for a test that reads a size or a color. `championshipFixture.ts` stands in for
-  the backend's setup endpoints and remembers what it is told; `openControlWindow.tsx` opens the
-  control window signed in on one.
+  `network.ts` gives `test` with MSW's worker as the `network` fixture. `championshipFixture.ts` stands
+  in for the backend's setup endpoints and remembers what it is told; `openControlWindow.tsx` opens
+  the control window signed in on one.
+  `appStyles.ts` loads the app's stylesheets, for a test that reads a size or a color.
 
 ## [contract] Contract
 

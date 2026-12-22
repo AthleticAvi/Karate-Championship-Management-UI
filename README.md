@@ -534,6 +534,9 @@ the translation in `terms.meaning`.
 | Admin        | المشرف               | Admin                            |
 | Winner       | الفائز               | Winner                           |
 
+Roles on the panel (2026-12-22), under `setup.bouts.roles`: Referee حكم الساحة, Judge قاضٍ, Kansa
+مراقب المباراة (Kansa), Video review judge حكم مراجعة الفيديو.
+
 **Words the display adds** (2026-12-22), drafted by the wording rules: the first four under
 `terms.meaning`, the rest under `scoreboard`.
 
@@ -551,9 +554,6 @@ the translation in `terms.meaning`.
 
 - A win by most `IPPON` or `WAZA_ARI` shows the Japanese term alone: the translation in the table
   above names one score, not the reason.
-
-Roles on the panel (2026-12-22), under `setup.bouts.roles`: Referee حكم الساحة, Judge قاضٍ, Kansa
-مراقب المباراة (Kansa), Video review judge حكم مراجعة الفيديو.
 
 - **The point words are fixed, the points are not.** They match the backend's defaults (1, 2 and
   3), which its configuration can change. A number on screen comes from `settings.pointValues`,

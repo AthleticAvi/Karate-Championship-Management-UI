@@ -108,7 +108,7 @@ test("nextRole_oneRefereeThenJudges", () => {
 });
 
 test("boutOf_aGame_givesWhoFightsAndThePanel", () => {
-  const game = aGame();
+  const game = aGame({ status: "NOT_STARTED" });
   const aka = { ...game.aka, athlete: { id: "a", name: "سالم" } };
   const panel = [
     { referee: { id: "r", name: "ماجد" }, role: "JUDGE" },
@@ -121,3 +121,10 @@ test("boutOf_aGame_givesWhoFightsAndThePanel", () => {
     panel,
   });
 });
+
+test.each(["FIGHTING", "TIME_UP", "DECIDED", "APPROVED", "VOIDED"] as const)(
+  "boutOf_a%sGame_isNoLongerSetUp",
+  (status) => {
+    expect(boutOf(aGame({ status }))).toEqual({ kind: "started" });
+  },
+);

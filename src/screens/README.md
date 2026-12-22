@@ -98,7 +98,11 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   `[A-Za-z0-9._-]`, 1 to 64 characters, in the backend's spec.
 - **A hidden view stays mounted,** in React's `Activity`, so a half-typed form and a bout's panel are
   there on return. Its Effects stop and run again, which is what reloads its lists. Its texts are
-  still in the DOM: a test finds what is visible by role, not by text or label.
+  still in the DOM: a test finds what is visible by role, not by text or label. The lock hides the
+  sections the same way, so what was set up is there when the bout ends.
+- **One edit at a time:** while one is being saved, no other opens and it cannot be cancelled.
+- **A bout that has started is not edited here,** though the backend would take the change with a
+  warning: `boutOf` in `src/business/bout.ts` refuses it, read again just before the save.
 - **Adding a person does not wait for the answer:** the form is ready for the next name at once, and
   one that failed is kept beside it with its name, to try again or discard.
 - **Deleting a person asks nothing and offers an undo,** which registers them again under a new id.
