@@ -1,0 +1,263 @@
+import type { APIRequestContext, Browser, Page } from "@playwright/test";
+import { expect, test, type Credentials } from "./fixtures.ts";
+
+// Whole bouts against the real backend, with the display following in a window of its own.
+
+const games = "/api/v1/kumite-games";
+
+async function postAsAdmin<Answer>(
+  request: APIRequestContext,
+  { username, password }: Credentials,
+  path: string,
+  data: object,
+): Promise<Answer> {
+  const token = btoa(`${username}:${password}`);
+  const response = await request.post(path, {
+    data,
+    headers: { authorization: `Basic ${token}` },
+  });
+  expect(response.ok(), await response.text()).toBe(true);
+  return (await response.json()) as Answer;
+}
+
+/** A new bout, the control window on it, and the display that window opened. */
+async function openBout(
+  browser: Browser,
+  request: APIRequestContext,
+  admin: Credentials,
+  settings: object = {},
+) {
+  // Names no other bout has, so the list finds this one.
+  const stamp = String(Date.now());
+  const register = async (name: string) =>
+    (
+      await postAsAdmin<{ id: string }>(request, admin, "/api/v1/athletes", {
+        name,
+      })
+    ).id;
+  const { game } = await postAsAdmin<{
+    game: { id: string; version: number; settings: object };
+  }>(request, admin, games, {
+    format: "ELIMINATION",
+    medalGame: false,
+    extraGame: false,
+    akaAthleteId: await register(`أحمر ${stamp}`),
+    aoAthleteId: await register(`أزرق ${stamp}`),
+    panel: [],
+  });
+  if (Object.keys(settings).length > 0) {
+    const { rulebookVersion, panelLimit, pauseDelayLimitMs, ...current } =
+      game.settings as Record<string, unknown>;
+    expect([rulebookVersion, panelLimit, pauseDelayLimitMs]).toHaveLength(3);
+    const response = await request.put(`${games}/${game.id}/settings`, {
+      data: { ...current, ...settings, expectedVersion: game.version },
+      headers: {
+        authorization: `Basic ${btoa(`${admin.username}:${admin.password}`)}`,
+      },
+    });
+    expect(response.ok(), await response.text()).toBe(true);
+  }
+
+  const context = await browser.newContext({
+    viewport: { width: 1366, height: 690 },
+  });
+  const control = await context.newPage();
+  await control.goto("/control");
+  await control.getByLabel("اسم المستخدم").fill(admin.username);
+  await control.getByLabel("كلمة المرور").fill(admin.password);
+  await control.keyboard.press("Enter");
+  await control.getByRole("button", { name: new RegExp(stamp) }).click();
+  const [display] = await Promise.all([
+    context.waitForEvent("page"),
+    control.getByRole("button", { name: "فتح شاشة العرض" }).click(),
+  ]);
+  await control.bringToFront();
+  return { context, control, display, gameId: game.id };
+}
+
+function half(page: Page, side: "AKA" | "AO") {
+  return page
+    .getByRole("region", { name: side })
+    .filter({ has: page.getByRole("button") });
+}
+
+function onDisplay(display: Page, side: "AKA" | "AO") {
+  return display.getByRole("region", { name: side });
+}
+
+test("scoring_wholeBoutByKeyboard_endsWithTheWinnerOnTheDisplay", async ({
+  browser,
+  request,
+  adminCredentials,
+}) => {
+  const { control, display } = await openBout(
+    browser,
+    request,
+    adminCredentials,
+    { durationMs: 4000 },
+  );
+  const { keyboard } = control;
+  const ao = half(control, "AO");
+  const aka = half(control, "AKA");
+  await expect(display.getByRole("timer")).toHaveText("0:04");
+
+  await keyboard.press("Space");
+  await expect(control.getByText("الساعة تعمل")).toBeVisible();
+  await keyboard.press("Space");
+  await expect(control.getByText("الساعة متوقفة")).toBeVisible();
+  await expect(display.getByText("إيقاف مؤقت")).toBeVisible();
+
+  await keyboard.press("KeyS");
+  await keyboard.press("KeyQ");
+  await keyboard.press("KeyJ");
+  await keyboard.press("KeyM");
+  await keyboard.press("KeyM");
+  await expect(
+    onDisplay(display, "AO").getByText("2", { exact: true }),
+  ).toBeVisible();
+  await expect(onDisplay(display, "AO").getByText("Senshu")).toBeVisible();
+  await expect(
+    onDisplay(display, "AKA").locator("li[data-given=true]"),
+  ).toHaveCount(2);
+
+  // A wrong key is one more key to take back: a penalty, a score and Senshu.
+  await keyboard.press("Shift+KeyM");
+  await keyboard.press("KeyL");
+  await expect(aka.getByRole("status")).toHaveText("4");
+  await keyboard.press("Control+KeyZ");
+  await expect(aka.getByRole("status")).toHaveText("1");
+  await keyboard.press("KeyQ");
+  await expect(onDisplay(display, "AO").getByText("Senshu")).toHaveCount(0);
+  await keyboard.press("Control+KeyZ");
+  await expect(onDisplay(display, "AO").getByText("Senshu")).toBeVisible();
+  await expect(
+    onDisplay(display, "AKA").locator("li[data-given=true]"),
+  ).toHaveCount(1);
+  await expect(
+    onDisplay(display, "AKA").getByText("1", { exact: true }),
+  ).toBeVisible();
+
+  await keyboard.press("Space");
+  await expect(
+    control.getByText("انتهى الوقت", { exact: true }).first(),
+  ).toBeVisible();
+  // The clock is over: a start changes nothing and says so.
+  await keyboard.press("Space");
+  await expect(control.getByText(/انتهى الوقت، فلم تبدأ الساعة/)).toBeVisible();
+  await expect(ao.getByRole("status")).toHaveText("2");
+
+  await control.getByRole("button", { name: "إنهاء المباراة" }).focus();
+  await keyboard.press("Enter");
+  await expect(control.getByRole("radio", { name: /AO/ })).toBeChecked();
+  await keyboard.press("Tab");
+  await keyboard.press("Enter");
+
+  await expect(
+    control.getByText("انتهت المباراة", { exact: true }),
+  ).toBeVisible();
+  await expect(onDisplay(display, "AO").getByText("الفائز")).toBeVisible();
+  await expect(display.getByText("بالنقاط")).toBeVisible();
+});
+
+test("scoring_wholeBoutByMouse_endsWithTheWinnerOnTheDisplay", async ({
+  browser,
+  request,
+  adminCredentials,
+}) => {
+  const { control, display } = await openBout(
+    browser,
+    request,
+    adminCredentials,
+  );
+  const aka = half(control, "AKA");
+  const button = (name: string | RegExp) =>
+    control.getByRole("button", { name });
+
+  await button("بدء").click();
+  await aka.getByRole("button", { name: /^Senshu/ }).click();
+  await aka.getByRole("button", { name: /^Ippon/ }).click();
+  await expect(aka.getByRole("status")).toHaveText("3");
+  await aka.getByRole("button", { name: /^Waza-ari/ }).click();
+  await expect(aka.getByRole("status")).toHaveText("5");
+  await aka.getByRole("button", { name: /^Yuko/ }).click();
+  await expect(aka.getByRole("status")).toHaveText("6");
+  await button("إلغاء الأحمر، نقطة").click();
+  await expect(aka.getByRole("status")).toHaveText("5");
+  await aka.getByRole("button", { name: /^Ippon/ }).click();
+  await expect(
+    onDisplay(display, "AKA").getByText("8", { exact: true }),
+  ).toBeVisible();
+  await half(control, "AO").getByRole("button", { name: /^Chui/ }).click();
+  await button("إيقاف").click();
+  await expect(control.getByText(/المقترح: الأحمر، بفارق/)).toBeVisible();
+
+  await button("إنهاء المباراة").click();
+  await button("إنهاء وإعلان النتيجة").click();
+
+  await expect(onDisplay(display, "AKA").getByText("الفائز")).toBeVisible();
+  await button("مباراة أخرى").click();
+  await expect(
+    control.getByRole("heading", { name: "اختيار المباراة" }),
+  ).toBeVisible();
+});
+
+test("scoring_refusedAndChangedAndLost_eachSayWhatWasNotRecorded", async ({
+  browser,
+  request,
+  adminCredentials,
+}) => {
+  test.slow();
+  const { control, context, gameId } = await openBout(
+    browser,
+    request,
+    adminCredentials,
+  );
+  const { keyboard } = control;
+  const aka = half(control, "AKA");
+  const button = (name: string | RegExp) =>
+    control.getByRole("button", { name });
+  const game = `${games}/${gameId}`;
+  const score = (id: string) =>
+    postAsAdmin(request, adminCredentials, `${game}/scores`, {
+      id,
+      side: "AKA",
+      level: "YUKO",
+      source: "JUDGES",
+    });
+
+  // Refused: this withdrawal cannot go while the other side holds Senshu since.
+  await keyboard.press("KeyP");
+  await keyboard.press("KeyP");
+  await expect(button("إلغاء الأحمر، سحب أفضلية النقطة الأولى")).toBeVisible();
+  await keyboard.press("KeyQ");
+  await expect(button("إلغاء الأزرق، منح أفضلية النقطة الأولى")).toBeVisible();
+  await button("إلغاء الأحمر، سحب أفضلية النقطة الأولى").click();
+  await expect(control.getByText(/لم يقبل النظام ما يلي/)).toBeVisible();
+  await button("إخفاء").click();
+
+  // Changed: someone else recorded a score while the question was open.
+  await button("إنهاء المباراة").click();
+  await control.getByRole("radio", { name: /AO/ }).click();
+  await control.getByLabel("السبب").selectOption({ label: "انسحاب" });
+  await score("from-elsewhere");
+  await button("إنهاء وإعلان النتيجة").click();
+  await expect(control.getByText(/تغيّرت المباراة قبل ذلك/)).toBeVisible();
+  await expect(aka.getByRole("status")).toHaveText("1");
+  await button("إخفاء").click();
+
+  // Lost: nothing is said to be recorded, and once it is back the desk says what was not.
+  await context.setOffline(true);
+  await keyboard.press("KeyL");
+  await keyboard.press("KeyK");
+  await expect(control.getByText(/لم يصل رد من النظام بعد/)).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(aka.getByRole("status")).toHaveText("1");
+  await context.setOffline(false);
+  await expect(
+    control.getByText(/لم يُسجَّل: الأحمر، ثلاث نقاط والأحمر، نقطتان/),
+  ).toBeVisible({ timeout: 15_000 });
+  await button("إخفاء").click();
+  await keyboard.press("KeyL");
+  await expect(aka.getByRole("status")).toHaveText("4");
+});

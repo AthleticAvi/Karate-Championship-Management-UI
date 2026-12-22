@@ -150,7 +150,7 @@ export const en = {
     blocked: {
       loading: "The bout is not open yet.",
       boutOver: "The bout is over, so nothing more is recorded on it.",
-      timeUp: "Time is up, and the clock has stopped.",
+      timeUp: "Time is up, so the clock did not start. Set the time first to go on.",
       clockRunning: "The clock is running. Stop it first.",
       stillRecording:
         "The last one is still being recorded, so it was not repeated.",

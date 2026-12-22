@@ -25,8 +25,13 @@ async function openBout(network: SetupWorker, start: Partial<GameView> = {}) {
   const opened = await openControlWindow(network, game, "keeper");
   const { screen } = opened;
   await userEvent.click(screen.getByRole("button", { name: /محمد/ }));
-  const aka = screen.getByRole("region", { name: "AKA" }).first();
-  const ao = screen.getByRole("region", { name: "AO" }).first();
+  // The halves of the desk, not of the preview between them.
+  const half = (name: string) =>
+    screen
+      .getByRole("region", { name })
+      .filter({ has: screen.getByRole("button") });
+  const aka = half("AKA");
+  const ao = half("AO");
   await expect.element(aka).toBeVisible();
   return { ...opened, game, aka, ao, sent: () => sent(game) };
 }
@@ -43,27 +48,27 @@ function sent({ writes }: ScoredGame) {
 
 test("scoring_everyKeyAndItsButton_sendTheSameAction", async ({ network }) => {
   const { screen, aka, ao, sent: writes } = await openBout(network);
-  const button = (at: typeof aka, name: string) =>
+  const button = (at: typeof aka, name: string | RegExp) =>
     at.getByRole("button", { name });
   const start = screen.getByRole("button", { name: "بدء" });
   const stop = screen.getByRole("button", { name: "إيقاف" });
   const undo = screen.getByRole("button", { name: /^تراجع/ });
   const presses = [
     ["[Space]", start, ["clock-actions", "START"]],
-    ["a", button(ao, "Yuko"), ["scores", "AO", "YUKO"]],
-    ["s", button(ao, "Waza-ari"), ["scores", "AO", "WAZA_ARI"]],
-    ["d", button(ao, "Ippon"), ["scores", "AO", "IPPON"]],
-    ["z", button(ao, "Chui"), ["penalties", "AO", "CHUI"]],
+    ["a", button(ao, /^Yuko/), ["scores", "AO", "YUKO"]],
+    ["s", button(ao, /^Waza-ari/), ["scores", "AO", "WAZA_ARI"]],
+    ["d", button(ao, /^Ippon/), ["scores", "AO", "IPPON"]],
+    ["z", button(ao, /^Chui/), ["penalties", "AO", "CHUI"]],
     ["{Shift>}z{/Shift}", button(ao, "إزالة عقوبة"), ["amendments", "CANCEL"]],
-    ["q", button(ao, "Senshu"), ["senshu-records", "AO", "AWARDED"]],
-    ["q", button(ao, "Senshu"), ["senshu-records", "AO", "WITHDRAWN"]],
-    ["j", button(aka, "Yuko"), ["scores", "AKA", "YUKO"]],
-    ["k", button(aka, "Waza-ari"), ["scores", "AKA", "WAZA_ARI"]],
-    ["l", button(aka, "Ippon"), ["scores", "AKA", "IPPON"]],
-    ["m", button(aka, "Chui"), ["penalties", "AKA", "CHUI"]],
+    ["q", button(ao, /^Senshu/), ["senshu-records", "AO", "AWARDED"]],
+    ["q", button(ao, /^Senshu/), ["senshu-records", "AO", "WITHDRAWN"]],
+    ["j", button(aka, /^Yuko/), ["scores", "AKA", "YUKO"]],
+    ["k", button(aka, /^Waza-ari/), ["scores", "AKA", "WAZA_ARI"]],
+    ["l", button(aka, /^Ippon/), ["scores", "AKA", "IPPON"]],
+    ["m", button(aka, /^Chui/), ["penalties", "AKA", "CHUI"]],
     ["{Shift>}m{/Shift}", button(aka, "إزالة عقوبة"), ["amendments", "CANCEL"]],
-    ["p", button(aka, "Senshu"), ["senshu-records", "AKA", "AWARDED"]],
-    ["p", button(aka, "Senshu"), ["senshu-records", "AKA", "WITHDRAWN"]],
+    ["p", button(aka, /^Senshu/), ["senshu-records", "AKA", "AWARDED"]],
+    ["p", button(aka, /^Senshu/), ["senshu-records", "AKA", "WITHDRAWN"]],
     ["{Control>}z{/Control}", undo, ["amendments", "CANCEL"]],
     ["[Space]", stop, ["clock-actions", "PAUSE"]],
   ] as const;
@@ -84,7 +89,7 @@ test("scoring_everyKeyAndItsButton_sendTheSameAction", async ({ network }) => {
 
 test("scoring_spaceOnAFocusedButton_worksTheClockOnly", async ({ network }) => {
   const { ao, sent: writes } = await openBout(network);
-  await userEvent.click(ao.getByRole("button", { name: "Yuko" }));
+  await userEvent.click(ao.getByRole("button", { name: /^Yuko/ }));
   await expect.poll(writes).toHaveLength(1);
 
   await userEvent.keyboard("[Space]");
@@ -102,7 +107,7 @@ test("scoring_spaceOnAFocusedButton_worksTheClockOnly", async ({ network }) => {
 test("scoring_heldKeyAndDoubleClick_countOnce", async ({ network }) => {
   const { ao, sent: writes } = await openBout(network);
   const total = ao.getByRole("status");
-  const yuko = ao.getByRole("button", { name: "Yuko" });
+  const yuko = ao.getByRole("button", { name: /^Yuko/ });
 
   await userEvent.keyboard("{a>5/}");
   await expect.element(total).toHaveTextContent("1");
@@ -368,7 +373,7 @@ test("scoring_boutChosen_isWhatADisplayShows", async ({ network }) => {
     .getByRole("region", { name: "AO" });
   await expect.element(shown).toMatchTextContent("Omar");
 
-  await userEvent.click(ao.getByRole("button", { name: "Ippon" }));
+  await userEvent.click(ao.getByRole("button", { name: /^Ippon/ }));
 
   await expect.element(shown.getByText("3", { exact: true })).toBeVisible();
 });
@@ -404,7 +409,7 @@ test("scoring_boutFillsUp_nothingOnTheDeskMoves", async ({ network }) => {
   const places = () =>
     [
       aka,
-      aka.getByRole("button", { name: "Yuko" }),
+      aka.getByRole("button", { name: /^Yuko/ }),
       aka.getByRole("button", { name: "إزالة عقوبة" }),
       screen.getByRole("timer").first(),
       screen.getByRole("button", { name: "فتح شاشة العرض" }),

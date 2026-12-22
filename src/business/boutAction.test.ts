@@ -29,23 +29,18 @@ test("decide_clock_startsAStoppedOneAndStopsARunningOneAtTheTimeShown", () => {
   });
 });
 
-test("decide_clockJustRanOut_startsNothing", () => {
-  const game = aGame({ mainClock: { isRunning: true, remainingMs: 100 } });
+test.each([
+  { status: "FIGHTING", isRunning: true },
+  { status: "TIME_UP", isRunning: false },
+] as const)("decide_clockAtZeroWhile_$status_startsNothing", (now) => {
+  const game = aGame({
+    status: now.status,
+    mainClock: { isRunning: now.isRunning, remainingMs: 100 },
+  });
 
   expect(decide({ kind: "clock" }, game, atZero)).toEqual({
     kind: "blocked",
     reason: "timeUp",
-  });
-});
-
-test("decide_clockAfterTimeUp_isSentForTheBackendToAnswer", () => {
-  const game = aGame({
-    status: "TIME_UP",
-    mainClock: { isRunning: false, remainingMs: 0 },
-  });
-
-  expect(decide({ kind: "clock" }, game, atZero)).toMatchObject({
-    action: { kind: "startClock", timeShownMs: 0 },
   });
 });
 

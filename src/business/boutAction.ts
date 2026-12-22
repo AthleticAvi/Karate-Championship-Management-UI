@@ -80,7 +80,7 @@ export function decide(press: Press, game: Game, clock: MainClock): Decision {
     act({ kind: "record", content, clockRemainingMs: clock.remainingMs });
   switch (press.kind) {
     case "clock":
-      return decideClock(game, clock);
+      return decideClock(clock);
     case "score":
       return record({ kind: "score", side: press.side, level: press.level });
     case "nextPenalty": {
@@ -158,13 +158,10 @@ function senshuHolder({ aka, ao }: Game): SideName | undefined {
   return ao.hasSenshu ? "AO" : undefined;
 }
 
-function decideClock(
-  game: Game,
-  { isRunning, isTimeUp, remainingMs }: MainClock,
-): Decision {
-  // It ran out here and the game is being read again: there is no clock left to stop, and a start
-  // was not meant.
-  if (isTimeUp && game.mainClock.isRunning) {
+function decideClock({ isRunning, isTimeUp, remainingMs }: MainClock): Decision {
+  // Nothing left to stop, and a start would run nothing. The backend warns of such a start only
+  // from a second after zero: sooner, it records it without a word.
+  if (isTimeUp) {
     return blocked("timeUp");
   }
   return act({
