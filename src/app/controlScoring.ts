@@ -18,6 +18,7 @@ import { openLiveGame } from "./liveGame.ts";
 // between two tries. Longer, and a clock could start long after the key was pressed.
 const giveUpMs = 6000;
 const retryPauseMs = 300;
+const impatientAfterMs = 1000;
 
 /** What the control window scores a bout with, wired to the signed-in user's client. */
 export function createControlScoring(
@@ -119,6 +120,7 @@ export function openScoredBout(client: ApiClient, boutId: string): OpenedBout {
     newId: () => crypto.randomUUID(),
     nowMs: () => performance.now(),
     giveUp: () => AbortSignal.timeout(giveUpMs),
+    impatientAfterMs,
     pause: () =>
       new Promise((resolve) => {
         setTimeout(resolve, retryPauseMs);
@@ -148,6 +150,7 @@ export function openScoredBout(client: ApiClient, boutId: string): OpenedBout {
     desk,
     press: recorder.press,
     record: recorder.record,
+    settled: recorder.settled,
     block: recorder.block,
     dismiss: recorder.dismiss,
     close: () => {

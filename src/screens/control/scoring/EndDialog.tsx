@@ -15,7 +15,7 @@ import { Button } from "../Button.tsx";
 import { SelectField } from "../SelectField.tsx";
 import { Dialog } from "./Dialog.tsx";
 import classes from "./Dialog.module.css";
-import { sideKey, useAskedText } from "./useAskedText.ts";
+import { sideKey, useAskedText } from "./useAskedText.tsx";
 
 type EndDialogProps = {
   /** As it stood when the dialog opened: the result is chosen on this version. */

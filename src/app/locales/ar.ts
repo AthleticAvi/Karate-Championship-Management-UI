@@ -108,6 +108,7 @@ export const ar = {
     total: "النقاط",
     nextPenalty: "العقوبة التالية",
     previousPenalty: "إزالة عقوبة",
+    remove: "إزالة",
     award: "منح",
     withdraw: "سحب",
     undo: "تراجع",
@@ -134,7 +135,7 @@ export const ar = {
     },
     notice: {
       recording: "جارٍ التسجيل: {{what}}",
-      recorded: "تم: {{what}}",
+      recorded: "تم: {{what}}.",
       refused: "لم يقبل النظام ما يلي، ولم يتغير شيء: {{what}}",
       changed:
         "تغيّرت المباراة قبل ذلك، فلم يُسجَّل: {{what}}. تظهر الآن كما هي، ويلزم التحقق ثم المحاولة مرة أخرى.",

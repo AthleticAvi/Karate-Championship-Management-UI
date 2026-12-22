@@ -10,7 +10,7 @@ import type { LiveGame } from "../../../business/liveGame.ts";
 import { AlertMark } from "../AlertMark.tsx";
 import { Button } from "../Button.tsx";
 import classes from "./Notice.module.css";
-import { useAskedText } from "./useAskedText.ts";
+import { useAskedText } from "./useAskedText.tsx";
 
 type NoticeProps = {
   readonly desk: Desk;
@@ -49,12 +49,15 @@ export function Notice({
       case "clockInterrupted":
         return t("scoringDesk.notice.clockInterrupted");
       case "recorded": {
-        const [warning] = notice.warnings;
-        return warning === undefined
-          ? t("scoringDesk.notice.recorded", {
-              what: askedText(notice.action),
-            })
-          : t(`scoringDesk.warning.${warningKey(warning)}`);
+        const done = t("scoringDesk.notice.recorded", {
+          what: askedText(notice.action),
+        });
+        const warnings = notice.warnings.map((warning) =>
+          t(`scoringDesk.warning.${warningKey(warning)}`),
+        );
+        // The one entry that did nothing: the clock stays at zero.
+        const isDone = !notice.warnings.includes("START_AFTER_TIME_UP");
+        return [...(isDone ? [done] : []), ...new Set(warnings)].join(" ");
       }
       case undefined:
         return undefined;
@@ -96,7 +99,6 @@ function needsLook(notice: DeskNotice): boolean {
 function warningKey(warning: Warning) {
   switch (warning) {
     case "TIME_SHOWN_OUT_OF_TOLERANCE":
-    case "CLOCK_REMAINING_OUT_OF_TOLERANCE":
       return "timeShown";
     case "SCORE_BEFORE_START":
       return "scoreBeforeStart";
@@ -127,7 +129,8 @@ function warningKey(warning: Warning) {
     case "SENSHU_HOLDER_AVOIDING_COMBAT":
     case "SENSHU_HOLDER_WITHOUT_UNOPPOSED_SCORE":
       return "senshuCheck";
-    // Raised by nothing this view sends.
+    // Raised by nothing this view sends, or left out by the recorder.
+    case "CLOCK_REMAINING_OUT_OF_TOLERANCE":
     case "CLOCK_INTERRUPTED":
     case "ASSIGNMENT_AFTER_START":
     case "SETTINGS_CHANGE_AFTER_ENTRIES":

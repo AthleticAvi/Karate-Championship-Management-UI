@@ -14,8 +14,8 @@ import { MainClock } from "../../shared/MainClock.tsx";
 import { Button } from "../Button.tsx";
 import { PressButton } from "./PressButton.tsx";
 import classes from "./TimerStrip.module.css";
-import { useAskedText } from "./useAskedText.ts";
-import { useHasFocus } from "./useHasFocus.ts";
+import { useAskedText } from "./useAskedText.tsx";
+import { useHasFocus } from "./useHasFocus.tsx";
 
 type TimerStripProps = {
   readonly game: Game;
@@ -58,13 +58,6 @@ export function TimerStrip({
   });
   const main = mainAction(game, isRunning);
   const whyNot = whyNotSettled(game, isRunning);
-  const unless = (reason: BlockedReason | undefined, act: () => void) => () => {
-    if (reason === undefined) {
-      act();
-    } else {
-      onBlocked(reason);
-    }
-  };
   const state = stateKey(game, isRunning);
 
   const detail = () => {
@@ -87,7 +80,10 @@ export function TimerStrip({
   return (
     <div className={classes.strip}>
       <div className={classes.state}>
-        <p className={classes.word} data-running={isRunning}>
+        <p
+          className={classes.word}
+          data-stopped={game.status === "FIGHTING" && !isRunning}
+        >
           {t(state)}
         </p>
         <p className={classes.detail}>{detail()}</p>
@@ -110,10 +106,7 @@ export function TimerStrip({
             )}
           </PressButton>
         </div>
-        <Button
-          aria-disabled={whyNot !== undefined}
-          onClick={unless(whyNot, onSetTime)}
-        >
+        <Button aria-disabled={whyNot !== undefined} onClick={onSetTime}>
           {t("scoringDesk.clock.set")}
         </Button>
       </div>
@@ -121,14 +114,20 @@ export function TimerStrip({
         <Button
           look={main === "end" ? "primary" : "quiet"}
           aria-disabled={whyNot !== undefined}
-          onClick={unless(whyNot, onEnd)}
+          onClick={onEnd}
         >
           {t("scoringDesk.end.open")}
         </Button>
         <Button
           look={main === "another" ? "primary" : "quiet"}
           aria-disabled={isRunning}
-          onClick={unless(isRunning ? "clockRunning" : undefined, onAnother)}
+          onClick={() => {
+            if (isRunning) {
+              onBlocked("clockRunning");
+            } else {
+              onAnother();
+            }
+          }}
         >
           {t("scoringDesk.another")}
         </Button>

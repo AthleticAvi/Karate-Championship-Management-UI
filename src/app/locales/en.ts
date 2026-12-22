@@ -109,6 +109,7 @@ export const en = {
     total: "Points",
     nextPenalty: "Next penalty",
     previousPenalty: "Remove penalty",
+    remove: "Remove",
     award: "Award",
     withdraw: "Withdraw",
     undo: "Undo",
@@ -135,7 +136,7 @@ export const en = {
     },
     notice: {
       recording: "Recording: {{what}}",
-      recorded: "Done: {{what}}",
+      recorded: "Done: {{what}}.",
       refused: "The system refused this, and nothing changed: {{what}}",
       changed:
         "The bout had changed, so this was not recorded: {{what}}. It is shown as it stands now; check it and try again.",

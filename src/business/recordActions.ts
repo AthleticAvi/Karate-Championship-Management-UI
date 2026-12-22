@@ -47,6 +47,11 @@ export type RecordActionsPorts = {
   readonly nowMs: () => number;
   /** Aborts once an action has been tried for long enough. */
   readonly giveUp: () => AbortSignal;
+  /**
+   * How long a press may wait before the same one again is impatience, not a second one meant: the
+   * bout keeps its pace while the backend answers in its usual time.
+   */
+  readonly impatientAfterMs: number;
   /** Resolves when the next try is due. */
   readonly pause: () => Promise<void>;
   readonly reportError: (error: unknown) => void;
@@ -55,6 +60,8 @@ export type RecordActionsPorts = {
 export type ActionRecorder = {
   readonly press: (press: Press) => void;
   readonly record: (action: AbsoluteAction) => void;
+  /** Resolves once nothing is being recorded, so the game held is the one everything led to. */
+  readonly settled: () => Promise<void>;
   /** Says why something the screen offered was not done. */
   readonly block: (reason: BlockedReason) => void;
   readonly dismiss: (entryIds: readonly string[]) => void;
@@ -65,12 +72,16 @@ export type ActionRecorder = {
 type Queued = {
   readonly entryId: string;
   readonly asked: Press | AbsoluteAction;
+  readonly pressedAtMs: number;
+  /** What the clock showed at the press, or will show once those before it are recorded. */
+  readonly clock: MainClock | undefined;
   readonly decide: () => Decision;
 };
 
 export function recordActions(ports: RecordActionsPorts): ActionRecorder {
   const { desk } = ports;
   let queue: readonly Queued[] = [];
+  let working = Promise.resolve();
 
   function update(change: Partial<Desk>): void {
     desk.set({ ...desk.getSnapshot(), ...change });
@@ -89,7 +100,7 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
     const isIdle = queue.length === 0;
     setQueue([...queue, queued]);
     if (isIdle) {
-      void work(queued);
+      working = work(queued);
     }
   }
 
@@ -120,7 +131,15 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
       case "recorded":
         ports.hold(answer.game);
         update({
-          last: { kind: "recorded", action, warnings: answer.warnings },
+          last: {
+            kind: "recorded",
+            action,
+            // The entry waited its turn while the clock ran on. It keeps the time of the press, so
+            // there is nothing to look at.
+            warnings: answer.warnings.filter(
+              (warning) => warning !== "CLOCK_REMAINING_OUT_OF_TOLERANCE",
+            ),
+          },
         });
         return undefined;
       case "changed":
@@ -181,18 +200,31 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
         block("loading");
         return;
       }
-      // Pressed again before the first had its answer: a bounce, or impatience. Either way once.
+      const pressedAtMs = ports.nowMs();
+      const same = queue.filter(
+        ({ asked }) => isPress(asked) && isSamePress(asked, press),
+      );
       if (
-        queue.some(({ asked }) => isPress(asked) && isSamePress(asked, press))
+        same.some(
+          (earlier) =>
+            pressedAtMs - earlier.pressedAtMs > ports.impatientAfterMs,
+        )
       ) {
         block("stillRecording");
         return;
       }
-      const { clock } = shown;
+      // Two quick presses are a start and a stop, though the screen still shows the clock at rest.
+      const earlier = press.kind === "clock" ? same.at(-1)?.clock : undefined;
+      const clock =
+        earlier === undefined
+          ? shown.clock
+          : { ...shown.clock, isRunning: !earlier.isRunning };
       add({
         entryId: ports.newId(),
         asked: press,
-        decide: () => decide(press, ports.read()?.game ?? shown.game, clock),
+        pressedAtMs,
+        clock,
+        decide: () => decide(press, (ports.read() ?? shown).game, clock),
       });
     },
     record: (action) => {
@@ -204,9 +236,12 @@ export function recordActions(ports: RecordActionsPorts): ActionRecorder {
       add({
         entryId: ports.newId(),
         asked: action,
+        pressedAtMs: ports.nowMs(),
+        clock: undefined,
         decide: () => ({ kind: "act", action }),
       });
     },
+    settled: () => working,
     block,
     dismiss: (entryIds) => {
       update({

@@ -12,7 +12,7 @@ import { SideMarker } from "../../shared/SideMarker.tsx";
 import { Term } from "../../shared/Term.tsx";
 import { PressButton } from "./PressButton.tsx";
 import classes from "./SideDesk.module.css";
-import { penaltyKey, scoreKey, sideKey } from "./useAskedText.ts";
+import { penaltyKey, scoreKey, sideKey } from "./useAskedText.tsx";
 
 type SideDeskProps = {
   readonly side: SideName;
@@ -111,8 +111,9 @@ export function SideDesk({
           {...shared}
           press={{ kind: "previousPenalty", side: name }}
           isOff={over || highestPenalty(game, name) === undefined}
+          label={t("scoringDesk.previousPenalty")}
         >
-          {t("scoringDesk.previousPenalty")}
+          {t("scoringDesk.remove")}
         </PressButton>
       </div>
     </section>

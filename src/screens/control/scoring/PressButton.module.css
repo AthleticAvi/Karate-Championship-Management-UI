@@ -20,6 +20,12 @@
   font-size: var(--size-text-lg);
 }
 
+/* The athletes' large buttons stand side by side, too narrow for the key beside the words. */
+.side.large {
+  flex-direction: column;
+  padding-block: var(--space-1);
+}
+
 .content {
   min-inline-size: 0;
 }

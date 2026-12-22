@@ -108,6 +108,16 @@ test("getGame_found_translatesTheViewIntoAGame", async () => {
           meta: meta("clock"),
         },
       ],
+      senshuRecords: [
+        {
+          side: "AO",
+          kind: "WITHDRAWN",
+          ...when,
+          clockRemainingMs: null,
+          cancelled: true,
+          meta: meta("senshu"),
+        },
+      ],
       statusChanges: [{ kind: "APPROVE", meta: meta("status") }],
       currentResult: {
         outcome: "WIN",
@@ -135,6 +145,7 @@ test("getGame_found_translatesTheViewIntoAGame", async () => {
       version: 9,
       serverTimeMs: Date.UTC(2027, 0, 2, 9, 0, 1, 250),
       status: "DECIDED",
+      format: "ELIMINATION",
       isMedalGame: true,
       isExtraGame: false,
       panel: [
@@ -148,7 +159,15 @@ test("getGame_found_translatesTheViewIntoAGame", async () => {
         total: 3,
         hasSenshu: true,
         chuiCount: 1,
-        scores: [{ entryId: "score", level: "IPPON", isCancelled: false }],
+        scores: [
+          {
+            entryId: "score",
+            order: 1,
+            clockRemainingMs: 1000,
+            level: "IPPON",
+            isCancelled: false,
+          },
+        ],
         penalties: [{ entryId: "penalty", level: "CHUI", isCancelled: true }],
       },
       ao: {
@@ -159,6 +178,16 @@ test("getGame_found_translatesTheViewIntoAGame", async () => {
         isDisqualified: true,
       },
       clockActions: [{ entryId: "clock", timer: "MAIN", action: "START" }],
+      senshuRecords: [
+        {
+          entryId: "senshu",
+          order: 1,
+          clockRemainingMs: undefined,
+          side: "AO",
+          change: "WITHDRAWN",
+          isCancelled: true,
+        },
+      ],
       statusChanges: [{ entryId: "status", kind: "APPROVE" }],
       result: {
         outcome: "WIN",

@@ -21,6 +21,14 @@
   line-height: 1.25;
 }
 
+/* Boxed, so a clock left standing is seen without reading. */
+.word[data-stopped="true"] {
+  inline-size: fit-content;
+  padding-inline: var(--space-1);
+  outline: var(--size-control-outline) solid var(--color-text);
+  border-radius: var(--radius);
+}
+
 /* Its line is there whether or not anything is on it, so nothing moves. */
 .detail {
   min-block-size: calc(var(--size-text-sm) * 1.5);

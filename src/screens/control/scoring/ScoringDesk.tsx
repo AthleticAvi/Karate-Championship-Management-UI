@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import type { Game } from "../../../business/game.ts";
+import { whyNotSettled } from "../../../business/boutAction.ts";
 import { undoTarget } from "../../../business/boutLog.ts";
 import type { LiveGame } from "../../../business/liveGame.ts";
 import type { Settings } from "../../../business/settings.ts";
@@ -17,8 +18,8 @@ import classes from "./ScoringDesk.module.css";
 import { SetTimeDialog } from "./SetTimeDialog.tsx";
 import { SideDesk } from "./SideDesk.tsx";
 import { TimerStrip } from "./TimerStrip.tsx";
-import { useAskedText } from "./useAskedText.ts";
-import { useScoringKeys } from "./useScoringKeys.ts";
+import { useAskedText } from "./useAskedText.tsx";
+import { useScoringKeys } from "./useScoringKeys.tsx";
 
 type ScoringDeskProps = {
   readonly bout: ScoredBout;
@@ -103,16 +104,20 @@ function OpenDesk({
     onPress: bout.press,
     onBlocked: bout.block,
   };
-  const ask = (kind: Question["kind"]) => () => {
-    // What is on its way is about to change the version the answer would be chosen on.
-    if (desk.pending.length > 0) {
-      bout.block("stillRecording");
+  const ask = async (kind: Question["kind"]) => {
+    // What is on its way changes the version the answer is chosen on.
+    await bout.settled();
+    const settledGame = bout.game.getSnapshot().held?.game ?? game;
+    const clock = bout.mainClock.getSnapshot();
+    const whyNot = whyNotSettled(settledGame, clock?.isRunning === true);
+    if (whyNot !== undefined) {
+      bout.block(whyNot);
       return;
     }
     setQuestion({
       kind,
-      game,
-      timeShownMs: bout.mainClock.getSnapshot()?.remainingMs ?? 0,
+      game: settledGame,
+      timeShownMs: clock?.remainingMs ?? 0,
     });
   };
   const close = () => {
@@ -128,8 +133,8 @@ function OpenDesk({
           settings={settings}
           onPress={bout.press}
           onBlocked={bout.block}
-          onSetTime={ask("setTime")}
-          onEnd={ask("end")}
+          onSetTime={() => void ask("setTime")}
+          onEnd={() => void ask("end")}
           onAnother={onAnother}
         />
         <SideDesk {...shared} side={left} place="left" />
@@ -144,17 +149,21 @@ function OpenDesk({
         <SideDesk {...shared} side={right} place="right" />
       </div>
       <div className={classes.bar}>
-        <PressButton
-          press={{ kind: "undo" }}
-          look="quiet"
-          isOff={target === undefined}
-          onPress={bout.press}
-          onBlocked={bout.block}
-        >
-          {target === undefined
-            ? t("scoringDesk.undo")
-            : t("scoringDesk.undoEntry", { entry: entryText(target.content) })}
-        </PressButton>
+        <div className={classes.undo}>
+          <PressButton
+            press={{ kind: "undo" }}
+            look="quiet"
+            isOff={target === undefined}
+            onPress={bout.press}
+            onBlocked={bout.block}
+          >
+            {target === undefined
+              ? t("scoringDesk.undo")
+              : t("scoringDesk.undoEntry", {
+                  entry: entryText(target.content),
+                })}
+          </PressButton>
+        </div>
         <Notice
           desk={desk}
           live={live}

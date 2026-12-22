@@ -116,3 +116,26 @@ export class FakeEventSource extends EventTarget {
     this.dispatchEvent(new Event("error"));
   }
 }
+
+/** The scorekeeper's view, whose clock the backend stopped itself in these entries. */
+export function aFullGameView(
+  interruptionIds: readonly string[] = [],
+  fields: Partial<Omit<GameView, "clockActions">> = {},
+) {
+  const actions = ["start-1", ...interruptionIds].map((id, index) => ({
+    timer: "MAIN",
+    side: null,
+    action: interruptionIds.includes(id) ? "PAUSE" : "START",
+    timeShownMs: 0,
+    amountMs: null,
+    pauseReason: null,
+    meta: {
+      id,
+      order: index + 1,
+      recordedAt: "2027-01-02T09:00:00Z",
+      recordedBy: "keeper",
+      raisedWarnings: interruptionIds.includes(id) ? ["CLOCK_INTERRUPTED"] : [],
+    },
+  }));
+  return { ...aGameView(), ...fields, clockActions: actions };
+}

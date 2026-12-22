@@ -10,7 +10,12 @@ import { SideMarker } from "../../shared/SideMarker.tsx";
 import { Term } from "../../shared/Term.tsx";
 import classes from "./EventLog.module.css";
 import { PressButton } from "./PressButton.tsx";
-import { penaltyKey, scoreKey, sideKey, useAskedText } from "./useAskedText.ts";
+import {
+  penaltyKey,
+  scoreKey,
+  sideKey,
+  useAskedText,
+} from "./useAskedText.tsx";
 
 type EventLogProps = {
   readonly game: Game;
