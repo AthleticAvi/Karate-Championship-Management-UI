@@ -13,7 +13,6 @@ import { SenshuBadge } from "./SenshuBadge.tsx";
 import { SideMarker } from "./SideMarker.tsx";
 import classes from "./SidePanel.module.css";
 import { Term } from "./Term.tsx";
-import { WinnerWord } from "./WinnerWord.tsx";
 
 type SidePanelProps = {
   readonly side: SideName;
@@ -61,8 +60,8 @@ export function SidePanel({
             <AthleteName name={side.athlete.name} />
           )}
           {sideStanding === "won" && (
-            <div className={classes.winner}>
-              <WinnerWord isNew={isResultNew} place={place} />
+            <div className={classes.winner} data-new={isResultNew}>
+              <Term text={t("terms.meaning.winner")} />
             </div>
           )}
         </m.div>
@@ -76,7 +75,11 @@ export function SidePanel({
         {formatNumber(side.total, digits)}
       </div>
       <div className={classes.senshu}>
-        <SenshuBadge isHeld={side.hasSenshu} isAnimated={isAnimated} />
+        <SenshuBadge
+          isHeld={side.hasSenshu}
+          isNew={freshCue(cues, "senshu", name) !== undefined}
+          isAnimated={isAnimated}
+        />
       </div>
       <div
         key={penalty?.entryId}

@@ -1,4 +1,4 @@
-import { LazyMotion } from "motion/react";
+import { LazyMotion, type FeatureBundle } from "motion/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
@@ -27,11 +27,19 @@ if (root === null) {
   throw new Error("index.html has no element with id 'root' to render into");
 }
 
-// A dynamic import, so the bundler splits the features into their own chunk.
-function loadMotionFeatures() {
-  return import("./motionFeatures.ts").then(
-    (features) => features.domAnimation,
-  );
+// How long the page waits before it asks for the features again.
+const retryDelayMs = 3000;
+
+// A dynamic import, so the bundler splits the features into their own chunk. LazyMotion asks once
+// and says nothing of a failure, which would leave a display open all day without its animations.
+async function loadMotionFeatures(): Promise<FeatureBundle> {
+  try {
+    return (await import("./motionFeatures.ts")).domAnimation;
+  } catch (error) {
+    console.error(error);
+    await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+    return loadMotionFeatures();
+  }
 }
 
 // Once per page load, before the first render, so the first frame is already translated, in the

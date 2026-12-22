@@ -115,15 +115,14 @@ export function nextCueChangeMs(
   return moments.length === 0 ? undefined : Math.min(...moments);
 }
 
-/** The newest fresh cue of one kind on one side: what that part of the board marks. */
+/** The fresh cue of one kind on one side: what that part of the board marks. */
 export function freshCue(
   cues: Cues,
-  kind: "score" | "penalty",
+  kind: "score" | "penalty" | "senshu",
   side: SideName,
 ): Cue | undefined {
-  return cues.fresh.findLast(
-    ({ cue }) => cue.kind === kind && cue.side === side,
-  )?.cue;
+  return cues.fresh.find(({ cue }) => cue.kind === kind && cue.side === side)
+    ?.cue;
 }
 
 function bannerEndMs(
@@ -135,7 +134,11 @@ function bannerEndMs(
 }
 
 function raise(cues: Cues, cue: Cue, nowMs: number): Cues {
-  const fresh = [...cues.fresh, { cue, sinceMs: nowMs }];
+  // One mark for each place on the board: were the newest cancelled, an older one would play again.
+  const fresh = [
+    ...cues.fresh.filter((other) => !isSamePlace(other.cue, cue)),
+    { cue, sinceMs: nowMs },
+  ];
   if (!isClockCue(cue)) {
     return { ...cues, fresh, waiting: [...cues.waiting, cue] };
   }
@@ -144,6 +147,15 @@ function raise(cues: Cues, cue: Cue, nowMs: number): Cues {
   return cues.banner !== undefined && isClockCue(cues.banner.cue)
     ? { ...cues, fresh, waiting, banner: { cue, sinceMs: nowMs } }
     : { ...cues, fresh, waiting: [...waiting, cue] };
+}
+
+function isSamePlace(one: Cue, other: Cue): boolean {
+  return (
+    one.kind === other.kind &&
+    "side" in one &&
+    "side" in other &&
+    one.side === other.side
+  );
 }
 
 function isClockCue({ kind }: Cue): boolean {

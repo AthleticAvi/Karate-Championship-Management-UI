@@ -6,34 +6,38 @@ import classes from "./SenshuBadge.module.css";
 
 type SenshuBadgeProps = {
   readonly isHeld: boolean;
+  /** Whether it was given just now. */
+  readonly isNew: boolean;
   readonly isAnimated: boolean;
 };
 
-/** Held or not. As it is given it grows into its slot, and as it is withdrawn it shrinks away. */
-export function SenshuBadge({ isHeld, isAnimated }: SenshuBadgeProps) {
+/**
+ * Held or not. As it is given it grows into its slot, in CSS, so it shows whatever becomes of
+ * Motion, which loads late. As it is withdrawn it shrinks away.
+ */
+export function SenshuBadge({ isHeld, isNew, isAnimated }: SenshuBadgeProps) {
   const { t } = useTranslation();
   const isReduced = useReducedMotion() === true;
   const label = t("terms.japanese.senshu");
   if (!isAnimated) {
     return isHeld && <div className={classes.badge}>{label}</div>;
   }
-  const away = isReduced
-    ? { opacity: 0 }
-    : { opacity: 0, transform: "scale(0.5)" };
-  const duration = isReduced ? "--duration-fast" : "--duration-slow";
   return (
     <AnimatePresence initial={false}>
       {isHeld && (
         <m.div
           key="badge"
           className={classes.badge}
-          initial={away}
-          animate={{
-            opacity: 1,
-            transform: "scale(1)",
-            transition: transition(duration, "--ease-enter"),
+          data-new={isNew}
+          initial={{ opacity: 1, transform: "scale(1)" }}
+          exit={{
+            opacity: 0,
+            ...(isReduced ? {} : { transform: "scale(0.5)" }),
+            transition: transition(
+              isReduced ? "--duration-fast" : "--duration-slow",
+              "--ease-exit",
+            ),
           }}
-          exit={{ ...away, transition: transition(duration, "--ease-exit") }}
         >
           {label}
         </m.div>

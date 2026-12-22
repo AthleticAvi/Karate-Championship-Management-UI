@@ -26,10 +26,16 @@ export function MainClock({
 }: MainClockProps) {
   const now = useSyncExternalStore(clock.subscribe, clock.getSnapshot);
   const phase = now && phaseOf(status, now, nearEndMs);
-  const [seen, setSeen] = useState({ phase, isNew: false });
-  // Only a phase that began while this clock was watched is news: a reload finds it begun.
-  if (seen.phase !== phase) {
-    setSeen({ phase, isNew: seen.phase !== undefined });
+  const isRunning = now?.isRunning === true;
+  const [seen, setSeen] = useState({ phase, isRunning, isNew: false });
+  // News only when the clock ran into it here. A reload finds it begun, and a bout reopened or a
+  // time put right only goes back to it.
+  if (seen.phase !== phase || seen.isRunning !== isRunning) {
+    setSeen({
+      phase,
+      isRunning,
+      isNew: seen.phase === phase ? seen.isNew : seen.isRunning,
+    });
   }
   if (now === undefined) {
     return null;

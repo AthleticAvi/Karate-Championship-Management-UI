@@ -9,7 +9,8 @@ export function beat(isBeating: boolean) {
   const up = transition(period, "--ease-enter");
   const down = transition(period, "--ease-exit");
   return {
-    initial: false as const,
+    // Not false, which would also hold back the beat of an element that comes with the result.
+    initial: isBeating && { transform: "scale(1)" },
     animate: {
       transform: isBeating
         ? ["scale(1)", "scale(1.05)", "scale(1)"]

@@ -46,8 +46,8 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
   - `shared/Scoreboard.tsx`: what the audience sees, for the game it is given or idle. It fills the
     box it is put in, whatever its size, so a thumbnail is a smaller box.
     Given `cues` it animates them; without, it stays still, as a thumbnail must.
-  - `shared/EventBanner.tsx`: the banner that names what just happened. `shared/SenshuBadge.tsx`,
-    `shared/WinnerWord.tsx` and `shared/beat.ts`: the other parts that move with Motion.
+  - `shared/EventBanner.tsx`: the banner that names what just happened. `shared/SenshuBadge.tsx`
+    and `shared/beat.ts`: the other parts that move with Motion.
   - `shared/motionTokens.ts`: the theme's durations and easings as Motion takes them.
   - `shared/Stage.tsx`: the 1920 x 1080 stage, scaled by its box.
   - `shared/SidePanel.tsx`, `shared/ClockBlock.tsx`, `shared/IdleBoard.tsx`: the board's parts, in
@@ -119,6 +119,9 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   `src/business/cues.ts`, never here: a component animates a cue, not a value that changed. The two
   exceptions are the clock, which has no entry to key off (`MainClock.tsx` keeps the phase it saw
   last), and the Senshu badge, which `AnimatePresence` follows.
+- **Nothing that is a fact waits for Motion.** Its features load late, and may fail and be asked for
+  again (`src/app/main.tsx`), so what stays on the board comes in with CSS; Motion does the banner, the
+  winner's beat and what leaves.
 - **A CSS animation starts again when its element does:** the score and the ladder take the cue's
   `entryId` as their key. It also starts again when its element moves in the DOM, so a mark lasts
   only as long as its cue.

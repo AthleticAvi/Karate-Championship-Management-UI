@@ -1,5 +1,4 @@
 import { domAnimation, LazyMotion } from "motion/react";
-import { StrictMode } from "react";
 import { afterEach, expect, onTestFinished, test } from "vitest";
 import { cdp, page } from "vitest/browser";
 import "../../app/testing/appStyles.ts";
@@ -14,7 +13,8 @@ import { Scoreboard } from "../shared/Scoreboard.tsx";
 import { DisplayWindow } from "./DisplayWindow.tsx";
 
 // The display with the real theme and the real animations, at the stage's own size. A change is
-// told as the stream tells it; the banner's time is shorter than the theme's, to wait less.
+// told as the stream tells it; the banner's time is shorter than the theme's, to wait less. No
+// StrictMode: its second mount in development starts an animation the built page never would.
 
 const cueTiming = { bannerMs: 1200, bannerMinMs: 700 };
 
@@ -64,23 +64,21 @@ async function open({
   const settings = { ...defaultSettings, leftSide };
   const followed = { game: live, mainClock };
   const { screen, translations } = await renderWithTranslations(
-    <StrictMode>
-      <LazyMotion features={domAnimation} strict>
-        <DisplayWindow
-          displayedGame={createStore({ ...followed, cues })}
-          settings={settings}
-        />
-        {/* The control window's thumbnail of the same game, off the edge of this page. */}
-        <div
-          data-testid="thumbnail"
-          style={{ position: "fixed", inset: "1100px auto auto 0" }}
-        >
-          <div style={{ inlineSize: "320px", blockSize: "180px" }}>
-            <Scoreboard followed={followed} settings={settings} />
-          </div>
+    <LazyMotion features={domAnimation} strict>
+      <DisplayWindow
+        displayedGame={createStore({ ...followed, cues })}
+        settings={settings}
+      />
+      {/* The control window's thumbnail of the same game, off the edge of this page. */}
+      <div
+        data-testid="thumbnail"
+        style={{ position: "fixed", inset: "1100px auto auto 0" }}
+      >
+        <div style={{ inlineSize: "320px", blockSize: "180px" }}>
+          <Scoreboard followed={followed} settings={settings} />
         </div>
-      </LazyMotion>
-    </StrictMode>,
+      </div>
+    </LazyMotion>,
   );
   await document.fonts.ready;
   const board = screen.getByRole("main");
@@ -185,7 +183,7 @@ function moving(part: { readonly element: () => Element }) {
 }
 
 async function settled({ board }: Opened) {
-  await expect.poll(() => moving(board)).toHaveLength(0);
+  await expect.poll(() => moving(board), { timeout: 4000 }).toHaveLength(0);
 }
 
 function box(part: Element) {
@@ -528,7 +526,7 @@ test("display_senshu_growsInAndShrinksAway", async () => {
   setSenshu(shown, true);
   const badge = shown.aka.getByText("Senshu");
   await expect.element(badge).toBeInTheDocument();
-  await expect.poll(() => badge.element().getAnimations().length).toBe(2);
+  await expect.poll(() => badge.element().getAnimations().length).toBe(1);
   await settled(shown);
 
   setSenshu(shown, false);
@@ -555,6 +553,46 @@ test("display_clock_beatsAsTheEndComesNearAndAsTimeIsUp", async () => {
   shown.setClock(0);
 
   await expect.poll(beats).toEqual([2]);
+});
+
+test("display_clockBackInAPhaseItDidNotRunInto_doesNotBeat", async () => {
+  const shown = await open({ remainingMs: 1000, game: { status: "FIGHTING" } });
+  shown.setClock(0);
+  await expect.poll(() => moving(shown.clock)).toHaveLength(1);
+  await settled(shown);
+
+  // Approved, then reopened by the officials: the time was up already.
+  approve(shown);
+  await settled(shown);
+  shown.change({ kind: "STATUS_CHANGE", entryId: "a2" }, () => ({
+    status: "TIME_UP",
+    result: undefined,
+  }));
+  await expect.element(shown.clock).toHaveAttribute("data-near-end", "true");
+
+  expect(moving(shown.clock)).toHaveLength(0);
+});
+
+test("display_secondScoreCancelled_doesNotPlayTheFirstAgain", async () => {
+  const shown = await open();
+  score(shown, "AKA", "YUKO", "s1");
+  score(shown, "AKA", "YUKO", "s2");
+  await expect.element(shown.aka.getByText("5", { exact: true })).toBeVisible();
+
+  shown.change({ kind: "AMENDMENT", entryId: "x1" }, ({ aka }) => ({
+    aka: {
+      ...aka,
+      total: 4,
+      scores: aka.scores.map((one) => ({
+        ...one,
+        isCancelled: one.entryId === "s2",
+      })),
+    },
+  }));
+
+  const total = shown.aka.getByText("4", { exact: true });
+  await expect.element(total).toBeInTheDocument();
+  expect(total.element().getAnimations()).toHaveLength(0);
 });
 
 test("display_foul_swingsFirstTheWayTheLanguageReads", async () => {
