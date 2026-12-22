@@ -27,6 +27,8 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
   questions, `EndDialog.tsx`, `SetTimeDialog.tsx` and `ReasonDialog.tsx` (voiding and reopening), in `Dialog.tsx`. `ports.ts`
   types the bout it is given.
   - `PressButton.tsx`: a button that does what a key does, with the key drawn on it.
+  - `LostKeys.tsx`: the white frame that says the keys go to another window, on the view and on a
+    question over it. It lies in the padding around them, so it covers no button and moves nothing.
   - `useScoringKeys.tsx`: the keyboard map. `useAskedText.tsx`: how a message names what was done.
 - `control/setup/`: the admin's view. `Setup.tsx` holds its four sections and locks them while a bout
   is in progress. `PeopleSetup.tsx` is both the athletes and the referees, `BoutSetup.tsx` the bouts,
