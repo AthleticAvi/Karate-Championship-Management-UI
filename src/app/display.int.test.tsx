@@ -14,7 +14,8 @@ import { App } from "./App.tsx";
 import { controlParts } from "./testing/controlParts.ts";
 import { createControlSession } from "./controlSession.ts";
 import { createDisplayedGame } from "./displayedGame.ts";
-import { openLiveGame } from "./liveGame.ts";
+import { cueClock, openLiveGame } from "./liveGame.ts";
+import "./testing/appStyles.ts";
 import { test } from "./testing/network.ts";
 import { renderWithTranslations } from "./testing/renderWithTranslations.tsx";
 import { unstoredSettings } from "./testing/settings.ts";
@@ -44,6 +45,8 @@ test("display_controlWindowChoosesAGame_showsItInsteadOfTheIdleBoard", async ({
           displayedGame={createDisplayedGame({
             openGame: (gameId) => openLiveGame(createApiClient(), gameId),
             listenForChosenGame,
+            cueClock,
+            cueTiming: { bannerMs: 2500, bannerMinMs: 1000 },
             firstGameId: undefined,
           })}
         />

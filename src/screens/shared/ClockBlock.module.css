@@ -42,11 +42,16 @@
   min-block-size: var(--size-senshu-badge);
 }
 
+.result {
+  display: grid;
+  justify-items: center;
+}
+
 /* Two lines start in the space under the digits, to stay clear of the penalties. */
-.state > :first-child:not(:last-child) {
+.result > :first-child:not(:last-child) {
   margin-block-start: calc(-1 * var(--space-3));
 }
 
-.state > :last-child:not(:first-child) {
+.result > :last-child:not(:first-child) {
   margin-block-end: var(--space-1);
 }

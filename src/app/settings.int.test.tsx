@@ -3,6 +3,7 @@ import { sse } from "msw/sse";
 import { MemoryRouter } from "react-router";
 import { beforeEach, expect, onTestFinished } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { noCues } from "../business/cues.ts";
 import { createStore } from "../data/store.ts";
 import { createApiClient } from "../gateways/apiClient.ts";
 import { aGameView, aSideView } from "../gateways/gameViewFixture.ts";
@@ -55,7 +56,11 @@ async function openWindow(path: "/control" | "/display") {
   const settings = createRunTimeSettings(createStoredSettings({ key }));
   onTestFinished(settings.close);
   const client = createApiClient();
-  const displayed = { gameId: "game-7", ...openLiveGame(client, "game-7") };
+  const displayed = {
+    gameId: "game-7",
+    cues: createStore(noCues),
+    ...openLiveGame(client, "game-7"),
+  };
   onTestFinished(displayed.close);
   const controlSession = createControlSession();
   const { screen, translations } = await renderWithTranslations(

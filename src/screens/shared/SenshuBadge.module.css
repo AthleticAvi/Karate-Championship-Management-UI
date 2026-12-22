@@ -1,0 +1,31 @@
+/* Uses the side's --ink and --field: SidePanel.module.css. */
+.badge {
+  display: grid;
+  place-items: center;
+  block-size: var(--size-senshu-badge);
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-senshu-badge);
+  background: var(--ink);
+  color: var(--field);
+  font-family: var(--font-latin);
+  font-weight: var(--font-senshu-weight);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.badge[data-new="true"] {
+  animation: badge-grow var(--duration-slow) var(--ease-enter);
+}
+
+@keyframes badge-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge[data-new="true"] {
+    animation: none;
+  }
+}

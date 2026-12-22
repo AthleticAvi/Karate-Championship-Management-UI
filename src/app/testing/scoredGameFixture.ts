@@ -11,6 +11,7 @@ import { aPage } from "./championshipFixture.ts";
 type Schemas = components["schemas"];
 type GameView = Schemas["KumiteGameResponse_Public"];
 type SideView = Schemas["SideResponse_Public"];
+type LastAction = Schemas["LastActionResponse_Public"];
 
 export type Write = {
   readonly path: string;
@@ -33,7 +34,7 @@ const points = { yuko: 1, wazaAri: 2, ippon: 3 };
 
 export function aScoredGame(start: Partial<GameView> = {}): ScoredGame {
   const url = "/api/v1/kumite-games/game-1";
-  const streams: (() => void)[] = [];
+  const streams: ((lastAction: LastAction | null) => void)[] = [];
   let order = 0;
   let statusBeforeResult: GameView["status"] = "TIME_UP";
   const change = (fields: Partial<GameView>) => {
@@ -227,10 +228,10 @@ export function aScoredGame(start: Partial<GameView> = {}): ScoredGame {
         }),
       ),
       sse(`${url}/changes`, ({ client }) => {
-        streams.push(() => {
+        streams.push((lastAction) => {
           client.send({
             id: String(state.view.version),
-            data: JSON.stringify({ game: state.view, lastAction: null }),
+            data: JSON.stringify({ game: state.view, lastAction }),
           });
         });
       }),
@@ -244,8 +245,11 @@ export function aScoredGame(start: Partial<GameView> = {}): ScoredGame {
           return answer();
         }
         recorders.get(path)?.(body as never);
+        const kind = entryKinds.get(path);
+        const named =
+          kind === undefined ? null : { kind, entryId: String(body.id) };
         streams.forEach((send) => {
-          send();
+          send(named);
         });
         return HttpResponse.json({ game: state.view, raisedWarnings: [] });
       }),
@@ -253,6 +257,15 @@ export function aScoredGame(start: Partial<GameView> = {}): ScoredGame {
   };
   return state;
 }
+
+// What the stream calls the entry each path records. The others are pushed without a name.
+const entryKinds = new Map<string, LastAction["kind"]>([
+  ["scores", "SCORE"],
+  ["penalties", "PENALTY"],
+  ["senshu-records", "SENSHU_RECORD"],
+  ["amendments", "AMENDMENT"],
+  ["clock-actions", "CLOCK_ACTION"],
+]);
 
 function withCancelled<
   Entry extends {

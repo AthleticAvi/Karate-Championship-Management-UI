@@ -82,6 +82,7 @@
   --duration-fast: var(--base-duration-fast);
   --duration-slow: var(--base-duration-slow);
   --duration-banner: var(--base-duration-dwell);
+  --duration-banner-min: var(--base-duration-hold);
   --duration-notice-delay: var(--base-duration-grace);
   --duration-reduced-hold: var(--base-duration-hold);
   --flash-period-min: var(--base-duration-flash-period-min);

@@ -566,3 +566,27 @@ test("scoreboard_namesOfAnyLength_moveNothingElse", async () => {
   expect(await positions(longNames[0])).toEqual(short);
   expect(await positions(endlessNames[1])).toEqual(short);
 });
+
+test.each(["علي", "يوسف", "محيي", "إياد", "عمرو", "Gyögy Papp"])(
+  "scoreboard_nameOnOneLine_showsEveryLetterWhole %s",
+  async (name) => {
+    const { aka } = await show({ game: { aka: named(name) } });
+    const line = aka.getByText(name).element();
+    const { font, lineHeight, overflowClipMargin } = getComputedStyle(line);
+    const ink = document.createElement("canvas").getContext("2d");
+    if (ink === null) {
+      throw new Error("No canvas to measure on");
+    }
+    ink.font = font;
+    const measured = ink.measureText(name);
+    const { fontBoundingBoxAscent: ascent, fontBoundingBoxDescent: descent } =
+      measured;
+    // The font's own box is centered on the line, and the letters hang from its baseline.
+    const baseline = (parseFloat(lineHeight) - ascent - descent) / 2 + ascent;
+    const reach = baseline + measured.actualBoundingBoxDescent;
+
+    expect(reach).toBeLessThanOrEqual(
+      line.clientHeight + parseFloat(overflowClipMargin),
+    );
+  },
+);

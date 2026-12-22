@@ -419,7 +419,7 @@ spacing, motion), and the settings the app changes at run time. The rules behind
 `[design]`, `[colors]`, `[texts]` and `[animations]`.
 
 Decided 2026-12-05. His words, on the recommended values: "I agree with your recommendations."
-Added 2026-12-21: the font fallback, the Senshu badge's weight and radius, the ladder outline,
+Added 2026-12-22: `--duration-banner-min`. Added 2026-12-21: the font fallback, the Senshu badge's weight and radius, the ladder outline,
 the markers, the reduced-motion hold, and the control window's greys, primary button, heading
 weight, outline, alert mark and form width; the flash period went from 333 to 350 ms.
 
@@ -511,6 +511,7 @@ generic tokens. The values hold either way.
 | `--duration-fast`         | `100ms`    | shortest motion                                                                         |
 | `--duration-slow`         | `500ms`    | longest motion; any value from 100 to 500 ms is allowed, one outside needs his sign-off |
 | `--duration-banner`       | `2500ms`   | how long an event banner stays                                                          |
+| `--duration-banner-min`   | `1000ms`   | how long a banner is sure to stay when another event waits for it                       |
 | `--duration-notice-delay` | `25000ms`  | how long a connection is lost before the display says so                                |
 | `--duration-reduced-hold` | `1000ms`   | under reduced motion: how long the color of a score or foul holds                       |
 | `--flash-period-min`      | `350ms`    | at most 3 flashes a second                                                              |
@@ -662,6 +663,32 @@ Motion and feedback: when something moves, flashes or sounds, and why.
   His words: "15 seconds per the rulebook, keep it configurable." (2026-12-05)
 - **Event banner** (2026-12-05): the athlete's color with white text; Hajime and Yame on the
   near-black band.
+- **What moves, and where** (2026-12-22, proposed and built in issue #23), in the display window
+  only; the control window's thumbnail stays still:
+  - **An athlete's banner,** for a score, a foul or Senshu given: a bar in the row over the scores,
+    from the athlete's own edge of the stage to the far end of the clock's block, edged in the
+    clock's near-black. It comes in from that edge, so side, color and marker all say who. It holds
+    the marker, the Japanese term at 110 px and the translation at 64 px; a disqualification takes
+    the short translation.
+  - **Hajime and Yame** rise out of the clock's block, which grows up into the same row. Every start
+    of the clock is Hajime, a resumed bout included.
+  - **Where it happened:** the score grows by 15 % and settles as it fades up, the ladder shakes,
+    the Senshu badge grows in, or shrinks away when withdrawn.
+  - **Two events close together** take turns on the banner, in order: each is sure of 1000 ms, and
+    the last has its 2500 ms. A newer Hajime or Yame replaces the older one at once. The board
+    itself never waits.
+  - **A cancelled score or foul** leaves the banner and the queue at once; only the number changes.
+  - **Near the end** the clock beats once; **at time up** it flashes twice, as the rulebook's one
+    buzzer burst and two.
+  - **The winner,** on approval only: the word comes in from the winner's edge, then the name and the
+    word beat three times at 1 Hz, by 5 %, and rest. With no winner, the reason under the clock beats.
+    A bout reopened loses the winner at once and replays nothing.
+  - **Nothing replays:** what is on record when the window opens is only shown.
+- **Right to left** (2026-12-22): motion that belongs to an athlete follows the mat, as the sides do.
+  The foul's shake belongs to neither side, so its first swing flips with the language.
+- **Under reduced motion** (2026-12-22) the score, or the ladder, is inverted for its 1000 ms: white
+  behind, the side's color on it. The banner appears in place. Windows' own "Animation effects"
+  setting, when off, is reduced motion.
 - **Easing** (2026-12-05): ease-out when something enters, ease-in when it leaves. Durations
   and easing are in `[tokens]`. His words: "I agree with your recommendations."
 

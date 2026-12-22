@@ -1,9 +1,11 @@
 import { useSyncExternalStore } from "react";
+import { noCues, type Cues } from "../../business/cues.ts";
 import type { LiveGame } from "../../business/liveGame.ts";
 import type { MainClock } from "../../business/mainClock.ts";
 import type { Settings } from "../../business/settings.ts";
-import type { ReadableStore } from "../../data/store.ts";
+import { createStore, type ReadableStore } from "../../data/store.ts";
 import { ClockBlock } from "./ClockBlock.tsx";
+import { EventBanner } from "./EventBanner.tsx";
 import { IdleBoard } from "./IdleBoard.tsx";
 import classes from "./Scoreboard.module.css";
 import { SidePanel } from "./SidePanel.tsx";
@@ -18,6 +20,8 @@ export type FollowedGame = {
 
 type ScoreboardProps = {
   readonly followed: FollowedGame | undefined;
+  /** What to animate as it happens. Without it the board stays still: a thumbnail. */
+  readonly cues?: ReadableStore<Cues> | undefined;
   readonly settings: Settings;
 };
 
@@ -25,13 +29,13 @@ type ScoreboardProps = {
  * What the audience sees, filling the box it is put in: the display window, or a thumbnail of it.
  * With no game to show it is idle.
  */
-export function Scoreboard({ followed, settings }: ScoreboardProps) {
+export function Scoreboard({ followed, cues, settings }: ScoreboardProps) {
   return (
     <Stage>
       {followed === undefined ? (
         <IdleBoard settings={settings} />
       ) : (
-        <GameBoard followed={followed} settings={settings} />
+        <GameBoard followed={followed} cues={cues} settings={settings} />
       )}
     </Stage>
   );
@@ -39,42 +43,53 @@ export function Scoreboard({ followed, settings }: ScoreboardProps) {
 
 type GameBoardProps = {
   readonly followed: FollowedGame;
+  readonly cues: ReadableStore<Cues> | undefined;
   readonly settings: Settings;
 };
 
 function GameBoard({
   followed: { game: store, mainClock },
+  cues: cueStore = still,
   settings,
 }: GameBoardProps) {
   const { held, connection } = useSyncExternalStore(
     store.subscribe,
     store.getSnapshot,
   );
+  const cues = useSyncExternalStore(cueStore.subscribe, cueStore.getSnapshot);
+  const isAnimated = cueStore !== still;
   if (held === undefined || connection === "notFound") {
     return <IdleBoard settings={settings} />;
   }
   const { game } = held;
-  const [left, right] = sidesFromLeft(settings.leftSide);
   return (
-    <div className={classes.board}>
-      <SidePanel
-        side={left}
-        place="left"
-        game={game}
-        digits={settings.digits}
-      />
-      <SidePanel
-        side={right}
-        place="right"
-        game={game}
-        digits={settings.digits}
-      />
+    // A new game starts a new board, so no change from one to the other is taken for an event.
+    <div key={game.id} className={classes.board}>
+      {sidesFromLeft(settings.leftSide).map((side) => (
+        <SidePanel
+          key={side}
+          side={side}
+          place={side === settings.leftSide ? "left" : "right"}
+          game={game}
+          cues={cues}
+          isAnimated={isAnimated}
+          digits={settings.digits}
+        />
+      ))}
       <ClockBlock
         game={game}
         clock={mainClock}
         isInterrupted={connection === "interrupted"}
+        isResultNew={cues.approvalId !== undefined}
+        isAnimated={isAnimated}
         settings={settings}
       />
+      {isAnimated && (
+        <EventBanner cue={cues.banner?.cue} leftSide={settings.leftSide} />
+      )}
     </div>
   );
 }
+
+// No cue ever, for a board that only shows how things stand.
+const still = createStore(noCues);

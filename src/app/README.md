@@ -47,8 +47,8 @@ view of its own.
 - `controlScoring.ts`: `createControlScoring`, the bout being scored: open from the moment it is chosen
   until another is, whatever the window shows, and told to the display; and opening the display window.
 - `displayedGame.ts`: `createDisplayedGame`, the game the display shows: the one the control window
-  chose, or `?game=<id>` in the address, for development and tests. It connects while something
-  reads it and closes with the last reader.
+  chose, or `?game=<id>` in the address, for development and tests; and the cues the
+  display animates. It connects while something reads it and closes with the last reader.
 - `motionFeatures.ts`: the Motion features, `domAnimation`, which `LazyMotion` loads through a
   dynamic import, so the build puts them in a chunk of their own.
 - `testing/`: support for the integration suite only, in every layer. `renderWithTranslations`
