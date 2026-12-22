@@ -25,10 +25,14 @@ test.each([
 test("boutState_approved_endsForTheResultsReason", () => {
   const game = aGame({
     status: "APPROVED",
-    result: aResult({ reason: "HANTEI" }),
+    result: aResult({ reason: "HANTEI", isBothDisqualified: true }),
   });
 
-  expect(boutState(game)).toEqual({ kind: "ended", reason: "HANTEI" });
+  expect(boutState(game)).toEqual({
+    kind: "ended",
+    reason: "HANTEI",
+    isBothDisqualified: true,
+  });
 });
 
 test("standing_resultNotApproved_announcesNobody", () => {

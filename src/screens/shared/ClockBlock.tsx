@@ -40,7 +40,11 @@ export function ClockBlock({
       {state !== undefined && (
         <p className={classes.state}>
           {state.kind === "ended" ? (
-            <Reason reason={state.reason} />
+            state.isBothDisqualified ? (
+              <BothDisqualified reason={state.reason} />
+            ) : (
+              <Reason reason={state.reason} />
+            )
           ) : (
             <Term text={t(`scoreboard.${state.kind}`)} />
           )}
@@ -48,6 +52,34 @@ export function ClockBlock({
       )}
     </div>
   );
+}
+
+type BothDisqualifiedProps = {
+  readonly reason: Result["reason"];
+};
+
+/** A medal bout is won all the same, so how it was won comes first. */
+function BothDisqualified({ reason }: BothDisqualifiedProps) {
+  const { t } = useTranslation();
+  const words = t("terms.meaning.doubleDisqualification");
+  switch (reason) {
+    case "POINTS":
+      return withMeaning(t("terms.meaning.points"), words);
+    case "SENSHU":
+      return withMeaning(t("terms.japanese.senshu"), words);
+    case "HANTEI":
+      return withMeaning(t("terms.japanese.hantei"), words);
+    // The backend gives a medal bout one of the three above.
+    case "LEAD":
+    case "IPPON":
+    case "WAZA_ARI":
+    case "HIKIWAKE":
+    case "HANSOKU":
+    case "SHIKKAKU":
+    case "KIKEN":
+    case "DOUBLE_DISQUALIFICATION":
+      return <Term text={words} />;
+  }
 }
 
 type ReasonProps = {
@@ -94,10 +126,10 @@ function Reason({ reason }: ReasonProps) {
   }
 }
 
-function withMeaning(japanese: string, meaning: string) {
+function withMeaning(term: string, meaning: string) {
   return (
     <>
-      <Term text={japanese} />
+      <Term text={term} />
       <Term text={meaning} weight="plain" />
     </>
   );

@@ -5,7 +5,12 @@ import type { Game, Result, Side, SideName } from "./game.ts";
 /** The word that goes with the clock; none while the bout runs or has not started. */
 export type BoutState =
   | { readonly kind: "paused" | "timeUp" | "voided" }
-  | { readonly kind: "ended"; readonly reason: Result["reason"] };
+  | {
+      readonly kind: "ended";
+      readonly reason: Result["reason"];
+      /** A medal bout still has its winner then, by the points at that moment. */
+      readonly isBothDisqualified: boolean;
+    };
 
 export type Standing = "level" | "won" | "lost";
 
@@ -25,7 +30,11 @@ function announcedResult(game: Game): Result | undefined {
 export function boutState(game: Game): BoutState | undefined {
   const result = announcedResult(game);
   if (result !== undefined) {
-    return { kind: "ended", reason: result.reason };
+    return {
+      kind: "ended",
+      reason: result.reason,
+      isBothDisqualified: result.isBothDisqualified,
+    };
   }
   if (game.status === "VOIDED") {
     return { kind: "voided" };
@@ -39,7 +48,7 @@ export function boutState(game: Game): BoutState | undefined {
     : undefined;
 }
 
-/** A draw leaves both level; no result means both were disqualified, so both lost. */
+/** A draw leaves both level. With no result, nobody won: both were disqualified. */
 export function standing(game: Game, side: SideName): Standing {
   const result = announcedResult(game);
   if (result === undefined || result.outcome === "DRAW") {

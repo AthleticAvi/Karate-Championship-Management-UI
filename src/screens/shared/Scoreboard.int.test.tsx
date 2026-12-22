@@ -249,6 +249,20 @@ test("scoreboard_winner_isNamedWithTheReasonAndTheLoserDims", async () => {
   expect(color(clock)).toBe("rgb(255, 255, 255)");
 });
 
+test.each(["POINTS", "SENSHU", "HANTEI", "DOUBLE_DISQUALIFICATION"] as const)(
+  "scoreboard_bothDisqualified_isSaidWhateverTheReason_%s",
+  async (reason) => {
+    const { screen } = await show({
+      game: {
+        status: "APPROVED",
+        result: aResult({ reason, isBothDisqualified: true }),
+      },
+    });
+
+    await expect.element(screen.getByText("استبعاد الطرفين")).toBeVisible();
+  },
+);
+
 test("scoreboard_everyReasonInBothLanguages_fitsTheClocksBlock", async () => {
   const reasons = [
     "LEAD",

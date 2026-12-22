@@ -275,7 +275,8 @@ by him later. What is dated 2026-12-21 below is that proposal.
 - **How the winner stands out** (2026-12-22): the top of the winner's half fills white with the
   name and the word winner in the side's color, as everything held on the board is white. The
   loser's half goes to its dim color. The reason sits under the clock. A draw dims neither side;
-  a double disqualification dims both. Shown once the result is approved, not before.
+  a double disqualification dims both, except in a medal bout, which still has a winner: "both
+  disqualified" then stands under how it was won. Shown once the result is approved, not before.
 - **Nothing shifts when a value changes.**
 - No text under 64 px. Only the clock and scores read across the hall.
 - **Sides follow the mat, not the language:** AO left, AKA right by default, with a setup
