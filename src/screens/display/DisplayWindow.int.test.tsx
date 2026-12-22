@@ -704,6 +704,25 @@ test("display_reducedMotion_holdsTheColorAndMovesNothing", async () => {
     .toEqual([white, "rgba(0, 0, 0, 0)"]);
 });
 
+test("display_reducedMotion_keepsTheBannerOverTheClocksBlock", async () => {
+  await reduceMotion("reduce");
+  const shown = await open();
+
+  score(shown, "AKA", "IPPON");
+  await expect.poll(() => banners(shown)).toHaveLength(1);
+  await settled(shown);
+
+  const [banner] = banners(shown);
+  if (banner === undefined) {
+    throw new Error("No banner");
+  }
+  // Its bottom edge, which lies over the top of the block.
+  const { bottom } = box(banner);
+  expect(bottom).toBeGreaterThan(box(shown.clock.element()).top - 40);
+  const onTop = document.elementFromPoint(960, bottom - 4);
+  expect(banner.contains(onTop)).toBe(true);
+});
+
 test("display_reducedMotion_announcesTheWinnerStill", async () => {
   await reduceMotion("reduce");
   const shown = await open();

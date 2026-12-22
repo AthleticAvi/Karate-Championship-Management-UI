@@ -4,6 +4,8 @@
  * corners of the clock's block go: its own take their place, so the two are one shape.
  */
 .slot {
+  /* Over the clock's block, also once a fade is done and no transform lifts the banner. */
+  position: relative;
   display: grid;
   grid-row: 2;
   grid-column: 1 / -1;
