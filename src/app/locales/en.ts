@@ -156,6 +156,21 @@ export const en = {
       extra: "Tie-break bout",
       panel: "Panel",
       addReferee: "Add a referee to the panel",
+      length: "Bout length",
+      lengthDefault: "Default",
+      lengthDefaultOf: "Default ({{duration}})",
+      lengthsLater:
+        "Other lengths show after the first bout is added. It has the default length until you edit it.",
+      unavailableLength:
+        "The system did not answer. If the bout is on the list, edit it and set its length.",
+      lengthNotSet:
+        "Bout added: {{names}}. Its length was not set to {{duration}}, so it may still have the default one.",
+      lengthTooLate:
+        "{{names}} started before its length was set to {{duration}}, so it cannot be changed.",
+      lengthNotSaved:
+        "The athletes and panel were saved, but not the length. Save again.",
+      retryLength: "Try again to set the length of {{names}}",
+      discardLength: "Discard the length of {{names}}",
       noPanel: "No referees on the panel (optional).",
       role: "Role of {{name}}",
       roles: {
