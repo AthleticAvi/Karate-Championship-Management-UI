@@ -13,11 +13,20 @@
 }
 
 .side[data-side="AKA"] {
-  background: var(--color-aka);
+  --field: var(--color-aka);
 }
 
 .side[data-side="AO"] {
-  background: var(--color-ao);
+  --field: var(--color-ao);
+}
+
+.side[data-side] {
+  background: var(--field);
+}
+
+/* Under the other half, as on the board in SidePanel.module.css, so no line shows where they meet. */
+.side:first-child {
+  box-shadow: var(--space-1) 0 var(--field);
 }
 
 /* As tall as a score. One height for both shapes, so the names under them line up. */

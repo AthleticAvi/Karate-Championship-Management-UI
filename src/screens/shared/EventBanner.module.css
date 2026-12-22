@@ -42,14 +42,26 @@
   border-inline-start: var(--space-1) solid var(--color-band);
 }
 
+/*
+ * The side's color fills the inside of the edges, over the band's color, which reaches under them.
+ * A color under the edges shows as a line outside them; edges with nothing under them inside show
+ * one between themselves and the fill.
+ */
+.left,
+.right {
+  background:
+    linear-gradient(var(--field), var(--field)) padding-box,
+    var(--color-band);
+}
+
 .left[data-side="AKA"],
 .right[data-side="AKA"] {
-  background: var(--color-aka);
+  --field: var(--color-aka);
 }
 
 .left[data-side="AO"],
 .right[data-side="AO"] {
-  background: var(--color-ao);
+  --field: var(--color-ao);
 }
 
 /* The top of the clock's block: what is under its edge is hidden, so the band comes out of it. */

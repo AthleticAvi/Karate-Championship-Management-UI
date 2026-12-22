@@ -1,8 +1,10 @@
+import { domAnimation, LazyMotion } from "motion/react";
 import type { ComponentProps } from "react";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import "../../app/testing/appStyles.ts";
 import { renderWithTranslations } from "../../app/testing/renderWithTranslations.tsx";
+import { noCues, type Cue } from "../../business/cues.ts";
 import type { Game } from "../../business/game.ts";
 import { aGame, aResult, aSide } from "../../business/gameFixture.ts";
 import {
@@ -21,6 +23,8 @@ type Shown = {
   readonly remainingMs?: number;
   readonly connection?: Connection;
   readonly settings?: Partial<Settings>;
+  /** What the banner names. Without it the board stays still. */
+  readonly banner?: Cue;
 };
 
 function followed({
@@ -49,16 +53,29 @@ function followed({
 async function show(
   shown: Shown | undefined,
   { width, height } = { width: 1920, height: 1080 },
+  /** Moves the board off the pixel grid, as a display scaling does. */
+  shift = 0,
 ) {
   await page.viewport(width, height);
+  const banner = shown?.banner;
   const board: ComponentProps<typeof Scoreboard> = {
     followed: shown && followed(shown),
+    cues:
+      banner && createStore({ ...noCues, banner: { cue: banner, sinceMs: 0 } }),
     settings: { ...defaultSettings, ...shown?.settings },
   };
   const rendered = await renderWithTranslations(
-    <div style={{ position: "fixed", inset: 0 }}>
-      <Scoreboard {...board} />
-    </div>,
+    <LazyMotion features={domAnimation} strict>
+      <div
+        style={{
+          position: "fixed",
+          inset: 0,
+          transform: `translateX(${String(shift)}px)`,
+        }}
+      >
+        <Scoreboard {...board} />
+      </div>
+    </LazyMotion>,
   );
   await document.fonts.ready;
   const { screen } = rendered;
@@ -588,5 +605,186 @@ test.each(["علي", "يوسف", "محيي", "إياد", "عمرو", "Gyögy Pap
     expect(reach).toBeLessThanOrEqual(
       line.clientHeight + parseFloat(overflowClipMargin),
     );
+  },
+);
+
+// Parts that only touch show a line where they meet at a fraction of a pixel, as at this size.
+const fractional = { width: 1001, height: 701 };
+
+/** The colors on screen, by CSS pixel. */
+async function pixels() {
+  const shot = await page.screenshot({ save: false });
+  const image = await createImageBitmap(
+    await (await fetch(`data:image/png;base64,${shot}`)).blob(),
+  );
+  const canvas = new OffscreenCanvas(image.width, image.height);
+  const context = canvas.getContext("2d");
+  if (context === null) {
+    throw new Error("No canvas to read the screen with");
+  }
+  context.drawImage(image, 0, 0);
+  const perCssPixel = image.width / window.innerWidth;
+  return (x: number, y: number) => [
+    ...context
+      .getImageData(
+        Math.floor(x * perCssPixel),
+        Math.floor(y * perCssPixel),
+        1,
+        1,
+      )
+      .data.slice(0, 3),
+  ];
+}
+
+/** How far apart two colors are, in their worst channel. */
+function apart(color: number[], other: number[]) {
+  return Math.max(
+    ...color.map((value, channel) => Math.abs(value - (other[channel] ?? 0))),
+  );
+}
+
+/** How far the pixels down a column get from the band's color. */
+function offTheBand(
+  at: (x: number, y: number) => number[],
+  x: number,
+  [top, bottom]: readonly [number, number],
+) {
+  let worst = 0;
+  for (let y = Math.ceil(top); y < Math.floor(bottom); y += 1) {
+    worst = Math.max(worst, apart(at(x, y), bandNearBlack));
+  }
+  return worst;
+}
+
+/** The box of the whole paragraph the words are in: a part of the clock's block. */
+function partWith(words: { readonly element: () => Element }) {
+  const part = words.element().closest("p");
+  if (part === null) {
+    throw new Error("The words are in no part of the block");
+  }
+  for (const animation of part.getAnimations()) {
+    animation.finish();
+  }
+  return part.getBoundingClientRect();
+}
+
+/** How far a color is from the closest mix of two others, in its worst channel. */
+function offTheMix(color: number[], from: number[], to: number[]) {
+  const span = to.map((value, channel) => value - (from[channel] ?? 0));
+  const along = color.reduce(
+    (sum, value, channel) =>
+      sum + (value - (from[channel] ?? 0)) * (span[channel] ?? 0),
+    0,
+  );
+  const length = span.reduce((sum, value) => sum + value * value, 0);
+  const share = Math.min(1, Math.max(0, along / length));
+  return Math.max(
+    ...color.map((value, channel) =>
+      Math.abs(value - (from[channel] ?? 0) - share * (span[channel] ?? 0)),
+    ),
+  );
+}
+
+const bandNearBlack = [18, 18, 18];
+// Rasterizers differ by a level or so; a line that shows is many levels off.
+const unseen = 2;
+
+test("scoreboard_clockBlockAtAFractionOfAPixel_isOneShape", async () => {
+  const { screen } = await show(
+    {
+      connection: "interrupted",
+      game: { mainClock: { isRunning: false, remainingMs: 90_000 } },
+    },
+    fractional,
+  );
+  const notice = partWith(screen.getByText("انقطع الاتصال"));
+  const state = partWith(screen.getByText("إيقاف مؤقت"));
+
+  const at = await pixels();
+
+  // Just inside the block's edge, where no letter reaches.
+  expect(
+    offTheBand(at, notice.left + 4, [notice.top + 2, state.bottom - 2]),
+  ).toBeLessThanOrEqual(unseen);
+});
+
+test("scoreboard_bannerOverTheClocksBlock_showsNoLineOutsideItsEdge", async () => {
+  const { screen } = await show(
+    {
+      connection: "interrupted",
+      banner: { kind: "score", entryId: "1", side: "AKA", level: "IPPON" },
+    },
+    fractional,
+  );
+  const notice = partWith(screen.getByText("انقطع الاتصال"));
+  const banner = screen.getByText("Ippon").element().closest("[data-side]");
+  if (banner === null) {
+    throw new Error("No banner");
+  }
+  // Slid in: its far end has reached the clock block's edge.
+  await expect
+    .poll(() => banner.getBoundingClientRect().left)
+    .toBeCloseTo(notice.left, 1);
+  const { top } = banner.getBoundingClientRect();
+
+  const at = await pixels();
+
+  // From the block above the banner into the banner's own edge, 8 stage px of the band's color.
+  expect(
+    offTheBand(at, notice.left + 8, [notice.top + 2, top + 3]),
+  ).toBeLessThanOrEqual(unseen);
+});
+
+test("scoreboard_bannerOverAHalf_showsNoLineInsideItsEdge", async () => {
+  const { screen } = await show(
+    { banner: { kind: "score", entryId: "1", side: "AKA", level: "IPPON" } },
+    fractional,
+    0.25,
+  );
+  const banner = screen.getByText("Ippon").element().closest("[data-side]");
+  if (banner === null) {
+    throw new Error("No banner");
+  }
+  // Slid in, its far end over the blue half.
+  await expect
+    .poll(() => banner.getBoundingClientRect().left)
+    .toBeCloseTo((568 * fractional.width) / 1920 + 0.25, 0);
+  const { left, top } = banner.getBoundingClientRect();
+
+  const at = await pixels();
+
+  // From the edge into the fill, never anything but the two.
+  const x = left + 8;
+  const [edge, fill] = [at(x, top + 2), at(x, top + 10)];
+  expect(apart(edge, bandNearBlack)).toBeLessThanOrEqual(unseen);
+  for (let y = Math.ceil(top + 2); y < top + 10; y += 1) {
+    expect(offTheMix(at(x, y), edge, fill)).toBeLessThanOrEqual(unseen);
+  }
+});
+
+test.each([
+  {
+    name: "bout",
+    shown: {
+      game: { status: "APPROVED", result: aResult({ winner: "AKA" }) },
+    },
+  },
+  { name: "idle", shown: undefined },
+] as const)(
+  "scoreboard_halvesMeetingAtAFractionOfAPixel_showNoLine $name",
+  async ({ shown }) => {
+    // A window of whole pixels puts the middle of a board on a whole or a half one, which Edge
+    // snaps at a scale factor of 1, the only one this suite has.
+    const { aka } = await show(shown, fractional, 0.25);
+    const { left, bottom } = box(aka);
+
+    const at = await pixels();
+
+    const y = bottom - 3;
+    const [from, to] = [at(left - 3, y), at(left + 3, y)];
+    for (let x = left - 2; x <= left + 2; x += 1) {
+      // A mix of the two halves' colors: nothing from behind them shows through.
+      expect(offTheMix(at(x, y), from, to)).toBeLessThanOrEqual(unseen);
+    }
   },
 );
