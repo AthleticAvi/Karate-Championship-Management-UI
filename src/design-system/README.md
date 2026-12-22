@@ -1,6 +1,6 @@
 # Design system
 
-Generic design tokens in plain CSS: base values and the roles that point at them. Its first copy
+Generic design tokens in plain CSS: base values, and the roles a theme fills with them. Its first copy
 lives here, to be moved out as a library of its own once proven, so nothing in it may know the
 app.
 
@@ -14,30 +14,38 @@ app.
 
 ## [purpose] Purpose
 
-Defines every raw value once, as a CSS custom property, and the roles that give those values a
-purpose. An app maps its own names onto the roles in a theme of its own, and its components use
-those names. Project agnostic: no project or domain term in a name, a file name, a comment or
+Defines every raw value once, as a CSS custom property, and names the roles that give those values a
+purpose. An app fills the roles in one or more themes, maps its own names onto them, and its
+components use those names. Project agnostic: no project or domain term in a name, a file name, a comment or
 these docs.
 
 ## [owns] Owns
 
 - `base.css`: the base values, and the fonts. It imports the two variable font packages, whose
   faces each cover a subset by `unicode-range`, and names their families.
-- `roles.css`: the color roles, each pointing at a base value with `var()`: primary and
-  secondary, two equal accents; on-accent; surface and on-surface; warning; focus.
+- The names of the roles, listed in `[contract]`. No file here fills them: a theme does, whole, so
+  every value of a look sits in one place.
 
 ## [contract] Contract
 
 - Offers: custom properties on `:root`. Base values are `--base-<group>-<name>`, the groups
-  `color`, `font`, `size`, `space`, `duration` and `easing`. Roles are `--role-<name>`.
-- The two prefixes are the design system's own: an app names nothing `--base-*` or `--role-*`,
-  so its names, such as `--color-*` or `--size-*`, never collide with one.
+  `color`, `font`, `size`, `space`, `duration` and `easing`.
+- Roles are `--role-<name>`, each one `var()` of a base value:
+  - `primary` and `secondary`, two equal accents, with `-dim` for each stepping back; `on-accent` and
+    `on-accent-dim`, the text and marks on them.
+  - `block`, a block between the accents; `on-block`, and `on-block-warning`.
+  - `surface` and `surface-raised`; `on-surface`, with `-muted`, `-warning` and `-off`; `outline`,
+    `field` and `focus`.
+  - `action`, with `-hover` and `-active`, and `on-action`: the one main action, neutral.
+  - `font-arabic`, `font-latin` and `font-digits`.
+  - `corner`, `corner-small` and `corner-display`, filled apart from a theme.
+- The two prefixes are the design system's own: an app names nothing of its own `--base-*` or
+  `--role-*`, so its names, such as `--color-*` or `--size-*`, never collide with one.
 - Fonts: `--base-font-family-arabic` ("Noto Sans Arabic Variable": Arabic script and both
   Western and Eastern Arabic digits) and `--base-font-family-latin` ("Noto Sans Variable"), the
   family names the variable packages register, each followed by the same fallback: Segoe UI,
   Tahoma, then `sans-serif`.
-- Requires: the importer loads `base.css`, then `roles.css`, before any stylesheet that uses
-  them.
+- Requires: the importer loads `base.css` and a theme that fills the roles.
 
 ## [may-call] May call
 
@@ -57,11 +65,11 @@ Nothing in the app, and only the font packages from outside. Checked by:
   and `display`, cannot be banned: a reviewer checks that they mean the everyday thing here.
   `--base-size-display-*` is display type, large text read at a distance.
 - **Three tiers, each pointing at the one below:** base values hold the raw values; a role is
-  one `var()` of a base value; the app's theme is one `var()` of a role or base value.
+  one `var()` of a base value; an app's name is one `var()` of a role or base value.
   `npm run check:theme` (`scripts/checkTheme.js`) fails on a raw value, a fallback or any other
-  target in a role or the theme, a base value that uses `var()`, a base name outside
-  `--base-*`, a role outside `--role-*`, a name declared twice, or a token declared outside
-  `:root`.
+  target in a role or a name, a base value that uses `var()`, a base name outside `--base-*`, a name
+  declared twice, a token declared outside its file's selector, or a role one theme fills and
+  another does not.
 - **Each value once in its scale.** The palette holds each color once, checked, case aside. A
   size may repeat across scales, as a text size and a space step do with 16px, so they change
   apart; within one scale, a repeat is review-only.

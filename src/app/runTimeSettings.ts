@@ -1,5 +1,9 @@
 import type { i18n } from "i18next";
-import { readSettings, type Settings } from "../business/settings.ts";
+import {
+  displayTheme,
+  readSettings,
+  type Settings,
+} from "../business/settings.ts";
 import { createStore, type ReadableStore } from "../data/store.ts";
 import type { StoredSettings } from "../gateways/storedSettings.ts";
 
@@ -29,6 +33,28 @@ export function createRunTimeSettings({
       set(readSettings(load()));
     }),
   };
+}
+
+/**
+ * Has the page's look follow the settings, now and on each later choice: the attributes that
+ * src/app/themes/ and corners.css read. The display takes the corners only. `target` is the
+ * document's root element.
+ */
+export function followSettingsLook(
+  { subscribe, getSnapshot }: ReadableStore<Settings>,
+  shown: "control" | "display",
+  target: Pick<Element, "setAttribute">,
+): () => void {
+  function apply(): void {
+    const { theme, corners } = getSnapshot();
+    target.setAttribute(
+      "data-theme",
+      shown === "display" ? displayTheme : theme,
+    );
+    target.setAttribute("data-corners", corners);
+  }
+  apply();
+  return subscribe(apply);
 }
 
 /** Has the translations follow the language setting, whichever window chose it. */

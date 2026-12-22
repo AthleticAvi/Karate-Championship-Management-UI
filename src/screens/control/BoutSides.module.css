@@ -3,7 +3,7 @@
   grid-template-columns: 1fr 1fr;
   min-inline-size: 0;
   overflow: hidden;
-  border-radius: var(--radius);
+  border-radius: var(--button-radius);
 }
 
 .aka,

@@ -5,6 +5,9 @@ import type { SideName } from "./game.ts";
 
 export const languages = ["ar", "en"] as const;
 export const sides = ["AO", "AKA"] as const satisfies readonly SideName[];
+/** Each has its values in src/app/themes/<name>.css. The first is the default. */
+export const themes = ["dark", "light"] as const;
+export const cornerStyles = ["rounded", "square"] as const;
 export const digitStyles = ["western", "easternArabic"] as const;
 
 /** The near-end warning is set in whole seconds, within these. */
@@ -17,13 +20,22 @@ export type Settings = {
   readonly leftSide: SideName;
   readonly language: (typeof languages)[number];
   readonly digits: (typeof digitStyles)[number];
+  /** The control window's theme. The display's is `displayTheme`, whatever this says. */
+  readonly theme: (typeof themes)[number];
+  /** Of the boxes in both windows. */
+  readonly corners: (typeof cornerStyles)[number];
 };
+
+/** What the audience sees, on the display and in the control window's preview of it. */
+export const displayTheme: Settings["theme"] = "dark";
 
 export const defaultSettings: Settings = {
   nearEndMs: 15_000,
   leftSide: "AO",
   language: "ar",
   digits: "western",
+  theme: "dark",
+  corners: "rounded",
 };
 
 export function isNearEndMs(value: unknown): value is number {
@@ -60,5 +72,7 @@ export function readSettings(stored: unknown): Settings {
     leftSide: oneOf(sides, fields.leftSide, defaultSettings.leftSide),
     language: oneOf(languages, fields.language, defaultSettings.language),
     digits: oneOf(digitStyles, fields.digits, defaultSettings.digits),
+    theme: oneOf(themes, fields.theme, defaultSettings.theme),
+    corners: oneOf(cornerStyles, fields.corners, defaultSettings.corners),
   };
 }

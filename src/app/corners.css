@@ -1,0 +1,17 @@
+/*
+ * The two ways to draw corners, chosen apart from the theme. A box that means something by its shape
+ * takes none of these: the markers, the Senshu badge and the steps of the ladder.
+ */
+
+:root:not([data-corners]),
+[data-corners="rounded"] {
+  --role-corner-small: var(--base-size-radius-sm);
+  --role-corner: var(--base-size-radius-md);
+  --role-corner-display: var(--base-size-radius-lg);
+}
+
+[data-corners="square"] {
+  --role-corner-small: var(--base-size-radius-none);
+  --role-corner: var(--base-size-radius-none);
+  --role-corner-display: var(--base-size-radius-none);
+}

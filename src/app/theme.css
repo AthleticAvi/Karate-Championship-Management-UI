@@ -1,41 +1,67 @@
 /*
- * The app's theme: the names in [tokens] of README.md, each pointing at a role or base value of
- * the design system with var(), never a raw value. Components use these names through CSS
- * Modules; the design system never sees them. Checked by npm run check:theme.
+ * The app's names: those in [tokens] of README.md, each pointing at a role or a base value of the
+ * design system with var(), never a raw value. Components use these names through CSS Modules, and
+ * never ask which theme is on. Checked by npm run check:theme.
+ *
+ * The roles come from the theme that is on, themes/<name>.css, and from corners.css. The names are
+ * worked out again wherever a theme starts, so a part of a page can have another theme than the
+ * page. :where() weighs nothing, so a theme can set any of these names itself.
  *
  * Display sizes are px on the 1920 x 1080 stage, which scales to fill the display window. The
  * control window uses its sizes as they are.
  */
 
-:root {
-  /* Color. */
+:where(:root, [data-theme]) {
+  /* The scoreboard. */
   --color-aka: var(--role-primary);
   --color-ao: var(--role-secondary);
   --color-on-side: var(--role-on-accent);
   --color-aka-dim: var(--role-primary-dim);
   --color-ao-dim: var(--role-secondary-dim);
   --color-on-side-dim: var(--role-on-accent-dim);
-  /* The base value, not the surface role: the band and the control surface change apart. */
-  --color-band: var(--base-color-near-black);
-  --color-clock: var(--base-color-white);
-  --color-near-end: var(--role-warning);
-  --color-surface: var(--role-surface);
-  --color-text: var(--role-on-surface);
-  --color-focus: var(--role-focus);
+  --color-band: var(--role-block);
+  --color-clock: var(--role-on-block);
+  --color-near-end: var(--role-on-block-warning);
 
-  /* Control window. */
-  --color-text-muted: var(--role-on-surface-muted);
+  /* Control window: shared by its components. */
+  --color-surface: var(--role-surface);
   --color-raised: var(--role-surface-raised);
+  --color-text: var(--role-on-surface);
+  --color-text-muted: var(--role-on-surface-muted);
+  --color-text-off: var(--role-on-surface-off);
   --color-outline: var(--role-outline);
+  --color-focus: var(--role-focus);
   --color-action: var(--role-action);
   --color-action-hover: var(--role-action-hover);
   --color-action-active: var(--role-action-active);
   --color-on-action: var(--role-on-action);
 
+  /* Control window: one component's own. */
+  --timer-color: var(--role-on-surface);
+  --timer-color-near-end: var(--role-on-surface-warning);
+  --field-fill: var(--role-field);
+  --side-focus: var(--role-on-accent);
+  --side-button-fill: var(--base-color-clear);
+  /* On the white of a radio button, which sits on the side's color. */
+  --side-choice-mark: var(--base-color-near-black);
+  --log-row-fill: var(--role-surface-raised);
+  --dialog-backdrop: var(--role-surface);
+
+  /* Corners. --radius is for a box with no name of its own here. */
+  --clock-radius: var(--role-corner-display);
+  --radius: var(--role-corner);
+  --button-radius: var(--role-corner);
+  --key-radius: var(--role-corner-small);
+  --field-radius: var(--role-corner);
+  --panel-radius: var(--role-corner);
+  --preview-radius: var(--role-corner);
+  --log-row-radius: var(--role-corner);
+  --dialog-radius: var(--role-corner);
+
   /* Typography. */
-  --font-arabic: var(--base-font-family-arabic);
-  --font-latin: var(--base-font-family-latin);
-  --font-digits: var(--base-font-family-arabic);
+  --font-arabic: var(--role-font-arabic);
+  --font-latin: var(--role-font-latin);
+  --font-digits: var(--role-font-digits);
   --font-digits-weight: var(--base-font-weight-extrabold);
   --font-digits-numeric: var(--base-font-numeric-tabular);
   --font-senshu-weight: var(--base-font-weight-extrabold);
@@ -75,7 +101,6 @@
   --size-alert-mark: var(--base-size-mark-circle);
   --size-control-outline: var(--base-size-outline-sm);
   --size-form: var(--base-size-column-sm);
-  --radius: var(--base-size-radius);
   --focus-ring-width: var(--base-size-focus-ring);
 
   /* Motion. */

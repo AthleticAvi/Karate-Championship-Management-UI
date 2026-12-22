@@ -15,6 +15,7 @@ import { openLiveGame } from "./liveGame.ts";
 import {
   createRunTimeSettings,
   followSettingsLanguage,
+  followSettingsLook,
 } from "./runTimeSettings.ts";
 import "./testing/appStyles.ts";
 import { test } from "./testing/network.ts";
@@ -74,6 +75,13 @@ async function openWindow(path: "/control" | "/display") {
     </MemoryRouter>,
   );
   onTestFinished(followSettingsLanguage(settings, translations));
+  onTestFinished(
+    followSettingsLook(
+      settings,
+      path === "/control" ? "control" : "display",
+      document.documentElement,
+    ),
+  );
   return { screen, settings, controlSession };
 }
 
@@ -174,6 +182,8 @@ test("settingsView_scorekeeperChoosesEach_storesItForTheOtherWindow", async ({
 
   await userEvent.click(screen.getByRole("radio", { name: /AKA/ }));
   await userEvent.click(screen.getByRole("radio", { name: /مشرقية/ }));
+  await userEvent.click(screen.getByRole("radio", { name: "فاتح" }));
+  await userEvent.click(screen.getByRole("radio", { name: "قائمة" }));
   await userEvent.fill(screen.getByRole("spinbutton"), "30");
   await userEvent.keyboard("{Enter}");
   await userEvent.click(screen.getByRole("radio", { name: "English" }));
@@ -183,6 +193,8 @@ test("settingsView_scorekeeperChoosesEach_storesItForTheOtherWindow", async ({
     leftSide: "AKA",
     language: "en",
     digits: "easternArabic",
+    theme: "light",
+    corners: "square",
   });
   await expect
     .element(screen.getByRole("group", { name: "Language" }))
@@ -190,6 +202,34 @@ test("settingsView_scorekeeperChoosesEach_storesItForTheOtherWindow", async ({
   await expect
     .element(screen.getByRole("radio", { name: /AKA/ }))
     .toBeChecked();
+});
+
+test("settingsView_lightChosen_appliesAtOnceAndHoldsOnTheSignInPage", async ({
+  network,
+}) => {
+  network.use(
+    http.get("/api/v1/me", () =>
+      HttpResponse.json({ username: "keeper", role: "SCOREKEEPER" }),
+    ),
+  );
+  const root = getComputedStyle(document.documentElement);
+  const { screen, controlSession } = await openWindow("/control");
+  await controlSession.signIn({ username: "keeper", password: "a-secret" });
+  await userEvent.click(screen.getByRole("button", { name: "الخيارات" }));
+  await expect
+    .element(screen.getByRole("radio", { name: "داكن" }))
+    .toBeChecked();
+  expect(root.backgroundColor).toBe("rgb(18, 18, 18)");
+  expect(root.colorScheme).toBe("dark");
+
+  await userEvent.click(screen.getByRole("radio", { name: "فاتح" }));
+
+  expect(root.backgroundColor).toBe("rgb(243, 245, 248)");
+  expect(root.colorScheme).toBe("light");
+  controlSession.signOut();
+  const field = screen.getByLabelText("اسم المستخدم");
+  await expect.element(field).toBeVisible();
+  expect(getComputedStyle(field.element()).color).toBe("rgb(20, 24, 29)");
 });
 
 test("settingsView_warningNotAWholeNumberInRange_saysSoAndKeepsTheOld", async ({
@@ -232,7 +272,7 @@ test("settingsView_everyChoiceAndField_isAtLeastTheSmallestTarget", async ({
     .concat(screen.getByRole("spinbutton").element())
     .map((target) => target.getBoundingClientRect().height);
 
-  expect(targets).toHaveLength(7);
+  expect(targets).toHaveLength(11);
   expect(targets.filter((height) => height < 44)).toEqual([]);
 });
 

@@ -36,7 +36,8 @@ transport, no storage: it runs and is tested in Node with nothing else.
 - `cues.ts`: `Cues`, what the display points out and for how long: `followCues` turns a change of the
   live game into cues, `settleCues` moves them on with time, `nextCueChangeMs` says when.
 - `settings.ts`: `Settings`, what the app changes at run time, their options, bounds and
-  defaults, and `readSettings`, which makes settings of a stored value.
+  defaults, `readSettings`, which makes settings of a stored value, and `displayTheme`, the one theme
+  the audience sees.
 - `followGame.ts`: `followGame`, when to load, subscribe, reload and connect again, through the
   ports it is given.
 - `boutAction.ts`: `Press`, what a button or key asks for, and `decide`, the `BoutAction` it comes to

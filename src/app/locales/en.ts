@@ -372,6 +372,16 @@ export const en = {
   },
   settings: {
     language: "Language",
+    theme: {
+      label: "Control window appearance",
+      dark: "Dark",
+      light: "Light",
+    },
+    corners: {
+      label: "Corners, on both screens",
+      rounded: "Rounded",
+      square: "Square",
+    },
     leftSide: "Side on the left of the scoreboard",
     digits: {
       label: "Scoreboard digits",

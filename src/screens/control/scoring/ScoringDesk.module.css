@@ -30,7 +30,7 @@
   aspect-ratio: 16 / 9;
   align-self: center;
   overflow: hidden;
-  border-radius: var(--radius);
+  border-radius: var(--preview-radius);
 }
 
 .bar {

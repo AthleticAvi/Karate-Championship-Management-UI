@@ -1,17 +1,19 @@
 /*
  * The two halves mirror each other: who it is at the outer edge, the score beside the preview.
- * --field and --ink as in the display's SidePanel.module.css.
+ * --field and --ink as in the display's SidePanel.module.css. The focus ring is drawn on the side's
+ * color here, not on the surface.
  */
 .left,
 .right {
   --ink: var(--color-on-side);
+  --color-focus: var(--side-focus);
 
   display: grid;
   grid-template-rows: auto auto 1fr auto;
   gap: var(--space-1);
   min-inline-size: 0;
   padding: var(--space-2);
-  border-radius: var(--radius);
+  border-radius: var(--panel-radius);
   background: var(--field);
   color: var(--ink);
 }

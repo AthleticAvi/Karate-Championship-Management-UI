@@ -9,7 +9,7 @@
   min-inline-size: var(--size-target-min);
   padding-inline: var(--space-2);
   border: var(--size-control-outline) solid transparent;
-  border-radius: var(--radius);
+  border-radius: var(--button-radius);
   background-color: transparent;
   color: var(--color-text-muted);
   font: inherit;

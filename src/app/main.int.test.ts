@@ -41,3 +41,19 @@ test("entryPoint_anotherWindowChoosesALanguage_followsIt", async () => {
   window.localStorage.removeItem(settingsKey);
   frame.remove();
 });
+
+test("entryPoint_anotherWindowChoosesALook_followsIt", async () => {
+  expect(html).toHaveAttribute("data-theme", "dark");
+  const frame = document.createElement("iframe");
+  document.body.append(frame);
+
+  frame.contentWindow?.localStorage.setItem(
+    settingsKey,
+    JSON.stringify({ theme: "light", corners: "square" }),
+  );
+
+  await expect.poll(() => html.getAttribute("data-theme")).toBe("light");
+  expect(html).toHaveAttribute("data-corners", "square");
+  window.localStorage.removeItem(settingsKey);
+  frame.remove();
+});

@@ -1,22 +1,70 @@
-// Keeps the app's theme in step with the decided tokens, and every tier of tokens pointing at the
-// one below: the theme at roles and base values, roles at base values, and only base values raw.
-// The record is the [tokens] section of README.md; its tables list each name and its value.
+// Keeps the app's names and themes in step with the decided tokens, and every tier of tokens pointing
+// at the one below: the names at roles and base values, a theme and a corner style at base values,
+// and only base values raw. A theme is whole: it fills every role the others fill.
+// The record is the [tokens] section of README.md; its tables list each name and its values.
 
 export const sources = {
   record: "README.md",
   base: "src/design-system/base.css",
-  roles: "src/design-system/roles.css",
-  theme: "src/app/theme.css",
+  names: "src/app/theme.css",
+  corners: "src/app/corners.css",
 } as const;
 
-/** The text of each source, by its key in `sources`. */
-export type Sources = { readonly [key in keyof typeof sources]: string };
+/** Where the settings list the themes and the corner styles. */
+export const settingsFile = "src/business/settings.ts";
+
+/**
+ * The options a list of the settings holds, such as `themes`, read from its text: a script may not
+ * import from the app. Throws when there is no such list, or the check would pass on nothing.
+ */
+export function optionsIn(settings: string, list: string): string[] {
+  const found = new RegExp(`^export const ${list} = \\[([^\\]]*)\\]`, "m").exec(
+    settings,
+  );
+  const options = [...String(found?.[1]).matchAll(/"([^"]+)"/g)].map((match) =>
+    String(match[1]),
+  );
+  if (options.length === 0) {
+    throw new Error(`${settingsFile} has no list named ${list}`);
+  }
+  return options;
+}
+
+/** Where a theme of this name has its values. */
+export function themeFile(name: string): string {
+  return `src/app/themes/${name}.css`;
+}
+
+/** The text of each source, by its key in `sources`, and what is written next to them. */
+export type Sources = {
+  readonly [key in keyof typeof sources]: string;
+} & {
+  /** Each theme of the settings by its name, the default first; undefined when it has no file. */
+  readonly themes: Readonly<Record<string, string | undefined>>;
+  /** The corner styles of the settings, the default first. */
+  readonly cornerStyles: readonly string[];
+  /** The stylesheets and scripts that draw with the names, by path. */
+  readonly components: Readonly<Record<string, string>>;
+};
 
 type Token = { readonly name: string; readonly value: string };
 type Declaration = Token & { readonly file: string };
+/** A row of the record: a name, and its value under each heading of its table. */
+type Recorded = {
+  readonly name: string;
+  readonly values: Readonly<Record<string, string>>;
+};
+/** What a page can have on: a theme or a corner style, and the declarations it brings. */
+type Profile = {
+  readonly name: string;
+  readonly declared: readonly Declaration[];
+};
 
 const basePrefix = "--base-";
 const rolePrefix = "--role-";
+// The heading of a value that is the same whatever is on.
+const always = "Value";
+const namesSelector = ":where(:root, [data-theme])";
 
 // One var() of a custom property, with no fallback: a fallback would be a raw value.
 const reference = /^var\(\s*(--[\w-]+)\s*\)$/;
@@ -28,7 +76,7 @@ const familyGroup = "--base-font-family-";
 // does not end a block or a declaration.
 const stringOrComment = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?\*\//g;
 // A string set aside, by its index, between two private-use characters no stylesheet holds.
-const setAside = /\d+/g;
+const setAside = /\ue000\d+\ue000/g;
 
 /** The packages the base values import from, such as font faces: bare paths, not relative. */
 export function packageImports(base: string): string[] {
@@ -42,43 +90,177 @@ export function packageImports(base: string): string[] {
 }
 
 /**
- * Every reason the theme or the design system's tiers differ from the record and the rules.
- * `faces` holds the text of each stylesheet `packageImports` names.
+ * Every reason the names, the themes or the design system's values differ from the record and the
+ * rules. `faces` holds the text of each stylesheet `packageImports` names.
  */
 export function problems(text: Sources, faces: readonly string[]): string[] {
   const record = recorded(text.record);
-  const parsed = {
-    base: declarations(sources.base, text.base),
-    roles: declarations(sources.roles, text.roles),
-    theme: declarations(sources.theme, text.theme),
-  };
-  const base = parsed.base.declared;
-  const roles = parsed.roles.declared;
-  const theme = parsed.theme.declared;
+  const baseFile = declarations(sources.base, text.base, [":root"]);
+  const namesFile = declarations(sources.names, text.names, [namesSelector]);
+  const base = declaredOn(baseFile, ":root");
+  const names = declaredOn(namesFile, namesSelector);
+  const themes = profiles(text.themes, (name) => themeFile(name), "data-theme");
+  const corners = profiles(
+    Object.fromEntries(text.cornerStyles.map((name) => [name, text.corners])),
+    () => sources.corners,
+    "data-corners",
+  );
+  const roles = [...themes.found, ...corners.found].flatMap(
+    ({ declared }) => declared,
+  );
   return [
     ...record.problems,
-    ...Object.values(parsed).flatMap((file) => file.problems),
+    ...baseFile.problems,
+    ...namesFile.problems,
+    ...themes.problems,
+    ...corners.problems,
     ...unregistered(base, faces),
-    ...duplicates([...base, ...roles, ...theme]),
+    ...duplicates([...base, ...names]),
     ...namedOutside(base, (name) => name.startsWith(basePrefix), "--base-*"),
     ...raw(base),
-    ...namedOutside(roles, (name) => name.startsWith(rolePrefix), "--role-*"),
-    ...pointing(roles, base, "a base value"),
-    ...pointing(theme, [...base, ...roles], "a role or base value"),
+    ...[...themes.found, ...corners.found].flatMap(({ declared }) => [
+      ...duplicates(declared),
+      ...pointing(declared, base, "a base value"),
+    ]),
+    // A theme may also set a component's own name; a corner style only fills roles.
+    ...namedOutside(
+      themes.found.flatMap(({ declared }) => declared),
+      (name) =>
+        name.startsWith(rolePrefix) ||
+        names.some((declaration) => declaration.name === name),
+      `--role-*, nor as a name of ${sources.names}`,
+    ),
+    ...namedOutside(
+      corners.found.flatMap(({ declared }) => declared),
+      (name) => name.startsWith(rolePrefix),
+      "--role-*",
+    ),
+    ...incomplete(themes.found),
+    ...incomplete(corners.found),
+    ...pointing(names, [...base, ...roles], "a role or base value"),
+    ...unusedRoles(roles, names),
     ...heldTwice(base),
+    ...undeclared(text.components, names),
     // Without a record, the tiers are still checked; the names and values are not.
     ...(record.tokens === undefined
       ? []
       : [
-          ...names(record.tokens, theme),
-          ...values(record.tokens, [...base, ...roles, ...theme]),
+          ...listed(record.tokens, names),
+          ...values(record.tokens, base, names, themes.found, corners.found),
         ]),
   ];
 }
 
+/** The profiles of one setting, each from its own file or block, and what is wrong with them. */
+function profiles(
+  texts: Readonly<Record<string, string | undefined>>,
+  fileOf: (name: string) => string,
+  attribute: "data-theme" | "data-corners",
+): { found: Profile[]; problems: string[] } {
+  const entries = Object.entries(texts);
+  // The first is the default, also for a page that names none.
+  const selectorOf = (name: string) =>
+    (name === entries[0]?.[0] ? `:root:not([${attribute}]), ` : "") +
+    `[${attribute}="${name}"]`;
+  const isTheme = attribute === "data-theme";
+  const read = entries.map(([name, css]) => {
+    const file = fileOf(name);
+    if (css === undefined) {
+      return {
+        name,
+        declared: [],
+        problems: [`${file}: missing, though the settings offer '${name}'`],
+      };
+    }
+    const selector = selectorOf(name);
+    // The corner styles share a file, so another's block there is no mistake.
+    const parsed = declarations(
+      file,
+      css,
+      isTheme ? [selector] : entries.map(([other]) => selectorOf(other)),
+    );
+    return {
+      name,
+      declared: declaredOn(parsed, selector),
+      problems: [
+        ...parsed.problems,
+        ...(isTheme && !/\bcolor-scheme\s*:/.test(css)
+          ? [
+              `${file}: gives no color-scheme, which the browser's own parts follow`,
+            ]
+          : []),
+      ],
+    };
+  });
+  return {
+    found: read.map(({ name, declared }) => ({ name, declared })),
+    // The corner styles share a file, whose problems are each found once per style.
+    problems: [...new Set(read.flatMap((profile) => profile.problems))],
+  };
+}
+
+/** A role one profile fills and another does not: missed there, or misspelled in either. */
+function incomplete(found: readonly Profile[]): string[] {
+  const filled = found
+    .flatMap(({ declared }) => declared)
+    .filter(({ name }) => name.startsWith(rolePrefix));
+  const roles = [...new Set(filled.map(({ name }) => name))];
+  return found
+    .filter(({ declared }) => declared.length > 0)
+    .flatMap((profile) =>
+      roles
+        .filter((role) => profile.declared.every(({ name }) => name !== role))
+        .map(
+          (role) =>
+            `'${profile.name}' gives no ${role}, which '${String(
+              found.find(({ declared }) =>
+                declared.some(({ name }) => name === role),
+              )?.name,
+            )}' does`,
+        ),
+    );
+}
+
+function unusedRoles(
+  roles: readonly Declaration[],
+  names: readonly Declaration[],
+): string[] {
+  const used = names.map(({ value }) => reference.exec(value)?.[1]);
+  return [...new Set(roles.map(({ name }) => name))]
+    .filter((role) => role.startsWith(rolePrefix) && !used.includes(role))
+    .map((role) => `${sources.names}: no name points at ${role}`);
+}
+
+/**
+ * A name a component draws with that the names do not hold: the browser drops the declaration
+ * without a word. One a component sets itself is its own business, and one with a fallback is safe.
+ */
+function undeclared(
+  components: Readonly<Record<string, string>>,
+  names: readonly Declaration[],
+): string[] {
+  const own = Object.values(components).flatMap((text) =>
+    [...text.matchAll(/(?<![\w-])(--[\w-]+)"?\s*:/g)].map((match) =>
+      String(match[1]),
+    ),
+  );
+  const known = new Set([...own, ...names.map(({ name }) => name)]);
+  return Object.entries(components).flatMap(([file, text]) =>
+    [
+      ...new Set(
+        [...text.matchAll(/\bvar\(\s*(--[\w-]+)\s*\)/g)].map((match) =>
+          String(match[1]),
+        ),
+      ),
+    ]
+      .filter((name) => !known.has(name))
+      .map((name) => `${file}: draws with ${name}, which nothing declares`),
+  );
+}
+
 /** The tokens the [tokens] section lists, none when it cannot be read, and why. */
 function recorded(readme: string): {
-  tokens: Token[] | undefined;
+  tokens: Recorded[] | undefined;
   problems: string[];
 } {
   const section = /^## \[tokens\][^\n]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(
@@ -92,11 +274,22 @@ function recorded(readme: string): {
       ],
     };
   }
-  const rows = section[1]
+  const lines = section[1]
     .split("\n")
-    .map((line) => line.split("|").map((cell) => cell.trim()))
+    .map((line) => line.split("|").map((cell) => cell.trim()));
+  const rows = lines
+    .map(([, first = "", ...cells], index) => ({
+      first,
+      cells,
+      // The headings of the table it is in: the last ones above it.
+      headings:
+        lines
+          .slice(0, index)
+          .findLast(([, heading]) => heading === "Token")
+          ?.slice(2) ?? [],
+    }))
     // A token row starts with a backticked name; the settings table's rows do not.
-    .filter(([, first]) => first?.startsWith("`--") === true);
+    .filter(({ first }) => first.startsWith("`--"));
   if (rows.length === 0) {
     return {
       tokens: undefined,
@@ -105,26 +298,49 @@ function recorded(readme: string): {
       ],
     };
   }
-  const read = rows.map(([, first = "", second = ""]) => row(first, second));
+  const read = rows.map(({ first, cells, headings }) =>
+    row(first, cells, headings),
+  );
   return {
     tokens: read.flatMap((tokens) => (Array.isArray(tokens) ? tokens : [])),
     problems: read.filter((tokens) => typeof tokens === "string"),
   };
 }
 
-/** One table row: a name, or a range such as `--a-1` to `--a-6`, and as many values. */
-function row(nameCell: string, valueCell: string): Token[] | string {
-  const values = [...valueCell.matchAll(/`([^`]+)`/g)].map((match) =>
-    String(match[1]),
-  );
+/**
+ * One table row: a name, or a range such as `--a-1` to `--a-6`, and as many values under each
+ * heading but the last, which says what it is for.
+ */
+function row(
+  nameCell: string,
+  cells: readonly string[],
+  headings: readonly string[],
+): Recorded[] | string {
   const range = /^`(--[\w-]*?)(\d+)` to `\1(\d+)`$/.exec(nameCell);
   const names = range
     ? steps(String(range[1]), Number(range[2]), Number(range[3]))
     : [...nameCell.matchAll(/`(--[\w-]+)`/g)].map((match) => String(match[1]));
-  if (names.length !== values.length) {
-    return `${sources.record}: the [tokens] row '${nameCell}' names ${String(names.length)} tokens and ${String(values.length)} values`;
+  const columns = headings
+    .slice(0, headings.indexOf("Use"))
+    .map((heading, index) => ({
+      heading,
+      values: [...String(cells[index]).matchAll(/`([^`]+)`/g)].map((match) =>
+        String(match[1]),
+      ),
+    }));
+  const uneven = columns.find(({ values }) => values.length !== names.length);
+  if (columns.length === 0) {
+    return `${sources.record}: the [tokens] row '${nameCell}' is in no table with the headings Token and Use`;
   }
-  return names.map((name, index) => ({ name, value: String(values[index]) }));
+  if (uneven !== undefined) {
+    return `${sources.record}: the [tokens] row '${nameCell}' names ${String(names.length)} tokens and ${String(uneven.values.length)} values`;
+  }
+  return names.map((name, index) => ({
+    name,
+    values: Object.fromEntries(
+      columns.map(({ heading, values }) => [heading, String(values[index])]),
+    ),
+  }));
 }
 
 function steps(prefix: string, from: number, to: number): string[] {
@@ -133,25 +349,40 @@ function steps(prefix: string, from: number, to: number): string[] {
   );
 }
 
-/** The custom properties declared on :root, and any declared elsewhere, which is refused. */
+type Parsed = {
+  readonly blocks: readonly {
+    readonly selector: string;
+    readonly found: readonly Declaration[];
+  }[];
+  readonly problems: readonly string[];
+};
+
+/** The custom properties each block declares, and any outside the selectors allowed. */
 function declarations(
   file: string,
   css: string,
-): { declared: Declaration[]; problems: string[] } {
+  allowed: readonly string[],
+): Parsed {
   const strings: string[] = [];
   const stripped = css.replace(stringOrComment, (token) => {
     if (token.startsWith("/*")) {
       return "";
     }
     strings.push(token);
-    return `${String(strings.length - 1)}`;
+    return `\ue000${String(strings.length - 1)}\ue000`;
   });
+  const restored = (part: string) =>
+    part
+      .trim()
+      .replace(setAside, (token) =>
+        String(strings[Number(token.slice(1, -1))]),
+      );
   // Each innermost block. One inside another, such as :root inside @media, is not on :root.
   const blocks = [...stripped.matchAll(/([^{};]*)\{([^{}]*)\}/g)].map(
     (match) => ({
       selector:
         depth(stripped.slice(0, match.index)) === 0
-          ? String(match[1]).trim()
+          ? restored(String(match[1])).replace(/\s+/g, " ")
           : "",
       found: String(match[2])
         .split(";")
@@ -162,11 +393,7 @@ function declarations(
                 {
                   file,
                   name: String(declaration[1]),
-                  value: String(declaration[2])
-                    .trim()
-                    .replace(setAside, (token) =>
-                      String(strings[Number(token.slice(1, -1))]),
-                    ),
+                  value: restored(String(declaration[2])),
                 },
               ]
             : [];
@@ -174,17 +401,21 @@ function declarations(
     }),
   );
   return {
-    declared: blocks
-      .filter((block) => block.selector === ":root")
-      .flatMap((block) => block.found),
+    blocks,
     problems: blocks
-      .filter((block) => block.selector !== ":root")
-      .flatMap((block) => block.found)
+      .filter(({ selector }) => !allowed.includes(selector))
+      .flatMap(({ found }) => found)
       .map(
-        (declaration) =>
-          `${file}: declares ${declaration.name} outside :root, where tokens are not read`,
+        ({ name }) =>
+          `${file}: declares ${name} outside ${allowed.join(" or ")}, where it is not read`,
       ),
   };
+}
+
+function declaredOn({ blocks }: Parsed, selector: string): Declaration[] {
+  return blocks
+    .filter((block) => block.selector === selector)
+    .flatMap(({ found }) => found);
 }
 
 function depth(css: string): number {
@@ -247,41 +478,97 @@ function pointing(
   });
 }
 
-function names(
-  tokens: readonly Token[],
-  theme: readonly Declaration[],
+function listed(
+  tokens: readonly Recorded[],
+  names: readonly Declaration[],
 ): string[] {
   return [
     ...tokens
-      .filter((token) => !theme.some((other) => other.name === token.name))
+      .filter((token) => !names.some((other) => other.name === token.name))
       .map(
         (token) =>
-          `${sources.theme}: misses ${token.name}, which [tokens] in ${sources.record} lists`,
+          `${sources.names}: misses ${token.name}, which [tokens] in ${sources.record} lists`,
       ),
-    ...theme
+    ...names
       .filter((declaration) =>
         tokens.every((token) => token.name !== declaration.name),
       )
       .map(
         (declaration) =>
-          `${sources.theme}: declares ${declaration.name}, which [tokens] in ${sources.record} does not list`,
+          `${sources.names}: declares ${declaration.name}, which [tokens] in ${sources.record} does not list`,
       ),
   ];
 }
 
-/** Each theme name, followed through var() to its raw value, holds the recorded value. */
+/**
+ * Each name, followed through var() to its raw value, holds the recorded one: under every theme and
+ * every corner style, so a value recorded once cannot change with one of them unseen.
+ */
 function values(
-  tokens: readonly Token[],
-  declared: readonly Declaration[],
+  tokens: readonly Recorded[],
+  base: readonly Declaration[],
+  names: readonly Declaration[],
+  themes: readonly Profile[],
+  corners: readonly Profile[],
 ): string[] {
-  return tokens.flatMap((token) => {
-    const held = resolved(token.name, declared, []);
-    return held === undefined || same(held, token.value)
-      ? []
-      : [
-          `${sources.theme}: ${token.name} comes to '${held}', but [tokens] in ${sources.record} gives '${token.value}'`,
-        ];
+  const defaults = [...themes.slice(0, 1), ...corners.slice(0, 1)];
+  const under = (profile?: Profile) =>
+    // What is on first, then the defaults: the first declaration found counts.
+    [...(profile === undefined ? [] : [profile]), ...defaults]
+      .flatMap(({ declared }) => declared)
+      .concat(names, base);
+  return tokens.flatMap(({ name, values: recordedAs }) => {
+    const usual = resolved(name, under(), []);
+    const fixed = recordedAs[always];
+    if (fixed !== undefined) {
+      const changing = [...themes, ...corners].flatMap((profile) => {
+        const held = resolved(name, under(profile), []);
+        return held === usual ? [] : [{ held, on: ` with '${profile.name}'` }];
+      });
+      return [{ held: usual, on: "" }, ...changing].flatMap(({ held, on }) =>
+        differs(name, held, fixed, on),
+      );
+    }
+    // The headings are the profiles of the one setting the token changes with.
+    const setting = [themes, corners].find((found) =>
+      found.some((profile) => valueUnder(recordedAs, profile) !== undefined),
+    );
+    return (setting ?? []).flatMap((profile) => {
+      const wanted = valueUnder(recordedAs, profile);
+      return wanted === undefined
+        ? [
+            `${sources.record}: [tokens] gives ${name} no value for '${profile.name}'`,
+          ]
+        : differs(
+            name,
+            resolved(name, under(profile), []),
+            wanted,
+            ` with '${profile.name}'`,
+          );
+    });
   });
+}
+
+function valueUnder(
+  recordedAs: Recorded["values"],
+  profile: Profile,
+): string | undefined {
+  return Object.entries(recordedAs).find(([heading]) =>
+    same(heading, profile.name),
+  )?.[1];
+}
+
+function differs(
+  name: string,
+  held: string | undefined,
+  wanted: string,
+  on: string,
+): string[] {
+  return held === undefined || same(held, wanted)
+    ? []
+    : [
+        `${sources.names}: ${name} comes to '${held}'${on}, but [tokens] in ${sources.record} gives '${wanted}'`,
+      ];
 }
 
 /** The raw value a name comes to, or undefined when it is not declared or loops. */

@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  cornerStyles,
   digitStyles,
   isNearEndMs,
   languages,
   nearEndSeconds,
   sides,
+  themes,
   type Settings,
 } from "../../business/settings.ts";
 import { formatNumber } from "../shared/digits.ts";
@@ -20,7 +22,7 @@ type SettingsViewProps = {
   readonly onChange: (change: Partial<Settings>) => void;
 };
 
-/** What both windows follow. Each choice applies as it is made: there is nothing to save. */
+/** What the windows follow. Each choice applies as it is made: there is nothing to save. */
 export function SettingsView({ settings, onChange }: SettingsViewProps) {
   const { t } = useTranslation();
   return (
@@ -37,6 +39,24 @@ export function SettingsView({ settings, onChange }: SettingsViewProps) {
             <Term text={t(`languageNames.${language}`)} />
           </span>
         )}
+      />
+      <ChoiceGroup
+        legend={t("settings.theme.label")}
+        options={themes}
+        value={settings.theme}
+        onChange={(theme) => {
+          onChange({ theme });
+        }}
+        renderOption={(theme) => t(`settings.theme.${theme}`)}
+      />
+      <ChoiceGroup
+        legend={t("settings.corners.label")}
+        options={cornerStyles}
+        value={settings.corners}
+        onChange={(corners) => {
+          onChange({ corners });
+        }}
+        renderOption={(corners) => t(`settings.corners.${corners}`)}
       />
       <ChoiceGroup
         legend={t("settings.leftSide")}
