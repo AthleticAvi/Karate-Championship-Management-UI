@@ -364,11 +364,11 @@ function linesOf(element: Element) {
   return [...lines.values()];
 }
 
-/** How many lines each word of a name is on. */
 function fontSize(element: Element) {
   return getComputedStyle(element).fontSize;
 }
 
+/** How many lines each word of a name is on. */
 function linesPerWord(element: Element) {
   const text = element.firstChild;
   const word = document.createRange();
@@ -480,6 +480,8 @@ test.each(nameCases)(
       // Two lines of 77 px show, and nothing of the third.
       expect(box(name).height).toBeCloseTo(154, 0);
       expect(getComputedStyle(element).overflowClipMargin).toBe("8px");
+      // Both lines filled, not balanced with the ones that are cut.
+      expect(getComputedStyle(element).textWrapStyle).toBe("auto");
     }
   },
 );
@@ -518,14 +520,28 @@ test.each(nameCases)(
   },
 );
 
-test("scoreboard_hyphenatedName_breaksBetweenWordsOnly", async () => {
+test.each(["-", "\u2010"])(
+  "scoreboard_hyphenatedName_breaksBetweenWordsOnly %s",
+  async (hyphen) => {
+    const { aka } = await show({
+      game: { aka: named(`Mohamed Aly Abdellatif${hyphen}Elshahaby Omar`) },
+    });
+    const name = aka.getByRole("paragraph");
+
+    await expect.poll(() => linesOf(name.element())).toHaveLength(2);
+    expect(new Set(linesPerWord(name.element()))).toEqual(new Set([1]));
+  },
+);
+
+test("scoreboard_oneWordTooLongForALine_keepsTheNamesHeight", async () => {
   const { aka } = await show({
-    game: { aka: named("Mohamed Aly Abdellatif-Elshahaby Omar") },
+    game: { aka: named("Abdelrahman-Abdelmoneim-Abdellatif-Elshahaby") },
   });
   const name = aka.getByRole("paragraph");
 
-  await expect.poll(() => linesOf(name.element())).toHaveLength(2);
-  expect(new Set(linesPerWord(name.element()))).toEqual(new Set([1]));
+  await expect.poll(() => fontSize(name.element())).toBe("64px");
+  expect(linesOf(name.element())).toHaveLength(1);
+  expect(box(name).height).toBeCloseTo(154, 0);
 });
 
 test("scoreboard_namesOfAnyLength_moveNothingElse", async () => {

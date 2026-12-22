@@ -51,7 +51,7 @@ export function AthleteName({ name }: AthleteNameProps) {
   return (
     <p ref={line} className={classes.name} dir="auto">
       {/* A hyphen that does not break, so a line ends between words only. */}
-      {name.replaceAll("-", "\u2011")}
+      {name.replace(/[-\u2010]/g, "\u2011")}
     </p>
   );
 }
