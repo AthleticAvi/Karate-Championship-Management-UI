@@ -9,6 +9,8 @@ import type { FollowedGame } from "../../shared/Scoreboard.tsx";
 export type ScoredBout = FollowedGame &
   Omit<ActionRecorder, "noteInterruptions"> & {
     readonly boutId: string;
+    /** Reads the game again: a renamed athlete is not pushed. */
+    readonly reload: () => void;
     readonly desk: ReadableStore<Desk>;
   };
 

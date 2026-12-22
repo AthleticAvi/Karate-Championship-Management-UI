@@ -147,6 +147,7 @@ export function openScoredBout(client: ApiClient, boutId: string): OpenedBout {
     boutId,
     game,
     mainClock,
+    reload,
     desk,
     press: recorder.press,
     record: recorder.record,

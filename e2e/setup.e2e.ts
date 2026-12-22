@@ -60,9 +60,7 @@ test("setup_athletesToABout_isReadyToScore", async ({
 
   await page.getByRole("button", { name: "المباراة", exact: true }).click();
   await page.getByRole("button", { name: /أحمد سالم.*عبد الرحمن/ }).click();
-  await expect(
-    page.getByRole("button", { name: "اختيار مباراة أخرى" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "مباراة أخرى" })).toBeVisible();
 });
 
 test("setup_newScorekeeper_signsInWithoutTheSetupView", async ({

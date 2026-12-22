@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import type { Game } from "../../../business/game.ts";
 import { isOver, whyNotSettled } from "../../../business/boutAction.ts";
@@ -40,6 +40,11 @@ export function ScoringDesk({
 }: ScoringDeskProps) {
   const { t } = useTranslation();
   const live = useSyncExternalStore(bout.game.subscribe, bout.game.getSnapshot);
+  // The bout stays open while another view is shown, where an athlete may have been renamed.
+  const { reload } = bout;
+  useEffect(() => {
+    reload();
+  }, [reload]);
   const { held, connection } = live;
   if (held === undefined || connection === "notFound") {
     return (
