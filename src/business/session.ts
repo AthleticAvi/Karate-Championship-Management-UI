@@ -11,7 +11,7 @@ export type Session =
 /** `unavailable`: the backend did not answer whether the credentials are right. */
 export type SignInOutcome = "signedIn" | "refused" | "unavailable";
 
-export type ControlView = "scoring" | "admin";
+export type ControlView = "scoring" | "admin" | "settings";
 
 /** The views of the control window a role may open, the one it starts on first. */
 export function controlViews(
@@ -19,8 +19,8 @@ export function controlViews(
 ): readonly [ControlView, ...ControlView[]] {
   switch (role) {
     case "SCOREKEEPER":
-      return ["scoring"];
+      return ["scoring", "settings"];
     case "ADMIN":
-      return ["scoring", "admin"];
+      return ["scoring", "admin", "settings"];
   }
 }

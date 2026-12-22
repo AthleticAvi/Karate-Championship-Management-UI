@@ -1,5 +1,10 @@
 import { createInstance, type i18n } from "i18next";
 import { initReactI18next } from "react-i18next";
+import {
+  defaultSettings,
+  languages,
+  type Settings,
+} from "../business/settings.ts";
 import { ar } from "./locales/ar.ts";
 import { en } from "./locales/en.ts";
 
@@ -23,18 +28,20 @@ declare module "i18next" {
 }
 
 /**
- * Starts the translations in Arabic, the go-live language; English is switched to at runtime.
+ * Starts the translations in the language given, or the default, Arabic, the go-live language.
  * initReactI18next makes this instance the one react-i18next's hooks use, module-wide: the last
  * one started wins. Render after the promise resolves, or useTranslation suspends.
  */
-export async function startI18n(): Promise<i18n> {
+export async function startI18n(
+  language: Settings["language"] = defaultSettings.language,
+): Promise<i18n> {
   const instance = createInstance({
     resources,
     defaultNS,
-    lng: "ar",
+    lng: language,
     // A text missing in English shows the Arabic one. i18next 27 defaults to no fallback.
     fallbackLng: "ar",
-    supportedLngs: ["ar", "en"],
+    supportedLngs: [...languages],
     // React escapes what it renders.
     interpolation: { escapeValue: false },
   }).use(initReactI18next);

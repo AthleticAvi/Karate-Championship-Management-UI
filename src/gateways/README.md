@@ -26,6 +26,8 @@ backend's call, and what an answer means is business's (review-only).
 - `account.ts`: `getAccount`, `GET /api/v1/me`.
 - `kumiteGames.ts`: `getGame`, a game's public view, and `openGameChanges`, its stream.
 - `chosenGame.ts`: `listenForChosenGame`, the game the control window chose for the display.
+- `storedSettings.ts`: `createStoredSettings`, the settings as `localStorage` keeps them, one JSON
+  value under `settingsKey`, and the other windows' writes. It checks nothing: business does.
 - `gameViewFixture.ts`: made-up public views and a stand-in `EventSource`, for tests.
 - `apiSchema.ts`: the API types, generated from `api/openapi.yaml` by openapi-typescript.
   Never edit it by hand: `npm run api:generate` rewrites it.
@@ -58,7 +60,7 @@ backend's call, and what an answer means is business's (review-only).
 Business types only, through `import type`, its own files, and the package `openapi-fetch`.
 An integration test also the packages and support `[may-call]` in `src/app/README.md` names.
 Live updates use the platform's `EventSource`, and the windows its `BroadcastChannel`: neither
-needs a row. Checked by the
+needs a row, nor does `localStorage`. Checked by the
 `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch`.
 
 ## [facts] Facts

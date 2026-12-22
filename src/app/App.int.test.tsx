@@ -4,6 +4,7 @@ import { createStore } from "../data/store.ts";
 import { App } from "./App.tsx";
 import { createControlSession } from "./controlSession.ts";
 import { renderWithTranslations } from "./testing/renderWithTranslations.tsx";
+import { unstoredSettings } from "./testing/settings.ts";
 
 // A stand-in names the control window, whose own tests are in signIn.int.test.tsx.
 // https://vitest.dev/guide/mocking/modules
@@ -20,6 +21,7 @@ function renderAt(path: string) {
     <MemoryRouter initialEntries={[path]}>
       <App
         controlSession={createControlSession()}
+        settings={unstoredSettings()}
         displayedGame={createStore(undefined)}
       />
       <CurrentPath />

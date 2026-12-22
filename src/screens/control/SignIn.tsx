@@ -7,6 +7,7 @@ import {
 import { useTranslation } from "react-i18next";
 import type { Credentials } from "../../business/account.ts";
 import type { SignInOutcome } from "../../business/session.ts";
+import type { Settings } from "../../business/settings.ts";
 import { Button } from "./Button.tsx";
 import { ProblemNotice } from "./ProblemNotice.tsx";
 import classes from "./SignIn.module.css";
@@ -16,6 +17,8 @@ type SignInProps = {
   readonly signIn: (credentials: Credentials) => Promise<SignInOutcome>;
   /** The user was signed in until the backend refused their credentials. */
   readonly wasRefused: boolean;
+  readonly language: Settings["language"];
+  readonly onLanguageChange: (language: Settings["language"]) => void;
 };
 
 type Attempt = {
@@ -26,8 +29,14 @@ type Attempt = {
 
 const complete = { isUsernameMissing: false, isPasswordMissing: false };
 
-export function SignIn({ signIn, wasRefused }: SignInProps) {
+export function SignIn({
+  signIn,
+  wasRefused,
+  language,
+  onLanguageChange,
+}: SignInProps) {
   const { t } = useTranslation();
+  const otherLanguage = language === "ar" ? "en" : "ar";
   const usernameRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const [attempt, submit, isPending] = useActionState<Attempt, Credentials>(
@@ -105,6 +114,18 @@ export function SignIn({ signIn, wasRefused }: SignInProps) {
           <ProblemNotice>{t(`signIn.${attempt.problem}`)}</ProblemNotice>
         )}
       </form>
+      {/* After the form, so the username stays first. The other language is named in itself. */}
+      <div className={classes.languages}>
+        {/* Not keyed by language: the same button stays, and keeps the focus. */}
+        <Button
+          lang={otherLanguage}
+          onClick={() => {
+            onLanguageChange(otherLanguage);
+          }}
+        >
+          {t(`languageNames.${otherLanguage}`)}
+        </Button>
+      </div>
     </main>
   );
 }
