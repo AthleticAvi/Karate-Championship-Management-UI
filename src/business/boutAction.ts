@@ -26,6 +26,13 @@ export type Press =
   | { readonly kind: "undo" }
   | { readonly kind: "cancel"; readonly entryId: string };
 
+/** A press on the clock, as what the person asked for at that moment: never worked out later. */
+export type ClockPress = { readonly kind: "startClock" | "pauseClock" };
+
+/** A press that says all of what is meant, so it can wait its turn without turning into another. */
+export type MeantPress =
+  Exclude<Press, { readonly kind: "clock" }> | ClockPress;
+
 /** One write to the backend. */
 export type BoutAction =
   | {
@@ -69,6 +76,7 @@ export type BlockedReason =
   | "timeUp"
   | "clockRunning"
   | "stillRecording"
+  | "alreadyStopped"
   | "senshuHeld"
   | "noNextPenalty"
   | "noPenalty"
@@ -80,15 +88,24 @@ export type Decision =
   | { readonly kind: "blocked"; readonly reason: BlockedReason };
 
 /** What the press comes to on this game. `clock` is what the screen showed at the press. */
-export function decide(press: Press, game: Game, clock: MainClock): Decision {
+export function decide(
+  press: MeantPress,
+  game: Game,
+  clock: MainClock,
+): Decision {
   if (isOver(game)) {
     return blocked("boutOver");
   }
   const record = (content: EntryContent) =>
     act({ kind: "record", content, clockRemainingMs: clock.remainingMs });
   switch (press.kind) {
-    case "clock":
-      return decideClock(clock);
+    case "startClock":
+    case "pauseClock":
+      // Nothing left to stop, and a start would run nothing. The backend warns of such a start only
+      // from a second after zero: sooner, it records it without a word.
+      return clock.isTimeUp
+        ? blocked("timeUp")
+        : act({ kind: press.kind, timeShownMs: clock.remainingMs });
     case "score":
       return record({ kind: "score", side: press.side, level: press.level });
     case "nextPenalty": {
@@ -144,9 +161,14 @@ export function whyNotSettled(
   return isRunning ? "clockRunning" : undefined;
 }
 
-export function isSamePress(one: Press, other: Press): boolean {
+export function isSamePress(
+  one: Press | MeantPress,
+  other: Press | MeantPress,
+): boolean {
   switch (one.kind) {
     case "clock":
+    case "startClock":
+    case "pauseClock":
     case "undo":
       return other.kind === one.kind;
     case "score":
@@ -169,22 +191,6 @@ function senshuHolder({ aka, ao }: Game): SideName | undefined {
     return "AKA";
   }
   return ao.hasSenshu ? "AO" : undefined;
-}
-
-function decideClock({
-  isRunning,
-  isTimeUp,
-  remainingMs,
-}: MainClock): Decision {
-  // Nothing left to stop, and a start would run nothing. The backend warns of such a start only
-  // from a second after zero: sooner, it records it without a word.
-  if (isTimeUp) {
-    return blocked("timeUp");
-  }
-  return act({
-    kind: isRunning ? "pauseClock" : "startClock",
-    timeShownMs: remainingMs,
-  });
 }
 
 function cancel(

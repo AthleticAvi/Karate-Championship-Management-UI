@@ -4,6 +4,7 @@ import {
   isSamePress,
   whyNotSettled,
   canReopen,
+  type MeantPress,
   type Press,
 } from "./boutAction.ts";
 import type { GameStatus } from "./game.ts";
@@ -17,18 +18,23 @@ import {
 
 const stopped = { remainingMs: 65_432, isRunning: false, isTimeUp: false };
 const running = { ...stopped, isRunning: true };
+const start = { kind: "startClock" } as const;
+const stop = { kind: "pauseClock" } as const;
 const atZero = { remainingMs: 0, isRunning: false, isTimeUp: true };
 
-test("decide_clock_startsAStoppedOneAndStopsARunningOneAtTheTimeShown", () => {
-  expect(decide({ kind: "clock" }, aGame(), stopped)).toEqual({
-    kind: "act",
-    action: { kind: "startClock", timeShownMs: 65_432 },
-  });
-  expect(decide({ kind: "clock" }, aGame(), running)).toEqual({
-    kind: "act",
-    action: { kind: "pauseClock", timeShownMs: 65_432 },
-  });
-});
+test.each([stopped, running])(
+  "decide_clock_doesWhatWasMeantAtTheTimeShown, running $isRunning",
+  (clock) => {
+    expect(decide(start, aGame(), clock)).toEqual({
+      kind: "act",
+      action: { kind: "startClock", timeShownMs: 65_432 },
+    });
+    expect(decide(stop, aGame(), clock)).toEqual({
+      kind: "act",
+      action: { kind: "pauseClock", timeShownMs: 65_432 },
+    });
+  },
+);
 
 test.each([
   { status: "FIGHTING", isRunning: true },
@@ -39,9 +45,11 @@ test.each([
     mainClock: { isRunning: now.isRunning, remainingMs: 100 },
   });
 
-  expect(decide({ kind: "clock" }, game, atZero)).toEqual({
-    kind: "blocked",
-    reason: "timeUp",
+  [start, stop].forEach((press) => {
+    expect(decide(press, game, atZero)).toEqual({
+      kind: "blocked",
+      reason: "timeUp",
+    });
   });
 });
 
@@ -79,7 +87,7 @@ test("decide_penalty_goesOneStepUpOrDown", () => {
 });
 
 test("decide_senshu_awardsItThenWithdrawsIt", () => {
-  const press: Press = { kind: "senshu", side: "AKA" };
+  const press: MeantPress = { kind: "senshu", side: "AKA" };
 
   expect(decide(press, aGame(), stopped)).toMatchObject({
     action: { content: { kind: "senshu", side: "AKA", change: "AWARDED" } },
@@ -107,7 +115,7 @@ test("decide_undo_cancelsTheNewestEntry", () => {
   });
 });
 
-test.each<{ press: Press; reason: string }>([
+test.each<{ press: MeantPress; reason: string }>([
   { press: { kind: "nextPenalty", side: "AKA" }, reason: "noNextPenalty" },
   { press: { kind: "previousPenalty", side: "AO" }, reason: "noPenalty" },
   { press: { kind: "senshu", side: "AKA" }, reason: "senshuHeld" },
@@ -159,8 +167,10 @@ test("whyNotSettled_runningClock_mustStopFirst", () => {
 });
 
 test("isSamePress_tellsPressesApartByAllTheySay", () => {
-  const presses: readonly Press[] = [
+  const presses: readonly (Press | MeantPress)[] = [
     { kind: "clock" },
+    start,
+    stop,
     { kind: "undo" },
     { kind: "score", side: "AO", level: "YUKO" },
     { kind: "score", side: "AO", level: "IPPON" },

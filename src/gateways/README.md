@@ -134,6 +134,7 @@ Built in backend milestone 5, "Frontend support and local installer" (#218 to #2
   the public game view plus the last action (`kind`, `entryId`; none after a settings
   change). Event id = game version. Reconnect resends via `Last-Event-ID`. Heartbeat 20s,
   timeout 30 min.
+- **A change is sent on the stream before its own write is answered,** so either can arrive first.
 - **Client rules:** load over REST, then subscribe. Keep the highest version. Play each
   animation once, keyed by `entryId`.
 - **Time up is not pushed.** It is derived on read. The display counts down from

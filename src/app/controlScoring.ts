@@ -19,6 +19,7 @@ const timing: RecordingTimes = {
   giveUpAfterMs: 6000,
   retryPauseMs: 300,
   impatientAfterMs: 1000,
+  reactionMs: 500,
   // The backend's own limit on one datastore operation, datastore.operation-timeout.
   lateLandingMs: 10_000,
 };

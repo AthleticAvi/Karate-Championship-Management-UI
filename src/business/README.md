@@ -47,7 +47,8 @@ transport, no storage: it runs and is tested in Node with nothing else.
 - `ending.ts`: the choice of a result, starting from the backend's suggestion.
 - `recordActions.ts`: `recordActions`, which records presses one at a time through the ports it is
   given.
-- `desk.ts`: what became of each press, and `deskNotice`, what the scorekeeper is told.
+- `desk.ts`: what became of each press, and `deskNotice`, what the scorekeeper is told. Also
+  `nextClockPress`, whether the clock's button is a start or a stop.
 - `typedNumber.ts`: Arabic digits as typed, in Western form.
 - `gameFixture.ts`: made-up games for tests in any layer that may import business.
 
@@ -104,7 +105,17 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
 - `Game` holds the fields the screens planned so far need. Add one here and in `toGame` of
   `src/gateways/kumiteGames.ts` when a screen needs it.
 - **Presses are recorded in order, each on the game the one before left,** so an undo right after a
-  score takes that score. Two quick clock presses are a start and a stop.
+  score takes that score. Two quick clock presses on a stopped clock are a start and a stop.
+- **A clock press is a start or a stop from the moment it is made,** never a toggle worked out later.
+  `nextClockPress` decides it for the button and the press alike: a start only when the clock is seen
+  standing still with no clock press waiting, else a stop. Adding what waits to what is shown counts a
+  start twice, because the stream can show it before its answer comes.
+- **A stop said again is the same stop,** while it waits and for half a second (`reactionMs`) after it
+  is recorded: the backend's delay must not turn an impatient second stop into a start.
+- **A stop outlives what failed before it,** except a sign-out: a start with no answer may have landed,
+  and the backend takes a stop on a stopped clock and changes nothing.
+- **A start given up on can still land after a stop,** up to `lateLandingMs` later. The clock then runs,
+  the screen shows it running and the button stops it. Only the backend could prevent that.
 - **One id per press, however often it is sent,** and nothing is sent later than 6 s after its press: a
   late start would run the clock when nobody expects it. With no answer by then it is `unanswered`, and
   what waited behind it is `notSent`.
@@ -112,6 +123,7 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
   one datastore operation: until then the write can still land, and recording it again would count
   twice. `entryIds` of that read tells.
 - **The same press again after a second without an answer is not repeated:** by then it is impatience.
+  A clock press while a start waits is no repeat, but a stop.
 - **A start at zero is not sent.** The backend warns only from the time shown tolerance (1 s) after
   zero; sooner it records a start that runs nothing.
 - **The desk refuses only what has nothing to send or is certain to be refused.** Everything else goes

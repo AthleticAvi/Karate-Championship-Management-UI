@@ -1,5 +1,12 @@
 import { expect, test } from "vitest";
-import { deskNotice, emptyDesk, type Desk, type Failure } from "./desk.ts";
+import {
+  deskNotice,
+  emptyDesk,
+  nextClockPress,
+  type Asked,
+  type Desk,
+  type Failure,
+} from "./desk.ts";
 import { aGame } from "./gameFixture.ts";
 import { unloadedGame, type LiveGame } from "./liveGame.ts";
 import type { Game } from "./game.ts";
@@ -11,12 +18,29 @@ function live(game: Partial<Game> = {}, receivedAtMs = 0): LiveGame {
 function aFailure(entryId: string, fields: Partial<Failure> = {}): Failure {
   return {
     entryId,
-    asked: { kind: "clock" },
+    asked: { kind: "startClock" },
     reason: "unanswered",
     settledFromMs: 1000,
     ...fields,
   };
 }
+
+test.each<{ asked: Asked[]; isRunning: boolean; next: string }>([
+  { asked: [], isRunning: false, next: "startClock" },
+  { asked: [], isRunning: true, next: "pauseClock" },
+  { asked: [{ kind: "undo" }], isRunning: false, next: "startClock" },
+  { asked: [{ kind: "startClock" }], isRunning: false, next: "pauseClock" },
+  { asked: [{ kind: "startClock" }], isRunning: true, next: "pauseClock" },
+  { asked: [{ kind: "pauseClock" }], isRunning: true, next: "pauseClock" },
+  { asked: [{ kind: "pauseClock" }], isRunning: false, next: "pauseClock" },
+])(
+  "nextClockPress_isAStartOnlyOnAClockAtRest: $asked, running $isRunning, $next",
+  ({ asked, isRunning, next }) => {
+    expect(nextClockPress({ ...emptyDesk, pending: asked }, isRunning)).toBe(
+      next,
+    );
+  },
+);
 
 const recorded = {
   kind: "recorded",

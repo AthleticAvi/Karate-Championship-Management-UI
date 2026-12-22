@@ -2,7 +2,8 @@ import type {
   AbsoluteAction,
   BlockedReason,
   BoutAction,
-  Press,
+  ClockPress,
+  MeantPress,
 } from "./boutAction.ts";
 import type { Game } from "./game.ts";
 import type { LiveGame } from "./liveGame.ts";
@@ -39,7 +40,7 @@ export type Warning =
   | "HISTORY_INCONSISTENT";
 
 /** What the scorekeeper asked for: a press until it is decided, then the action it came to. */
-export type Asked = Press | BoutAction | AbsoluteAction;
+export type Asked = MeantPress | BoutAction | AbsoluteAction;
 
 /**
  * `unanswered`: no answer came, so whether it was recorded shows only once the game is read again.
@@ -63,6 +64,8 @@ export type Failure = {
 export type Desk = {
   /** The press being recorded, then those waiting behind it. */
   readonly pending: readonly Asked[];
+  /** A stop was recorded a moment ago, too short for anyone to have seen it and meant a start. */
+  readonly hasJustStopped: boolean;
   readonly failures: readonly Failure[];
   /** What became of the last press that did not fail. */
   readonly last:
@@ -79,10 +82,27 @@ export type Desk = {
 
 export const emptyDesk: Desk = {
   pending: [],
+  hasJustStopped: false,
   failures: [],
   last: undefined,
   interruptionIds: [],
 };
+
+/**
+ * What the clock's button says, and what the next press on the clock does. It is a start only when
+ * the clock is seen standing still with nothing about it on its way. In any doubt it is a stop,
+ * which changes nothing on a clock that stands already, while a wrong start runs it.
+ */
+export function nextClockPress(
+  { pending, hasJustStopped }: Desk,
+  isRunning: boolean,
+): ClockPress["kind"] {
+  return isRunning ||
+    hasJustStopped ||
+    pending.some(({ kind }) => kind === "startClock" || kind === "pauseClock")
+    ? "pauseClock"
+    : "startClock";
+}
 
 /** What failed alike, told in one sentence. */
 export type FailedGroup = {

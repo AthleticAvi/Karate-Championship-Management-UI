@@ -149,6 +149,7 @@ function OpenDesk({
           game={game}
           connection={live.connection}
           clock={bout.mainClock}
+          desk={desk}
           settings={settings}
           onPress={bout.press}
           onSetTime={() => void ask("setTime")}

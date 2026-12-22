@@ -93,7 +93,6 @@ export function useAskedText() {
 
   const askedText = (asked: Asked): string => {
     switch (asked.kind) {
-      case "clock":
       case "startClock":
       case "pauseClock":
       case "setTime":

@@ -37,6 +37,7 @@ function open(first = aGame()) {
     deadline: new AbortController(),
     leftMs: 0,
     landLate: (() => undefined) as () => void,
+    react: (() => undefined) as () => void,
   };
   let ids = 0;
   const recorder = recordActions({
@@ -79,14 +80,15 @@ function open(first = aGame()) {
       giveUpAfterMs: 6000,
       retryPauseMs: 300,
       impatientAfterMs: 1000,
+      reactionMs: 500,
       lateLandingMs: 10_000,
     },
-    // A pause passes at once, and the long wait when the test says so.
+    // A pause passes at once, and the others when the test says so.
     wait: (delayMs) =>
       delayMs === 300
         ? Promise.resolve()
         : new Promise((resolve) => {
-            state.landLate = resolve;
+            state[delayMs === 500 ? "react" : "landLate"] = resolve;
           }),
     reportError: () => log.push("error"),
   });
@@ -94,7 +96,12 @@ function open(first = aGame()) {
     new Promise((resolve) => {
       setTimeout(resolve);
     });
-  return { recorder, sent, log, state, settle };
+  /** Shows the game as the change stream brings it. */
+  const show = (game: Partial<Game>, isRunning: boolean) => {
+    state.game = aGame(game);
+    state.clock = { ...state.clock, isRunning };
+  };
+  return { recorder, sent, log, state, settle, show };
 }
 
 function recorded(game: Partial<Game> = {}): RecordAnswer {
@@ -154,7 +161,7 @@ test("press_sameOneAgainAfterALongWait_isNotRepeatedAndSaysSo", async () => {
     kind: "blocked",
     reason: "stillRecording",
   });
-  expect(state.desk.pending).toEqual([yuko, { kind: "clock" }]);
+  expect(state.desk.pending).toEqual([yuko, { kind: "startClock" }]);
   sent[0]?.answer(recorded());
   await settle();
   expect(sent.map(({ action }) => action.kind)).toEqual([
@@ -190,7 +197,7 @@ test("press_noAnswerInTime_failsWithEverythingWaitingBehindIt", async () => {
   expect(sent).toHaveLength(1);
   expect(state.desk.failures).toMatchObject([
     { entryId: "id-1", reason: "unanswered", settledFromMs: 10_005 },
-    { entryId: "id-2", reason: "notSent", asked: { kind: "clock" } },
+    { entryId: "id-2", reason: "notSent", asked: { kind: "startClock" } },
   ]);
   expect(state.desk.pending).toEqual([]);
   expect(log).toEqual(["error", "reload"]);
@@ -322,6 +329,198 @@ test("noteInterruptions_slowerOlderRead_losesNone", () => {
 
   expect(state.desk.interruptionIds).toEqual(["one", "two"]);
 });
+
+const clockPress: Press = { kind: "clock" };
+
+function kinds(sent: readonly Sent[]) {
+  return sent.map(({ action }) => action.kind);
+}
+
+/** The change stream brings the entry before the write that made it is answered, or it does not. */
+const orders = ["streamFirst", "answerFirst"] as const;
+
+test.each(
+  orders.flatMap((order) => [100, 1500].map((afterMs) => ({ order, afterMs }))),
+)(
+  "press_clockWhileAStartIsUnanswered_stopsIt, $order, $afterMs ms later",
+  async ({ order, afterMs }) => {
+    const { recorder, sent, state, settle, show } = open();
+
+    recorder.press(clockPress);
+    if (order === "streamFirst") {
+      show({ entryIds: ["id-1"] }, true);
+    }
+    state.nowMs = afterMs;
+    recorder.press(clockPress);
+    sent[0]?.answer(recorded());
+    await settle();
+
+    expect(kinds(sent)).toEqual(["startClock", "pauseClock"]);
+  },
+);
+
+test.each(
+  orders.flatMap((order) => [100, 1500].map((afterMs) => ({ order, afterMs }))),
+)(
+  "press_clockWhileAStopIsUnanswered_neverStartsIt, $order, $afterMs ms later",
+  async ({ order, afterMs }) => {
+    const { recorder, sent, state, settle, show } = open();
+    state.clock = { ...state.clock, isRunning: true };
+
+    recorder.press(clockPress);
+    if (order === "streamFirst") {
+      show({ entryIds: ["id-1"] }, false);
+    }
+    state.nowMs = afterMs;
+    recorder.press(clockPress);
+
+    expect(state.desk.last).toEqual({
+      kind: "blocked",
+      reason: "stillRecording",
+    });
+    sent[0]?.answer(recorded());
+    await settle();
+    expect(kinds(sent)).toEqual(["pauseClock"]);
+  },
+);
+
+test("press_clockJustSeenToStop_isTheSameStopUntilAPersonCanHaveSeenIt", async () => {
+  const { recorder, sent, state, settle } = open();
+  state.clock = { ...state.clock, isRunning: true };
+  recorder.press(clockPress);
+  state.clock = { ...state.clock, isRunning: false };
+  sent[0]?.answer(recorded());
+  await settle();
+
+  recorder.press(clockPress);
+  expect(state.desk.last).toEqual({
+    kind: "blocked",
+    reason: "alreadyStopped",
+  });
+  // Started from elsewhere at that very moment: this one is meant, and is no repeat.
+  state.clock = { ...state.clock, isRunning: true };
+  recorder.press(clockPress);
+  expect(kinds(sent)).toEqual(["pauseClock", "pauseClock"]);
+  state.clock = { ...state.clock, isRunning: false };
+  sent[1]?.answer(recorded());
+  await settle();
+
+  state.react();
+  await settle();
+  recorder.press(clockPress);
+  expect(kinds(sent)).toEqual(["pauseClock", "pauseClock", "startClock"]);
+});
+
+test("press_stopBehindAStartWithNoAnswer_isSentAllTheSame", async () => {
+  const { recorder, sent, state, settle } = open();
+
+  recorder.press(clockPress);
+  recorder.press(yuko);
+  recorder.press(clockPress);
+  state.deadline.abort();
+  sent[0]?.lose();
+  state.deadline = new AbortController();
+  await settle();
+  sent[1]?.answer(recorded());
+  await recorder.settled();
+
+  expect(kinds(sent)).toEqual(["startClock", "pauseClock"]);
+  expect(state.desk.failures).toMatchObject([
+    { reason: "unanswered", asked: { kind: "startClock" } },
+    { reason: "notSent", asked: yuko },
+  ]);
+  expect(state.desk.last).toMatchObject({
+    kind: "recorded",
+    action: { kind: "pauseClock" },
+  });
+});
+
+test("press_stopBehindASignOut_isNamedAsNotSent", async () => {
+  const { recorder, sent, state } = open();
+
+  recorder.press(clockPress);
+  recorder.press(clockPress);
+  sent[0]?.answer({ kind: "signedOut" });
+  await recorder.settled();
+
+  expect(sent).toHaveLength(1);
+  expect(state.desk.failures).toMatchObject([
+    { reason: "signedOut", asked: { kind: "startClock" } },
+    { reason: "notSent", asked: { kind: "pauseClock" } },
+  ]);
+});
+
+const oneChui = {
+  chuiLimit: 1,
+  aka: aSide({ chuiCount: 1, penalties: [aPenaltyEntry(8)] }),
+};
+const twoChui = {
+  aka: aSide({
+    chuiCount: 2,
+    penalties: [aPenaltyEntry(7), aPenaltyEntry(8)],
+  }),
+};
+
+// The other presses that depend on where the bout stands: the second of two counts the first once.
+test.each(
+  orders.flatMap((order) => [
+    {
+      order,
+      first: { kind: "nextPenalty", side: "AKA" } as const,
+      before: { chuiLimit: 1 },
+      after: oneChui,
+      second: { content: { level: "HANSOKU_CHUI" } },
+    },
+    {
+      order,
+      first: { kind: "previousPenalty", side: "AKA" } as const,
+      before: twoChui,
+      after: {
+        aka: aSide({
+          chuiCount: 1,
+          penalties: [
+            aPenaltyEntry(7),
+            aPenaltyEntry(8, { isCancelled: true }),
+          ],
+        }),
+      },
+      second: { target: { entryId: "entry-7" } },
+    },
+    {
+      order,
+      first: { kind: "senshu", side: "AKA" } as const,
+      before: {},
+      after: { aka: aSide({ hasSenshu: true }) },
+      second: { content: { change: "WITHDRAWN" } },
+    },
+    {
+      order,
+      first: { kind: "undo" } as const,
+      before: { ao: aSide({ scores: [aScoreEntry(7), aScoreEntry(8)] }) },
+      after: {
+        ao: aSide({
+          scores: [aScoreEntry(7), aScoreEntry(8, { isCancelled: true })],
+        }),
+      },
+      second: { target: { entryId: "entry-7" } },
+    },
+  ]),
+)(
+  "press_twice_countsTheFirstOnce, $first.kind, $order",
+  async ({ order, first, before, after, second }) => {
+    const { recorder, sent, settle, show } = open(aGame(before));
+
+    recorder.press(first);
+    if (order === "streamFirst") {
+      show(after, false);
+    }
+    recorder.press(first);
+    sent[0]?.answer(recorded(after));
+    await settle();
+
+    expect(sent[1]?.action).toMatchObject(second);
+  },
+);
 
 const setTime: AbsoluteAction = {
   kind: "setTime",
