@@ -1,0 +1,50 @@
+/*
+ * Fills the window under the frame's bar, so nothing on it scrolls but the log. What is taken off
+ * is the bar and the padding of ControlFrame.module.css.
+ */
+.desk {
+  display: grid;
+  grid-template-rows: auto auto minmax(var(--size-target-min), 1fr);
+  gap: var(--space-1);
+  block-size: calc(
+    100dvb - var(--size-target-min) - var(--space-1) * 2 -
+      var(--size-control-outline) - var(--space-3) * 2
+  );
+}
+
+.waiting {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* The sides follow the mat, so this is left to right in every language. */
+.board {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 1.3fr) 1fr;
+  gap: var(--space-2);
+}
+
+/* The display, whole: its shape is the stage's. */
+.preview {
+  aspect-ratio: 16 / 9;
+  align-self: center;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.bar {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+/* As wide with a long entry as with none, so the message beside it stays in place. */
+.undo {
+  display: grid;
+  flex: none;
+  inline-size: calc(var(--size-form) * 0.8);
+}
+
+.log {
+  overflow: auto;
+}

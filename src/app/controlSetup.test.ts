@@ -86,6 +86,7 @@ test("readBout_found_givesItsPanelAndAthletes", async () => {
     aka: { id: "athlete-1", name: "عبد الرحمن" },
     ao: undefined,
     panel: [{ referee: { id: "r", name: undefined }, role: "JUDGE" }],
+    durations: { durationMs: 180_000, offeredMs: [120_000, 180_000] },
   });
 });
 
@@ -99,13 +100,20 @@ test.each([404, 500])("readBout_%i_isUnavailable", async (status) => {
 
 test("createBout_created_readsTheBoutsAgain", async () => {
   const { client, sent } = aBackend(
-    { status: 201, body: { game: { id: "1" } } },
+    {
+      status: 201,
+      body: { game: { id: "1", settings: { durationMs: 180_000 } } },
+    },
     noBouts,
   );
 
   await expect(
     createControlSetup(client).bouts.create(newBout),
-  ).resolves.toEqual({ kind: "created", boutId: "1" });
+  ).resolves.toEqual({
+    kind: "created",
+    boutId: "1",
+    defaultDurationMs: 180_000,
+  });
 
   expect(sent.at(-1)?.path).toBe("/api/v1/kumite-games?page=0&size=100");
 });
@@ -188,4 +196,86 @@ test("save_noAnswerAtAll_isUnavailable", async () => {
   await expect(
     createControlSetup(client).athletes.save({ name: "أحمد" }),
   ).resolves.toBe("unavailable");
+});
+
+const notStarted = {
+  status: 200,
+  body: aGameView({ id: "1", status: "NOT_STARTED", version: 4 }),
+};
+
+test("setDuration_anotherLength_sendsItWithEveryOtherSettingAsRead", async () => {
+  const { client, sent } = aBackend(notStarted, saved, noBouts);
+
+  await expect(
+    createControlSetup(client).bouts.setDuration("1", 120_000),
+  ).resolves.toBe("saved");
+
+  const fromConfiguration = [
+    "pauseDelayLimitMs",
+    "panelLimit",
+    "rulebookVersion",
+  ];
+  const kept = Object.fromEntries(
+    Object.entries(notStarted.body.settings).filter(
+      ([name]) => !fromConfiguration.includes(name),
+    ),
+  );
+  expect(sent[1]).toEqual({
+    method: "PUT",
+    path: "/api/v1/kumite-games/1/settings",
+    body: { ...kept, durationMs: 120_000, expectedVersion: 4 },
+  });
+  expect(sent.at(-1)?.path).toBe("/api/v1/kumite-games?page=0&size=100");
+});
+
+test("setDuration_theLengthItHas_writesNothing", async () => {
+  const { client, sent } = aBackend(notStarted, noBouts);
+
+  await expect(
+    createControlSetup(client).bouts.setDuration("1", 180_000),
+  ).resolves.toBe("saved");
+
+  expect(sent.map(({ method }) => method)).toEqual(["GET", "GET"]);
+});
+
+test("setDuration_aStartedBout_writesNothing", async () => {
+  const { client, sent } = aBackend(
+    { status: 200, body: aGameView({ status: "FIGHTING" }) },
+    noBouts,
+  );
+
+  await expect(
+    createControlSetup(client).bouts.setDuration("1", 120_000),
+  ).resolves.toBe("started");
+
+  expect(sent.map(({ method }) => method)).toEqual(["GET", "GET"]);
+});
+
+test.each([400, 404, 409, 500])(
+  "setDuration_writeAnswers%i_isNotSaved",
+  async (status) => {
+    const { client } = aBackend(notStarted, { status, body: {} }, noBouts);
+
+    await expect(
+      createControlSetup(client).bouts.setDuration("1", 120_000),
+    ).resolves.toBe("notSaved");
+  },
+);
+
+test("setDuration_noSuchBout_isNotSaved", async () => {
+  const { client } = aBackend({ status: 404, body: {} }, noBouts);
+
+  await expect(
+    createControlSetup(client).bouts.setDuration("1", 120_000),
+  ).resolves.toBe("notSaved");
+});
+
+test("offeredDurations_read_givesTheBoutsOwnAndNoneWhenUnread", async () => {
+  const { client } = aBackend(notStarted, serverError);
+  const { bouts } = createControlSetup(client);
+
+  await expect(bouts.offeredDurations("1")).resolves.toEqual([
+    120_000, 180_000,
+  ]);
+  await expect(bouts.offeredDurations("1")).resolves.toEqual([]);
 });

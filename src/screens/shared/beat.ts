@@ -16,11 +16,14 @@ export function beat(isBeating: boolean) {
         ? ["scale(1)", "scale(1.05)", "scale(1)"]
         : "scale(1)",
     },
-    transition: {
-      duration: up.duration,
-      delay: durationMs("--duration-slow") / 1000,
-      ease: [up.ease, down.ease],
-      repeat: 2,
-    },
+    // A result taken back stops at once.
+    transition: isBeating
+      ? {
+          duration: up.duration,
+          delay: durationMs("--duration-slow") / 1000,
+          ease: [up.ease, down.ease],
+          repeat: 2,
+        }
+      : { duration: 0 },
   };
 }

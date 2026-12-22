@@ -21,6 +21,12 @@
   background-color: var(--color-ao);
 }
 
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--size-text-sm);
+}
+
 .marker {
   display: flex;
   align-items: center;

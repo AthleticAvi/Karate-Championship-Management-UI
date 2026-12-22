@@ -322,7 +322,11 @@ by him later. What is dated 2026-12-21 below is that proposal.
   typing replaces it; with no answer from the system both fields stay.
 - **Setup** (2026-12-22): the sections in a row beside the heading; a form 400 px wide beside the
   list it feeds, in sight however far the list scrolls. A bout's athletes come first, then its
-  button, then what stays the same from bout to bout: format and panel.
+  button, then what stays the same from bout to bout: format, length and panel.
+- **A bout's length** (2026-12-22, proposed in issue #46): one choice, shown as m:ss in Western
+  digits, the digits setting being the scoreboard's. A new bout offers the default, then the
+  backend's lengths. A length that was not set is a problem under the button, naming the bout,
+  with trying again and discarding.
 - **Choosing a bout** (2026-12-22): one row a bout, the two athletes on their colors with marker and
   label, on the sides the settings give the display. In progress first, then waiting in the order created;
   finished ones are folded away.
@@ -333,6 +337,22 @@ by him later. What is dated 2026-12-21 below is that proposal.
   two shows both as radio buttons in outlined boxes, the chosen one outlined white; a side shows
   its marker and names. On the sign-in page the other language is a quiet button in the top
   corner.
+- **The scoring view** (2026-12-22), for 1366 × 690 and up with nothing but the log scrolling:
+  - **The clock and scores read at a glance from the preview,** the display itself in the middle at
+    about twice the size of the strip's 32 px, which stays as decided.
+  - **The buttons sit as their keys do:** Senshu above, scores in the middle, penalties below, left
+    to right in both languages. Held Senshu is filled white, as on the display.
+  - **One primary button:** start or stop; ending the bout once the time is up or a result is
+    suggested; another bout once it is over.
+  - **State:** a word at the strip's end, boxed while the clock stands still mid-bout; under it, one
+    line for the keys not reaching the window, reconnecting, the suggested result or the near end.
+  - **One message line,** always there: what was recorded, or in a white outline what was not and why.
+    A failure stays until hidden.
+  - **The log** holds scores, penalties and Senshu, newest first, each with its own cancel. Starts and
+    stops are left out: they cannot be cancelled and would push the rest out of sight.
+  - **Ending** asks who won and why, starting from the backend's suggestion. The question opens with
+    nothing focused that a late Space or Enter could press. An admin can void the bout from there.
+  - **Leaving:** the clock must stop first, as the keys work it in this view only.
 - Admin separate from live scoring and locked while a bout runs. Admin is a view inside
   `/control`: see `[scope]`.
 
@@ -568,6 +588,19 @@ the translation in `terms.meaning`.
 Roles on the panel (2026-12-22), under `setup.bouts.roles`: Referee حكم الساحة, Judge قاضٍ, Kansa
 مراقب المباراة (Kansa), Video review judge حكم مراجعة الفيديو.
 
+**The scoring view's words** (2026-12-22) are under `scoringDesk`: its states, buttons, questions, and
+one sentence for each reason nothing was recorded and each warning of the backend.
+
+**Words the bout's length adds** (2026-12-22), drafted by the wording rules, under `setup.bouts`:
+
+| Word                          | Arabic       | English     |
+| ----------------------------- | ------------ | ----------- |
+| The choice (`length`)         | مدة المباراة | Bout length |
+| The default (`lengthDefault`) | الافتراضية   | Default     |
+
+The sentences beside them (`lengthsLater`, `lengthNotSet`, `lengthNotSaved`, `lengthTooLate`,
+`lengthStillNotSet`, `lengthsUnread`, `startedBeforeLength`, `unavailableLength`) are in `src/app/locales/`.
+
 **Words the display adds** (2026-12-22), drafted by the wording rules: the first four under
 `terms.meaning`, the rest under `scoreboard`.
 
@@ -644,6 +677,7 @@ Motion and feedback: when something moves, flashes or sounds, and why.
     buzzer burst and two.
   - **The winner,** on approval only: the word comes in from the winner's edge, then the name and the
     word beat three times at 1 Hz, by 5 %, and rest. With no winner, the reason under the clock beats.
+    A bout reopened loses the winner at once and replays nothing.
   - **Nothing replays:** what is on record when the window opens is only shown.
 - **Right to left** (2026-12-22): motion that belongs to an athlete follows the mat, as the sides do.
   The foul's shake belongs to neither side, so its first swing flips with the language.

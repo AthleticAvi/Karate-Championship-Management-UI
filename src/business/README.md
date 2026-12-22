@@ -39,6 +39,16 @@ transport, no storage: it runs and is tested in Node with nothing else.
   defaults, and `readSettings`, which makes settings of a stored value.
 - `followGame.ts`: `followGame`, when to load, subscribe, reload and connect again, through the
   ports it is given.
+- `boutAction.ts`: `Press`, what a button or key asks for, and `decide`, the `BoutAction` it comes to
+  on the game as it stands, or why nothing is sent.
+- `boutLog.ts`: the entries that can be cancelled, which one an undo takes, and the penalty ladder's
+  next and highest step.
+- `keyMap.ts`: the keyboard map, both ways: the press of a key and the key of a press.
+- `ending.ts`: the choice of a result, starting from the backend's suggestion.
+- `recordActions.ts`: `recordActions`, which records presses one at a time through the ports it is
+  given.
+- `desk.ts`: what became of each press, and `deskNotice`, what the scorekeeper is told.
+- `typedNumber.ts`: Arabic digits as typed, in Western form.
 - `gameFixture.ts`: made-up games for tests in any layer that may import business.
 
 ## [contract] Contract
@@ -80,6 +90,8 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
   change it, so `boutState` and `standing` say nothing.
 - **`connection`** is `connecting`, `live`, `interrupted` (connecting again by itself, the game
   held may be old) or `notFound` (it stopped).
+- **A bout's length is set only before it starts,** as its athletes and panel are, though the
+  backend refuses it only once a game is final.
 - **A bout is the backend's Kumite game.** Setting one up says `Bout`, what happens on it says `Game`,
   and a bout's `id` is the game's.
 - **In progress is started and not yet approved:** `FIGHTING`, `TIME_UP` or `DECIDED`. While any bout
@@ -91,3 +103,16 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
   `assignmentChanges` orders the changes, and two athletes of a bout cannot trade sides.
 - `Game` holds the fields the screens planned so far need. Add one here and in `toGame` of
   `src/gateways/kumiteGames.ts` when a screen needs it.
+- **Presses are recorded in order, each on the game the one before left,** so an undo right after a
+  score takes that score. Two quick clock presses are a start and a stop.
+- **One id per press, however often it is sent,** and nothing is sent later than 6 s after its press: a
+  late start would run the clock when nobody expects it. With no answer by then it is `unanswered`, and
+  what waited behind it is `notSent`.
+- **An unanswered press is told as not recorded only from a read 10 s later,** the backend's limit on
+  one datastore operation: until then the write can still land, and recording it again would count
+  twice. `entryIds` of that read tells.
+- **The same press again after a second without an answer is not repeated:** by then it is impatience.
+- **A start at zero is not sent.** The backend warns only from the time shown tolerance (1 s) after
+  zero; sooner it records a start that runs nothing.
+- **The desk refuses only what has nothing to send or is certain to be refused.** Everything else goes
+  to the backend, whose warnings are shown.

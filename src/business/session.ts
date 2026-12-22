@@ -13,6 +13,16 @@ export type SignInOutcome = "signedIn" | "refused" | "unavailable";
 
 export type ControlView = "scoring" | "admin" | "settings";
 
+/** Closing a bout without a result is an Admin's: the backend refuses a scorekeeper. */
+export function mayVoid(role: Role): boolean {
+  switch (role) {
+    case "SCOREKEEPER":
+      return false;
+    case "ADMIN":
+      return true;
+  }
+}
+
 /** The views of the control window a role may open, the one it starts on first. */
 export function controlViews(
   role: Role,

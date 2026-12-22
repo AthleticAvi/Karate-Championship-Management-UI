@@ -8,7 +8,13 @@ import {
   type Cues,
 } from "./cues.ts";
 import type { Game, GameAction, Penalty, Score } from "./game.ts";
-import { aGame, aResult, aSide } from "./gameFixture.ts";
+import {
+  aGame,
+  aPenaltyEntry,
+  aResult,
+  aScoreEntry,
+  aSide,
+} from "./gameFixture.ts";
 import { applyEvent, unloadedGame, type LiveGame } from "./liveGame.ts";
 
 const timing = { bannerMs: 2500, bannerMinMs: 1000 };
@@ -65,11 +71,11 @@ function idOf({ entryId }: { readonly entryId: string }) {
 }
 
 function score(entryId: string, fields: Partial<Score> = {}): Score {
-  return { entryId, level: "YUKO", isCancelled: false, ...fields };
+  return { ...aScoreEntry(1), entryId, ...fields };
 }
 
 function penalty(entryId: string, fields: Partial<Penalty> = {}): Penalty {
-  return { entryId, level: "CHUI", isCancelled: false, ...fields };
+  return { ...aPenaltyEntry(1), entryId, ...fields };
 }
 
 function clock(

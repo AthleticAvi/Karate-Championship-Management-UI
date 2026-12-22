@@ -8,6 +8,7 @@ import type {
   BoutAssignments,
   BoutLookup,
   CreateBoutOutcome,
+  DurationOutcome,
   NewBout,
   ReassignOutcome,
 } from "../../../business/bout.ts";
@@ -39,6 +40,13 @@ export type BoutsSetup = {
     before: BoutAssignments,
     after: BoutAssignments,
   ) => Promise<ReassignOutcome>;
+  /** The lengths the backend offers, as that bout holds them. None when it cannot be read. */
+  readonly offeredDurations: (boutId: string) => Promise<readonly number[]>;
+  /** Changes only the length of a bout that has not started. */
+  readonly setDuration: (
+    boutId: string,
+    durationMs: number,
+  ) => Promise<DurationOutcome>;
 };
 
 export type AccountsSetup = {

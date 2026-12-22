@@ -13,7 +13,8 @@ import classes from "./MainClock.module.css";
 type MainClockProps = {
   readonly clock: ReadableStore<Clock | undefined>;
   readonly status: GameStatus;
-  readonly isAnimated: boolean;
+  /** Whether it beats as the end comes near and as the time is up. */
+  readonly isAnimated?: boolean;
   readonly settings: Settings;
 };
 
@@ -21,7 +22,7 @@ type MainClockProps = {
 export function MainClock({
   clock,
   status,
-  isAnimated,
+  isAnimated = false,
   settings: { nearEndMs, digits },
 }: MainClockProps) {
   const now = useSyncExternalStore(clock.subscribe, clock.getSnapshot);

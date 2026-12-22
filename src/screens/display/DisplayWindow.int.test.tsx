@@ -4,7 +4,13 @@ import { cdp, page } from "vitest/browser";
 import "../../app/testing/appStyles.ts";
 import { renderWithTranslations } from "../../app/testing/renderWithTranslations.tsx";
 import type { Game, GameAction, SideName } from "../../business/game.ts";
-import { aGame, aResult, aSide } from "../../business/gameFixture.ts";
+import {
+  aGame,
+  aPenaltyEntry,
+  aResult,
+  aScoreEntry,
+  aSide,
+} from "../../business/gameFixture.ts";
 import { defaultSettings } from "../../business/settings.ts";
 import { createCueStore } from "../../data/cueStore.ts";
 import { createLiveGameStore } from "../../data/liveGameStore.ts";
@@ -123,7 +129,7 @@ function score(shown: Opened, side: SideName, level: Level, entryId = "s1") {
       [keys[side]]: {
         ...before,
         total: before.total + 1,
-        scores: [...before.scores, { entryId, level, isCancelled: false }],
+        scores: [...before.scores, { ...aScoreEntry(1), entryId, level }],
       },
     };
   });
@@ -134,7 +140,7 @@ function penalize(shown: Opened, side: SideName, level: PenaltyLevel) {
   shown.change({ kind: "PENALTY", entryId }, (held) => ({
     [keys[side]]: {
       ...held[keys[side]],
-      penalties: [{ entryId, level, isCancelled: false }],
+      penalties: [{ ...aPenaltyEntry(1), entryId, level }],
     },
   }));
 }
@@ -426,8 +432,8 @@ test("display_openedInMidBout_replaysNothing", async () => {
         total: 3,
         hasSenshu: true,
         chuiCount: 1,
-        scores: [{ entryId: "s0", level: "IPPON", isCancelled: false }],
-        penalties: [{ entryId: "p0", level: "CHUI", isCancelled: false }],
+        scores: [aScoreEntry(1, { entryId: "s0" })],
+        penalties: [aPenaltyEntry(2, { entryId: "p0" })],
       }),
       entryIds: ["s0", "p0"],
     },
@@ -463,6 +469,10 @@ test.each(["POINTS", "HANSOKU"] as const)(
 
     const word = shown.ao.getByText("الفائز");
     await expect.element(word).toBeInTheDocument();
+    // The word comes in, then it beats with the name.
+    await expect
+      .poll(() => word.element().parentElement?.getAnimations().length)
+      .toBe(1);
     await expect.poll(() => moving(shown.ao).length).toBeGreaterThan(0);
     expect(moving(shown.aka)).toHaveLength(0);
     expect(announced(shown)).toEqual([]);
@@ -593,6 +603,35 @@ test("display_secondScoreCancelled_doesNotPlayTheFirstAgain", async () => {
   const total = shown.aka.getByText("4", { exact: true });
   await expect.element(total).toBeInTheDocument();
   expect(total.element().getAnimations()).toHaveLength(0);
+});
+
+test("display_boutReopened_leavesTheWinnerAndReplaysNothing", async () => {
+  const shown = await open();
+  score(shown, "AKA", "IPPON");
+  runClock(shown, false);
+  approve(shown);
+  const word = shown.ao.getByText("الفائز");
+  await expect.element(word).toBeInTheDocument();
+  await expect.poll(() => moving(shown.ao).length).toBeGreaterThan(0);
+
+  // In the middle of the winner's beat.
+  shown.change({ kind: "STATUS_CHANGE", entryId: "o1" }, (held) => ({
+    status: "FIGHTING",
+    result: undefined,
+    statusChanges: [...held.statusChanges, { entryId: "o1", kind: "REOPEN" }],
+  }));
+
+  await expect.element(word).not.toBeInTheDocument();
+  await expect.poll(() => moving(shown.board)).toHaveLength(0);
+  expect(announced(shown)).toEqual([]);
+  expect(shown.ao.element()).toHaveAttribute("data-standing", "level");
+  // Approved again, it is news again.
+  shown.change({ kind: "STATUS_CHANGE", entryId: "a2" }, () => ({
+    status: "APPROVED",
+    result: aResult({ winner: "AO" }),
+    statusChanges: [{ entryId: "a2", kind: "APPROVE" }],
+  }));
+  await expect.poll(() => moving(shown.ao).length).toBeGreaterThan(0);
 });
 
 test("display_foul_swingsFirstTheWayTheLanguageReads", async () => {

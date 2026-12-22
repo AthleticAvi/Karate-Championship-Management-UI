@@ -50,7 +50,12 @@ export async function createBout(
     },
   });
   if (data !== undefined) {
-    return { kind: "created", boutId: data.game.id };
+    const { id, settings } = data.game;
+    return {
+      kind: "created",
+      boutId: id,
+      defaultDurationMs: settings.durationMs,
+    };
   }
   if (response.status === 400) {
     return { kind: "refused" };

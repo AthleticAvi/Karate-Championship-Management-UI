@@ -1,5 +1,6 @@
 import type { GameStatus } from "./game.ts";
 import type { LiveGame } from "./liveGame.ts";
+import { withWesternDigits } from "./typedNumber.ts";
 
 // The main clock as it stands now, counted from the last answer. The backend never ticks.
 
@@ -71,4 +72,28 @@ export function isNearEnd(
   return (
     (status === "FIGHTING" || status === "TIME_UP") && remainingMs <= nearEndMs
   );
+}
+
+/**
+ * The time typed as minutes and seconds, in Western or Arabic digits, or undefined for one no bout
+ * has: none left, or an hour and more.
+ */
+export function readTime(minutes: string, seconds: string): number | undefined {
+  const [wholeMinutes, wholeSeconds] = [minutes, seconds].map(readNumber);
+  if (
+    wholeMinutes === undefined ||
+    wholeSeconds === undefined ||
+    wholeMinutes > 59 ||
+    wholeSeconds > 59
+  ) {
+    return undefined;
+  }
+  const timeMs = (wholeMinutes * 60 + wholeSeconds) * 1000;
+  return timeMs > 0 ? timeMs : undefined;
+}
+
+/** A field left empty is none of its unit. */
+function readNumber(typed: string): number | undefined {
+  const text = withWesternDigits(typed.trim());
+  return /^\d*$/.test(text) ? Number(text) : undefined;
 }

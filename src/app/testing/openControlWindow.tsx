@@ -4,13 +4,14 @@ import { MemoryRouter } from "react-router";
 import { page, userEvent } from "vitest/browser";
 import { createStore } from "../../data/store.ts";
 import { App } from "../App.tsx";
-import { createControlSetup } from "../controlSetup.ts";
+import { controlParts } from "./controlParts.ts";
 import { createControlSession } from "../controlSession.ts";
 import "./appStyles.ts";
 import { unstoredSettings } from "./settings.ts";
 import { renderWithTranslations } from "./renderWithTranslations.tsx";
 
 const start = ["/control"];
+const noGame = createStore(undefined);
 
 /** The control window as the page builds it, signed in, with this championship behind it. */
 export async function openControlWindow(
@@ -29,8 +30,8 @@ export async function openControlWindow(
     <MemoryRouter initialEntries={start}>
       <App
         controlSession={controlSession}
-        controlSetup={createControlSetup(controlSession.client)}
-        displayedGame={createStore(undefined)}
+        {...controlParts(controlSession)}
+        displayedGame={noGame}
         settings={settings}
       />
     </MemoryRouter>,

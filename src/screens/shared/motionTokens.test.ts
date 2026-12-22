@@ -59,5 +59,9 @@ test("beat_on_takesTheWinnersPeriodThreeTimes", () => {
     ease: ["easeOut", "easeIn"],
     repeat: 2,
   });
-  expect(beat(false).animate.transform).toBe("scale(1)");
+  expect(beat(false)).toEqual({
+    initial: false,
+    animate: { transform: "scale(1)" },
+    transition: { duration: 0 },
+  });
 });

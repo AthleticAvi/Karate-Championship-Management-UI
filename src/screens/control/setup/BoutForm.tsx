@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode, type SubmitEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  durationChoices,
   isSideSwap,
   nextRole,
   type BoutAssignments,
@@ -15,6 +16,7 @@ import type {
 } from "../../../business/game.ts";
 import type { Person } from "../../../business/person.ts";
 import type { Listing } from "../../../data/listingStore.ts";
+import { formatDuration } from "../../shared/digits.ts";
 import { SideMarker } from "../../shared/SideMarker.tsx";
 import { Button } from "../Button.tsx";
 import { ProblemNotice } from "../ProblemNotice.tsx";
@@ -37,9 +39,27 @@ type BoutFormProps = {
   readonly onRetryReferees: () => void;
   /** Absent for a new bout. */
   readonly edited?: EditedBout;
+  /** The lengths to offer for a new bout; an edited one brings its own. */
+  readonly offeredMs?: readonly number[];
+  /** Why none are offered, when none are. */
+  readonly lengths?: "offered" | "reading" | "noBout" | "unread";
+  readonly onRetryLengths?: () => void;
+  /** An edit is about to write this length. */
+  readonly onLengthAttempt?: (durationMs: number) => void;
   readonly isSaving: boolean;
   readonly onSavingChange: (isSaving: boolean) => void;
-  readonly onSaved: (boutId: string, names: string) => void;
+  /**
+   * `unsetMs`: the length a new bout was to have and was not given. `isLengthChosen`: the admin
+   * picked a length in this form, and it was saved.
+   */
+  readonly onSaved: (
+    boutId: string,
+    names: string,
+    length: {
+      readonly unsetMs: number | undefined;
+      readonly isLengthChosen: boolean;
+    },
+  ) => void;
   readonly onCancel?: () => void;
   /** Shown under the buttons. */
   readonly children?: ReactNode;
@@ -53,6 +73,10 @@ export function BoutForm({
   referees,
   onRetryReferees,
   edited,
+  offeredMs = [],
+  lengths,
+  onRetryLengths,
+  onLengthAttempt,
   isSaving,
   onSavingChange,
   onSaved,
@@ -66,11 +90,23 @@ export function BoutForm({
     edited?.panel ?? [],
   );
   const [format, setFormat] = useState<NewBout["format"]>("ELIMINATION");
+  // Absent for a new bout: the backend's default.
+  const [durationMs, setDurationMs] = useState(edited?.durations.durationMs);
+  const [defaultMs, setDefaultMs] = useState<number>();
+  // Picked in this edit: it is then written even if it is the one first shown, since a save whose
+  // answer was lost may have changed the bout.
+  const [isLengthPicked, setIsLengthPicked] = useState(false);
   const [isMedalBout, setIsMedalBout] = useState(false);
   const [isExtraBout, setIsExtraBout] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
   const [problem, setProblem] = useState<
-    "bouts.swap" | "bouts.refused" | "bouts.started" | "unavailable"
+    | "bouts.swap"
+    | "bouts.refused"
+    | "bouts.started"
+    | "bouts.lengthNotSaved"
+    | "bouts.startedBeforeLength"
+    | "bouts.unavailableLength"
+    | "unavailable"
   >();
   const akaRef = useRef<HTMLInputElement>(null);
   const aoRef = useRef<HTMLInputElement>(null);
@@ -83,9 +119,27 @@ export function BoutForm({
         isMedalBout,
         isExtraBout,
       });
-      return answer.kind === "created"
-        ? { outcome: "saved" as const, boutId: answer.boutId }
-        : { outcome: answer.kind, boutId: "" };
+      if (answer.kind !== "created") {
+        // It may have been made all the same, and then it has the default length.
+        return {
+          outcome:
+            answer.kind === "unavailable" && durationMs !== undefined
+              ? ("unavailableLength" as const)
+              : answer.kind,
+          boutId: "",
+        };
+      }
+      setDefaultMs(answer.defaultDurationMs);
+      // A second write, only for another length than the one it was created with.
+      const isUnset =
+        durationMs !== undefined &&
+        durationMs !== answer.defaultDurationMs &&
+        (await bouts.setDuration(answer.boutId, durationMs)) !== "saved";
+      return {
+        outcome: "saved" as const,
+        boutId: answer.boutId,
+        unsetMs: isUnset ? durationMs : undefined,
+      };
     }
     // Read again: a save that stopped half way has already changed some of it.
     const before = await bouts.read(edited.id);
@@ -94,16 +148,27 @@ export function BoutForm({
       void bouts.list.reload();
       return { outcome: before.kind, boutId: "" };
     }
+    const reassigned = await bouts.reassign(
+      edited.id,
+      {
+        akaId: before.aka?.id ?? "",
+        aoId: before.ao?.id ?? "",
+        panel: toSeats(before.panel),
+      },
+      assignments,
+    );
+    // A length nobody touched is not written over what the bout has now.
+    if (reassigned !== "saved" || durationMs === undefined || !isLengthPicked) {
+      return { outcome: reassigned, boutId: edited.id };
+    }
+    onLengthAttempt?.(durationMs);
+    const length = await bouts.setDuration(edited.id, durationMs);
+    const failures = {
+      notSaved: "lengthNotSaved",
+      started: "startedBeforeLength",
+    } as const;
     return {
-      outcome: await bouts.reassign(
-        edited.id,
-        {
-          akaId: before.aka?.id ?? "",
-          aoId: before.ao?.id ?? "",
-          panel: toSeats(before.panel),
-        },
-        assignments,
-      ),
+      outcome: length === "saved" ? length : failures[length],
       boutId: edited.id,
     };
   }
@@ -127,7 +192,7 @@ export function BoutForm({
     }
     onSavingChange(true);
     setProblem(undefined);
-    const { outcome, boutId } = await save(assignments);
+    const { outcome, boutId, unsetMs } = await save(assignments);
     onSavingChange(false);
     if (outcome !== "saved") {
       setProblem(outcome === "unavailable" ? outcome : `bouts.${outcome}`);
@@ -136,8 +201,9 @@ export function BoutForm({
     onSaved(
       boutId,
       t("setup.bouts.versus", { aka: nameOf(aka), ao: nameOf(ao) }),
+      { unsetMs, isLengthChosen: isLengthPicked },
     );
-    // The format and the panel stay: the next bout most likely has the same.
+    // The format, the length and the panel stay: the next bout most likely has the same.
     setIsMedalBout(false);
     setIsExtraBout(false);
     // Whoever was picked for the next one meanwhile stays.
@@ -260,6 +326,45 @@ export function BoutForm({
                 : "setup.bouts.extra",
             )}
           </label>
+        </>
+      )}
+      <SelectField
+        label={t("setup.bouts.length")}
+        options={[
+          ...(edited === undefined
+            ? [
+                {
+                  value: "",
+                  label:
+                    defaultMs === undefined
+                      ? t("setup.bouts.lengthDefault")
+                      : t("setup.bouts.lengthDefaultOf", {
+                          duration: formatDuration(defaultMs),
+                        }),
+                },
+              ]
+            : []),
+          ...durationChoices(
+            edited?.durations.offeredMs ?? offeredMs,
+            durationMs,
+          ).map((value) => ({
+            value: String(value),
+            label: formatDuration(value),
+          })),
+        ]}
+        value={durationMs === undefined ? "" : String(durationMs)}
+        onChange={(chosen) => {
+          setDurationMs(chosen === "" ? undefined : Number(chosen));
+          setIsLengthPicked(true);
+        }}
+      />
+      {lengths === "noBout" && (
+        <p className={classes.hint}>{t("setup.bouts.lengthsLater")}</p>
+      )}
+      {lengths === "unread" && (
+        <>
+          <ProblemNotice>{t("setup.bouts.lengthsUnread")}</ProblemNotice>
+          <Button onClick={onRetryLengths}>{t("setup.retry")}</Button>
         </>
       )}
       <PanelEditor

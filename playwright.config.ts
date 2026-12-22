@@ -34,6 +34,8 @@ export default defineConfig<{ adminCredentials: Credentials }>({
   testDir: "e2e",
   // The suffix selects the suite.
   testMatch: "**/*.e2e.ts",
+  // One backend and one database for every test, and setup is locked while any bout is in progress.
+  workers: 1,
   // Always: the suite runs locally only, so a CI-only guard would never apply.
   forbidOnly: true,
   use: {

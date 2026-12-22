@@ -1,4 +1,5 @@
 import { http, HttpResponse, type HttpHandler } from "msw/http";
+import { sse } from "msw/sse";
 import type { components } from "../../gateways/apiSchema.ts";
 import { aGameView, aSideView } from "../../gateways/gameViewFixture.ts";
 
@@ -14,6 +15,8 @@ export type Game = {
   readonly aka: string;
   readonly ao: string;
   readonly panel: readonly Schemas["PanelMemberRequest"][];
+  /** The default, 3:00, when absent. */
+  readonly durationMs?: number;
 };
 
 /** One page of a list that has no other. */
@@ -70,10 +73,16 @@ export function aChampionship(
     ao: { colour: "blue", athlete: participant(state.athletes)(ao) },
     currentResult: null,
   });
-  const view = ({ id, status, aka, ao, panel }: Game) =>
+  const view = ({ id, status, aka, ao, panel, durationMs }: Game) =>
     aGameView({
       id,
+      settings: {
+        ...aGameView().settings,
+        ...(durationMs === undefined ? {} : { durationMs }),
+      },
       status,
+      // As in the real one: only the time tells two reads of one version apart.
+      serverTime: new Date().toISOString(),
       aka: aSideView({ athlete: participant(state.athletes)(aka) }),
       ao: aSideView({ athlete: participant(state.athletes)(ao) }),
       panel: panel.map(({ refereeId, role }) => ({
@@ -174,12 +183,30 @@ export function aChampionship(
           ? problem(404)
           : HttpResponse.json(view(game));
       }),
+      http.get("/api/v1/kumite-games/:id/full-view", ({ params }) => {
+        const game = state.games.find(({ id }) => id === params.id);
+        return game === undefined
+          ? problem(404)
+          : HttpResponse.json(view(game));
+      }),
+      sse("/api/v1/kumite-games/:id/changes", () => undefined),
       http.post(
         "/api/v1/kumite-games/:id/assignments",
         async ({ request, params }) => {
           const change = await received<Schemas["AssignmentRequest"]>(request);
           state.games = state.games.map((game) =>
             game.id === params.id ? assigned(game, change) : game,
+          );
+          return HttpResponse.json({});
+        },
+      ),
+      http.put(
+        "/api/v1/kumite-games/:id/settings",
+        async ({ request, params }) => {
+          const { durationMs } =
+            await received<Schemas["SettingsRequest"]>(request);
+          state.games = state.games.map((game) =>
+            game.id === params.id ? { ...game, durationMs } : game,
           );
           return HttpResponse.json({});
         },

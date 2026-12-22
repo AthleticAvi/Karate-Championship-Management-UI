@@ -24,13 +24,17 @@ backend's call, and what an answer means is business's (review-only).
 - `authorizedClient.ts`: `createAuthorizedClient`, a client whose requests carry the signed-in user's
   credentials.
 - `account.ts`: `getAccount`, `GET /api/v1/me`.
-- `kumiteGames.ts`: `getGame`, a game's public view, and `openGameChanges`, its stream.
+- `kumiteGames.ts`: `getGame`, a game's public view, `openGameChanges`, its stream, and
+  `getGameWithSettings`, the game with the write of its duration.
 - `people.ts`: `listPeople`, `savePerson` and `deletePerson`, for athletes and referees alike.
 - `accounts.ts`: `createAccount` and `deleteAccount`. The backend lists none.
 - `bouts.ts`: `listBouts`, `createBout` and `recordAssignment`, on the backend's Kumite games.
 - `pages.ts`: `readAllPages`, a paged list read whole.
 - `backendFixture.ts`: a client whose backend gives the answers a test names, and what it was sent.
-- `chosenGame.ts`: `listenForChosenGame`, the game the control window chose for the display.
+- `chosenGame.ts`: the channel between the windows: `listenForChosenGame` for the display and
+  `createGameChooser` for the control window.
+- `gameActions.ts`: `getScoredGame`, the scorekeeper's view of a game, and `recordAction`, every write
+  of the scoring view.
 - `storedSettings.ts`: `createStoredSettings`, the settings as `localStorage` keeps them, one JSON
   value under `settingsKey`, and the other windows' writes. It checks nothing: business does.
 - `gameViewFixture.ts`: made-up public views and a stand-in `EventSource`, for tests.
@@ -59,6 +63,9 @@ backend's call, and what an answer means is business's (review-only).
 - `listenForChosenGame(choose)`: returns the stop. The messages are `DisplayMessage`, on the
   `BroadcastChannel` named `displayChannelName`: the display posts `whichGame` when it opens, and
   the control window answers, and tells every later choice, with `showGame`.
+- `recordAction(client, gameId, action, entryId, signal)`: resolves to `recorded` with the game and its
+  warnings, `changed` with the game a 409 carries, `refused`, or `signedOut` on a 401. It rejects when
+  the answer leaves open whether it was recorded; sent again with the same `entryId`, it applies once.
 - Requires: for `getAccount`, the caller's `Credentials`. The control window keeps them in
   memory, never stored: see `[stack]` in `README.md`.
 
@@ -85,6 +92,12 @@ needs a row, nor does `localStorage`. Checked by the
 - Header names are written in lower case, `authorization`: HTTP header names are
   case-insensitive, and the lint naming rule refuses a `PascalCase` key.
 
+- **Changing one setting sends them all:** `PUT .../settings` takes the eleven a game may change,
+  and no other field, with `expectedVersion`. The duration write is tied to the read that gave the
+  others, so they go back as they were.
+- **The offered and default durations come only with a game:** no endpoint gives configuration's.
+  A created game has the default duration, and every game holds `durationsOfferedMs`. The list
+  view holds neither, so the lists show no duration.
 - **A list page holds 100 items at most,** and a larger `size` is cut to that without a word. About 120
   athletes need two pages: read a list through `readAllPages`.
 - **Lists come in a fixed order:** games newest first, people by character code, which is not the
@@ -136,4 +149,14 @@ Built in backend milestone 5, "Frontend support and local installer" (#218 to #2
 - **Crash recovery (local):** a clock running at startup gets a PAUSE with
   `CLOCK_INTERRUPTED`, shown in the scorekeeper's full view only; the public view shows a
   paused clock. The scorekeeper confirms the time with SET_TIME.
+- **An ending puts the clock at 0:00,** whatever was left: its first step is a TIME_UP while fighting.
+- **An ending's `approvalId` tells whether it landed:** the approval is recorded last, with the rest or
+  not at all. The other two ids follow from it, so a retry sends the same three.
+- **A 409's `current` is not in the spec's schema,** only in its words, so `gameActions.ts` casts it. A
+  409 without it is a refusal.
+- **Voiding is an Admin's, with a reason,** in any status. So is reopening an approved game.
+- **A clock stopped by recovery is marked in the full view only,** and can be pushed after the window
+  loaded, so the control window reads the full view again after each clock action.
+- **Every authorised request costs about 75 ms,** the password check; a write about 110 ms (measured
+  2026-12-22 on the development machine).
 - **Not pushed:** renaming an athlete or referee.

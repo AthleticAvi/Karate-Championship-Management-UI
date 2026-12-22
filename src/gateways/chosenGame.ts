@@ -26,3 +26,34 @@ export function listenForChosenGame(
     channel.close();
   };
 }
+
+/**
+ * The control window's end of the channel: tells the display each game chosen, and the current one
+ * to a display that opens later. Opens the channel with the first game.
+ */
+export function createGameChooser(): (gameId: string) => void {
+  let channel: BroadcastChannel | undefined;
+  let current: string;
+  const tell = (to: BroadcastChannel) => {
+    to.postMessage({
+      kind: "showGame",
+      gameId: current,
+    } satisfies DisplayMessage);
+  };
+  return (gameId) => {
+    current = gameId;
+    if (channel === undefined) {
+      const opened = new BroadcastChannel(displayChannelName);
+      opened.addEventListener(
+        "message",
+        ({ data }: MessageEvent<DisplayMessage>) => {
+          if (data.kind === "whichGame") {
+            tell(opened);
+          }
+        },
+      );
+      channel = opened;
+    }
+    tell(channel);
+  };
+}
