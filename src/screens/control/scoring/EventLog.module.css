@@ -26,7 +26,7 @@
   line-height: 1.25;
 }
 
-.entry > :last-child:not(button) {
+.entry:not(:has(button)) {
   padding-inline-end: var(--space-1);
 }
 
