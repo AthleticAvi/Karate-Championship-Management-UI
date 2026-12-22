@@ -215,6 +215,11 @@ test("scoring_refused_saysWhatWasNotDoneUntilDismissed", async ({
   await userEvent.keyboard("j");
   await expect.poll(writes).toHaveLength(2);
   await expect.element(message).toBeVisible();
+  // Nor does it hide why the next press was not taken.
+  await userEvent.keyboard("{Shift>}z{/Shift}");
+  await expect
+    .element(screen.getByText(/^لا توجد عقوبة لإزالتها\. لم يقبل النظام/))
+    .toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: "إخفاء" }));
   await expect.element(message).not.toBeInTheDocument();
 });

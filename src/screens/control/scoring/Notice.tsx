@@ -33,12 +33,13 @@ export function Notice({ desk, live, onDismiss }: NoticeProps) {
     switch (notice?.kind) {
       case "failed":
         return [
-          ...notice.groups.map(({ kind, failures }) =>
-            t(`scoringDesk.notice.${kind}`, { what: texts(failures) }),
-          ),
+          // First: it is the newest, and the last of the others ends with no full stop.
           ...(notice.blocked === undefined
             ? []
             : [t(`scoringDesk.blocked.${notice.blocked}`)]),
+          ...notice.groups.map(({ kind, failures }) =>
+            t(`scoringDesk.notice.${kind}`, { what: texts(failures) }),
+          ),
         ].join(" ");
       case "blocked":
         return t(`scoringDesk.blocked.${notice.reason}`);
