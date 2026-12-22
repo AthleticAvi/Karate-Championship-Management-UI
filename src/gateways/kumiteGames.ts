@@ -84,6 +84,7 @@ function toGame(game: Schemas["KumiteGameResponse_Public"]): Game {
     status: game.status,
     isMedalGame: game.medalGame,
     isExtraGame: game.extraGame,
+    chuiLimit: game.settings.chuiLimit,
     mainClock: {
       isRunning: game.mainClock.running,
       remainingMs: game.mainClock.remainingMs,

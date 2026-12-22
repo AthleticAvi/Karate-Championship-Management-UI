@@ -127,6 +127,7 @@ test("getGame_found_translatesTheViewIntoAGame", async () => {
       status: "DECIDED",
       isMedalGame: true,
       isExtraGame: false,
+      chuiLimit: 3,
       mainClock: { isRunning: true, remainingMs: 1234 },
       aka: {
         athlete: { id: "athlete-1", name: "عبد الرحمن" },
