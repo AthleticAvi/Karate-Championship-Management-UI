@@ -8,8 +8,10 @@ import "../design-system/roles.css";
 import "./theme.css";
 import "./page.css";
 import { App } from "./App.tsx";
+import { createControlSetup } from "./controlSetup.ts";
 import { createControlSession } from "./controlSession.ts";
-import { test } from "./testing/network.ts";
+import { aPage } from "./testing/championshipFixture.ts";
+import { test as base } from "./testing/network.ts";
 import { renderWithTranslations } from "./testing/renderWithTranslations.tsx";
 
 // The control window as the page builds it, from the form to the request.
@@ -31,10 +33,19 @@ const me = http.get("/api/v1/me", ({ request }) => {
     ? new HttpResponse(null, { status: 401 })
     : HttpResponse.json(account);
 });
+// The bouts and athletes the views read once someone is signed in: none.
+const noLists = ["kumite-games", "athletes"].map((list) =>
+  http.get(`/api/v1/${list}`, () => HttpResponse.json(aPage([]))),
+);
 const refuseAll = http.get(
   "/api/v1/me",
   () => new HttpResponse(null, { status: 401 }),
 );
+
+const test = base.extend("lists", { auto: true }, ({ network }) => {
+  network.use(...noLists);
+  return noLists;
+});
 
 async function openControlWindow() {
   // The laptop the control window runs on.
@@ -42,7 +53,10 @@ async function openControlWindow() {
   const controlSession = createControlSession();
   const { screen } = await renderWithTranslations(
     <MemoryRouter initialEntries={["/control"]}>
-      <App controlSession={controlSession} />
+      <App
+        controlSession={controlSession}
+        controlSetup={createControlSetup(controlSession.client)}
+      />
     </MemoryRouter>,
   );
   const username = screen.getByLabelText("اسم المستخدم");
@@ -253,7 +267,7 @@ test("views_admin_opensTheAdminView", async ({ network }) => {
 
   await expect.element(admin).toHaveAttribute("aria-current", "page");
   await expect
-    .element(screen.getByRole("heading"))
+    .element(screen.getByRole("heading", { level: 1 }))
     .toHaveTextContent("الإعداد");
 });
 
@@ -262,9 +276,9 @@ test("controls_everyOne_isAtLeastTheSmallestTarget", async ({ network }) => {
   const { screen, username, signInAs } = await openControlWindow();
   await expect.element(username).toBeVisible();
   const heights = () =>
-    [...document.querySelectorAll("button, input")].map(
-      (control) => control.getBoundingClientRect().height,
-    );
+    [...document.querySelectorAll("button, input")]
+      .filter((control) => control.checkVisibility())
+      .map((control) => control.getBoundingClientRect().height);
   const signedOut = heights();
 
   await signInAs("admin");
