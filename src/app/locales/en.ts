@@ -80,8 +80,141 @@ export const en = {
   scoring: {
     pickTitle: "Choose the bout",
     noBouts: "No bouts yet. An admin adds them in Setup.",
-    another: "Choose another bout",
-    gone: "The chosen bout could not be found. Choose another one.",
+  },
+  // The bout being scored. The states it shares with the display are under `scoreboard`.
+  scoringDesk: {
+    loading: "Opening the bout…",
+    notOpened:
+      "The bout could not be opened. It keeps trying by itself; check that the system is running.",
+    gone: "This bout no longer exists. Choose another one.",
+    another: "Another bout",
+    preview: "What the audience sees",
+    openDisplay: "Open the display",
+    state: {
+      notStarted: "Not started",
+      running: "Clock running",
+      stopped: "Clock stopped",
+      decided: "Awaiting approval",
+      approved: "Bout over",
+    },
+    nearEnd: "Near the end",
+    reconnecting: "Reconnecting…",
+    noFocus: "The keys do not reach this window. Click it.",
+    suggested: "Suggested: {{result}}",
+    clock: {
+      start: "Start",
+      stop: "Stop",
+      set: "Set the time",
+    },
+    total: "Points",
+    nextPenalty: "Next penalty",
+    previousPenalty: "Remove penalty",
+    remove: "Remove",
+    award: "Award",
+    withdraw: "Withdraw",
+    undo: "Undo",
+    undoEntry: "Undo {{entry}}",
+    log: {
+      title: "Bout log",
+      empty: "Nothing recorded yet.",
+      cancel: "Cancel",
+      cancelEntry: "Cancel {{entry}}",
+      cancelled: "Cancelled",
+    },
+    // What was done, as the messages name it.
+    entry: "{{side}}, {{what}}",
+    senshuAwarded: "first point advantage awarded",
+    senshuWithdrawn: "first point advantage withdrawn",
+    asked: {
+      clock: "start or stop the clock",
+      startClock: "clock started",
+      pauseClock: "clock stopped",
+      setTime: "time set",
+      end: "end of the bout",
+      void: "bout voided",
+      undo: "undo",
+      cancel: "cancel {{entry}}",
+    },
+    notice: {
+      recording: "Recording: {{what}}",
+      recorded: "Done: {{what}}.",
+      refused: "The system refused this, and nothing changed: {{what}}",
+      changed:
+        "The bout had changed, so this was not recorded: {{what}}. It is shown as it stands now; check it and try again.",
+      notRecorded: "Not recorded: {{what}}. Record it again.",
+      unanswered:
+        "No answer from the system yet: {{what}}. Checking whether it was recorded; do not repeat it now.",
+      clockInterrupted:
+        "The system stopped during the bout and paused the clock. Check the time, or set it, before starting.",
+      dismiss: "Hide",
+    },
+    blocked: {
+      loading: "The bout is not open yet.",
+      boutOver: "The bout is over, so nothing more is recorded on it.",
+      timeUp:
+        "Time is up, so the clock did not start. Set the time first to go on.",
+      clockRunning: "The clock is running. Stop it first.",
+      stillRecording:
+        "The last one is still being recorded, so it was not repeated.",
+      senshuHeld:
+        "The other side holds the advantage. Withdraw it there first.",
+      noNextPenalty: "The athlete is at the last penalty.",
+      noPenalty: "There is no penalty to remove.",
+      nothingToUndo: "There is nothing to undo.",
+      displayBlocked:
+        "The browser blocked the display window. Allow pop-ups, then try again.",
+    },
+    warning: {
+      timeShown:
+        "The recorded time differs from the one this screen showed. Check it.",
+      scoreBeforeStart: "The score was recorded before the bout started.",
+      lateScore: "The score was recorded after time was up.",
+      afterResult: "This was recorded after the result was decided.",
+      chuiOverLimit: "The athlete has more warnings than allowed.",
+      hansokuSkipped:
+        "The disqualification was recorded without a final warning before it.",
+      startAfterTimeUp:
+        "Time is up, so the clock did not start. Set the time first to go on.",
+      resultDiffers: "The result differs from the system's suggestion.",
+      senshuBeforeStart: "The advantage was recorded before the bout started.",
+      senshuBothScored: "Both sides scored together. Check the advantage.",
+      senshuNotHeld:
+        "This athlete did not hold the advantage, so nothing changed.",
+      senshuClosed:
+        "The advantage was withdrawn near the end, and is not usually awarded after that.",
+      senshuCheck: "Check the advantage after this entry.",
+      other: "The system left a remark on this. Check the bout.",
+    },
+    setTime: {
+      title: "Set the time",
+      minutes: "Minutes",
+      seconds: "Seconds",
+      invalid: "Enter a time between 0:01 and 59:59.",
+      submit: "Set",
+      close: "Back",
+    },
+    end: {
+      open: "End the bout",
+      title: "End the bout?",
+      winner: "Winner",
+      draw: "Draw",
+      noWinner: "No winner: both disqualified",
+      reason: "Reason",
+      chooseReason: "Choose a reason…",
+      note: "The result shows on the display, and cannot be undone from here.",
+      submit: "End and announce",
+      close: "Back",
+    },
+    void: {
+      open: "Void the bout…",
+      title: "Void the bout?",
+      reason: "Reason for voiding",
+      reasonMissing: "Enter the reason.",
+      note: "The bout closes without a result, and this cannot be undone.",
+      submit: "Void the bout",
+      close: "Back",
+    },
+    resultFor: "{{side}}, {{reason}}",
   },
   setup: {
     sections: {

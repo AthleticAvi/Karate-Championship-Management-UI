@@ -1,3 +1,5 @@
+import { withWesternDigits } from "./typedNumber.ts";
+
 // An athlete or a referee as the admin registers them, and how one is found by name.
 
 export type PersonKind = "athletes" | "referees";
@@ -35,11 +37,7 @@ export type WeightReading =
 
 /** Reads a weight typed with Western or Arabic digits, and any of their decimal marks. */
 export function readWeight(typed: string): WeightReading {
-  const text = typed
-    .trim()
-    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x06_60))
-    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06_f0))
-    .replace(/[,،٫]/, ".");
+  const text = withWesternDigits(typed.trim()).replace(/[,،٫]/, ".");
   if (text === "") {
     return { kind: "read", kg: undefined };
   }

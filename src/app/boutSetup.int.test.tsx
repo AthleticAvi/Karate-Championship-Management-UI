@@ -240,9 +240,7 @@ test.for(["FIGHTING", "TIME_UP", "DECIDED"] as const)(
       .not.toBeInTheDocument();
     await opened.press("الانتقال إلى المباراة");
     await expect
-      .element(
-        opened.screen.getByRole("button", { name: "اختيار مباراة أخرى" }),
-      )
+      .element(opened.screen.getByRole("button", { name: "مباراة أخرى" }))
       .toBeVisible();
   },
 );
@@ -284,7 +282,7 @@ test("scoring_scorekeeper_picksABoutThatSurvivesA401", async ({ network }) => {
     .element(screen.getByRole("listitem").first())
     .toMatchTextContent(/بدر سالم.*أحمد علي/);
   await userEvent.click(screen.getByRole("button", { name: /عبد الرحمن/ }));
-  await expect.element(screen.getByText("عبد الرحمن")).toBeVisible();
+  await expect.element(screen.getByText("عبد الرحمن").first()).toBeVisible();
 
   championship.accounts = [];
   await controlSession.client.GET("/api/v1/me");
@@ -292,8 +290,8 @@ test("scoring_scorekeeper_picksABoutThatSurvivesA401", async ({ network }) => {
   championship.accounts = [{ username: "keeper", role: "SCOREKEEPER" }];
   await opened.signIn();
 
-  await expect.element(screen.getByText("عبد الرحمن")).toBeVisible();
-  await opened.press("اختيار مباراة أخرى");
+  await expect.element(screen.getByText("عبد الرحمن").first()).toBeVisible();
+  await opened.press("مباراة أخرى");
   await expect.element(screen.getByRole("listitem")).toHaveLength(2);
 });
 

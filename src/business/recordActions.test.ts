@@ -1,0 +1,416 @@
+import { expect, test } from "vitest";
+import type { AbsoluteAction, BoutAction, Press } from "./boutAction.ts";
+import { emptyDesk } from "./desk.ts";
+import type { Game } from "./game.ts";
+import { aGame, aPenaltyEntry, aScoreEntry, aSide } from "./gameFixture.ts";
+import { recordActions, type RecordAnswer } from "./recordActions.ts";
+
+type Sent = {
+  readonly action: BoutAction;
+  readonly entryId: string;
+  readonly answer: (answer: RecordAnswer) => void;
+  readonly lose: () => void;
+};
+
+const yuko: Press = { kind: "score", side: "AO", level: "YUKO" };
+const ending: AbsoluteAction = {
+  kind: "end",
+  expectedVersion: 4,
+  timeShownMs: 0,
+  result: {
+    outcome: "WIN",
+    winner: "AO",
+    reason: "POINTS",
+    isBothDisqualified: false,
+  },
+};
+
+// A desk over a backend that answers when the test says so.
+function open(first = aGame()) {
+  const sent: Sent[] = [];
+  const log: string[] = [];
+  const state = {
+    game: first as Game | undefined,
+    clock: { remainingMs: 60_000, isRunning: false, isTimeUp: false },
+    nowMs: 0,
+    desk: emptyDesk,
+    deadline: new AbortController(),
+    leftMs: 0,
+    landLate: (() => undefined) as () => void,
+  };
+  let ids = 0;
+  const recorder = recordActions({
+    send: (action, entryId) =>
+      new Promise((resolve, reject) => {
+        sent.push({
+          action,
+          entryId,
+          answer: resolve,
+          lose: () => {
+            reject(new Error("No answer"));
+          },
+        });
+      }),
+    read: () =>
+      state.game === undefined
+        ? undefined
+        : { game: state.game, clock: state.clock },
+    hold: (game) => {
+      state.game = game;
+      log.push(`hold ${String(game.version)}`);
+    },
+    reload: () => log.push("reload"),
+    desk: {
+      getSnapshot: () => state.desk,
+      set: (desk) => {
+        state.desk = desk;
+      },
+    },
+    newId: () => {
+      ids += 1;
+      return `id-${String(ids)}`;
+    },
+    nowMs: () => state.nowMs,
+    giveUp: (afterMs) => {
+      state.leftMs = afterMs;
+      return state.deadline.signal;
+    },
+    timing: {
+      giveUpAfterMs: 6000,
+      retryPauseMs: 300,
+      impatientAfterMs: 1000,
+      lateLandingMs: 10_000,
+    },
+    // A pause passes at once, and the long wait when the test says so.
+    wait: (delayMs) =>
+      delayMs === 300
+        ? Promise.resolve()
+        : new Promise((resolve) => {
+            state.landLate = resolve;
+          }),
+    reportError: () => log.push("error"),
+  });
+  const settle = () =>
+    new Promise((resolve) => {
+      setTimeout(resolve);
+    });
+  return { recorder, sent, log, state, settle };
+}
+
+function recorded(game: Partial<Game> = {}): RecordAnswer {
+  return { kind: "recorded", game: aGame(game), warnings: [] };
+}
+
+test("press_twoQuickOnes_areSentOneAfterTheOtherEachOnTheGameBeforeIt", async () => {
+  const { recorder, sent, state, settle } = open(aGame({ chuiLimit: 1 }));
+  const next: Press = { kind: "nextPenalty", side: "AKA" };
+
+  recorder.press(next);
+  recorder.press(next);
+  expect(sent).toHaveLength(1);
+  expect(state.desk.pending).toEqual([next, next]);
+  sent[0]?.answer(
+    recorded({
+      chuiLimit: 1,
+      aka: aSide({ chuiCount: 1, penalties: [aPenaltyEntry(1)] }),
+    }),
+  );
+  await settle();
+  sent[1]?.answer(recorded());
+  await recorder.settled();
+
+  expect(sent.map(({ action }) => action)).toMatchObject([
+    { content: { level: "CHUI" } },
+    { content: { level: "HANSOKU_CHUI" } },
+  ]);
+  expect(new Set(sent.map(({ entryId }) => entryId)).size).toBe(2);
+  expect(state.desk.pending).toEqual([]);
+  expect(state.desk.last).toMatchObject({ kind: "recorded" });
+});
+
+test("press_clockTwiceBeforeTheAnswer_startsThenStopsAtTheTimeOfEachPress", async () => {
+  const { recorder, sent, settle } = open();
+
+  recorder.press({ kind: "clock" });
+  recorder.press({ kind: "clock" });
+  sent[0]?.answer(recorded());
+  await settle();
+
+  expect(sent.map(({ action }) => action.kind)).toEqual([
+    "startClock",
+    "pauseClock",
+  ]);
+});
+
+test("press_sameOneAgainAfterALongWait_isNotRepeatedAndSaysSo", async () => {
+  const { recorder, sent, state, settle } = open();
+
+  recorder.press(yuko);
+  state.nowMs = 1001;
+  recorder.press(yuko);
+  recorder.press({ kind: "clock" });
+
+  expect(state.desk.last).toEqual({
+    kind: "blocked",
+    reason: "stillRecording",
+  });
+  expect(state.desk.pending).toEqual([yuko, { kind: "clock" }]);
+  sent[0]?.answer(recorded());
+  await settle();
+  expect(sent.map(({ action }) => action.kind)).toEqual([
+    "record",
+    "startClock",
+  ]);
+});
+
+test("press_noAnswer_isSentAgainUnderTheSameId", async () => {
+  const { recorder, sent, log, state, settle } = open();
+
+  recorder.press(yuko);
+  sent[0]?.lose();
+  await settle();
+  sent[1]?.answer(recorded({ version: 2 }));
+  await recorder.settled();
+
+  expect(sent.map(({ entryId }) => entryId)).toEqual(["id-1", "id-1"]);
+  expect(log).toEqual(["error", "hold 2"]);
+  expect(state.desk.failures).toEqual([]);
+});
+
+test("press_noAnswerInTime_failsWithEverythingWaitingBehindIt", async () => {
+  const { recorder, sent, log, state, settle } = open();
+  state.nowMs = 5;
+
+  recorder.press(yuko);
+  recorder.press({ kind: "clock" });
+  state.deadline.abort();
+  sent[0]?.lose();
+  await recorder.settled();
+
+  expect(sent).toHaveLength(1);
+  expect(state.desk.failures).toMatchObject([
+    { entryId: "id-1", reason: "unanswered", settledFromMs: 10_005 },
+    { entryId: "id-2", reason: "notSent", asked: { kind: "clock" } },
+  ]);
+  expect(state.desk.pending).toEqual([]);
+  expect(log).toEqual(["error", "reload"]);
+
+  // What was still at work over there has landed by now, or never will.
+  state.landLate();
+  await settle();
+  expect(log).toEqual(["error", "reload", "reload"]);
+});
+
+test("press_refused_saysSoReadsTheGameAgainAndGoesOn", async () => {
+  const { recorder, sent, log, state, settle } = open();
+
+  recorder.press(yuko);
+  recorder.press({ kind: "clock" });
+  sent[0]?.answer({ kind: "refused" });
+  await settle();
+  sent[1]?.answer(recorded());
+  await recorder.settled();
+
+  expect(state.desk.failures).toMatchObject([
+    { entryId: "id-1", reason: "refused", asked: { kind: "record" } },
+  ]);
+  expect(log[0]).toBe("reload");
+  expect(sent).toHaveLength(2);
+
+  recorder.dismiss(["id-1"]);
+  expect(state.desk.failures).toEqual([]);
+});
+
+test("press_signedOut_sendsNothingMore", async () => {
+  const { recorder, sent, state } = open();
+
+  recorder.press(yuko);
+  recorder.press({ kind: "clock" });
+  sent[0]?.answer({ kind: "signedOut" });
+  await recorder.settled();
+
+  expect(sent).toHaveLength(1);
+  expect(state.desk.failures.map(({ reason }) => reason)).toEqual([
+    "signedOut",
+    "notSent",
+  ]);
+});
+
+test("record_versionNoLongerTheLatest_showsTheGameAsItNowStands", async () => {
+  const { recorder, sent, log, state } = open();
+
+  recorder.record(ending);
+  sent[0]?.answer({ kind: "changed", game: aGame({ version: 9 }) });
+  await recorder.settled();
+
+  expect(sent[0]?.action).toEqual(ending);
+  expect(log).toContain("hold 9");
+  expect(state.desk.failures).toMatchObject([
+    { reason: "changed", asked: { kind: "end" } },
+  ]);
+});
+
+test("record_whileSomethingIsBeingRecorded_isNotSent", async () => {
+  const { recorder, sent, state } = open();
+
+  recorder.press(yuko);
+  recorder.record(ending);
+
+  expect(state.desk.last).toEqual({
+    kind: "blocked",
+    reason: "stillRecording",
+  });
+  sent[0]?.answer(recorded());
+  await recorder.settled();
+  expect(sent).toHaveLength(1);
+});
+
+test("press_undoRightAfterAScore_takesThatScoreBack", async () => {
+  const { recorder, sent, settle } = open();
+
+  recorder.press(yuko);
+  recorder.press({ kind: "undo" });
+  sent[0]?.answer(recorded({ ao: aSide({ scores: [aScoreEntry(8)] }) }));
+  await settle();
+
+  expect(sent[1]?.action).toMatchObject({
+    kind: "cancel",
+    target: { entryId: "entry-8" },
+  });
+});
+
+test("press_nothingToDo_sendsNothingAndSaysWhy", async () => {
+  const { recorder, sent, state } = open();
+
+  recorder.press({ kind: "undo" });
+  await recorder.settled();
+
+  expect(sent).toEqual([]);
+  expect(state.desk.last).toEqual({ kind: "blocked", reason: "nothingToUndo" });
+});
+
+test("press_gameNotLoadedYet_saysSo", () => {
+  const { recorder, sent, state } = open();
+  state.game = undefined;
+
+  recorder.press(yuko);
+
+  expect(sent).toEqual([]);
+  expect(state.desk.last).toEqual({ kind: "blocked", reason: "loading" });
+});
+
+test("press_recordedWithWarnings_keepsThoseTheScorekeeperCanActOn", async () => {
+  const { recorder, sent, state } = open();
+
+  recorder.press(yuko);
+  sent[0]?.answer({
+    kind: "recorded",
+    game: aGame(),
+    warnings: ["CLOCK_REMAINING_OUT_OF_TOLERANCE", "SCORE_BEFORE_START"],
+  });
+  await recorder.settled();
+
+  expect(state.desk.last).toMatchObject({ warnings: ["SCORE_BEFORE_START"] });
+});
+
+test("noteInterruptions_slowerOlderRead_losesNone", () => {
+  const { recorder, state } = open();
+
+  recorder.noteInterruptions(["one"]);
+  recorder.noteInterruptions(["one", "two"]);
+  recorder.noteInterruptions([]);
+
+  expect(state.desk.interruptionIds).toEqual(["one", "two"]);
+});
+
+const setTime: AbsoluteAction = {
+  kind: "setTime",
+  expectedVersion: 4,
+  timeShownMs: 0,
+  remainingMs: 30_000,
+};
+
+test("press_startRightAfterSettingTheTime_startsFromTheTimeSet", async () => {
+  const { recorder, sent, state, settle } = open();
+  state.clock = { remainingMs: 0, isRunning: false, isTimeUp: true };
+
+  recorder.record(setTime);
+  recorder.press({ kind: "clock" });
+  sent[0]?.answer(recorded());
+  await settle();
+
+  expect(sent[1]?.action).toEqual({ kind: "startClock", timeShownMs: 30_000 });
+});
+
+test("press_startBehindATimeThatWasNotSet_isNotSent", async () => {
+  const { recorder, sent, state } = open();
+
+  recorder.record(setTime);
+  recorder.press({ kind: "clock" });
+  sent[0]?.answer({ kind: "changed", game: aGame() });
+  await recorder.settled();
+
+  expect(sent).toHaveLength(1);
+  expect(state.desk.failures.map(({ reason }) => reason)).toEqual([
+    "changed",
+    "notSent",
+  ]);
+});
+
+test("press_waitedTooLongBehindOthers_isNotSentAnyMore", async () => {
+  const { recorder, sent, state, settle } = open();
+
+  recorder.press(yuko);
+  state.nowMs = 1000;
+  recorder.press({ kind: "undo" });
+  recorder.press({ kind: "clock" });
+  state.nowMs = 5000;
+  sent[0]?.answer(recorded({ ao: aSide({ scores: [aScoreEntry(8)] }) }));
+  await settle();
+  expect(state.leftMs).toBe(2000);
+  state.nowMs = 7000;
+  sent[1]?.answer(recorded());
+  await recorder.settled();
+
+  expect(sent).toHaveLength(2);
+  expect(state.desk.failures).toMatchObject([
+    { reason: "notSent", asked: { kind: "startClock" } },
+  ]);
+});
+
+test("leave_somethingOnItsWay_goesOnlyOnceItIsRecorded", async () => {
+  const { recorder, sent, log } = open();
+  const go = () => log.push("go");
+
+  recorder.press(yuko);
+  const leaving = recorder.leave(go);
+  expect(log).toEqual([]);
+  sent[0]?.answer(recorded({ version: 2 }));
+  await leaving;
+
+  expect(log).toEqual(["hold 2", "go"]);
+});
+
+test("leave_whatWasOnItsWayFailed_staysToSaySoOnce", async () => {
+  const { recorder, sent, log } = open();
+  const go = () => log.push("go");
+
+  recorder.press(yuko);
+  const leaving = recorder.leave(go);
+  sent[0]?.answer({ kind: "refused" });
+  await leaving;
+  expect(log).toEqual(["reload"]);
+  await recorder.leave(go);
+
+  expect(log).toEqual(["reload", "go"]);
+});
+
+test("leave_clockRunning_staysAndSaysWhy", async () => {
+  const { recorder, log, state } = open();
+  state.clock = { ...state.clock, isRunning: true };
+
+  await recorder.leave(() => log.push("go"));
+
+  expect(log).toEqual([]);
+  expect(state.desk.last).toEqual({ kind: "blocked", reason: "clockRunning" });
+});

@@ -21,11 +21,12 @@ test("setup_athletesToABout_isReadyToScore", async ({
   await page.keyboard.press("Enter");
   await page.keyboard.type("Omar");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("rowheader")).toHaveText([
-    "أحمد سالم",
-    "عبد الرحمن الهاشمي",
-    "Omar",
-  ]);
+  // Other tests of the run register athletes too.
+  await expect(
+    page
+      .getByRole("rowheader")
+      .filter({ hasText: /^(أحمد سالم|عبد الرحمن الهاشمي|Omar)$/ }),
+  ).toHaveText(["أحمد سالم", "عبد الرحمن الهاشمي", "Omar"]);
   await expect(page.getByText("42.5 كغ")).toBeVisible();
 
   await page.getByRole("button", { name: "الحكام" }).click();
@@ -60,9 +61,7 @@ test("setup_athletesToABout_isReadyToScore", async ({
 
   await page.getByRole("button", { name: "المباراة", exact: true }).click();
   await page.getByRole("button", { name: /أحمد سالم.*عبد الرحمن/ }).click();
-  await expect(
-    page.getByRole("button", { name: "اختيار مباراة أخرى" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "مباراة أخرى" })).toBeVisible();
 });
 
 test("setup_newScorekeeper_signsInWithoutTheSetupView", async ({

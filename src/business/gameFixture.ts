@@ -1,4 +1,14 @@
-import type { Game, GameAction, GameChange, Result, Side } from "./game.ts";
+import type {
+  Game,
+  GameAction,
+  GameChange,
+  Penalty,
+  Result,
+  Score,
+  SenshuRecord,
+  Side,
+  SideName,
+} from "./game.ts";
 
 // Made-up games for tests, each stating only the field its test is about.
 
@@ -34,6 +44,7 @@ export function aGame(fields: Partial<Game> = {}): Game {
     version: 1,
     serverTimeMs: 0,
     status: "FIGHTING",
+    format: "ELIMINATION",
     isMedalGame: false,
     isExtraGame: false,
     chuiLimit: 3,
@@ -42,6 +53,7 @@ export function aGame(fields: Partial<Game> = {}): Game {
     aka: aSide(),
     ao: aSide(),
     clockActions: [],
+    senshuRecords: [],
     statusChanges: [],
     result: undefined,
     suggestedResult: undefined,
@@ -57,4 +69,32 @@ export function aScore(entryId: string): GameAction {
 
 export function aChange(version: number, action?: GameAction): GameChange {
   return { game: aGame({ version }), action };
+}
+
+export function aScoreEntry(order: number, fields: Partial<Score> = {}): Score {
+  return { ...anEntry(order), level: "YUKO", ...fields };
+}
+
+export function aPenaltyEntry(
+  order: number,
+  fields: Partial<Penalty> = {},
+): Penalty {
+  return { ...anEntry(order), level: "CHUI", ...fields };
+}
+
+export function aSenshuEntry(
+  order: number,
+  side: SideName,
+  fields: Partial<SenshuRecord> = {},
+): SenshuRecord {
+  return { ...anEntry(order), side, change: "AWARDED", ...fields };
+}
+
+function anEntry(order: number) {
+  return {
+    entryId: `entry-${String(order)}`,
+    order,
+    clockRemainingMs: undefined,
+    isCancelled: false,
+  };
 }

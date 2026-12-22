@@ -1,5 +1,6 @@
 import { expect, onTestFinished, test, vi } from "vitest";
 import {
+  createGameChooser,
   displayChannelName,
   listenForChosenGame,
   type DisplayMessage,
@@ -51,4 +52,20 @@ test("listenForChosenGame_gamesChosen_hearsEachUntilStopped", async () => {
     expect(after).toEqual(["game-1", "game-2"]);
   });
   expect(chosen).toEqual(["game-1"]);
+});
+
+test("createGameChooser_displayOpenBeforeAndAfterTheChoice_showsTheLatest", async () => {
+  const choose = createGameChooser();
+  const early: string[] = [];
+  onTestFinished(listenForChosenGame((gameId) => early.push(gameId)));
+
+  choose("game-1");
+  choose("game-2");
+  const late: string[] = [];
+  onTestFinished(listenForChosenGame((gameId) => late.push(gameId)));
+
+  await vi.waitFor(() => {
+    expect(early.slice(0, 2)).toEqual(["game-1", "game-2"]);
+    expect(late).toEqual(["game-2"]);
+  });
 });

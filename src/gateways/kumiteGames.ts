@@ -149,12 +149,13 @@ function toChange({
   };
 }
 
-function toGame(game: Schemas["KumiteGameResponse_Public"]): Game {
+export function toGame(game: Schemas["KumiteGameResponse_Public"]): Game {
   return {
     id: game.id,
     version: game.version,
     serverTimeMs: Date.parse(game.serverTime),
     status: game.status,
+    format: game.format,
     isMedalGame: game.medalGame,
     isExtraGame: game.extraGame,
     chuiLimit: game.settings.chuiLimit,
@@ -172,6 +173,12 @@ function toGame(game: Schemas["KumiteGameResponse_Public"]): Game {
       entryId: meta.id,
       timer,
       action,
+    })),
+    senshuRecords: game.senshuRecords.map((record) => ({
+      ...toRecorded(record),
+      side: record.side,
+      change: record.kind,
+      isCancelled: record.cancelled,
     })),
     statusChanges: game.statusChanges.map(({ meta, kind }) => ({
       entryId: meta.id,
@@ -211,16 +218,27 @@ function toSide(side: Schemas["SideResponse_Public"]): Side {
     hansokuCount: side.hansokuCount,
     shikkakuCount: side.shikkakuCount,
     isDisqualified: side.disqualified,
-    scores: side.scores.map(({ meta, level, cancelled }) => ({
-      entryId: meta.id,
-      level,
-      isCancelled: cancelled,
+    scores: side.scores.map((score) => ({
+      ...toRecorded(score),
+      level: score.level,
+      isCancelled: score.cancelled,
     })),
-    penalties: side.penalties.map(({ meta, level, cancelled }) => ({
-      entryId: meta.id,
-      level,
-      isCancelled: cancelled,
+    penalties: side.penalties.map((penalty) => ({
+      ...toRecorded(penalty),
+      level: penalty.level,
+      isCancelled: penalty.cancelled,
     })),
+  };
+}
+
+function toRecorded({
+  meta,
+  clockRemainingMs,
+}: Pick<Schemas["ScoreResponse_Public"], "meta" | "clockRemainingMs">) {
+  return {
+    entryId: meta.id,
+    order: meta.order,
+    clockRemainingMs: clockRemainingMs ?? undefined,
   };
 }
 

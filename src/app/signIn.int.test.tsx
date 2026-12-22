@@ -9,7 +9,7 @@ import "./theme.css";
 import "./page.css";
 import { createStore } from "../data/store.ts";
 import { App } from "./App.tsx";
-import { createControlSetup } from "./controlSetup.ts";
+import { controlParts } from "./testing/controlParts.ts";
 import { createControlSession } from "./controlSession.ts";
 import { aPage } from "./testing/championshipFixture.ts";
 import { test as base } from "./testing/network.ts";
@@ -59,8 +59,8 @@ async function openControlWindow() {
     <MemoryRouter initialEntries={["/control"]}>
       <App
         controlSession={controlSession}
-        controlSetup={createControlSetup(controlSession.client)}
         displayedGame={createStore(undefined)}
+        {...controlParts(controlSession)}
         settings={settings}
       />
     </MemoryRouter>,

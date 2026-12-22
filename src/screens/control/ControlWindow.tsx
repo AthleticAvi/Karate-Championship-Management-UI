@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { Account, Credentials } from "../../business/account.ts";
 import {
   controlViews,
+  mayVoid,
   type Session,
   type SignInOutcome,
 } from "../../business/session.ts";
@@ -11,6 +12,7 @@ import type { ReadableStore } from "../../data/store.ts";
 import { ControlFrame } from "./ControlFrame.tsx";
 import classes from "./ControlWindow.module.css";
 import { Scoring } from "./Scoring.tsx";
+import type { ControlScoring } from "./scoring/ports.ts";
 import { SettingsView } from "./SettingsView.tsx";
 import type { ControlSetup } from "./setup/ports.ts";
 import { Setup } from "./setup/Setup.tsx";
@@ -21,6 +23,7 @@ type ControlWindowProps = {
   readonly signIn: (credentials: Credentials) => Promise<SignInOutcome>;
   readonly signOut: () => void;
   readonly setup: ControlSetup;
+  readonly scoring: ControlScoring;
   readonly settings: Settings;
   readonly onSettingsChange: (change: Partial<Settings>) => void;
 };
@@ -29,9 +32,9 @@ export function ControlWindow({
   session,
   signIn,
   signOut,
-  setup,
   settings,
   onSettingsChange,
+  ...views
 }: ControlWindowProps) {
   const { t } = useTranslation();
   const current = useSyncExternalStore(session.subscribe, session.getSnapshot);
@@ -40,9 +43,9 @@ export function ControlWindow({
       <title>{t("control.title")}</title>
       {current.kind === "signedIn" ? (
         <SignedIn
+          {...views}
           account={current.account}
           signOut={signOut}
-          setup={setup}
           settings={settings}
           onSettingsChange={onSettingsChange}
         />
@@ -60,37 +63,53 @@ export function ControlWindow({
   );
 }
 
-type SignedInProps = {
+type SignedInProps = Omit<ControlWindowProps, "session" | "signIn"> & {
   readonly account: Account;
-  readonly signOut: () => void;
-  readonly setup: ControlSetup;
-  readonly settings: Settings;
-  readonly onSettingsChange: (change: Partial<Settings>) => void;
 };
 
 function SignedIn({
   account,
   signOut,
   setup,
+  scoring,
   settings,
   onSettingsChange,
 }: SignedInProps) {
   const { t } = useTranslation();
   const views = controlViews(account.role);
   const [view, setView] = useState(views[0]);
+  // The keys work the clock in the scoring view only, so it is not left while the clock runs.
+  const leave = (go: () => void) => {
+    const bout = scoring.bout.getSnapshot();
+    if (view === "scoring" && bout !== undefined) {
+      void bout.leave(go);
+    } else {
+      go();
+    }
+  };
   return (
     <ControlFrame
       account={account}
       views={views}
       currentView={view}
-      onViewChange={setView}
-      onSignOut={signOut}
+      onViewChange={(next) => {
+        if (next !== view) {
+          leave(() => {
+            setView(next);
+          });
+        }
+      }}
+      onSignOut={() => {
+        leave(signOut);
+      }}
     >
       {view === "scoring" && (
         <Scoring
           bouts={setup.bouts.list}
           chosenBout={setup.chosenBout}
-          leftSide={settings.leftSide}
+          scoring={scoring}
+          settings={settings}
+          canVoid={mayVoid(account.role)}
         />
       )}
       {/* Hidden, not unmounted, so a half-typed form and the panel stay between bouts. */}

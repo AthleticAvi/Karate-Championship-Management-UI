@@ -6,6 +6,7 @@ import {
   isNearEnd,
   needsTimeUpRead,
   readMainClock,
+  readTime,
   toMinutesAndSeconds,
 } from "./mainClock.ts";
 import { defaultSettings } from "./settings.ts";
@@ -143,3 +144,20 @@ test("isNearEnd_whileTheBoutIsOpen_warnsFromTheSettingDown", () => {
 test("isNearEnd_onceDecided_noLongerWarns", () => {
   expect(isNearEnd("APPROVED", 0, nearEndMs)).toBe(false);
 });
+
+test.each([
+  { typed: ["1", "30"], timeMs: 90_000 },
+  { typed: ["٠", "٠٥"], timeMs: 5000 },
+  { typed: ["2", " "], timeMs: 120_000 },
+  { typed: ["0", "0"], timeMs: undefined },
+  { typed: ["", ""], timeMs: undefined },
+  { typed: ["1", "60"], timeMs: undefined },
+  { typed: ["60", "0"], timeMs: undefined },
+  { typed: ["1.5", "0"], timeMs: undefined },
+  { typed: ["0", "-5"], timeMs: undefined },
+])(
+  "readTime_$typed_is_$timeMs",
+  ({ typed: [minutes = "", seconds = ""], timeMs }) => {
+    expect(readTime(minutes, seconds)).toBe(timeMs);
+  },
+);

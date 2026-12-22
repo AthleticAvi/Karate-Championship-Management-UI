@@ -1,0 +1,116 @@
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-block-size: var(--size-target-min);
+  min-inline-size: var(--size-target-min);
+  padding-inline: var(--space-1);
+  border: var(--size-control-outline) solid;
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: var(--size-text-sm);
+  font-weight: var(--font-strong-weight);
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.large {
+  min-block-size: var(--space-6);
+  font-size: var(--size-text-lg);
+}
+
+/* The athletes' large buttons stand side by side, too narrow for the key beside the words. */
+.side.large {
+  flex-direction: column;
+  padding-block: var(--space-1);
+}
+
+.content {
+  min-inline-size: 0;
+}
+
+.keys {
+  display: flex;
+  flex: none;
+  gap: calc(var(--space-1) / 2);
+}
+
+/* A key cap, in the button's own color. */
+.key {
+  min-inline-size: calc(var(--size-text-sm) * 1.5);
+  padding-inline: calc(var(--space-1) / 2);
+  border: var(--size-control-outline) solid currentcolor;
+  border-radius: var(--radius);
+  font-family: var(--font-latin);
+  font-size: var(--size-text-sm);
+  font-weight: var(--font-strong-weight);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.primary {
+  border-color: var(--color-action);
+  background-color: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.primary:hover {
+  border-color: var(--color-action-hover);
+  background-color: var(--color-action-hover);
+}
+
+.primary:active {
+  border-color: var(--color-action-active);
+  background-color: var(--color-action-active);
+}
+
+.quiet {
+  border-color: var(--color-outline);
+  background-color: transparent;
+  color: var(--color-text);
+}
+
+.quiet:hover {
+  border-color: var(--color-text);
+  background-color: var(--color-raised);
+}
+
+.quiet:active {
+  background-color: var(--color-surface);
+}
+
+/* On its athlete's color, --field and --ink of SideDesk.module.css. Filled is held, or pressed. */
+.side {
+  border-color: var(--ink);
+  background-color: transparent;
+  color: var(--ink);
+}
+
+.side:hover,
+.side:active,
+.side[aria-pressed="true"] {
+  background-color: var(--ink);
+  color: var(--field);
+}
+
+.button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-width);
+}
+
+/* Last, so it wins over hover and active. */
+.primary[aria-disabled="true"],
+.quiet[aria-disabled="true"] {
+  border-color: var(--color-raised);
+  background-color: var(--color-raised);
+  color: var(--color-outline);
+  cursor: default;
+}
+
+.side[aria-disabled="true"] {
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--color-on-side-dim);
+  cursor: default;
+}

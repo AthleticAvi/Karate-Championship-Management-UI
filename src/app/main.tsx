@@ -10,6 +10,7 @@ import { createApiClient } from "../gateways/apiClient.ts";
 import { listenForChosenGame } from "../gateways/chosenGame.ts";
 import { createStoredSettings } from "../gateways/storedSettings.ts";
 import { App } from "./App.tsx";
+import { createControlScoring } from "./controlScoring.ts";
 import { createControlSetup } from "./controlSetup.ts";
 import { createControlSession } from "./controlSession.ts";
 import { createDisplayedGame } from "./displayedGame.ts";
@@ -42,6 +43,10 @@ followLanguage(translations, document.documentElement);
 
 const controlSession = createControlSession();
 const controlSetup = createControlSetup(controlSession.client);
+const controlScoring = createControlScoring(
+  controlSession.client,
+  controlSetup.chosenBout,
+);
 
 // Connects once the display window reads it, so the control window opens nothing here.
 const publicClient = createApiClient();
@@ -62,6 +67,7 @@ createRoot(root).render(
         <App
           controlSession={controlSession}
           controlSetup={controlSetup}
+          controlScoring={controlScoring}
           displayedGame={displayedGame}
           settings={settings}
         />
