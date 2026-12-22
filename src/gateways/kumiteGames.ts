@@ -159,6 +159,7 @@ export function toGame(game: Schemas["KumiteGameResponse_Public"]): Game {
     isMedalGame: game.medalGame,
     isExtraGame: game.extraGame,
     chuiLimit: game.settings.chuiLimit,
+    addTimeStepsMs: game.settings.addTimeStepsMs,
     durations: {
       durationMs: game.settings.durationMs,
       offeredMs: game.settings.durationsOfferedMs,

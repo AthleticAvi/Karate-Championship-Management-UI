@@ -1,4 +1,5 @@
 import {
+  canReopen,
   isOver,
   type AbsoluteAction,
   type BlockedReason,
@@ -6,7 +7,7 @@ import {
   type ClockPress,
   type MeantPress,
 } from "./boutAction.ts";
-import type { Game } from "./game.ts";
+import type { Game, Result } from "./game.ts";
 import type { LiveGame } from "./liveGame.ts";
 
 // What became of each thing the scorekeeper did, so nothing is ever lost without a word.
@@ -61,8 +62,9 @@ export type Failure = {
    */
   readonly settledFromMs: number;
   /**
-   * A press on the clock that an interruption overtook. Doing it again would act on a time that may
-   * be wrong, so the time comes first, and once that is set the press has nothing left to do.
+   * A press on the clock, or time added to it, that an interruption overtook. Doing it again would act
+   * on a time that may be wrong, so the time comes first, and once that is set the press has nothing
+   * left to do.
    */
   readonly isTimeFirst: boolean;
 };
@@ -111,7 +113,8 @@ export function nextClockPress(
 ): ClockPress["kind"] {
   return isRunning ||
     desk.isStartTooSoon ||
-    unseenClockPress(desk, game) !== undefined
+    unseenClockPress(desk, game) !== undefined ||
+    mayRunAgain(desk, game)
     ? "pauseClock"
     : "startClock";
 }
@@ -140,6 +143,25 @@ export function unseenClockPress(
     .findLast((kind) => kind === "startClock" || kind === "pauseClock");
 }
 
+/**
+ * Whether a clock that ran out here may run again unseen. The backend keeps one running for a moment
+ * past zero, so time added then runs at once, and it is on its way or had no answer. Asked only of a
+ * clock seen standing.
+ */
+export function mayRunAgain({ pending, failures }: Desk, game: Game): boolean {
+  const isAtZero = game.status === "TIME_UP" || game.mainClock.isRunning;
+  return (
+    isAtZero &&
+    [
+      ...pending,
+      ...failures.filter(({ reason }) => reason === "unanswered"),
+    ].some(
+      ({ asked, entryId }) =>
+        asked.kind === "addTime" && !game.entryIds.includes(entryId),
+    )
+  );
+}
+
 /** What failed alike, told in one sentence. */
 export type FailedGroup = {
   readonly kind:
@@ -157,12 +179,21 @@ export type FailedGroup = {
 export type DeskMessage =
   | FailedGroup
   | { readonly kind: "clockInterrupted" }
+  /** The rules point to a result already, and the clock still runs. */
+  | {
+      readonly kind: "resultWhileRunning";
+      readonly result: Result;
+      readonly leadPoints: number;
+    }
+  /** The same once it stands still, which gives way to all there is to look at. */
+  | { readonly kind: "resultSuggested"; readonly result: Result }
   | NonNullable<Desk["last"]>;
 
 /**
  * What the scorekeeper is told now, the one that protects the result first: a clock that runs
- * unasked, a time that may be wrong, what became of the last press, then what failed. None hides
- * another. Only a press recorded with nothing to add gives way to all of them.
+ * unasked, a time that may be wrong, what became of the last press, what failed, then a clock to
+ * stop for a result. None hides another. A result to end the bout with gives way to all of them, and
+ * a press recorded with nothing to add to that too.
  *
  * A failure stays until it is dismissed, so a quick next press never hides it; one that turns out
  * to be recorded goes by itself.
@@ -189,13 +220,50 @@ export function deskMessages(
     ...failed("timeFirst"),
     ...failed("changed"),
     ...failed("refused"),
+    ...resultWhileRunning(live.held?.game),
   ];
-  return toLookAt.length > 0 || last === undefined ? toLookAt : [last];
+  if (toLookAt.length > 0) {
+    return toLookAt;
+  }
+  const result = resultToEndWith(live.held?.game);
+  // A bout reopened to be corrected comes with what to do first, and with its old suggestion.
+  const isReopened = last?.kind === "recorded" && last.action.kind === "reopen";
+  if (result !== undefined && !isReopened) {
+    return [{ kind: "resultSuggested", result }];
+  }
+  return last === undefined ? [] : [last];
+}
+
+/** The backend suggests, and only the officials stop the clock and end the bout. */
+function resultWhileRunning(game: Game | undefined): readonly DeskMessage[] {
+  return game?.suggestedResult !== undefined &&
+    game.status === "FIGHTING" &&
+    game.mainClock.isRunning
+    ? [
+        {
+          kind: "resultWhileRunning",
+          result: game.suggestedResult,
+          leadPoints: Math.abs(game.aka.total - game.ao.total),
+        },
+      ]
+    : [];
+}
+
+/** The result suggested for a bout that has none yet, with the clock at rest. */
+function resultToEndWith(game: Game | undefined): Result | undefined {
+  return game === undefined ||
+    game.mainClock.isRunning ||
+    isOver(game) ||
+    canReopen(game)
+    ? undefined
+    : game.suggestedResult;
 }
 
 /** Whether the message asks for something, and does not only say that all is well. */
 export function needsLook(message: DeskMessage): boolean {
-  return message.kind !== "recorded" || message.warnings.length > 0;
+  return message.kind === "recorded"
+    ? message.warnings.length > 0
+    : message.kind !== "resultSuggested";
 }
 
 /**
@@ -220,9 +288,11 @@ export function isClockInterrupted(
   return last !== undefined && interruptionIds.includes(last.entryId);
 }
 
-/** Whether the clock runs, and this entry is what started it. */
+/** Whether the clock runs, and this entry is what started it. Time added since leaves it so. */
 function isRunBy({ mainClock, clockActions }: Game, entryId: string): boolean {
-  const last = clockActions.findLast(({ timer }) => timer === "MAIN");
+  const last = clockActions.findLast(
+    ({ timer, action }) => timer === "MAIN" && action !== "ADD_TIME",
+  );
   return mainClock.isRunning && last?.entryId === entryId;
 }
 

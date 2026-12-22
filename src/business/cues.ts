@@ -240,7 +240,7 @@ function cueOf(
       return side === undefined ? undefined : { kind: "senshu", entryId, side };
     }
     case "CLOCK_ACTION":
-      return clockCueOf(entryId, game);
+      return clockCueOf(entryId, previous, game);
     case "ASSIGNMENT":
     case "AMENDMENT":
     case "RESULT":
@@ -250,7 +250,11 @@ function cueOf(
 }
 
 // The clock's own state has the last word: a start after time up starts nothing.
-function clockCueOf(entryId: string, game: Game): Cue | undefined {
+function clockCueOf(
+  entryId: string,
+  previous: Game | undefined,
+  game: Game,
+): Cue | undefined {
   const entry = game.clockActions.find(
     (clockAction) => clockAction.entryId === entryId,
   );
@@ -264,8 +268,16 @@ function clockCueOf(entryId: string, game: Game): Cue | undefined {
   // A stop is also sent when a start may not have landed, and then it stops nothing.
   const before = game.clockActions
     .slice(0, game.clockActions.indexOf(entry))
-    .findLast(({ timer, action }) => timer === "MAIN" && action !== "ADD_TIME");
-  return entry.action === "PAUSE" && !isRunning && before?.action === "START"
+    .filter(({ timer }) => timer === "MAIN");
+  const lastRun = before.findLast(({ action }) => action !== "ADD_TIME");
+  // Added after zero, time leaves the clock standing, and no entry says that it ran out.
+  const isLeftStanding =
+    before.at(-1)?.action === "ADD_TIME" &&
+    previous?.mainClock.isRunning === false;
+  return entry.action === "PAUSE" &&
+    !isRunning &&
+    lastRun?.action === "START" &&
+    !isLeftStanding
     ? { kind: "yame", entryId }
     : undefined;
 }

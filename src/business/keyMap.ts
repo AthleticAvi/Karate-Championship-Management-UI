@@ -74,7 +74,9 @@ export function keysOf(press: Press): readonly string[] {
     case "clock":
       return ["Space"];
     case "undo":
-      return ["Ctrl", "Z"];
+      return press.side === undefined ? ["Ctrl", "Z"] : [];
+    case "addTime":
+      return [];
     case "score":
     case "nextPenalty":
     case "previousPenalty":

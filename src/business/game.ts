@@ -109,6 +109,8 @@ export type Game = {
   /** The CHUI a side may get before the next warning is HANSOKU CHUI. */
   readonly chuiLimit: number;
   readonly durations: Durations;
+  /** The amounts of time the backend offers to add to the clock. */
+  readonly addTimeStepsMs: readonly number[];
   readonly mainClock: {
     readonly isRunning: boolean;
     readonly remainingMs: number;

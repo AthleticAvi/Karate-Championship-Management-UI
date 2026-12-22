@@ -51,6 +51,17 @@ test.each<{
     body: { timer: "MAIN", action: "PAUSE", timeShownMs: 1500 },
   },
   {
+    name: "addTime",
+    action: { kind: "addTime", timeShownMs: 1500, amountMs: 10_000 },
+    to: "clock-actions",
+    body: {
+      timer: "MAIN",
+      action: "ADD_TIME",
+      timeShownMs: 1500,
+      amountMs: 10_000,
+    },
+  },
+  {
     name: "setTime",
     action: {
       kind: "setTime",
