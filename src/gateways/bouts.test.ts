@@ -50,12 +50,16 @@ test("listBouts_fails_rejects", async () => {
 test("createBout_accepted_sendsItAndGivesItsId", async () => {
   const { client, sent } = aBackend({
     status: 201,
-    body: { game: { id: "bout-1" }, raisedWarnings: [] },
+    body: {
+      game: { id: "bout-1", settings: { durationMs: 120_000 } },
+      raisedWarnings: [],
+    },
   });
 
   await expect(createBout(client, newBout)).resolves.toEqual({
     kind: "created",
     boutId: "bout-1",
+    defaultDurationMs: 120_000,
   });
   expect(sent).toEqual([
     {

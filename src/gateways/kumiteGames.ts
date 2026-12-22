@@ -11,6 +11,7 @@ import type { components, paths } from "./apiSchema.ts";
 
 // Both endpoints are public: no credentials are sent.
 const gamePath = "/api/v1/kumite-games/{gameId}";
+const settingsPath = "/api/v1/kumite-games/{gameId}/settings";
 const changesPath =
   "/api/v1/kumite-games/{gameId}/changes" satisfies keyof paths;
 
@@ -21,19 +22,90 @@ export async function getGame(
   gameId: string,
   signal: AbortSignal,
 ): Promise<GameLookup> {
+  const view = await readView(client, gameId, signal);
+  return view === undefined
+    ? { kind: "notFound" }
+    : { kind: "found", game: toGame(view) };
+}
+
+export type GameWithSettings = {
+  readonly game: Game;
+  /**
+   * Changes the game's duration and sends every other setting back as this read gave it. It is
+   * `refused` when the game changed since, or the backend takes no settings for it any more.
+   */
+  readonly writeDuration: (durationMs: number) => Promise<"saved" | "refused">;
+};
+
+/** The game, with the write of its settings tied to the version read. Absent for no such game. */
+export async function getGameWithSettings(
+  client: ApiClient,
+  gameId: string,
+): Promise<GameWithSettings | undefined> {
+  const view = await readView(client, gameId);
+  return view === undefined
+    ? undefined
+    : {
+        game: toGame(view),
+        writeDuration: (durationMs) => putSettings(client, view, durationMs),
+      };
+}
+
+async function readView(
+  client: ApiClient,
+  gameId: string,
+  signal?: AbortSignal,
+): Promise<Schemas["KumiteGameResponse_Public"] | undefined> {
   const { data, response } = await client.GET(gamePath, {
     params: { path: { gameId } },
-    signal,
+    signal: signal ?? null,
     // A body the browser kept holds an old clock with its old server time.
     cache: "no-store",
   });
   if (data !== undefined) {
-    return { kind: "found", game: toGame(data) };
+    return data;
   }
   if (response.status === 404) {
-    return { kind: "notFound" };
+    return undefined;
   }
   throw unexpectedAnswer(gamePath, response);
+}
+
+async function putSettings(
+  client: ApiClient,
+  { id, version, settings }: Schemas["KumiteGameResponse_Public"],
+  durationMs: number,
+): Promise<"saved" | "refused"> {
+  // Named one by one: the request takes no other field, and what configuration gave the game
+  // (the pause delay limit, the panel limit, the rulebook version) is not among them.
+  const { response } = await client.PUT(settingsPath, {
+    params: { path: { gameId: id } },
+    body: {
+      durationMs,
+      durationsOfferedMs: settings.durationsOfferedMs,
+      pointValues: settings.pointValues,
+      leadToWin: settings.leadToWin,
+      finalWindowMs: settings.finalWindowMs,
+      lateScoreWindowMs: settings.lateScoreWindowMs,
+      chuiLimit: settings.chuiLimit,
+      roundRobinForfeitPoints: settings.roundRobinForfeitPoints,
+      addTimeStepsMs: settings.addTimeStepsMs,
+      medicalTimeMs: settings.medicalTimeMs,
+      timeShownToleranceMs: settings.timeShownToleranceMs,
+      expectedVersion: version,
+    },
+  });
+  if (response.ok) {
+    return "saved";
+  }
+  switch (response.status) {
+    case 400:
+    case 404:
+    case 409:
+      return "refused";
+    default:
+      throw unexpectedAnswer(settingsPath, response, "PUT");
+  }
 }
 
 /** Opens the game's stream and returns the function that closes it. */
@@ -85,6 +157,10 @@ function toGame(game: Schemas["KumiteGameResponse_Public"]): Game {
     isMedalGame: game.medalGame,
     isExtraGame: game.extraGame,
     chuiLimit: game.settings.chuiLimit,
+    durations: {
+      durationMs: game.settings.durationMs,
+      offeredMs: game.settings.durationsOfferedMs,
+    },
     mainClock: {
       isRunning: game.mainClock.running,
       remainingMs: game.mainClock.remainingMs,

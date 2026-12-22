@@ -4,6 +4,7 @@ import {
   assignmentChanges,
   boutNames,
   boutOf,
+  durationChoices,
   isInProgress,
   isSideSwap,
   nextRole,
@@ -119,6 +120,7 @@ test("boutOf_aGame_givesWhoFightsAndThePanel", () => {
     aka: { id: "a", name: "سالم" },
     ao: undefined,
     panel,
+    durations: { durationMs: 180_000, offeredMs: [120_000, 180_000] },
   });
 });
 
@@ -128,3 +130,11 @@ test.each(["FIGHTING", "TIME_UP", "DECIDED", "APPROVED", "VOIDED"] as const)(
     expect(boutOf(aGame({ status }))).toEqual({ kind: "started" });
   },
 );
+
+test("durationChoices_offeredAndChosen_listsEachOnceShortestFirst", () => {
+  expect(durationChoices([180_000, 90_000], 120_000)).toEqual([
+    90_000, 120_000, 180_000,
+  ]);
+  expect(durationChoices([180_000, 90_000], 90_000)).toEqual([90_000, 180_000]);
+  expect(durationChoices([180_000], undefined)).toEqual([180_000]);
+});
