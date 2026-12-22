@@ -22,6 +22,10 @@ view of its own.
   language, then renders the app into `#root` of `index.html`, inside `StrictMode`, `LazyMotion`
   and `BrowserRouter`.
 - `App.tsx`: the routes.
+- `controlSession.ts`: `createControlSession`, the control window's sign-in: the session store, the
+  client that sends its credentials, and `signIn` and `signOut`, wired together.
+- `page.css`: what both windows' pages share: box sizing, the surface behind everything, the font
+  of the active language and one line height for both.
 - `theme.css`: the app's theme, every name in `[tokens]` of `README.md` and no other, each
   mapped onto a role or base value of the design system. Display sizes are px on the
   1920 × 1080 stage.
@@ -33,13 +37,17 @@ view of its own.
 - `documentLanguage.ts`: writes `lang` and `dir` on `<html>` from the active language, after the
   start and on every change.
 - `liveGame.ts`: `openLiveGame(client, gameId)`, the live game wired: the stores a window reads
-  for one game and its main clock, and `close`. No window uses it yet. Open it once per game, not
+  for one game and its main clock, and `close`. Open it once per game, not
   per render, and close it with the window.
+- `displayedGame.ts`: `createDisplayedGame`, the game the display shows: the one the control window
+  chose, or `?game=<id>` in the address, for development and tests. It connects while something
+  reads it and closes with the last reader.
 - `motionFeatures.ts`: the Motion features, `domAnimation`, which `LazyMotion` loads through a
   dynamic import, so the build puts them in a chunk of their own.
 - `testing/`: support for the integration suite only, in every layer. `renderWithTranslations`
   renders with the app's translations started and `<html lang dir>` following them;
-  `network.ts` gives `test` with MSW's worker as the `network` fixture.
+  `network.ts` gives `test` with MSW's worker as the `network` fixture; `appStyles.ts` loads the
+  app's stylesheets, for a test that reads a size or a color.
 
 ## [contract] Contract
 
@@ -47,8 +55,8 @@ view of its own.
   redirects to `/control` in the client.
 - Requires: an element with id `root` in `index.html`, and `<html lang="ar" dir="rtl">` there, so
   the first paint is right to left before the script runs.
-- Stylesheet order: `src/design-system/base.css`, `src/design-system/roles.css`, then
-  `theme.css`, so each layer of tokens can point at the one before.
+- Stylesheet order: `src/design-system/base.css`, `src/design-system/roles.css`, `theme.css`, then
+  `page.css`, so each can point at the one before.
 
 ## [may-call] May call
 
@@ -99,9 +107,12 @@ test or another fixture may import one: the rule `no-fixtures-outside-tests`.
   importing `i18n.ts`: a screen may not import `src/app/`, and the helper starts them as the
   entry point does. It starts a new instance per call, which becomes react-i18next's module-wide
   one.
-- **The windows are empty `<main>`s until the design arrives,** so `App.int.test.tsx` replaces
-  each with a stand-in that names it. Once a window shows something of its own, test the real
-  one.
+- **`controlSession.client` is the client for the control window's calls:** it sends the signed-in
+  user's credentials, and a 401 to them returns the window to sign-in. The display's calls use a
+  plain `createApiClient()`.
+- `App.int.test.tsx` tests the routes only, so a stand-in replaces each window. The control window
+  itself, from the form to the request, is tested in `signIn.int.test.tsx`, here because only the
+  composition root builds it whole. That test loads the stylesheets, so it can measure targets.
 - **`LazyMotion` is `strict`, but that guards nothing in the page:** Motion's check runs only
   where a `process` global exists, which a browser page lacks. The lint rule
   `no-restricted-imports` in `eslint.config.js` is the check: it refuses the eager `motion`

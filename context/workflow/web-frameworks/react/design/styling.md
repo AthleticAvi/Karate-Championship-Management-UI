@@ -1,6 +1,6 @@
 # Styling and motion in React
 
-Applies when: styling a component, CSS Modules, design tokens, CSS custom properties, a theme, a design system folder, where a stylesheet goes, right-to-left layout, logical properties, margin-left in a right-to-left page, Motion, LazyMotion, the m component, an animation library inflating the main bundle, "You have rendered a motion component within a LazyMotion component"
+Applies when: styling a component, CSS Modules, design tokens, CSS custom properties, a theme, a design system folder, where a stylesheet goes, right-to-left layout, logical properties, margin-left in a right-to-left page, digits in the wrong order, scaling a fixed-size screen, shrinking text to fit, Motion, LazyMotion, the m component, an animation library inflating the main bundle, "You have rendered a motion component within a LazyMotion component"
 Status: enforced
 Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
 
@@ -9,6 +9,7 @@ Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
 - [tokens] Tokens: base, roles, theme
 - [css-modules] One CSS Module per component
 - [rtl] Right to left: logical properties
+- [stage] A fixed stage, scaled
 - [lint] The CSS linter
 - [motion] Motion, loaded lazily
 - [verify] Verify
@@ -79,6 +80,30 @@ Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
 - A physical property, such as `margin-left` or `left`, stays on the same side in a
   right-to-left page. Checked by: a CSS linter, see `[lint]`.
 
+- **Time in Arabic-Indic digits can read backwards, the seconds first.** With the colon in an
+  element of its own, such as an `inline-block`, the two numbers become two right-to-left runs,
+  even in a left-to-right box. Put each number in a `<bdi>`. Checked by: a test in the browser that
+  compares the positions of the two.
+- **`:dir(rtl)` with `dir="auto"` picks the font by the text's own script,** when a page mixes
+  scripts and each has its own font family.
+
+## [stage] A fixed stage, scaled
+
+For a screen designed at one size and shown at any other. Checked by: a test in the browser at two
+sizes, and at another shape.
+
+- The frame is a size container (`container-type: size`), so the same stage fills a window or a
+  thumbnail, with no script.
+- `scale()` takes a number, and `tan(atan2(100cqi, <stage width>))` divides two lengths into one.
+  Take the smaller of the two axes.
+- **The stage off center in a frame smaller than itself:** an automatic grid track grows to the
+  stage's unscaled size. Give the frame `grid-template: 100% / 100%`.
+- **Text shrunk to fit still ends in an ellipsis:** `clientWidth` and `scrollWidth` are rounded, so
+  a fraction too many remains. Aim a pixel under the box, and fit again on the document's fonts'
+  `loadingdone`.
+- `text-box: trim-both cap alphabetic` makes a box of the digits themselves, so centering the box
+  centers what is seen. An older browser ignores it: fix the row's height, so nothing moves.
+
 ## [lint] The CSS linter
 
 Stylelint, run over every stylesheet, in the gate with `--max-warnings 0`.
@@ -131,8 +156,11 @@ Stylelint, run over every stylesheet, in the gate with `--max-warnings 0`.
 - developer.mozilla.org, "CSS logical properties and values": flow-relative properties, their
   physical meaning set by the writing mode. "Using CSS custom properties": inheritance, `:root`.
   "@property": `inherits`.
+- developer.mozilla.org, "atan2()": two lengths of any unit, an angle. "text-box": the trimmed
+  edges, newly available in 2026. "Using container size and style queries": `container-type: size`.
 - motion.dev/docs/react-reduce-bundle-size and /react-lazy-motion: `m`, `LazyMotion`, the
   feature bundles and their contents, the dynamic import, `strict`.
+- Learned in practice: the reversed time, the off-center stage and the rounded widths, in Edge.
 - Learned in practice, version 15 with a version 8 bundler: `invariant` in `motion-utils` is
   guarded by `typeof process !== "undefined"`, which stays in the bundled dependency, so `strict`
   never throws in the page; the features in a chunk of their own; the entries that export

@@ -1,6 +1,6 @@
 # Integration tests in a real browser
 
-Applies when: an integration test of React components, Vitest browser mode, a browser test project, @vitest/browser-playwright, a test in Edge or Chrome, vitest-browser-react, Testing Library in browser mode, cleanup between tests, user-event, jest-dom, expect.element, MSW in tests, mocking the network, mockServiceWorker.js, the worker script in the build output, worker.start throws, the worker is already started, onUnhandledRequest, onUnhandledFrame, a test helper shared across layers, rendering with translations in a test, a screen test that cannot reach the composition root, "Cannot find element with locator: locator('html')", the second test finds two elements, a test that fails only in a shuffled run
+Applies when: an integration test of React components, Vitest browser mode, a browser test project, @vitest/browser-playwright, a test in Edge or Chrome, vitest-browser-react, Testing Library in browser mode, cleanup between tests, user-event, jest-dom, expect.element, MSW in tests, mocking the network, mockServiceWorker.js, the worker script in the build output, worker.start throws, the worker is already started, onUnhandledRequest, onUnhandledFrame, a test helper shared across layers, rendering with translations in a test, a screen test that cannot reach the composition root, "Cannot find element with locator: locator('html')", the second test finds two elements, a test that fails only in a shuffled run, toHaveTextContent, toMatchTextContent, test.for, page.viewport, an element "not visible" in a narrow test page
 Status: enforced
 Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
 
@@ -58,6 +58,16 @@ Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
   stand-in that names it. A stand-in keeps the export's PascalCase name, which a camelCase naming
   rule on object keys refuses: allow it for the integration test files in the lint config. Test the real
   component once it renders something of its own. Review-only.
+- **`toHaveTextContent` with a string matches the whole text,** unlike jest-dom's, which takes a
+  part. For a part or a RegExp use `toMatchTextContent`. A `.not` with only a part
+  passes while the part is on the page: review-only. Otherwise checked by: the suite, which times
+  out with the expected part and the full text side by side.
+- **A parametrised test that needs a fixture is `test.for`,** which passes the case, then the
+  context: `test.for(cases)(name, ([first], { network }) => ...)`. `test.each` passes no
+  context, and spreads array cases into the arguments. Checked by: the compiler, where the cases are typed.
+- **The test page is 414 × 896 px by default** (`browser.viewport`). A layout made for a larger window wraps or
+  shrinks, and an element squeezed to no width is "not visible". Set the target window with
+  `page.viewport(width, height)`. Review-only.
 
 ## [network] The network, mocked at its boundary
 
@@ -123,6 +133,8 @@ Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
 - vitest.dev/guide/test-context: the builder `test.extend`, `auto`, `scope: "file"`,
   `onCleanup`.
 - The vitest-browser-react README: cleanup before each test, the `/pure` entry.
+- vitest.dev/api/browser/assertions, vitest.dev/api/test and vitest.dev/config/browser/viewport:
+  the text matchers, `test.for`, the default page size.
 - mswjs.io/docs/recipes/vitest-browser-mode and mswjs.io/docs/integrations/vitest: the fixture,
   `resetHandlers`, `worker.use`, no `stop()`.
 - mswjs.io/docs/migrations/2.x-to-3.x: `msw/http`, `onUnhandledFrame`, `start()` throws when

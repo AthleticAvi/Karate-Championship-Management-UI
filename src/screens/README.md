@@ -18,15 +18,33 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
 
 ## [owns] Owns
 
-- `control/ControlWindow.tsx`: the control window, empty so far.
-- `display/DisplayWindow.tsx`: the display window, empty so far.
-- `shared/`: components and hooks both windows use. No file yet.
+- `control/ControlWindow.tsx`: the control window: `SignIn` until someone is signed in, then
+  `ControlFrame` around the current view. The views themselves are empty so far.
+- `control/ControlFrame.tsx`: the bar with the views, the account and signing out, over the view.
+- The control window's shared parts, used by every view rather than styled again:
+  - `control/Button.tsx`: `look` is `primary`, for a view's one main action, or `quiet`. While its
+    own action is pending, give it `aria-disabled` and ignore the press: `disabled` drops the
+    keyboard focus.
+  - `control/TextField.tsx`: a labelled input with the problem of its value.
+  - `control/ProblemNotice.tsx`: what went wrong and what to do next, read out as it appears.
+  - `control/AlertMark.tsx`: the mark that says problem without color.
+- `display/DisplayWindow.tsx`: the display window: the scoreboard, edge to edge.
+- `shared/`: components and hooks both windows use.
+  - `shared/Scoreboard.tsx`: what the audience sees, for the game it is given or idle. It fills the
+    box it is put in, whatever its size, so a thumbnail is a smaller box.
+  - `shared/Stage.tsx`: the 1920 x 1080 stage, scaled by its box.
+  - `shared/SidePanel.tsx`, `shared/ClockBlock.tsx`, `shared/IdleBoard.tsx`: the board's parts, in
+    the grid of `Scoreboard.module.css`.
+  - `shared/SideMarker.tsx`, `shared/Term.tsx`, `shared/digits.ts`: a side's shape, a text in the
+    font of its own script, and a number in the digits the settings ask for.
 
 ## [contract] Contract
 
 - Offers: one component per window, which `src/app/App.tsx` routes to.
 - Requires: what reaches the backend comes in from `src/app/`, typed with business types. A
   screen never imports a gateway.
+- `ControlWindow` takes the session store, `signIn` and `signOut` as props from
+  `src/app/controlSession.ts`. It never sees the credentials again once it has handed them over.
 - Reads a store from `src/data/` with `useSyncExternalStore`, never by copying it into
   state in an Effect: see `[state]` in
   `context/workflow/web-frameworks/react/design/layers.md`.
@@ -58,7 +76,19 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   option is typed as a union of literals, which passes, or added there. A literal built outside
   JSX, such as a label map, passes (review-only). A language change is `i18n.changeLanguage` in an
   event handler, never an Effect.
+- **The role decides the views:** `controlViews` in `src/business/session.ts`. Add a view there, its
+  label under `control.views` in the texts, and its component in `ControlWindow.tsx`.
+- **A field in Latin letters takes `dir="ltr"`,** so it reads right under Arabic: a username is
+  `[A-Za-z0-9._-]`, 1 to 64 characters, in the backend's spec.
+- **Forms use `noValidate`** and show their own messages: the browser's follow the browser's
+  language, not the app's.
 - **Motion through `m` only:** `import * as m from "motion/react-m"`, inside the app's
   `LazyMotion`. Checked by `no-restricted-imports` in `eslint.config.js`.
+- **A row of the board has its height whether or not anything is in it** (`Scoreboard.module.css`),
+  so no value moves another. Add to a row that is there; a new row changes every position.
+- **A half sets `--field` and `--ink`,** its color and what is drawn on it, and its parts use only
+  those: winning swaps them in the header, losing points both at the dim colors.
+- **The settings come in as one prop,** `Settings` from `src/business/settings.ts`. `App.tsx` passes
+  the defaults until the settings are stored.
 - The control window tells the display window which game to show, over a `BroadcastChannel`:
   `[stack]` in `README.md`.
