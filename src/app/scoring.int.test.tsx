@@ -1,5 +1,5 @@
 import type { SetupWorker } from "msw/browser";
-import { HttpResponse } from "msw/http";
+import { http, HttpResponse } from "msw/http";
 import { MemoryRouter } from "react-router";
 import { expect } from "vitest";
 import { render } from "vitest-browser-react";
@@ -242,6 +242,39 @@ test("scoring_end_confirmsTheSuggestedWinnerOnTheVersionShown", async ({
       body: { ...byPoints, expectedVersion: 7, timeShownMs: 0 },
     },
   ]);
+});
+
+test("scoring_endAskedJustAsTimeRunsOut_stillStartsFromTheSuggestion", async ({
+  network,
+}) => {
+  const { screen, game } = await openBout(network, {
+    status: "FIGHTING",
+    mainClock: { running: true, remainingMs: 1500 },
+  });
+  // The read at zero, whose answer is held back until the question is open.
+  const { promise: opened, resolve: open } = Promise.withResolvers<undefined>();
+  network.use(
+    http.get("/api/v1/kumite-games/game-1/full-view", async () => {
+      await opened;
+      return HttpResponse.json({
+        ...game.view,
+        status: "TIME_UP",
+        serverTime: "2027-01-02T09:00:02Z",
+        mainClock: { running: false, remainingMs: 0 },
+        suggestedResult: byPoints,
+      });
+    }),
+  );
+  const end = screen.getByRole("button", { name: "إنهاء المباراة" });
+  await expect
+    .element(end, { timeout: 5000 })
+    .toHaveAttribute("aria-disabled", "false");
+  await userEvent.click(end);
+  await expect.element(screen.getByRole("dialog")).toBeVisible();
+
+  open(undefined);
+
+  await expect.element(screen.getByRole("radio", { name: /AO/ })).toBeChecked();
 });
 
 test("scoring_endForTheOtherSide_needsAReasonFirst", async ({ network }) => {

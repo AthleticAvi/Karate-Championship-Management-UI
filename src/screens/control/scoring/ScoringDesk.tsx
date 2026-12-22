@@ -207,7 +207,8 @@ function OpenDesk({
       )}
       {question?.kind === "end" && (
         <EndDialog
-          game={question.game}
+          // The same version read later knows more, such as that the time is up.
+          game={game.version === question.game.version ? game : question.game}
           sides={[left, right]}
           onEnd={(result) => {
             bout.record({

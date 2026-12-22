@@ -60,6 +60,7 @@ export function TimerStrip({
   const whyNot = whyNotSettled(game, isRunning);
   const state = stateKey(game, isRunning);
 
+  const nearEnd = t("scoringDesk.nearEnd");
   const detail = () => {
     if (!hasFocus) {
       return t("scoringDesk.noFocus");
@@ -72,9 +73,7 @@ export function TimerStrip({
         result: resultText(game.suggestedResult),
       });
     }
-    return isNear && game.status === "FIGHTING"
-      ? t("scoringDesk.nearEnd")
-      : undefined;
+    return isNear && game.status === "FIGHTING" ? nearEnd : undefined;
   };
 
   return (
@@ -86,7 +85,7 @@ export function TimerStrip({
         >
           <bdi>{t(state)}</bdi>
         </p>
-        <p className={classes.detail} data-near-end={isNear}>
+        <p className={classes.detail} data-near-end={detail() === nearEnd}>
           {/* Its own direction, not the strip's: the full stop belongs at its end. */}
           <bdi>{detail()}</bdi>
         </p>

@@ -6,6 +6,7 @@ import {
   reasonsOf,
   resultOf,
   withOutcome,
+  type EndingChoice,
   type EndingOutcome,
 } from "../../../business/ending.ts";
 import type { Game, Result, SideName } from "../../../business/game.ts";
@@ -18,7 +19,7 @@ import classes from "./Dialog.module.css";
 import { sideKey, useAskedText } from "./useAskedText.tsx";
 
 type EndDialogProps = {
-  /** As it stood when the dialog opened: the result is chosen on this version. */
+  /** At the version the dialog opened on: the result is chosen on that one. */
   readonly game: Game;
   readonly sides: readonly SideName[];
   readonly onEnd: (result: Result) => void;
@@ -37,7 +38,9 @@ export function EndDialog({
 }: EndDialogProps) {
   const { t } = useTranslation();
   const { reasonText } = useAskedText();
-  const [choice, setChoice] = useState(() => firstChoice(game));
+  const [chosen, setChosen] = useState<EndingChoice | undefined>(undefined);
+  // Read until something is chosen: the suggestion comes a moment after the time is up.
+  const choice = chosen ?? firstChoice(game);
   const result = resultOf(game, choice);
   const reasons = reasonsOf(game, choice.outcome);
   return (
@@ -63,7 +66,7 @@ export function EndDialog({
                 name="outcome"
                 checked={choice.outcome === outcome}
                 onChange={() => {
-                  setChoice(withOutcome(game, outcome));
+                  setChosen(withOutcome(game, outcome));
                 }}
               />
               <Outcome game={game} outcome={outcome} />
@@ -89,7 +92,7 @@ export function EndDialog({
               })),
             ]}
             onChange={(reason) => {
-              setChoice({
+              setChosen({
                 ...choice,
                 reason: reason === "" ? undefined : reason,
               });
@@ -98,11 +101,6 @@ export function EndDialog({
         )}
         <p className={classes.note}>{t("scoringDesk.end.note")}</p>
         <div className={classes.actions}>
-          {onVoid !== undefined && (
-            <span className={classes.apart}>
-              <Button onClick={onVoid}>{t("scoringDesk.void.open")}</Button>
-            </span>
-          )}
           <Button onClick={onClose}>{t("scoringDesk.end.close")}</Button>
           <Button
             type="submit"
@@ -112,6 +110,11 @@ export function EndDialog({
             {t("scoringDesk.end.submit")}
           </Button>
         </div>
+        {onVoid !== undefined && (
+          <div className={classes.apart}>
+            <Button onClick={onVoid}>{t("scoringDesk.void.open")}</Button>
+          </div>
+        )}
       </form>
     </Dialog>
   );
