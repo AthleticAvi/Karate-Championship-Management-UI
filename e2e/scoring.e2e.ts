@@ -20,6 +20,32 @@ async function postAsAdmin<Answer>(
   return (await response.json()) as Answer;
 }
 
+// A bout left in progress keeps setup locked for the tests after it.
+test.afterEach(async ({ request, adminCredentials }) => {
+  const inProgress = await request.get(
+    `${games}?status=FIGHTING&status=TIME_UP&status=DECIDED`,
+  );
+  const { content } = (await inProgress.json()) as {
+    content: readonly { id: string }[];
+  };
+  for (const { id } of content) {
+    const { version } = (await (
+      await request.get(`${games}/${id}`)
+    ).json()) as { version: number };
+    await postAsAdmin(
+      request,
+      adminCredentials,
+      `${games}/${id}/status-changes`,
+      {
+        id: crypto.randomUUID(),
+        kind: "VOID",
+        reason: "end of the test",
+        expectedVersion: version,
+      },
+    );
+  }
+});
+
 /** A new bout, the control window on it, and the display that window opened. */
 async function openBout(
   browser: Browser,

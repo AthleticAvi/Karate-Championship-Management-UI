@@ -75,6 +75,8 @@ export function aChampionship(
     aGameView({
       id,
       status,
+      // As in the real one: only the time tells two reads of one version apart.
+      serverTime: new Date().toISOString(),
       aka: aSideView({ athlete: participant(state.athletes)(aka) }),
       ao: aSideView({ athlete: participant(state.athletes)(ao) }),
       panel: panel.map(({ refereeId, role }) => ({
