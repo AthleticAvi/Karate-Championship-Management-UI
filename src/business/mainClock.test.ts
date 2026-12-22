@@ -148,7 +148,9 @@ test("isNearEnd_onceDecided_noLongerWarns", () => {
 test.each([
   { typed: ["1", "30"], timeMs: 90_000 },
   { typed: ["٠", "٠٥"], timeMs: 5000 },
-  { typed: ["2", " "], timeMs: 120_000 },
+  { typed: ["2", " "], timeMs: undefined },
+  { typed: ["2", ""], timeMs: undefined },
+  { typed: ["", "48"], timeMs: undefined },
   { typed: ["0", "0"], timeMs: undefined },
   { typed: ["", ""], timeMs: undefined },
   { typed: ["1", "60"], timeMs: undefined },

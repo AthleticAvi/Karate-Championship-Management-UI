@@ -74,6 +74,7 @@ export type BlockedReason =
   | "loading"
   | "boutOver"
   | "timeUp"
+  | "timeUnconfirmed"
   | "clockRunning"
   | "stillRecording"
   | "alreadyStopped"

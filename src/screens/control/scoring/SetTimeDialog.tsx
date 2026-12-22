@@ -1,4 +1,4 @@
-import { useRef, useState, type FocusEvent } from "react";
+import { useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { readTime, toMinutesAndSeconds } from "../../../business/mainClock.ts";
 import { Button } from "../Button.tsx";
@@ -61,6 +61,7 @@ export function SetTimeDialog({
             ref={minutes}
             label={t("scoringDesk.setTime.minutes")}
             onFocus={selectAll}
+            onKeyDown={ignoreSpace}
             inputMode="numeric"
             autoComplete="off"
             defaultValue={first.minutes}
@@ -69,6 +70,7 @@ export function SetTimeDialog({
             ref={seconds}
             label={t("scoringDesk.setTime.seconds")}
             onFocus={selectAll}
+            onKeyDown={ignoreSpace}
             inputMode="numeric"
             autoComplete="off"
             defaultValue={first.seconds}
@@ -86,6 +88,13 @@ export function SetTimeDialog({
       </form>
     </Dialog>
   );
+}
+
+/** Pressed out of habit to start the clock, it would replace the number that is selected. */
+function ignoreSpace(event: KeyboardEvent): void {
+  if (event.code === "Space") {
+    event.preventDefault();
+  }
 }
 
 /** What is typed replaces what is there. */

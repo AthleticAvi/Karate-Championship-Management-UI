@@ -3,6 +3,7 @@
  * is the bar and the padding of ControlFrame.module.css.
  */
 .desk {
+  position: relative;
   display: grid;
   grid-template-rows: auto auto minmax(var(--size-target-min), 1fr);
   gap: var(--space-1);

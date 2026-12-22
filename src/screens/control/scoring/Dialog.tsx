@@ -6,6 +6,7 @@ import {
   type RefObject,
 } from "react";
 import classes from "./Dialog.module.css";
+import { LostKeys } from "./LostKeys.tsx";
 
 type DialogProps = {
   readonly title: string;
@@ -45,10 +46,14 @@ export function Dialog({ title, firstField, onClose, children }: DialogProps) {
         }
       }}
     >
-      <h2 ref={heading} id={titleId} className={classes.title} tabIndex={-1}>
-        {title}
-      </h2>
-      {children}
+      <div className={classes.content}>
+        {/* The one on the view is behind this. */}
+        <LostKeys />
+        <h2 ref={heading} id={titleId} className={classes.title} tabIndex={-1}>
+          {title}
+        </h2>
+        {children}
+      </div>
     </dialog>
   );
 }

@@ -47,8 +47,9 @@ transport, no storage: it runs and is tested in Node with nothing else.
 - `ending.ts`: the choice of a result, starting from the backend's suggestion.
 - `recordActions.ts`: `recordActions`, which records presses one at a time through the ports it is
   given.
-- `desk.ts`: what became of each press, and `deskNotice`, what the scorekeeper is told. Also
-  `nextClockPress`, whether the clock's button is a start or a stop.
+- `desk.ts`: what became of each press, and `deskMessages`, what the scorekeeper is told, in order.
+  Also `nextClockPress`, whether the clock's button is a start or a stop, and `isClockInterrupted`,
+  whether the time is still the backend's guess.
 - `typedNumber.ts`: Arabic digits as typed, in Western form.
 - `gameFixture.ts`: made-up games for tests in any layer that may import business.
 
@@ -116,7 +117,20 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
 - **A stop outlives an unanswered press before it,** with 6 s of its own: that press may have been a
   start that landed, and the backend takes a stop on a stopped clock and only records it.
 - **A start given up on can still land after a stop,** up to `lateLandingMs` later. The clock then runs
-  and `deskNotice` says so first. Only the backend could prevent it.
+  and `deskMessages` says so first. Only the backend could prevent it.
+- **What the scorekeeper is told, in this order** (`deskMessages`). All that applies is told, so none
+  hides another:
+  1. A late start was recorded and the clock runs.
+  2. The backend stopped with the clock running: the time may be wrong.
+  3. Why the last press was not taken, or the backend's remark on it.
+  4. What failed: no answer yet, not recorded, not recorded and not to be repeated, the bout had
+     changed, refused.
+  5. That the last press was recorded, only when there is nothing else to tell.
+- **After the backend stopped with the clock running, the time comes first.** Its restart puts the
+  clock back to the entry recorded last. Until a `SET_TIME`, the same time included, no start is sent
+  (`timeUnconfirmed`); a stop always is. A late `START` does not make the time right either.
+- **A clock press that such an interruption overtook is never to be done again** (`isTimeFirst`), even
+  once the time is set: it is still named as not recorded, until it is hidden.
 - **Yame is a stop with a start before it:** a stop sent in doubt is recorded but stops nothing.
 - **One id per press, however often it is sent,** and nothing is sent later than 6 s after its press: a
   late start would run the clock when nobody expects it. With no answer by then it is `unanswered`, and

@@ -137,6 +137,9 @@ Edge is the browser.
   profile, on a fresh database with a generated Admin, so it never touches anyone's data. It
   needs MongoDB as replica set `rs0` on `127.0.0.1:27027`. Each run leaves its database,
   `ui-e2e-<id>`, behind: nothing here drops it.
+- `scripts/e2eBackend.ts` runs that backend, and stops and starts it again when a test posts to
+  `127.0.0.1:8788`, so a test sees a power cut. Windows only, as the target laptop is. With a backend
+  already running, that test is skipped.
 - Shared integration support lives in `src/app/testing/`: see `src/app/README.md`.
 
 **Repos stay separate.** This repo builds the static files and stays as lightweight as
@@ -348,10 +351,18 @@ by him later. What is dated 2026-12-21 below is that proposal.
   - **The clock's button** (proposed in issue #52) says stop from the moment start is pressed, and keeps
     saying so until the clock has been seen to stop, for half a second. It always says what the next Space does; the
     state beside it says what the clock is doing.
+  - **After the system stopped with the clock running** (proposed in issue #56): start is off, and "Set
+    the time" is the primary button, until the time there is confirmed as it is or corrected. The
+    message line says so first, whatever else it holds. In that question Space types nothing, and an
+    empty field is refused, never taken for zero.
   - **State:** a word at the strip's end, boxed while the clock stands still mid-bout; under it, one
-    line for the keys not reaching the window, reconnecting, the suggested result or the near end.
+    line for reconnecting, the suggested result or the near end, the first that applies.
+  - **Keys that do not reach the window** (proposed in issue #56): a white frame around the whole view,
+    its top a filled white band with the sentence. It lies in the empty padding, so nothing moves and
+    every button still takes a click; a click on the band only brings the keys back.
   - **One message line,** always there: what was recorded, or in a white outline what was not and why.
-    A failure stays until hidden.
+    A failure stays until hidden. Several are told one after the other, the one that protects the
+    result first: the order is in `[facts]` of `src/business/README.md`.
   - **The log** holds scores, penalties and Senshu, newest first, each with its own cancel. Starts and
     stops are left out: they cannot be cancelled and would push the rest out of sight.
   - **Ending** asks who won and why, starting from the backend's suggestion. The question opens with

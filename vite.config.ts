@@ -78,6 +78,8 @@ export default defineConfig(({ mode }) => ({
         // The thin shells around the tested modules: they only read input and exit.
         "scripts/check*.ts",
         "scripts/syncApiSpec.ts",
+        // Starts and kills processes: the end-to-end suite runs it.
+        "scripts/e2eBackend.ts",
       ],
       thresholds: {
         // The floor only rises: Vitest raises these when coverage beats them.

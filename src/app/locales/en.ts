@@ -99,7 +99,7 @@ export const en = {
     },
     nearEnd: "Near the end",
     reconnecting: "Reconnecting…",
-    noFocus: "The keys do not reach this window. Click it.",
+    noFocus: "The keys do not reach this window. Click here.",
     suggested: "Suggested: {{result}}",
     clock: {
       start: "Start",
@@ -142,10 +142,11 @@ export const en = {
       changed:
         "The bout had changed, so this was not recorded: {{what}}. It is shown as it stands now; check it and try again.",
       notRecorded: "Not recorded: {{what}}. Record it again.",
+      timeFirst: "Not recorded: {{what}}.",
       unanswered:
         "No answer from the system yet: {{what}}. Checking whether it was recorded; do not repeat it now.",
       clockInterrupted:
-        "The system stopped during the bout and paused the clock. Check the time, or set it, before starting.",
+        "The system stopped during the bout, so the time may be wrong. Check it, then confirm or correct it with “Set the time”.",
       startedLate:
         "A start whose answer was late was recorded, and the clock is running. Stop it if it should not run.",
       dismiss: "Hide",
@@ -155,6 +156,7 @@ export const en = {
       boutOver: "The bout is over, so nothing more is recorded on it.",
       timeUp:
         "Time is up, so the clock did not start. Set the time first to go on.",
+      timeUnconfirmed: "The clock did not start: the time comes first.",
       clockRunning: "The clock is running. Stop it first.",
       stillRecording:
         "The last one is still being recorded, so it was not repeated.",

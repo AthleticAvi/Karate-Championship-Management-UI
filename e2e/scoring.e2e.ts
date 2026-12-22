@@ -472,3 +472,72 @@ test("scoring_answersComeLate_spaceStillStopsTheClockEachTime", async ({
     ).toBeVisible();
   }
 });
+
+test("scoring_backendStoppedWithTheClockRunning_putsTheTimeBeforeTheStart", async ({
+  browser,
+  request,
+  adminCredentials,
+  backendControlUrl,
+}) => {
+  test.skip(backendControlUrl === "", "The backend is not the suite's to stop");
+  test.setTimeout(180_000);
+  const { control, display } = await openBout(
+    browser,
+    request,
+    adminCredentials,
+    { durationMs: 180_000 },
+  );
+  const { keyboard } = control;
+  const button = (name: string) =>
+    control.getByRole("button", { name, exact: true });
+  const clock = display.getByRole("timer");
+  const tell = async (order: "stop" | "start") => {
+    expect((await request.post(`${backendControlUrl}/${order}`)).ok()).toBe(
+      true,
+    );
+  };
+  await keyboard.press("Space");
+  await expect(clock).toHaveText("2:57");
+
+  await tell("stop");
+  try {
+    await keyboard.press("Space");
+    await expect(control.getByText(/لم يصل رد من النظام بعد/)).toBeVisible({
+      timeout: 15_000,
+    });
+  } finally {
+    await tell("start");
+    await expect
+      .poll(
+        async () =>
+          request.get("/actuator/health/readiness").then(
+            (response) => response.status(),
+            () => 0,
+          ),
+        { timeout: 90_000 },
+      )
+      .toBe(200);
+  }
+
+  // The clock is back at the start of the bout, the entry recorded last, and that is told first.
+  const lostStop = /^توقف النظام أثناء المباراة.*لم يُسجَّل: إيقاف الساعة\.$/;
+  await expect(control.getByText(lostStop)).toBeVisible({ timeout: 40_000 });
+  await expect(clock).toHaveText("3:00");
+  await expect(button("بدء")).toHaveAttribute("aria-disabled", "true");
+  await keyboard.press("Space");
+  await expect(control.getByText(/لم تبدأ الساعة/)).toBeVisible();
+  await expect(control.getByText("الساعة متوقفة")).toBeVisible();
+
+  await button("ضبط الوقت").click();
+  await control.getByLabel("الدقائق").fill("2");
+  await control.getByLabel("الثواني").fill("57");
+  await keyboard.press("Enter");
+  await expect(clock).toHaveText("2:57");
+  await expect(control.getByText(/توقف النظام أثناء/)).toHaveCount(0);
+  await expect(control.getByText("لم يُسجَّل: إيقاف الساعة.")).toBeVisible();
+
+  await keyboard.press("Space");
+  await expect(control.getByText("الساعة تعمل")).toBeVisible();
+  await keyboard.press("Space");
+  await expect(control.getByText("الساعة متوقفة")).toBeVisible();
+});
