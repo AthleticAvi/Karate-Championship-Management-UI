@@ -1,4 +1,9 @@
-import type { APIRequestContext, Browser, Page } from "@playwright/test";
+import type {
+  APIRequestContext,
+  Browser,
+  BrowserContext,
+  Page,
+} from "@playwright/test";
 import { expect, test, type Credentials } from "./fixtures.ts";
 
 // Whole bouts against the real backend, with the display following in a window of its own.
@@ -418,4 +423,52 @@ test("scoring_abandonedBout_isVoidedOnTheDisplayToo", async ({
 
   await expect(display.getByText("أُلغيت المباراة")).toBeVisible();
   await expect(button("بدء")).toHaveAttribute("aria-disabled", "true");
+});
+
+/** Answers each write late, by up to 3 s, while the stream of changes is as quick as ever. */
+async function slowAnswers(
+  context: BrowserContext,
+  delaysMs: readonly number[],
+) {
+  let next = 0;
+  await context.route(`**${games}/*/*`, async (route) => {
+    if (route.request().method() !== "POST") {
+      await route.fallback();
+      return;
+    }
+    const delayMs = delaysMs[next % delaysMs.length] ?? 0;
+    next += 1;
+    const response = await route.fetch();
+    await new Promise((resolve) => {
+      setTimeout(resolve, delayMs);
+    });
+    await route.fulfill({ response });
+  });
+}
+
+test("scoring_answersComeLate_spaceStillStopsTheClockEachTime", async ({
+  browser,
+  request,
+  adminCredentials,
+}) => {
+  test.slow();
+  const { context, control, display } = await openBout(
+    browser,
+    request,
+    adminCredentials,
+  );
+  const { keyboard } = control;
+  await slowAnswers(context, [3000, 200, 1500, 2900]);
+
+  for (let round = 0; round < 4; round += 1) {
+    await keyboard.press("Space");
+    // The stream says it runs long before the answer does.
+    await expect(control.getByText("الساعة تعمل")).toBeVisible();
+    await keyboard.press("Space");
+    await expect(control.getByText("الساعة متوقفة")).toBeVisible();
+    await expect(display.getByText("إيقاف مؤقت")).toBeVisible();
+    await expect(
+      control.getByRole("button", { name: "بدء", exact: true }),
+    ).toBeVisible();
+  }
 });
