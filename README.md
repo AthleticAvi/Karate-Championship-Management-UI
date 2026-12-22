@@ -360,17 +360,20 @@ generic tokens. The values hold either way.
 
 **Color**
 
-| Token              | Value     | Use                                                                                     |
-| ------------------ | --------- | --------------------------------------------------------------------------------------- |
-| `--color-aka`      | `#C8102E` | AKA panel, control's AKA half (5.9:1 with white)                                        |
-| `--color-ao`       | `#0057B8` | AO panel, control's AO half (6.9:1 with white)                                          |
-| `--color-on-side`  | `#FFFFFF` | digits, names, marks, ladder steps and the Senshu badge's fill on the AKA and AO panels |
-| `--color-band`     | `#121212` | the clock's block; Hajime and Yame banners                                              |
-| `--color-clock`    | `#FFFFFF` | clock digits (18.7:1 on the band)                                                       |
-| `--color-near-end` | `#FFB81C` | clock digits under 15 s (10.8:1 on the band)                                            |
-| `--color-surface`  | `#121212` | control window background                                                               |
-| `--color-text`     | `#FFFFFF` | control window text                                                                     |
-| `--color-focus`    | `#FFFFFF` | control focus ring                                                                      |
+| Token                 | Value     | Use                                                                                     |
+| --------------------- | --------- | --------------------------------------------------------------------------------------- |
+| `--color-aka`         | `#C8102E` | AKA panel, control's AKA half (5.9:1 with white)                                        |
+| `--color-ao`          | `#0057B8` | AO panel, control's AO half (6.9:1 with white)                                          |
+| `--color-on-side`     | `#FFFFFF` | digits, names, marks, ladder steps and the Senshu badge's fill on the AKA and AO panels |
+| `--color-aka-dim`     | `#4A0A14` | AKA panel once the bout is lost                                                         |
+| `--color-ao-dim`      | `#06254A` | AO panel once the bout is lost                                                          |
+| `--color-on-side-dim` | `#A6A6A6` | digits, names, marks and ladder steps on a dimmed panel (6.4:1 on both)                 |
+| `--color-band`        | `#121212` | the clock's block; Hajime and Yame banners                                              |
+| `--color-clock`       | `#FFFFFF` | clock digits (18.7:1 on the band)                                                       |
+| `--color-near-end`    | `#FFB81C` | clock digits under 15 s (10.8:1 on the band)                                            |
+| `--color-surface`     | `#121212` | control window background                                                               |
+| `--color-text`        | `#FFFFFF` | control window text                                                                     |
+| `--color-focus`       | `#FFFFFF` | control focus ring                                                                      |
 
 **Typography**
 
@@ -382,6 +385,8 @@ generic tokens. The values hold either way.
 | `--font-digits-weight`  | `800`                                                         | clock and scores                                                   |
 | `--font-digits-numeric` | `tabular-nums`                                                | `font-variant-numeric` for clock and scores                        |
 | `--font-senshu-weight`  | `800`                                                         | the Senshu badge's label                                           |
+| `--font-label-weight`   | `700`                                                         | names, labels and the bout's state on the display                  |
+| `--font-meaning-weight` | `400`                                                         | a term's translation beside the term                               |
 | `--size-display-digits` | `340px`                                                       | clock and scores (stage px; range 300 to 365)                      |
 | `--size-display-names`  | `110px`                                                       | names, shrinking to `--size-display-label` at the least (stage px) |
 | `--size-display-label`  | `64px`                                                        | ladder and Senshu labels; the smallest text on the display         |
@@ -392,18 +397,21 @@ generic tokens. The values hold either way.
 
 **Spacing**
 
-| Token                      | Value                                         | Use                                               |
-| -------------------------- | --------------------------------------------- | ------------------------------------------------- |
-| `--space-1` to `--space-6` | `8px`, `16px`, `24px`, `32px`, `48px`, `64px` | gaps and padding, an 8 px grid                    |
-| `--size-ladder-height`     | `100px`                                       | penalty ladder per athlete (stage px)             |
-| `--size-ladder-outline`    | `6px`                                         | outline of a ladder step (stage px)               |
-| `--size-senshu-badge`      | `120px`                                       | Senshu badge's height (stage px)                  |
-| `--radius-senshu-badge`    | `9999px`                                      | Senshu badge: fully rounded ends                  |
-| `--size-marker-aka`        | `1em`                                         | the AKA circle, in em of the label it sits beside |
-| `--size-marker-ao`         | `0.875em`                                     | the AO square, in em of the label it sits beside  |
-| `--size-target-min`        | `44px`                                        | smallest click target in the control window       |
-| `--radius`                 | `4px`                                         | corners                                           |
-| `--focus-ring-width`       | `3px`                                         | control focus ring                                |
+| Token                      | Value                                         | Use                                                         |
+| -------------------------- | --------------------------------------------- | ----------------------------------------------------------- |
+| `--space-1` to `--space-6` | `8px`, `16px`, `24px`, `32px`, `48px`, `64px` | gaps and padding, an 8 px grid                              |
+| `--size-stage-inline`      | `1920px`                                      | the stage's width, before scaling                           |
+| `--size-stage-block`       | `1080px`                                      | the stage's height, before scaling                          |
+| `--size-clock-block`       | `784px`                                       | the clock's block: `3:00` and 48 px on each side (stage px) |
+| `--size-ladder-height`     | `100px`                                       | penalty ladder per athlete (stage px)                       |
+| `--size-ladder-outline`    | `6px`                                         | outline of a ladder step (stage px)                         |
+| `--size-senshu-badge`      | `120px`                                       | Senshu badge's height (stage px)                            |
+| `--radius-senshu-badge`    | `9999px`                                      | Senshu badge: fully rounded ends                            |
+| `--size-marker-aka`        | `1em`                                         | the AKA circle, in em of the label it sits beside           |
+| `--size-marker-ao`         | `0.875em`                                     | the AO square, in em of the label it sits beside            |
+| `--size-target-min`        | `44px`                                        | smallest click target in the control window                 |
+| `--radius`                 | `4px`                                         | corners                                                     |
+| `--focus-ring-width`       | `3px`                                         | control focus ring                                          |
 
 **Motion**
 

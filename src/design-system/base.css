@@ -26,6 +26,10 @@
   --base-color-white: #ffffff;
   --base-color-near-black: #121212;
   --base-color-amber: #ffb81c;
+  /* The accents with the light turned down, and the text on them. */
+  --base-color-red-dark: #4a0a14;
+  --base-color-blue-dark: #06254a;
+  --base-color-grey: #a6a6a6;
 
   /* Font families. The first is named as its package registers it: the variable faces add
      " Variable" to the font's own name. The rest are the fallback, on the machine already. */
@@ -35,6 +39,8 @@
   /* Latin script. */
   --base-font-family-latin:
     "Noto Sans Variable", "Segoe UI", Tahoma, sans-serif;
+  --base-font-weight-regular: 400;
+  --base-font-weight-bold: 700;
   --base-font-weight-extrabold: 800;
   /* For font-variant-numeric: every digit the same width. */
   --base-font-numeric-tabular: tabular-nums;
@@ -51,6 +57,10 @@
   /* Blocks: the block-size of a strip, or the side of a box. */
   --base-size-block-sm: 100px;
   --base-size-block-md: 120px;
+  --base-size-block-lg: 784px;
+  /* The canvas a fixed-size layout is drawn on, before it is scaled. */
+  --base-size-canvas-inline: 1920px;
+  --base-size-canvas-block: 1080px;
   /* The smallest click target. */
   --base-size-target-min: 44px;
   --base-size-radius: 4px;
