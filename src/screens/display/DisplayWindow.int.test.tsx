@@ -545,6 +545,22 @@ test("display_senshu_growsInAndShrinksAway", async () => {
   await expect.element(badge).not.toBeInTheDocument();
 });
 
+test("display_senshuFoundOnRecord_leavesFromItsFullSize", async () => {
+  const shown = await open({ game: { aka: aSide({ hasSenshu: true }) } });
+  const badge = shown.aka.getByText("Senshu").element();
+  const { width } = box(badge);
+
+  setSenshu(shown, false);
+  await expect.poll(() => badge.getAnimations().length).toBe(2);
+  for (const animation of badge.getAnimations()) {
+    animation.pause();
+    animation.currentTime = 0;
+  }
+
+  expect(box(badge).width).toBeCloseTo(width, 0);
+  expect(getComputedStyle(badge).opacity).toBe("1");
+});
+
 test("display_clock_beatsAsTheEndComesNearAndAsTimeIsUp", async () => {
   const shown = await open({ remainingMs: 15_001 });
   const beats = () =>

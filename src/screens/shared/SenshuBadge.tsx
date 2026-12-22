@@ -29,7 +29,9 @@ export function SenshuBadge({ isHeld, isNew, isAnimated }: SenshuBadgeProps) {
           key="badge"
           className={classes.badge}
           data-new={isNew}
-          initial={{ opacity: 1, transform: "scale(1)" }}
+          // Where it leaves from: without it, a badge found on record would leave from nothing.
+          initial={false}
+          animate={{ opacity: 1, transform: "scale(1)" }}
           exit={{
             opacity: 0,
             ...(isReduced ? {} : { transform: "scale(0.5)" }),
