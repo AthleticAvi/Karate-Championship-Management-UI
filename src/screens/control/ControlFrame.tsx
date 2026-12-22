@@ -4,6 +4,7 @@ import type { Account, Role } from "../../business/account.ts";
 import type { ControlView } from "../../business/session.ts";
 import { Button } from "./Button.tsx";
 import classes from "./ControlFrame.module.css";
+import { ViewNav } from "./ViewNav.tsx";
 
 type ControlFrameProps = {
   readonly account: Account;
@@ -15,7 +16,8 @@ type ControlFrameProps = {
   readonly children: ReactNode;
 };
 
-function roleTerm(role: Role) {
+/** The key of a role's name. */
+export function roleTerm(role: Role) {
   switch (role) {
     case "SCOREKEEPER":
       return "terms.meaning.scorekeeper";
@@ -37,21 +39,15 @@ export function ControlFrame({
   return (
     <div className={classes.frame}>
       <header className={classes.bar}>
-        <nav className={classes.views} aria-label={t("control.views.label")}>
-          {views.map((view) => (
-            <button
-              key={view}
-              type="button"
-              className={classes.view}
-              aria-current={view === currentView ? "page" : undefined}
-              onClick={() => {
-                onViewChange(view);
-              }}
-            >
-              {t(`control.views.${view}`)}
-            </button>
-          ))}
-        </nav>
+        <ViewNav
+          label={t("control.views.label")}
+          views={views.map((view) => ({
+            view,
+            label: t(`control.views.${view}`),
+          }))}
+          currentView={currentView}
+          onViewChange={onViewChange}
+        />
         <p className={classes.account}>
           <bdi className={classes.username} title={account.username}>
             {account.username}

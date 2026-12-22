@@ -24,6 +24,9 @@ view of its own.
 - `App.tsx`: the routes.
 - `controlSession.ts`: `createControlSession`, the control window's sign-in: the session store, the
   client that sends its credentials, and `signIn` and `signOut`, wired together.
+- `controlSetup.ts`: `createControlSetup(client)`, what the control window prepares a championship with:
+  the lists, the calls that change them, and the chosen bout. No call rejects; one that changes a
+  list answers once the list has been read again.
 - `page.css`: what both windows' pages share: box sizing, the surface behind everything, the font
   of the active language and one line height for both.
 - `theme.css`: the app's theme, every name in `[tokens]` of `README.md` and no other, each
@@ -43,7 +46,9 @@ view of its own.
   dynamic import, so the build puts them in a chunk of their own.
 - `testing/`: support for the integration suite only, in every layer. `renderWithTranslations`
   renders with the app's translations started and `<html lang dir>` following them;
-  `network.ts` gives `test` with MSW's worker as the `network` fixture.
+  `network.ts` gives `test` with MSW's worker as the `network` fixture. `championshipFixture.ts` stands
+  in for the backend's setup endpoints and remembers what it is told; `openControlWindow.tsx` opens
+  the control window signed in on one.
 
 ## [contract] Contract
 

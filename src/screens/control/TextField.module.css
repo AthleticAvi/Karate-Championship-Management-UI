@@ -47,3 +47,9 @@
   margin: 0;
   font-size: var(--size-text-sm);
 }
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--size-text-sm);
+}
