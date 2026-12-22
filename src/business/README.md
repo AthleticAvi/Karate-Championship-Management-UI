@@ -33,6 +33,8 @@ transport, no storage: it runs and is tested in Node with nothing else.
   `toMinutesAndSeconds` and `isNearEnd`.
 - `scoreboard.ts`: what the scoreboard says beyond the numbers: `boutState`, `standing` and
   `penaltySteps`.
+- `cues.ts`: `Cues`, what the display points out and for how long: `followCues` turns a change of the
+  live game into cues, `settleCues` moves them on with time, `nextCueChangeMs` says when.
 - `settings.ts`: `Settings`, what the app changes at run time, their options, bounds and
   defaults, and `readSettings`, which makes settings of a stored value.
 - `followGame.ts`: `followGame`, when to load, subscribe, reload and connect again, through the
@@ -64,6 +66,10 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
   was on record at the first load never is. A reload marks nothing as seen, so an action whose
   change arrives after the reload that already holds it is still raised, an older one included.
   A change older than another change is dropped with its action.
+- **A cue is what the display animates,** raised from `latestAction` once, and dropped as soon as its
+  entry is cancelled. Losing one loses no fact: the board shows the game itself.
+- **`START` that leaves the clock stopped is no Hajime** (a start at time up), and `RESTART` is not a
+  start: it puts the time back and leaves the clock stopped.
 - **A gap applies the change at once and reloads.** Each change carries the whole game, so nothing
   waits for the reload. The actions missed in between are not raised.
 - **The clock counts from the answer's arrival** on the monotonic clock. Each answer sets the

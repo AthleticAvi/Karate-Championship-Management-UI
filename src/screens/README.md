@@ -45,6 +45,10 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
 - `shared/`: components and hooks both windows use.
   - `shared/Scoreboard.tsx`: what the audience sees, for the game it is given or idle. It fills the
     box it is put in, whatever its size, so a thumbnail is a smaller box.
+    Given `cues` it animates them; without, it stays still, as a thumbnail must.
+  - `shared/EventBanner.tsx`: the banner that names what just happened. `shared/SenshuBadge.tsx`,
+    `shared/WinnerWord.tsx` and `shared/beat.ts`: the other parts that move with Motion.
+  - `shared/motionTokens.ts`: the theme's durations and easings as Motion takes them.
   - `shared/Stage.tsx`: the 1920 x 1080 stage, scaled by its box.
   - `shared/SidePanel.tsx`, `shared/ClockBlock.tsx`, `shared/IdleBoard.tsx`: the board's parts, in
     the grid of `Scoreboard.module.css`.
@@ -111,6 +115,13 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   Only someone in no bout can be deleted, so nothing refers to the old one.
 - **Forms use `noValidate`** and show their own messages: the browser's follow the browser's
   language, not the app's.
+- **What moves, and why, is `[animations]` in `README.md`.** What counts as an event is decided in
+  `src/business/cues.ts`, never here: a component animates a cue, not a value that changed. The two
+  exceptions are the clock, which has no entry to key off (`MainClock.tsx` keeps the phase it saw
+  last), and the Senshu badge, which `AnimatePresence` follows.
+- **A CSS animation starts again when its element does:** the score and the ladder take the cue's
+  `entryId` as their key. It also starts again when its element moves in the DOM, so a mark lasts
+  only as long as its cue.
 - **Motion through `m` only:** `import * as m from "motion/react-m"`, inside the app's
   `LazyMotion`. Checked by `no-restricted-imports` in `eslint.config.js`.
 - **A row of the board has its height whether or not anything is in it** (`Scoreboard.module.css`),
