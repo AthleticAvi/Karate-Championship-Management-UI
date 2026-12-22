@@ -107,6 +107,7 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   exists at the default length, so `BoutSetup` keeps a notice for it until the length is set or
   discarded. The notice lives in the view: a reload or signing out loses it.
 - **The offered lengths are the newest bout's,** so with no bout yet only the default is offered.
+  A read that failed says so and offers to read again.
 - **An edit writes the length only if it was picked,** even back to the one first shown: a save
   whose answer was lost may have changed it.
 - **A bout that has started is not edited here,** though the backend would take the change with a

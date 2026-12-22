@@ -579,7 +579,7 @@ Roles on the panel (2026-12-22), under `setup.bouts.roles`: Referee حكم ال�
 | The default (`lengthDefault`) | الافتراضية   | Default     |
 
 The sentences beside them (`lengthsLater`, `lengthNotSet`, `lengthNotSaved`, `lengthTooLate`,
-`unavailableLength`) are in `src/app/locales/`.
+`lengthStillNotSet`, `lengthsUnread`, `startedBeforeLength`, `unavailableLength`) are in `src/app/locales/`.
 
 **Words the display adds** (2026-12-22), drafted by the wording rules: the first four under
 `terms.meaning`, the rest under `scoreboard`.

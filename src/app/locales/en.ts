@@ -164,9 +164,14 @@ export const en = {
       unavailableLength:
         "The system did not answer. If the bout is on the list, edit it and set its length.",
       lengthNotSet:
-        "Bout added: {{names}}. Its length was not set to {{duration}}, so it may still have the default one.",
+        "Bout added: {{names}}. Its length was not set to {{duration}}, so it may still have the default one. Try again, or discard this.",
+      lengthStillNotSet:
+        "The length of {{names}} is still not set to {{duration}}. Try again, or edit the bout.",
       lengthTooLate:
-        "{{names}} started before its length was set to {{duration}}, so it cannot be changed.",
+        "{{names}} started before its length was set to {{duration}}, so it cannot be changed. Discard this notice.",
+      startedBeforeLength:
+        "The athletes and panel were saved, but the bout started before its length could be changed. Cancel to go on.",
+      lengthsUnread: "The other lengths could not be read. Try again.",
       lengthNotSaved:
         "The athletes and panel were saved, but not the length. Save again.",
       retryLength: "Try again to set the length of {{names}}",

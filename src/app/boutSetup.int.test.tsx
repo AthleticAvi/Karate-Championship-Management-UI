@@ -758,3 +758,100 @@ test("length_createUnanswered_saysToCheckIt", async ({ network }) => {
     .element(opened.screen.getByRole("alert"))
     .toMatchTextContent(/وضبط مدتها/);
 });
+
+test("length_unread_saysSoAndReadsAgain", async ({ network }) => {
+  const opened = await openControlWindow(network, withGames(waiting()));
+  network.use(
+    http.get("/api/v1/kumite-games/:id", () => HttpResponse.error(), {
+      once: true,
+    }),
+  );
+  await opened.openSection("المباريات");
+  await expect
+    .element(opened.screen.getByRole("alert"))
+    .toMatchTextContent(/تعذّرت قراءة المدد الأخرى/);
+  await expect
+    .element(opened.screen.getByText(/تظهر المدد الأخرى/))
+    .not.toBeInTheDocument();
+
+  await opened.press("إعادة المحاولة");
+
+  await expect
+    .element(opened.screen.getByRole("option", { name: "2:00" }))
+    .toBeInTheDocument();
+});
+
+test("length_retryFailsAgain_saysSo", async ({ network }) => {
+  const opened = await openControlWindow(network, withGames(waiting()));
+  await opened.openSection("المباريات");
+  await chooseLength(opened, "2:00");
+  network.use(conflict());
+  await enterBout(opened);
+  await expect.element(opened.screen.getByRole("alert")).toBeVisible();
+
+  network.use(conflict());
+  await opened.press(retryLength);
+
+  await expect
+    .element(opened.screen.getByRole("alert"))
+    .toMatchTextContent(/لم تُضبط بعد/);
+});
+
+test("length_startedBetweenAnEditsWrites_saysWhatWasSaved", async ({
+  network,
+}) => {
+  const championship = withGames(aGame());
+  const opened = await openControlWindow(network, championship);
+  await opened.openSection("المباريات");
+  await opened.press("تعديل أحمد علي ضد بدر سالم");
+  await userEvent.fill(picker(opened, "AO"), "عبد");
+  await userEvent.keyboard("{Enter}");
+  await userEvent.selectOptions(lengthField(opened), "2:00");
+  network.use(
+    http.post(
+      "/api/v1/kumite-games/:id/assignments",
+      () => {
+        championship.games = [aGame({ ao: "3", status: "FIGHTING" })];
+        return HttpResponse.json({});
+      },
+      { once: true },
+    ),
+  );
+
+  await opened.press("حفظ");
+
+  await expect
+    .element(opened.screen.getByText(/حُفظ اللاعبون والحكام، لكن المباراة بدأت/))
+    .toBeInTheDocument();
+});
+
+test("length_notSetThenAnotherTried_retriesTheLaterOne", async ({
+  network,
+}) => {
+  const championship = withGames(waiting());
+  const opened = await openControlWindow(network, championship);
+  await opened.openSection("المباريات");
+  await chooseLength(opened, "2:00");
+  network.use(conflict());
+  await enterBout(opened);
+  await expect.element(opened.screen.getByRole("alert")).toBeVisible();
+
+  await opened.press("تعديل أحمد علي ضد بدر سالم");
+  await expect.element(lengthField(opened)).toHaveValue("180000");
+  await userEvent.selectOptions(lengthField(opened), "2:00");
+  await userEvent.selectOptions(lengthField(opened), "3:00");
+  // Changed elsewhere, so that the choice needs its write.
+  championship.games = championship.games.map((game) =>
+    game.id === "new-1" ? { ...game, durationMs: 120_000 } : game,
+  );
+  network.use(conflict());
+  await opened.press("حفظ");
+  await expect
+    .element(opened.screen.getByText(/لكن لم تُحفظ المدة/))
+    .toBeVisible();
+  await opened.press("إلغاء");
+
+  await expect
+    .element(opened.screen.getByRole("alert"))
+    .toMatchTextContent(/على 3:00/);
+});

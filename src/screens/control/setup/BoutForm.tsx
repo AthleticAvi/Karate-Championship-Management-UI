@@ -41,6 +41,11 @@ type BoutFormProps = {
   readonly edited?: EditedBout;
   /** The lengths to offer for a new bout; an edited one brings its own. */
   readonly offeredMs?: readonly number[];
+  /** Why none are offered, when none are. */
+  readonly lengths?: "offered" | "reading" | "noBout" | "unread";
+  readonly onRetryLengths?: () => void;
+  /** An edit is about to write this length. */
+  readonly onLengthAttempt?: (durationMs: number) => void;
   readonly isSaving: boolean;
   readonly onSavingChange: (isSaving: boolean) => void;
   /**
@@ -69,6 +74,9 @@ export function BoutForm({
   onRetryReferees,
   edited,
   offeredMs = [],
+  lengths,
+  onRetryLengths,
+  onLengthAttempt,
   isSaving,
   onSavingChange,
   onSaved,
@@ -96,6 +104,7 @@ export function BoutForm({
     | "bouts.refused"
     | "bouts.started"
     | "bouts.lengthNotSaved"
+    | "bouts.startedBeforeLength"
     | "bouts.unavailableLength"
     | "unavailable"
   >();
@@ -152,9 +161,14 @@ export function BoutForm({
     if (reassigned !== "saved" || durationMs === undefined || !isLengthPicked) {
       return { outcome: reassigned, boutId: edited.id };
     }
+    onLengthAttempt?.(durationMs);
     const length = await bouts.setDuration(edited.id, durationMs);
+    const failures = {
+      notSaved: "lengthNotSaved",
+      started: "startedBeforeLength",
+    } as const;
     return {
-      outcome: length === "notSaved" ? ("lengthNotSaved" as const) : length,
+      outcome: length === "saved" ? length : failures[length],
       boutId: edited.id,
     };
   }
@@ -344,8 +358,14 @@ export function BoutForm({
           setIsLengthPicked(true);
         }}
       />
-      {edited === undefined && offeredMs.length === 0 && (
+      {lengths === "noBout" && (
         <p className={classes.hint}>{t("setup.bouts.lengthsLater")}</p>
+      )}
+      {lengths === "unread" && (
+        <>
+          <ProblemNotice>{t("setup.bouts.lengthsUnread")}</ProblemNotice>
+          <Button onClick={onRetryLengths}>{t("setup.retry")}</Button>
+        </>
       )}
       <PanelEditor
         panel={panel}

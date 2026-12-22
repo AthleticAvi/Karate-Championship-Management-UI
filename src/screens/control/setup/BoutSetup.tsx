@@ -32,6 +32,7 @@ type Unset = {
   readonly names: string;
   readonly durationMs: number;
   readonly isStarted: boolean;
+  readonly hasRetryFailed: boolean;
 };
 
 /** The bouts: add one with its athletes and panel, and change one that has not started. */
@@ -60,6 +61,8 @@ export function BoutSetup({
   const [notOpened, setNotOpened] = useState<"started" | "notOpened">();
   const [isSaving, setIsSaving] = useState(false);
   const [offeredMs, setOfferedMs] = useState<readonly number[]>([]);
+  const [isUnread, setIsUnread] = useState(false);
+  const [readAttempt, setReadAttempt] = useState(0);
   // Bouts added without the length chosen for them, each until the admin settles it.
   const [unset, setUnset] = useState<readonly Unset[]>([]);
   const [retrying, setRetrying] = useState<string>();
@@ -70,7 +73,12 @@ export function BoutSetup({
     let isLatest = true;
     if (newestId !== undefined) {
       void readOffered(newestId).then((offered) => {
-        if (isLatest && offered.length > 0) {
+        if (!isLatest) {
+          return;
+        }
+        // A bout offers one length at least, so none is a read that failed.
+        setIsUnread(offered.length === 0);
+        if (offered.length > 0) {
           setOfferedMs(offered);
         }
       });
@@ -78,7 +86,15 @@ export function BoutSetup({
     return () => {
       isLatest = false;
     };
-  }, [readOffered, newestId]);
+  }, [readOffered, newestId, readAttempt]);
+  const lengths =
+    offeredMs.length > 0
+      ? "offered"
+      : listing.kind === "loaded" && listing.items.length === 0
+        ? "noBout"
+        : isUnread
+          ? "unread"
+          : "reading";
   const latestOpening = useRef(0);
   const reloadAthletes = athletes.reload;
   const reloadReferees = referees.reload;
@@ -109,9 +125,19 @@ export function BoutSetup({
     setUnset((current) => current.filter((bout) => bout.boutId !== boutId));
   }
 
+  function change(boutId: string, changes: Partial<Unset>) {
+    setUnset((current) =>
+      current.map((bout) =>
+        bout.boutId === boutId ? { ...bout, ...changes } : bout,
+      ),
+    );
+  }
+
   async function retry({ boutId, names, durationMs }: Unset) {
     setIsSaving(true);
     setRetrying(boutId);
+    // Cleared first, so that failing again is read out again.
+    change(boutId, { hasRetryFailed: false });
     const outcome = await bouts.setDuration(boutId, durationMs);
     setRetrying(undefined);
     setIsSaving(false);
@@ -119,21 +145,22 @@ export function BoutSetup({
       settle(boutId);
       setDone({ text: "saved", boutId, names });
     } else if (outcome === "started") {
-      setUnset((current) =>
-        current.map((bout) =>
-          bout.boutId === boutId ? { ...bout, isStarted: true } : bout,
-        ),
-      );
+      change(boutId, { isStarted: true });
+    } else {
+      change(boutId, { hasRetryFailed: true });
     }
   }
 
   const unsetNotices = unset.map((bout) => (
     <div key={bout.boutId} className={columns.actions}>
-      <ProblemNotice>
+      {/* A new alert after each retry, or a repeat of the same words stays silent. */}
+      <ProblemNotice key={String(retrying === bout.boutId)}>
         {t(
           bout.isStarted
             ? "setup.bouts.lengthTooLate"
-            : "setup.bouts.lengthNotSet",
+            : bout.hasRetryFailed
+              ? "setup.bouts.lengthStillNotSet"
+              : "setup.bouts.lengthNotSet",
           { names: bout.names, duration: formatDuration(bout.durationMs) },
         )}
       </ProblemNotice>
@@ -199,6 +226,11 @@ export function BoutSetup({
                   referees={refereeListing}
                   onRetryReferees={() => void reloadReferees()}
                   offeredMs={offeredMs}
+                  lengths={lengths}
+                  onRetryLengths={() => {
+                    setIsUnread(false);
+                    setReadAttempt((attempt) => attempt + 1);
+                  }}
                   onSaved={(boutId, names, { unsetMs }) => {
                     if (unsetMs === undefined) {
                       setDone({ text: "added", boutId, names });
@@ -212,6 +244,7 @@ export function BoutSetup({
                         names,
                         durationMs: unsetMs,
                         isStarted: false,
+                        hasRetryFailed: false,
                       },
                     ]);
                   }}
@@ -234,6 +267,9 @@ export function BoutSetup({
                   referees={refereeListing}
                   onRetryReferees={() => void reloadReferees()}
                   edited={edited}
+                  onLengthAttempt={(durationMs) => {
+                    change(edited.id, { durationMs });
+                  }}
                   onSaved={(boutId, names, { isLengthChosen }) => {
                     setEdited(undefined);
                     // Saving only the athletes or the panel leaves the notice standing.

@@ -9,7 +9,8 @@ import type {
 import { unexpectedAnswer, type ApiClient } from "./apiClient.ts";
 import type { components, paths } from "./apiSchema.ts";
 
-// Both endpoints are public: no credentials are sent.
+// The view and the stream are public, so they are read without credentials. Writing the settings
+// needs the signed-in user's client.
 const gamePath = "/api/v1/kumite-games/{gameId}";
 const settingsPath = "/api/v1/kumite-games/{gameId}/settings";
 const changesPath =
