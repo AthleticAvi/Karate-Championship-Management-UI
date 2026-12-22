@@ -7,6 +7,7 @@ import {
 import { useTranslation } from "react-i18next";
 import type { Credentials } from "../../business/account.ts";
 import type { SignInOutcome } from "../../business/session.ts";
+import { languages, type Settings } from "../../business/settings.ts";
 import { Button } from "./Button.tsx";
 import { ProblemNotice } from "./ProblemNotice.tsx";
 import classes from "./SignIn.module.css";
@@ -16,6 +17,8 @@ type SignInProps = {
   readonly signIn: (credentials: Credentials) => Promise<SignInOutcome>;
   /** The user was signed in until the backend refused their credentials. */
   readonly wasRefused: boolean;
+  readonly language: Settings["language"];
+  readonly onLanguageChange: (language: Settings["language"]) => void;
 };
 
 type Attempt = {
@@ -26,7 +29,12 @@ type Attempt = {
 
 const complete = { isUsernameMissing: false, isPasswordMissing: false };
 
-export function SignIn({ signIn, wasRefused }: SignInProps) {
+export function SignIn({
+  signIn,
+  wasRefused,
+  language,
+  onLanguageChange,
+}: SignInProps) {
   const { t } = useTranslation();
   const usernameRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -105,6 +113,22 @@ export function SignIn({ signIn, wasRefused }: SignInProps) {
           <ProblemNotice>{t(`signIn.${attempt.problem}`)}</ProblemNotice>
         )}
       </form>
+      {/* After the form, so the username stays first. Each language is named in itself. */}
+      <div className={classes.languages}>
+        {languages
+          .filter((other) => other !== language)
+          .map((other) => (
+            <Button
+              key={other}
+              lang={other}
+              onClick={() => {
+                onLanguageChange(other);
+              }}
+            >
+              {t(`languageNames.${other}`)}
+            </Button>
+          ))}
+      </div>
     </main>
   );
 }

@@ -18,4 +18,10 @@ describe("startI18n", () => {
     await i18n.changeLanguage("en");
     expect(i18n.t("terms.meaning.winner")).toBe("Winner");
   });
+
+  it("starts in the language given, as a stored choice does", async () => {
+    const i18n = await startI18n("en");
+
+    expect(i18n.t("terms.meaning.winner")).toBe("Winner");
+  });
 });

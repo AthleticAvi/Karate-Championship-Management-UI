@@ -169,7 +169,7 @@ possible. They are combined with the backend only at packaging.
   whether the launcher opens both windows or the control window opens the display. (2026-12-21)
 - **Settings** live in `localStorage`, per machine, and reach the other window through the
   `storage` event. So the display follows the control window's language, and the choice survives
-  a reload. (2026-12-21)
+  a reload. (2026-12-21) Both windows must run in one Edge profile, at the same address.
 - Clock ownership: PAUSE records the time on the scorekeeper's screen, bounded by the server
   (clamped with a warning, never refused), because of delay. The server derives time up
   when a running clock passes zero.
@@ -313,6 +313,10 @@ by him later. What is dated 2026-12-21 below is that proposal.
 - **Signing in** (2026-12-21): one short centered form. It is placed from the top and its message
   sits under the button, so the message moves nothing. A refused password stays selected, so
   typing replaces it; with no answer from the system both fields stay.
+- **Settings** (2026-12-22): a view of its own, one column as wide as a short form. A choice of
+  two shows both as radio buttons in outlined boxes, the chosen one outlined white; a side shows
+  its marker and names. On the sign-in page the other language is a quiet button in the top
+  corner.
 - Admin separate from live scoring and locked while a bout runs. Admin is a view inside
   `/control`: see `[scope]`.
 
@@ -331,6 +335,20 @@ in `[tokens]`):
   as a ladder step. (2026-12-21)
 - **Control window:** a dark surface with the same red and blue halves; text 16, 20, 24 and
   32 px; spacing on an 8 px grid; corners 4 px; a 3 px white focus ring.
+
+**Words the settings add** (2026-12-22), drafted by the wording rules. Each language is named in
+itself (`languageNames`): العربية, English.
+
+| Word                        | Arabic                                               | English                                                  |
+| --------------------------- | ---------------------------------------------------- | -------------------------------------------------------- |
+| The view's name             | الخيارات                                             | Settings                                                 |
+| Language                    | اللغة                                                | Language                                                 |
+| The side on the left        | الجهة على يسار لوحة النتائج                          | Side on the left of the scoreboard                       |
+| Digits                      | أرقام لوحة النتائج                                   | Scoreboard digits                                        |
+| Western, before 123         | عادية                                                | Western                                                  |
+| Eastern Arabic, before ١٢٣  | مشرقية                                               | Eastern Arabic                                           |
+| Near-end warning            | تنبيه اقتراب النهاية (بالثواني المتبقية)             | Clock warning (seconds left)                             |
+| A warning time not accepted | يلزم إدخال عدد صحيح من الثواني بين {{min}} و{{max}}. | Enter a whole number of seconds from {{min}} to {{max}}. |
 
 ## [colors] Colors
 
@@ -469,6 +487,10 @@ generic tokens. The values hold either way.
 | Language          | Arabic                                       | English                                                                                        |
 | Scoreboard digits | Western (0-9)                                | Eastern Arabic (٠-٩)                                                                           |
 | Sound             | off until "enable sound" is clicked in setup | buzzer 500 to 1500 Hz: one short burst at the warning, two at time up; not built for the pilot |
+
+All but sound are chosen in the control window's settings view, which every role has, and each
+applies at once. The near-end warning is a whole number of seconds from 1 to 600. The language
+also switches on the sign-in page. (2026-12-22)
 
 ## [texts] Texts
 
