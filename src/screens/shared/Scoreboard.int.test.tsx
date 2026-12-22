@@ -678,8 +678,7 @@ function offTheMix(color: number[], from: number[], to: number[]) {
   );
 }
 
-// The band's near-black.
-const band = "18,18,18";
+const bandNearBlack = "18,18,18";
 
 test("scoreboard_clockBlockAtAFractionOfAPixel_isOneShape", async () => {
   const { screen } = await show(
@@ -697,7 +696,7 @@ test("scoreboard_clockBlockAtAFractionOfAPixel_isOneShape", async () => {
   // Just inside the block's edge, where no letter reaches.
   expect(
     colorsDown(at, notice.left + 4, [notice.top + 2, state.bottom - 2]),
-  ).toEqual([band]);
+  ).toEqual([bandNearBlack]);
 });
 
 test("scoreboard_bannerOverTheClocksBlock_showsNoLineOutsideItsEdge", async () => {
@@ -723,8 +722,35 @@ test("scoreboard_bannerOverTheClocksBlock_showsNoLineOutsideItsEdge", async () =
 
   // From the block above the banner into the banner's own edge, 8 stage px of the band's color.
   expect(colorsDown(at, notice.left + 8, [notice.top + 2, top + 3])).toEqual([
-    band,
+    bandNearBlack,
   ]);
+});
+
+test("scoreboard_bannerOverAHalf_showsNoLineInsideItsEdge", async () => {
+  const { screen } = await show(
+    { banner: { kind: "score", entryId: "1", side: "AKA", level: "IPPON" } },
+    fractional,
+    0.25,
+  );
+  const banner = screen.getByText("Ippon").element().closest("[data-side]");
+  if (banner === null) {
+    throw new Error("No banner");
+  }
+  // Slid in, its far end over the blue half.
+  await expect
+    .poll(() => banner.getBoundingClientRect().left)
+    .toBeCloseTo((568 * fractional.width) / 1920 + 0.25, 0);
+  const { left, top } = banner.getBoundingClientRect();
+
+  const at = await pixels();
+
+  // From the edge into the fill, never anything but the two.
+  const x = left + 8;
+  const [edge, fill] = [at(x, top + 2), at(x, top + 10)];
+  expect(edge.join()).toBe(bandNearBlack);
+  for (let y = Math.ceil(top + 2); y < top + 10; y += 1) {
+    expect(offTheMix(at(x, y), edge, fill)).toBeLessThanOrEqual(2);
+  }
 });
 
 test.each([

@@ -43,22 +43,25 @@
 }
 
 /*
- * A side's color stays inside the edges: under them it shows as a line outside them, over the
- * clock's block. The colors below set background-color, as the shorthand would undo this.
+ * The side's color fills the inside of the edges, over the band's color, which reaches under them.
+ * A color under the edges shows as a line outside them; edges with nothing under them inside show
+ * one between themselves and the fill.
  */
 .left,
 .right {
-  background-clip: padding-box;
+  background:
+    linear-gradient(var(--field), var(--field)) padding-box,
+    var(--color-band);
 }
 
 .left[data-side="AKA"],
 .right[data-side="AKA"] {
-  background-color: var(--color-aka);
+  --field: var(--color-aka);
 }
 
 .left[data-side="AO"],
 .right[data-side="AO"] {
-  background-color: var(--color-ao);
+  --field: var(--color-ao);
 }
 
 /* The top of the clock's block: what is under its edge is hidden, so the band comes out of it. */
