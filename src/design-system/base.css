@@ -1,6 +1,6 @@
 /*
  * Base values: the raw values every other token points at. The only file where a raw color,
- * size, duration or easing is written.
+ * size, duration or easing is written, but for a theme's own lists of a grid's lines.
  *
  * Named --base-<group>-<name>, so no app name can collide with one. Groups:
  *   color     the palette
@@ -344,76 +344,6 @@
     [score-end badge]                    176px
     [clock-end ladder]                   148px
     [side-end];
-  /* It stands beside the label. */
-  /* prettier-ignore */
-  --base-rows-winner-beside:
-    [side-start header-start]            24px
-    [label winner]                       89.6px
-    [name]                               170px
-    [banner-start]                       112px
-    [header-end score-start clock-start] 40px
-    [banner-end]                         320.4px
-    [score-end badge]                    176px
-    [clock-end ladder]                   148px
-    [side-end];
-  /* The same, with the ladder on a strip of its own. The clock's block reaches a little into it. */
-  /* prettier-ignore */
-  --base-rows-strip:
-    [side-start header-start]            24px
-    [label winner]                       89.6px
-    [name]                               170px
-    [banner-start]                       112px
-    [header-end score-start clock-start] 40px
-    [banner-end]                         320.4px
-    [score-end badge]                    152px
-    [side-end]                           4px
-    [clock-end]                          20px
-    [ladder]                             148px;
-  /* Room for a tall shape around the score, with the badge under it, and the clock beside its middle. */
-  /* prettier-ignore */
-  --base-rows-shape:
-    [header-start]            24px
-    [label winner]            89.6px
-    [name]                    162.4px
-    [header-end banner-start] 32px
-    [side-start score-start]  88px
-    [clock-start]             22px
-    [banner-end]              360px
-    [side-end score-end]      16px
-    [badge]                   138px
-    [clock-end ladder]        148px;
-  /* The clock hangs from the top edge, the scores stand under it, and the names under them. */
-  /* prettier-ignore */
-  --base-rows-top:
-    [side-start header-start]            16px
-    [label]                              8px
-    [clock-start]                        94px
-    [badge]                              124px
-    [winner banner-start]                102px
-    [clock-end banner-end]               8px
-    [score-start]                        398px
-    [score-end]                          12px
-    [name]                               170px
-    [header-end ladder]                  148px
-    [side-end];
-  /* The side's color as a band across the middle, with a taller block on it. What fills in over the band
-     reaches a little into it. */
-  /* prettier-ignore */
-  --base-rows-band:
-    [header-start]                       8px
-    [winner]                             8px
-    [label]                              83px
-    [name]                               163px
-    [banner-start]                       46px
-    [side-start]                         12px
-    [header-end]                         16px
-    [score-start clock-start]            68px
-    [banner-end]                         261px
-    [badge]                              57px
-    [score-end]                          86px
-    [side-end]                           36px
-    [clock-end]                          88px
-    [ladder]                             148px;
   /* Half the canvas, from its outer edge to the middle: 960px in all. */
   /* prettier-ignore */
   --base-columns-outer:
@@ -422,21 +352,6 @@
     [score-end badge-end]                344px
     [name-end winner-end]                48px
     [side-end];
-  /* The score's columns are as wide as that shape is tall. */
-  /* prettier-ignore */
-  --base-columns-shape:
-    48px
-    [side-start score-start badge-start name-start winner-start] 470px
-    [side-end score-end badge-end]                               394px
-    [name-end winner-end]                                        48px;
-  /* A score in the middle of its half, and the badge at the outer edge: its track is as wide as it is. */
-  /* prettier-ignore */
-  --base-columns-edge:
-    [side-start score-start]             48px
-    [name-start winner-start badge-start] 372px
-    [badge-end]                          492px
-    [name-end winner-end]                48px
-    [side-end score-end];
   /* The height of the clock where it is as tall as the scores' row. */
   --base-size-row-score: 360.4px;
   /* And of digits alone, with next to nothing around them. */

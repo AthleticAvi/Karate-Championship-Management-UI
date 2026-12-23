@@ -56,8 +56,27 @@
   --role-corner-mark: var(--base-size-radius-none);
 
   /* The board: the clock, the scores and the names, from top to bottom. */
-  --board-rows: var(--base-rows-top);
-  --half-columns: var(--base-columns-edge);
+  /* prettier-ignore */
+  --board-rows:
+    [side-start header-start]            16px
+    [label]                              8px
+    [clock-start]                        94px
+    [badge]                              124px
+    [winner banner-start]                102px
+    [clock-end banner-end]               8px
+    [score-start]                        398px
+    [score-end]                          12px
+    [name]                               170px
+    [header-end ladder]                  148px
+    [side-end];
+  /* A score in the middle of its half, and the badge at the outer edge: its track is as wide as it is. */
+  /* prettier-ignore */
+  --half-columns:
+    [side-start score-start]             48px
+    [name-start winner-start badge-start] 372px
+    [badge-end]                          492px
+    [name-end winner-end]                48px
+    [side-end score-end];
   --winner-fills: var(--base-place-half);
   --score-outline: var(--base-space-4);
   --score-grows-from: var(--base-place-foot);

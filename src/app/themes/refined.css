@@ -65,7 +65,17 @@
   --name-lift: var(--base-size-lift-wide);
 
   /* The word winner, beside the side's label. */
-  --board-rows: var(--base-rows-winner-beside);
+  /* prettier-ignore */
+  --board-rows:
+    [side-start header-start]            24px
+    [label winner]                       89.6px
+    [name]                               170px
+    [banner-start]                       112px
+    [header-end score-start clock-start] 40px
+    [banner-end]                         320.4px
+    [score-end badge]                    176px
+    [clock-end ladder]                   148px
+    [side-end];
   --winner-align: var(--base-place-end);
   --winner-size: var(--base-size-display-md-wide);
   --winner-size-two-lines: var(--base-size-display-sm-wide);

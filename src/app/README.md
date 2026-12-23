@@ -98,10 +98,12 @@ component changes for one: it has a name to set, or needs one, with today's look
 1. **Pictures first:** `npm run looks:update` before any change.
 2. **The values** go into `src/design-system/base.css`, in generic words, then `themes/<name>.css` points
    at them. Start from the nearest theme's file: every role, then the names of `theme.css` it changes.
+   Only the board's lists (step 3) are written in the theme's file itself.
 3. **The board** is `--board-rows` and `--half-columns`, the lines each part goes by, listed under "The
-   board's arrangement" in `[tokens]`. Start from a list in `base.css` and keep every name in it; the rows
-   add up to 1080 px. Then what a part stands on (`--names-on`, `--senshu-on`, `--ladder-on`) and the clock's
-   block (`--clock-*`, `--state-*`).
+   board's arrangement" in `[tokens]`. Start from the nearest theme's list, or the one for all in
+   `base.css`, and keep every name in it; the rows add up to 1080 px. A list as for all is left out, and
+   one a second theme takes moves to `base.css`. Then what a part stands on (`--names-on`,
+   `--senshu-on`, `--ladder-on`) and the clock's block (`--clock-*`, `--state-*`).
 4. **The timer strip** on the desk is a surface of its own: the `--timer-*` names.
 5. **The name** goes into `themes` in `src/business/settings.ts`, and its label under
    `settings.themeNames` in both languages. A new font also needs its package's import in `base.css`.
@@ -162,8 +164,8 @@ with. `-- -t "display refined"` keeps either to some of them.
   button and badge. A font that sits high or low is put right there, once, and not in the components.
 - **The themes are checked against the record.** `npm run check:theme` fails when a `[tokens]`
   name is missing from `theme.css` or another name is there, when one holds anything but a
-  `var()` of a role or base value, and when a name does not come to the value `[tokens]` gives, under
-  each theme and corner style. A value change is made in the theme's file and in `[tokens]` together. A
+  `var()` of a role or base value (a theme's own board lists aside), and when a name does not come to
+  the value `[tokens]` gives, under each theme and corner style. A value change is made in the theme's file and in `[tokens]` together. A
   font is a list, compared whole: the family the variable package registers, then the fallback.
 - **Two names may share a value and still change apart.** `--color-band` points at the block role
   and `--color-surface` at the surface role, so the control's surface changes without the clock's

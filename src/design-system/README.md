@@ -70,6 +70,8 @@ Nothing in the app, and only the font packages from outside. Checked by:
   `--base-size-display-*` is display type, large text read at a distance.
 - **Three tiers, each pointing at the one below:** base values hold the raw values; a role is
   one `var()` of a base value; an app's name is one `var()` of a role or base value.
+  The one exception is a theme's own lists of a grid's lines, raw in its file: `[tokens]` in the root
+  `README.md`.
   `npm run check:theme` (`scripts/checkTheme.js`) fails on a raw value, a fallback or any other
   target in a role or a name, a base value that uses `var()`, a base name outside `--base-*`, a name
   declared twice, a token declared outside its file's selector, or a role one theme fills and
@@ -88,4 +90,4 @@ Nothing in the app, and only the font packages from outside. Checked by:
   window takes it as it is or scales a fixed stage holding it.
 - **The CSS linter holds the rest.** `npm run lint:css` fails a physical property, value or
   unit, a class that is not kebab-case, and, everywhere but `base.css`, a raw color or an
-  absolute or font-relative length.
+  absolute or font-relative length, except px in those lists of a theme.
