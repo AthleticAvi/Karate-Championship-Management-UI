@@ -13,6 +13,7 @@ import {
   type Desk,
 } from "../../../business/desk.ts";
 import type { Game } from "../../../business/game.ts";
+import { keysOf } from "../../../business/keyMap.ts";
 import type { Connection } from "../../../business/liveGame.ts";
 import {
   isNearEnd,
@@ -108,6 +109,7 @@ export function TimerStrip({
         <div className={classes.start}>
           <PressButton
             press={{ kind: "clock" }}
+            keys={keysOf({ kind: "clock" }, settings.leftSide)}
             look={main === "clock" ? "primary" : "quiet"}
             size="large"
             isOff={

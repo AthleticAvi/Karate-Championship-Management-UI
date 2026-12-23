@@ -1,5 +1,5 @@
 import { isSamePress, type Press } from "./boutAction.ts";
-import type { Score } from "./game.ts";
+import type { Score, SideName } from "./game.ts";
 
 // The keyboard map of the scoring view, decided in [design] of README.md. By physical key, so an
 // Arabic layout does not break it: https://developer.mozilla.org/docs/Web/API/KeyboardEvent/code
@@ -23,36 +23,63 @@ type Binding = {
   readonly isShifted?: true;
 };
 
-const letters: readonly Binding[] = [
-  { key: "Q", press: { kind: "senshu", side: "AO" } },
-  { key: "A", press: { kind: "score", side: "AO", level: "YUKO" } },
-  { key: "S", press: { kind: "score", side: "AO", level: "WAZA_ARI" } },
-  { key: "D", press: { kind: "score", side: "AO", level: "IPPON" } },
-  { key: "Z", press: { kind: "nextPenalty", side: "AO" } },
-  { key: "Z", press: { kind: "previousPenalty", side: "AO" }, isShifted: true },
-  { key: "P", press: { kind: "senshu", side: "AKA" } },
-  { key: "J", press: { kind: "score", side: "AKA", level: "YUKO" } },
-  { key: "K", press: { kind: "score", side: "AKA", level: "WAZA_ARI" } },
-  { key: "L", press: { kind: "score", side: "AKA", level: "IPPON" } },
-  { key: "M", press: { kind: "nextPenalty", side: "AKA" } },
-  {
-    key: "M",
-    press: { kind: "previousPenalty", side: "AKA" },
-    isShifted: true,
-  },
-];
+type SideKeys = {
+  readonly senshu: string;
+  readonly scores: readonly (readonly [string, Score["level"]])[];
+  readonly penalty: string;
+};
+
+// The keys belong to a side of the screen, not to a color: the left hand works the left half.
+const leftKeys: SideKeys = {
+  senshu: "Q",
+  scores: [
+    ["A", "YUKO"],
+    ["S", "WAZA_ARI"],
+    ["D", "IPPON"],
+  ],
+  penalty: "Z",
+};
+const rightKeys: SideKeys = {
+  senshu: "P",
+  scores: [
+    ["J", "YUKO"],
+    ["K", "WAZA_ARI"],
+    ["L", "IPPON"],
+  ],
+  penalty: "M",
+};
+
+function sideBindings(side: SideName, keys: SideKeys): readonly Binding[] {
+  return [
+    { key: keys.senshu, press: { kind: "senshu", side } },
+    ...keys.scores.map(([key, level]) => ({
+      key,
+      press: { kind: "score", side, level } as const,
+    })),
+    { key: keys.penalty, press: { kind: "nextPenalty", side } },
+    {
+      key: keys.penalty,
+      press: { kind: "previousPenalty", side },
+      isShifted: true,
+    },
+  ];
+}
+
+function bindings(leftSide: SideName): readonly Binding[] {
+  return [
+    ...sideBindings(leftSide, leftKeys),
+    ...sideBindings(leftSide === "AO" ? "AKA" : "AO", rightKeys),
+  ];
+}
 
 /**
  * What the keys do. Shift changes the penalty keys only, so a held Shift loses no other press. Nor
  * does a Ctrl still down from an undo lose a stop.
  */
-export function pressOf({
-  code,
-  shiftKey,
-  ctrlKey,
-  altKey,
-  metaKey,
-}: Keystroke): Press | undefined {
+export function pressOf(
+  { code, shiftKey, ctrlKey, altKey, metaKey }: Keystroke,
+  leftSide: SideName,
+): Press | undefined {
   if (altKey || metaKey) {
     return undefined;
   }
@@ -62,14 +89,14 @@ export function pressOf({
   if (ctrlKey) {
     return code === "KeyZ" && !shiftKey ? { kind: "undo" } : undefined;
   }
-  const ofKey = letters.filter(({ key }) => code === `Key${key}`);
+  const ofKey = bindings(leftSide).filter(({ key }) => code === `Key${key}`);
   return (
     ofKey.find(({ isShifted = false }) => isShifted === shiftKey) ?? ofKey[0]
   )?.press;
 }
 
 /** The key caps drawn on the press's button; none for a press no key makes. */
-export function keysOf(press: Press): readonly string[] {
+export function keysOf(press: Press, leftSide: SideName): readonly string[] {
   switch (press.kind) {
     case "clock":
       return ["Space"];
@@ -82,7 +109,9 @@ export function keysOf(press: Press): readonly string[] {
     case "previousPenalty":
     case "senshu":
     case "cancel": {
-      const binding = letters.find((each) => isSamePress(each.press, press));
+      const binding = bindings(leftSide).find((each) =>
+        isSamePress(each.press, press),
+      );
       if (binding === undefined) {
         return [];
       }
