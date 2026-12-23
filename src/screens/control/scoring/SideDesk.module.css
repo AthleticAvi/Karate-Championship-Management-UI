@@ -14,7 +14,7 @@
   min-inline-size: 0;
   padding: var(--space-2);
   border-radius: var(--panel-radius);
-  background: var(--field);
+  background: var(--panel-stitching), var(--field);
   color: var(--ink);
 }
 

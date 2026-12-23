@@ -62,7 +62,7 @@ static files to `dist/`, which the backend serves. Only the dependencies an issu
 installed, at exact versions. UI libraries, decided 2026-12-05: CSS Modules and CSS custom
 properties for styling and tokens, CSS keyframes and Motion for animation, the Web Audio API for
 sound, i18next with react-i18next for English and Arabic, Noto Sans Arabic, Noto Sans and,
-since 2026-12-23, Alexandria, self-hosted via Fontsource. See `[stack]` in `README.md`.
+since 2026-12-23, Alexandria and Cairo, self-hosted via Fontsource. See `[stack]` in `README.md`.
 
 ## Commands
 

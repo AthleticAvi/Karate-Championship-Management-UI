@@ -1,0 +1,118 @@
+/*
+ * The belt theme. A red and a blue belt meet at a black knot, which holds the clock, on a mat's green.
+ * What a theme holds: [tokens] of README.md.
+ */
+
+[data-theme="belt"] {
+  /* The browser's own parts, such as a scrollbar. */
+  color-scheme: light;
+
+  /* The two accents, and text and marks on either. */
+  --role-primary: var(--base-color-red-deep);
+  --role-secondary: var(--base-color-blue-deep);
+  --role-on-accent: var(--base-color-white);
+
+  /* The accents stepping back, and the text and marks on them. */
+  --role-primary-dim: var(--base-color-red-faded);
+  --role-secondary-dim: var(--base-color-blue-faded);
+  --role-on-accent-dim: var(--base-color-cloth-2);
+
+  /* A block between the accents, what is written on it, and what warns there. */
+  --role-block: var(--base-color-cloth-6);
+  --role-on-block: var(--base-color-white);
+  --role-on-block-warning: var(--base-color-amber);
+
+  /* The surface of a window, and what is written on it. */
+  --role-surface: var(--base-color-moss-1);
+  --role-surface-raised: var(--base-color-moss-3);
+  --role-on-surface: var(--base-color-moss-8);
+  --role-on-surface-muted: var(--base-color-moss-6);
+  --role-on-surface-warning: var(--base-color-amber-dark);
+
+  /* The text of what is off, on the raised surface. */
+  --role-on-surface-off: var(--base-color-moss-6);
+
+  /* The edge of a box a user acts on, the inside of one to fill in, and the focus ring. */
+  --role-outline: var(--base-color-moss-4);
+  --role-field: var(--base-color-white);
+  --role-focus: var(--base-color-moss-8);
+
+  /* The one main action of a view: neutral, so neither accent is taken for it. */
+  --role-action: var(--base-color-moss-8);
+  --role-action-hover: var(--base-color-moss-7);
+  --role-action-active: var(--base-color-moss-5);
+  --role-on-action: var(--base-color-white);
+
+  /* Fonts: one for both scripts, and the same for the clock and the scores. */
+  --role-font-arabic: var(--base-font-family-square);
+  --role-font-latin: var(--base-font-family-square);
+  --role-font-digits: var(--base-font-family-square-digits);
+
+  /* Corners when they are rounded: a small part inside a box, a box, one read at a distance, a mark. */
+  --role-corner-small: var(--base-size-radius-sm);
+  --role-corner: var(--base-size-radius-md);
+  --role-corner-display: var(--base-size-radius-xxl);
+  --role-corner-mark: var(--base-size-radius-mark-sm);
+
+  /* The board: the mat, with the names and the ladders on it, and the belts across the middle. */
+  --board-rows: var(--base-rows-band);
+  --board-fill: var(--base-color-moss-2);
+  --color-on-board-dim: var(--base-color-moss-8);
+  --names-on: var(--base-place-board);
+  --side-stitching: var(--base-seam-double);
+
+  /* The ladders. A lost bout dims the belt, not these. */
+  --ladder-on: var(--base-place-board);
+  --ladder-aka: var(--base-color-red-deeper);
+  --ladder-aka-dim: var(--base-color-red-deeper);
+  --ladder-ao-dim: var(--base-color-blue-deep);
+  --size-ladder-outline: var(--base-size-outline-md);
+
+  /* The clock's block: a knot taller than the belts, with room inside it for a lost connection. */
+  --size-clock-block: var(--base-size-block-lg-narrow);
+  --clock-fit: var(--base-place-stretch);
+  --clock-lead: var(--base-space-6);
+  --clock-height: var(--base-size-row-score-band);
+  --clock-stitching: var(--base-seam-dashed);
+  --notice-lead: var(--base-space-6);
+  --notice-inset: var(--base-space-3);
+  --state-lift: var(--base-space-6);
+
+  /* The clock and the scores, for this font. */
+  --clock-colon-lift: var(--base-size-colon-lift-square);
+  --font-digits-weight: var(--base-font-weight-black);
+
+  /* The Senshu badge, inside the belt. */
+  --size-senshu-badge: var(--base-size-block-xs);
+  --font-senshu-weight: var(--base-font-weight-black);
+
+  /* An athlete's name. */
+  --font-name-weight: var(--base-font-weight-extrabold);
+  --name-lift: var(--base-space-1);
+
+  /* The word winner, beside the side's label. */
+  --winner-align: var(--base-place-end);
+  --winner-size: var(--base-size-display-md-wide);
+
+  /* The timer strip: the knot's cloth again. */
+  --timer-fill: var(--base-color-cloth-6);
+  --timer-padding: var(--base-space-1);
+  --timer-color: var(--base-color-white);
+  --timer-color-near-end: var(--base-color-amber);
+  --timer-words-near-end: var(--base-color-amber);
+  --timer-color-muted: var(--base-color-cloth-3);
+  --timer-color-off: var(--base-color-cloth-3);
+  --timer-raised: var(--base-color-cloth-5);
+  --timer-pressed: var(--base-color-moss-5);
+  --timer-outline: var(--base-color-cloth-4);
+  --timer-action: var(--base-color-white);
+  --timer-action-hover: var(--base-color-cloth-1);
+  --timer-action-active: var(--base-color-cloth-3);
+  --timer-on-action: var(--base-color-cloth-6);
+
+  /* A half on the desk: stitched as the belt is, with filled buttons that have no edge. */
+  --panel-stitching: var(--base-seam-double-sm);
+  --side-button-fill: var(--base-color-shade);
+  --side-button-outline: var(--base-color-clear);
+  --size-key-outline: var(--base-size-outline-xs);
+}

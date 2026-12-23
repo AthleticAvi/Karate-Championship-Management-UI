@@ -418,7 +418,7 @@ function radii({ screen }: Opened) {
 
 /** Every box's corners when they are rounded, by the theme. */
 function round(theme: Theme) {
-  const box = theme === "refined" ? "8px" : "12px";
+  const box = theme === "refined" || theme === "belt" ? "8px" : "12px";
   return {
     panel: box,
     button: box,
@@ -435,6 +435,7 @@ const surfaces = {
   signage: "rgb(27, 23, 16)",
   dark: "rgb(18, 18, 18)",
   light: "rgb(243, 245, 248)",
+  belt: "rgb(217, 226, 198)",
 } as const satisfies Record<Theme, string>;
 
 const looks = themes.flatMap((theme) =>
@@ -477,6 +478,40 @@ test("preview_signage_roundsItsStepsAndTheTopOfTheClockUntilCornersAreSquare", a
   opened.settings.change({ corners: "square" });
 
   expect(radii(opened)).toMatchObject({ clock: "0px", step: "0px" });
+});
+
+test("preview_belt_roundsItsStepsAndTheClockUntilCornersAreSquare", async ({
+  network,
+}) => {
+  const opened = await openControlWindow(network, aScoredGame(), "keeper");
+  await openDesk(opened);
+  opened.settings.change({ displayTheme: "belt" });
+  await expect.poll(() => radii(opened).clock).toBe("56px");
+  // In the ladder's own text, 64 stage px.
+  expect(radii(opened).step).toBe("14px");
+
+  opened.settings.change({ corners: "square" });
+
+  expect(radii(opened)).toMatchObject({ clock: "0px", step: "0px" });
+});
+
+test("desk_belt_stitchesTheHalvesOverWhatIsOnThem", async ({ network }) => {
+  const opened = await openControlWindow(network, aScoredGame(), "keeper");
+  await openDesk(opened);
+  const half = opened.screen
+    .getByRole("region", { name: "AO" })
+    .first()
+    .element();
+  const stitching = () => getComputedStyle(half).backgroundImage;
+  expect(stitching()).toBe("none, none");
+
+  opened.settings.change({ theme: "belt" });
+
+  // Two lines, the lower one ending over the first row.
+  expect(stitching()).toMatch(/^linear-gradient\(.* 13px, .* 0px\), none$/);
+  const { top } = half.getBoundingClientRect();
+  const header = half.querySelector("header")?.getBoundingClientRect();
+  expect(header?.top).toBeGreaterThanOrEqual(top + 13);
 });
 
 test("preview_displaysThemeChanged_followsItAndTheWindowDoesNot", async ({
