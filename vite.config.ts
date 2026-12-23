@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { msw } from "msw/vite";
@@ -19,6 +20,19 @@ const scriptBeforeFirstPaint: Plugin = {
       ),
   },
 };
+
+const picturesOfLooks = "src/app/looks.int.test.tsx";
+
+// Made anew for each suite: Vitest writes to it. https://vitest.dev/config/browser/playwright
+function edge() {
+  return {
+    enabled: true,
+    headless: true,
+    // Edge, the target browser. Playwright drives the installed one.
+    provider: playwright({ launchOptions: { channel: "msedge" } }),
+    instances: [{ browser: "chromium" as const }],
+  };
+}
 
 // https://vite.dev/config/
 // The arrow returns the object directly: Vitest's threshold update edits only that shape.
@@ -70,13 +84,28 @@ export default defineConfig(({ mode }) => ({
           // mocked at its boundary by MSW.
           name: "integration",
           include: ["src/**/*.int.test.{ts,tsx}"],
-          // https://vitest.dev/config/browser/playwright
+          exclude: [...configDefaults.exclude, picturesOfLooks],
+          browser: edge(),
+        },
+      },
+      {
+        plugins: [msw({ mode: "worker-only" })],
+        test: {
+          // Pictures of every theme, compared with an earlier commit's on the same machine, so they
+          // are not in git: "Pictures of every theme" in src/app/README.md.
+          name: "looks",
+          include: [picturesOfLooks],
           browser: {
-            enabled: true,
-            headless: true,
-            // Edge, the target browser. Playwright drives the installed one.
-            provider: playwright({ launchOptions: { channel: "msedge" } }),
-            instances: [{ browser: "chromium" }],
+            ...edge(),
+            expect: {
+              // https://vitest.dev/guide/browser/visual-regression-testing
+              toMatchScreenshot: {
+                resolveScreenshotPath: ({ root, arg, ext }) =>
+                  join(root, ".looks", `${arg}${ext}`),
+                resolveDiffPath: ({ root, arg, ext }) =>
+                  join(root, ".looks", "changed", `${arg}${ext}`),
+              },
+            },
           },
         },
       },

@@ -50,10 +50,11 @@
   --role-font-latin: var(--base-font-family-wide);
   --role-font-digits: var(--base-font-family-wide-digits);
 
-  /* Corners when they are rounded: a small part inside a box, a box, one read at a distance. */
+  /* Corners when they are rounded: a small part inside a box, a box, one read at a distance, a mark. */
   --role-corner-small: var(--base-size-radius-sm);
   --role-corner: var(--base-size-radius-md);
   --role-corner-display: var(--base-size-radius-xl);
+  --role-corner-mark: var(--base-size-radius-none);
 
   /* The clock, for this font. */
   --clock-size: var(--base-size-display-lg-wide);
@@ -64,7 +65,8 @@
   --name-lift: var(--base-size-lift-wide);
 
   /* The word winner, beside the side's label. */
-  --winner-place: var(--base-place-beside-first);
+  --board-rows: var(--base-rows-winner-beside);
+  --winner-align: var(--base-place-end);
   --winner-size: var(--base-size-display-md-wide);
   --winner-size-two-lines: var(--base-size-display-sm-wide);
 

@@ -1,8 +1,7 @@
 /*
  * Square corners, chosen apart from the theme. Rounded ones are the theme's own, so there is nothing
  * for them here. Two parts to each selector, so it wins over a theme, on the page or on a part of it.
- * A box that means something by its shape takes none of these: the markers, the Senshu badge and the
- * steps of the ladder.
+ * A box that means something by its shape takes none of these: the markers and the Senshu badge.
  */
 
 :root[data-corners="square"],
@@ -10,4 +9,5 @@
   --role-corner-small: var(--base-size-radius-none);
   --role-corner: var(--base-size-radius-none);
   --role-corner-display: var(--base-size-radius-none);
+  --role-corner-mark: var(--base-size-radius-none);
 }

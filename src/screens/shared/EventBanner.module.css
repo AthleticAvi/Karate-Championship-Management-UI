@@ -1,17 +1,15 @@
 /*
- * In the grid of Scoreboard.module.css: the row over the scores and the clock, which is free while
- * the bout runs. It starts under the letters of a name on two lines and ends over the digits, as far down as the
- * corners of the clock's block go: its own take their place, so the two are one shape.
+ * In the grid of Scoreboard.module.css, over what is free while the bout runs: from under the letters
+ * of a name on two lines to over the digits, as far down as the corners of the clock's block go. Its
+ * own take their place, so the two are one shape.
  */
 .slot {
   /* Over the clock's block, also once a fade is done and no transform lifts the banner. */
   position: relative;
   display: grid;
-  grid-row: 2;
+  grid-row: banner-start / banner-end;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
-  /* As deep as the corners at their roundest, and as deep with square ones: nothing moves. */
-  margin-block: var(--space-1) calc(-1 * (var(--space-1) + var(--space-4)));
   color: var(--color-on-side);
   font-size: var(--size-display-label);
 }

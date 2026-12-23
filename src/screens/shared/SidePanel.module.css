@@ -1,52 +1,49 @@
 /*
- * One half, in the grid of Scoreboard.module.css. --field is the side's color and --ink what is
- * drawn on it. The left half and the right one mirror each other: names and marks at the outer
- * edge, the score between it and the clock.
+ * One half, in the rows of Scoreboard.module.css. The left half and the right one mirror each other:
+ * the right one runs the other way, so --half-columns counts from the outer edge on both.
+ *
+ * --side is the side's color. A part draws with --ink on --field: on the side's color as a rule, and
+ * the other way round where the theme puts the part on the board's own fill (--names-on, --senshu-on
+ * and --ladder-on).
  */
 .left,
 .right {
+  --ink: var(--color-on-side);
+  --field: var(--side);
+
   display: grid;
   grid-row: 1 / -1;
-  grid-template-rows: subgrid;
-  grid-template-columns: subgrid;
-  background: var(--field);
+  /* The board's rows again, not a subgrid of them: in one that runs the other way, Edge also turns the
+     names of the rows upside down. */
+  grid-template-rows: var(--board-rows);
+  grid-template-columns: var(--half-columns);
   color: var(--ink);
   font-size: var(--size-display-label);
 }
 
 .left {
-  --outer-column: 1;
   --outer-edge: -100%;
 
   grid-column: 1 / 3;
 }
 
 .right {
-  --outer-column: 2;
   --outer-edge: 100%;
 
   grid-column: 3 / 5;
-}
-
-/*
- * The halves only touch, and at a fraction of a pixel what is around the stage shows through as a
- * line. The left one's color reaches on under the right one, which is drawn after it.
- */
-.left {
-  box-shadow: var(--space-1) 0 var(--field);
-}
-
-.left[data-side],
-.right[data-side] {
-  --ink: var(--color-on-side);
+  direction: rtl;
 }
 
 [data-side="AKA"] {
-  --field: var(--color-aka);
+  --side: var(--color-aka);
+  --side-shape: var(--side-shape-aka);
+  --ladder: var(--ladder-aka);
 }
 
 [data-side="AO"] {
-  --field: var(--color-ao);
+  --side: var(--color-ao);
+  --side-shape: var(--side-shape-ao);
+  --ladder: var(--ladder-ao);
 }
 
 .left[data-standing="lost"],
@@ -55,30 +52,40 @@
 }
 
 [data-standing="lost"][data-side="AKA"] {
-  --field: var(--color-aka-dim);
+  --side: var(--color-aka-dim);
+  --ladder: var(--ladder-aka-dim);
 }
 
 [data-standing="lost"][data-side="AO"] {
-  --field: var(--color-ao-dim);
+  --side: var(--color-ao-dim);
+  --ladder: var(--ladder-ao-dim);
+}
+
+/* The side's color, under everything else: the whole half, a part of it, or a shape. */
+.left::before,
+.right::before {
+  grid-area: side-start / side-start / side-end / side-end;
+  background: var(--field);
+  clip-path: var(--side-shape);
+  content: "";
+}
+
+/*
+ * The halves only touch, and at a fraction of a pixel what is around the stage shows through as a
+ * line. The left one's color reaches on under the right one, which is drawn after it.
+ */
+.left::before {
+  box-shadow: var(--space-1) 0 var(--field);
 }
 
 .header {
   display: grid;
-  grid-row: 1 / 3;
+  grid-row: header-start / header-end;
   grid-column: 1 / -1;
-  /* No wider than the half, however long the name. */
-  /* The label, the name and a third row; the second column is for what stands beside the label. */
-  grid-template-rows: repeat(3, auto);
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: start;
+  grid-template-rows: subgrid;
+  grid-template-columns: subgrid;
+  align-items: start;
   justify-items: start;
-  padding-block-start: var(--space-3);
-  padding-inline: var(--space-5);
-}
-
-/* The other way round, so the first column is at the outer edge on both halves. */
-.right .header {
-  direction: rtl;
 }
 
 /* Filled, as everything held on this board is: a given penalty, Senshu, and now the bout. */
@@ -89,14 +96,15 @@
 
 /*
  * The name and the word winner, in the rows and columns of the header, over the label's own. They beat
- * as one: beat.ts.
+ * as one, into the room beside the name: beat.ts.
  */
 .identity {
   display: grid;
   grid-row: 1 / -1;
-  grid-column: 1 / -1;
+  grid-column: name-start / name-end;
   grid-template-rows: subgrid;
   grid-template-columns: subgrid;
+  align-items: start;
   justify-items: start;
   inline-size: 100%;
   /* The outer edge stays where it is. */
@@ -108,22 +116,25 @@
 }
 
 .identity > p {
-  grid-row: 2;
-  grid-column: 1 / -1;
+  grid-row: name;
+  /* No wider than its lines, however long the name. */
+  grid-column: name-start / name-end;
 }
 
 .label {
   display: flex;
-  grid-row: 1;
-  grid-column: 1;
+  grid-row: label;
+  grid-column: name-start / name-end;
   gap: var(--space-3);
   align-items: center;
   line-height: 1.4;
 }
 
-/* As tall as the label's row wherever it stands, so it moves nothing. */
+/* As tall as the label's row wherever it stands. */
 .winner {
-  grid-area: var(--winner-place);
+  grid-row: winner;
+  grid-column: winner-start / winner-end;
+  justify-self: var(--winner-align);
   font-size: var(--winner-size);
   line-height: calc(var(--size-display-label) * 1.4);
 }
@@ -133,30 +144,97 @@
   font-size: var(--winner-size-two-lines);
 }
 
+/* Positioned, or a shape cut out of the side's color would be drawn over it. */
 .score {
-  grid-row: 3;
-  grid-column: var(--outer-column);
+  position: relative;
+  grid-row: score-start / score-end;
+  grid-column: score-start / score-end;
   place-self: center;
   font-family: var(--font-digits);
   font-size: var(--size-display-digits);
   font-variant-numeric: var(--font-digits-numeric);
   font-weight: var(--font-digits-weight);
   line-height: 1;
+  /* Half of it is under the digits, and shows outside them only. */
+  -webkit-text-stroke: var(--score-outline) var(--color-band);
+  paint-order: stroke fill;
   text-box: trim-both cap alphabetic;
+  direction: ltr;
   unicode-bidi: isolate;
 }
 
 .senshu {
-  grid-row: 4;
-  grid-column: var(--outer-column);
+  grid-row: badge;
+  grid-column: badge-start / badge-end;
   place-self: start center;
 }
 
 .penalties {
-  grid-row: 5;
+  grid-row: ladder / -1;
   grid-column: 1 / -1;
   padding-block-end: var(--space-5);
   padding-inline: var(--space-5);
+}
+
+/* What a theme takes off the side's color stands on the board's fill, in the side's color. */
+@container style(--names-on: board) {
+  .header {
+    --ink: var(--side);
+    --field: var(--color-on-side);
+
+    color: var(--color-on-board);
+  }
+
+  [data-standing="lost"] .header {
+    color: var(--color-on-board-dim);
+  }
+
+  /* The marker, and with --label-ink the words beside it. */
+  .label > :first-child {
+    color: var(--ink);
+  }
+
+  [data-standing="won"] .label > :first-child {
+    color: inherit;
+  }
+
+  @container style(--label-ink: side) {
+    .label {
+      color: var(--ink);
+    }
+
+    [data-standing="won"] .label {
+      color: inherit;
+    }
+  }
+}
+
+@container style(--senshu-on: board) {
+  .senshu {
+    --ink: var(--side);
+    --field: var(--color-on-side);
+  }
+}
+
+@container style(--ladder-on: board) {
+  .penalties {
+    --ink: var(--ladder);
+    --field: var(--color-on-side);
+  }
+}
+
+/* The whole half of the winner turns, and not its header alone. */
+@container style(--winner-fills: half) {
+  .left[data-standing="won"],
+  .right[data-standing="won"] {
+    --ink: var(--side);
+    --field: var(--color-on-side);
+  }
+
+  [data-standing="won"] .header {
+    background: none;
+    color: inherit;
+  }
 }
 
 /*

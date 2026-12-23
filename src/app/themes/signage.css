@@ -1,0 +1,108 @@
+/*
+ * The hall signage theme. Marigold holds the time and the penalties, with ink on it, as a road sign
+ * does; near the end the clock's sign turns over. What a theme holds: [tokens] of README.md.
+ */
+
+[data-theme="signage"] {
+  /* The browser's own parts, such as a scrollbar. */
+  color-scheme: dark;
+
+  /* The two accents, and text and marks on either. */
+  --role-primary: var(--base-color-red-deep);
+  --role-secondary: var(--base-color-blue-deep);
+  --role-on-accent: var(--base-color-white);
+
+  /* The accents stepping back, and the text and marks on them. */
+  --role-primary-dim: var(--base-color-red-night);
+  --role-secondary-dim: var(--base-color-blue-night);
+  --role-on-accent-dim: var(--base-color-sand-2);
+
+  /* A block between the accents, what is written on it, and what warns there. */
+  --role-block: var(--base-color-marigold);
+  --role-on-block: var(--base-color-sand-10);
+  --role-on-block-warning: var(--base-color-marigold);
+
+  /* The surface of a window, and what is written on it. */
+  --role-surface: var(--base-color-sand-10);
+  --role-surface-raised: var(--base-color-sand-9);
+  --role-on-surface: var(--base-color-sand-1);
+  --role-on-surface-muted: var(--base-color-sand-3);
+  --role-on-surface-warning: var(--base-color-marigold);
+
+  /* The text of what is off, on the raised surface. */
+  --role-on-surface-off: var(--base-color-sand-3);
+
+  /* The edge of a box a user acts on, the inside of one to fill in, and the focus ring. */
+  --role-outline: var(--base-color-sand-4);
+  --role-field: var(--base-color-clear);
+  --role-focus: var(--base-color-sand-1);
+
+  /* The one main action of a view, in the sign's color: neither accent is taken for it. */
+  --role-action: var(--base-color-marigold);
+  --role-action-hover: var(--base-color-marigold-light);
+  --role-action-active: var(--base-color-marigold-dark);
+  --role-on-action: var(--base-color-sand-10);
+
+  /* Fonts: one for both scripts, and the same for the clock and the scores. */
+  --role-font-arabic: var(--base-font-family-wide);
+  --role-font-latin: var(--base-font-family-wide);
+  --role-font-digits: var(--base-font-family-wide-digits);
+
+  /* Corners when they are rounded: a small part inside a box, a box, one read at a distance, a mark. */
+  --role-corner-small: var(--base-size-radius-sm);
+  --role-corner: var(--base-size-radius-lg);
+  --role-corner-display: var(--base-size-radius-xxl);
+  --role-corner-mark: var(--base-size-radius-mark);
+
+  /* The board: the sign's color behind the ladders and up to the clock, as one. */
+  --board-rows: var(--base-rows-strip);
+  --board-fill: var(--base-color-marigold);
+  --ladder-on: var(--base-place-board);
+  --ladder-aka: var(--base-color-red-deeper);
+  --ladder-aka-dim: var(--base-color-red-deeper);
+  --ladder-ao-dim: var(--base-color-blue-deep);
+  --size-ladder-outline: var(--base-size-outline-md);
+
+  /* The clock's block stands on the strip, and starts over the clock. Near the end it turns over. */
+  --clock-fit: var(--base-place-stretch);
+  --clock-lead: var(--base-space-6);
+  --clock-radius-end: var(--base-size-radius-none);
+  --color-band-near-end: var(--base-color-sand-10);
+  --state-fill: var(--base-color-sand-10);
+  --state-color: var(--base-color-marigold);
+
+  /* The clock and the scores, for this font. */
+  --size-display-digits: var(--base-size-display-xl-wide);
+  --clock-size: var(--base-size-display-lg-wide);
+  --clock-colon-lift: var(--base-size-colon-lift-wide);
+
+  /* An athlete's name. */
+  --font-name-weight: var(--base-font-weight-semibold);
+  --name-lift: var(--base-size-lift-wide);
+
+  /* The word winner, beside the side's label. */
+  --winner-align: var(--base-place-end);
+  --winner-size: var(--base-size-display-md-wide);
+  --winner-size-two-lines: var(--base-size-display-sm-wide);
+
+  /* The timer strip: a sign of its own, with ink on it. */
+  --timer-fill: var(--base-color-marigold);
+  --timer-padding: var(--base-space-1);
+  --timer-color: var(--base-color-sand-10);
+  --timer-color-muted: var(--base-color-sand-7);
+  --timer-color-off: var(--base-color-sand-7);
+  --timer-fill-near-end: var(--base-color-sand-10);
+  --timer-words-near-end: var(--base-color-sand-10);
+  --timer-raised: var(--base-color-marigold-shade);
+  --timer-pressed: var(--base-color-marigold-dark);
+  --timer-outline: var(--base-color-sand-5);
+  --timer-action: var(--base-color-sand-10);
+  --timer-action-hover: var(--base-color-sand-8);
+  --timer-action-active: var(--base-color-sand-6);
+  --timer-on-action: var(--base-color-marigold);
+
+  /* The buttons on a side's color: filled, with no edge. */
+  --side-button-fill: var(--base-color-shade);
+  --side-button-outline: var(--base-color-clear);
+  --size-key-outline: var(--base-size-outline-xs);
+}

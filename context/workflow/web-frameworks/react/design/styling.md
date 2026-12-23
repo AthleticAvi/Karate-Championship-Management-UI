@@ -90,6 +90,10 @@ Builds on: `design/layers.md`, `web-frameworks/react/design/layers.md`
   development, wrong in the build. Set the target to browsers that have it. Checked by: an
   end-to-end test on the built page.
 
+- **Row names upside down in a mirrored subgrid:** in a subgrid whose `direction` differs from its
+  parent's, Edge mirrors the names of the lines on both axes. Give the mirrored grid its own rows instead.
+  Checked by: a test of where its parts are.
+
 ## [stage] A fixed stage, scaled
 
 For a screen designed at one size and shown at any other. Checked by: a test in the browser at two

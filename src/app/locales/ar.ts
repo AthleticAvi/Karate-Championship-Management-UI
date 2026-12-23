@@ -393,6 +393,7 @@ export const ar = {
     displayTheme: "مظهر شاشة العرض (ما يراه الجمهور)",
     themeNames: {
       refined: "الحالي المحسّن",
+      signage: "لافتة الصالة",
       dark: "داكن",
       light: "فاتح",
     },

@@ -1,25 +1,35 @@
 /*
- * In the rows of Scoreboard.module.css: the clock in the row of the scores, the state under it and
- * the notice over it. One box holds all three and draws the background once, as tall as what is in
- * it, so its corners are the shape's own and no part shows a line or a step where it meets another.
+ * In the rows of Scoreboard.module.css: the clock at its line, the state under it and the notice over
+ * it. One box holds all three and draws the background once, as tall as what is in it or as the lines
+ * the theme gives it, so its corners are the shape's own and no part shows a line or a step where it
+ * meets another.
  */
 .block {
   position: relative;
   display: grid;
-  grid-row: 3 / 5;
+  grid-row: clock-start / clock-end;
   grid-column: 2 / 4;
-  align-self: start;
-  border-radius: var(--clock-radius);
+  grid-template-rows: var(--clock-height) auto;
+  align-self: var(--clock-fit);
+  /* It starts this much over the clock, which stays at its line. */
+  margin-block-start: calc(-1 * var(--clock-lead));
+  padding-block-start: var(--clock-lead);
+  border-radius: var(--clock-radius) var(--clock-radius) var(--clock-radius-end)
+    var(--clock-radius-end);
   background: var(--color-band);
   color: var(--color-clock);
   font-size: var(--size-display-label);
   line-height: 1.2;
 }
 
+.block:has([data-near-end="true"]) {
+  background: var(--color-band-near-end);
+}
+
 /* Up by the row over it, which the padding fills, so the clock stays where it is. */
 .block:has(.notice) {
-  margin-block-start: calc(-1 * var(--row-over));
-  padding-block-start: var(--row-over);
+  margin-block-start: calc(-1 * var(--size-senshu-badge));
+  padding-block-start: var(--size-senshu-badge);
   animation: grow-up 0s var(--duration-notice-delay) backwards;
 }
 
@@ -31,19 +41,27 @@
   margin: 0;
 }
 
+.notice,
+.state {
+  padding-inline: var(--space-4);
+  border-radius: calc(var(--clock-radius) / 2);
+  background: var(--state-fill);
+  color: var(--state-color);
+}
+
 /* Late on purpose: a stream that only reopens can read as lost for a heartbeat. */
 .notice {
   position: absolute;
-  inset-block-start: 0;
-  inset-inline: 0;
-  block-size: var(--row-over);
+  inset-block: var(--space-1) auto;
+  justify-self: center;
+  block-size: calc(var(--size-senshu-badge) - 2 * var(--space-1));
   animation: appear 0s var(--duration-notice-delay) backwards;
 }
 
 @keyframes grow-up {
   from {
-    margin-block-start: 0;
-    padding-block-start: 0;
+    margin-block-start: calc(-1 * var(--clock-lead));
+    padding-block-start: var(--clock-lead);
   }
 }
 
@@ -53,11 +71,14 @@
   }
 }
 
+/* Ruled over and under the digits, where a theme gives the lines a width. */
 .clock {
-  block-size: var(--row-scores);
+  margin-inline: var(--space-2);
+  border-block: var(--clock-rule) solid;
 }
 
 .state {
+  place-self: start center;
   align-content: center;
   /* One line is as tall as the Senshu badge, so both sit on one row. */
   min-block-size: var(--size-senshu-badge);
@@ -69,8 +90,8 @@
 }
 
 /* Two lines start in the space under the digits, to stay clear of the penalties. */
-.result > :first-child:not(:last-child) {
-  margin-block-start: calc(-1 * var(--space-3));
+.state:has(.result > :first-child:not(:last-child)) {
+  margin-block-start: calc(-1 * var(--state-lift));
 }
 
 .result > :last-child:not(:first-child) {

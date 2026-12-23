@@ -22,6 +22,36 @@
   --color-band: var(--role-block);
   --color-clock: var(--role-on-block);
   --color-near-end: var(--role-on-block-warning);
+  --color-band-near-end: var(--role-block);
+
+  /* The board's arrangement: which line each part starts at, and what it stands on. */
+  --board-rows: var(--base-rows-winner-under);
+  --half-columns: var(--base-columns-outer);
+  --board-fill: var(--base-color-clear);
+  --color-on-board: var(--role-on-surface);
+  --color-on-board-dim: var(--role-on-surface-muted);
+  --side-shape-aka: var(--base-shape-none);
+  --side-shape-ao: var(--base-shape-none);
+  --names-on: var(--base-place-side);
+  --label-ink: var(--base-place-board);
+  --senshu-on: var(--base-place-side);
+  --ladder-on: var(--base-place-side);
+  --ladder-aka: var(--role-primary);
+  --ladder-ao: var(--role-secondary);
+  --ladder-aka-dim: var(--role-primary-dim);
+  --ladder-ao-dim: var(--role-secondary-dim);
+  --winner-fills: var(--base-place-header);
+  --winner-align: var(--base-place-start);
+  --score-outline: var(--base-space-0);
+
+  /* The clock's block. */
+  --clock-fit: var(--base-place-start);
+  --clock-lead: var(--base-space-0);
+  --clock-height: var(--base-size-row-score);
+  --clock-rule: var(--base-space-0);
+  --state-fill: var(--base-color-clear);
+  --state-color: var(--role-on-block);
+  --state-lift: var(--base-space-3);
 
   /* Control window: shared by its components. */
   --color-surface: var(--role-surface);
@@ -39,6 +69,19 @@
   /* Control window: one component's own. */
   --timer-color: var(--role-on-surface);
   --timer-color-near-end: var(--role-on-surface-warning);
+  --timer-words-near-end: var(--role-on-surface-warning);
+  --timer-fill: var(--base-color-clear);
+  --timer-fill-near-end: var(--base-color-clear);
+  --timer-padding: var(--base-space-0);
+  --timer-color-muted: var(--role-on-surface-muted);
+  --timer-color-off: var(--role-on-surface-off);
+  --timer-raised: var(--role-surface-raised);
+  --timer-pressed: var(--role-surface);
+  --timer-outline: var(--role-outline);
+  --timer-action: var(--role-action);
+  --timer-action-hover: var(--role-action-hover);
+  --timer-action-active: var(--role-action-active);
+  --timer-on-action: var(--role-on-action);
   --field-fill: var(--role-field);
   --side-focus: var(--role-on-accent);
   --side-button-fill: var(--base-color-clear);
@@ -50,6 +93,8 @@
 
   /* Corners. --radius is for a box with no name of its own here. */
   --clock-radius: var(--role-corner-display);
+  --clock-radius-end: var(--role-corner-display);
+  --ladder-radius: var(--role-corner-mark);
   --radius: var(--role-corner);
   --button-radius: var(--role-corner);
   --key-radius: var(--role-corner-small);
@@ -77,8 +122,7 @@
   --clock-size: var(--base-size-display-lg);
   --clock-colon-lift: var(--base-size-colon-lift);
 
-  /* The word winner on the board: where it goes, and its size, also beside a name on two lines. */
-  --winner-place: var(--base-place-third-row);
+  /* The word winner on the board: its size, also beside a name on two lines. */
   --winner-size: var(--base-size-display-md);
   --winner-size-two-lines: var(--base-size-display-sm);
   /* Control window. */

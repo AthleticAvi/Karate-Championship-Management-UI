@@ -214,37 +214,43 @@ test("scoreboard_languageChange_translatesAndKeepsTheSides", async () => {
   expect(box(ao.getByText("محمد"))).toEqual(nameInArabic);
 });
 
-test("scoreboard_valuesChange_nothingElseMoves", async () => {
-  const quiet = await show({
-    game: { aka: named("محمد"), ao: named("محمد") },
-  });
-  const positions = ({ aka, ao, clock }: typeof quiet) =>
-    [
-      clock,
-      aka.getByText("محمد"),
-      ao.getByText("محمد"),
-      aka.getByRole("list"),
-      ao.getByRole("list"),
-    ].map((part) => {
-      const { x, y, width, height } = box(part);
-      return [x, y, width, height].map(Math.round);
+test.each(themes)(
+  "scoreboard_valuesChange_nothingElseMoves %s",
+  async (displayTheme) => {
+    const settings = { displayTheme };
+    const quiet = await show({
+      settings,
+      game: { aka: named("محمد"), ao: named("محمد") },
     });
-  const before = positions(quiet);
-  await quiet.screen.unmount();
+    const positions = ({ aka, ao, clock }: typeof quiet) =>
+      [
+        clock,
+        aka.getByText("محمد"),
+        ao.getByText("محمد"),
+        aka.getByRole("list"),
+        ao.getByRole("list"),
+      ].map((part) => {
+        const { x, y, width, height } = box(part);
+        return [x, y, width, height].map(Math.round);
+      });
+    const before = positions(quiet);
+    await quiet.screen.unmount();
 
-  const busy = await show({
-    connection: "interrupted",
-    remainingMs: 0,
-    game: {
-      status: "APPROVED",
-      result: aResult({ reason: "SENSHU" }),
-      aka: { ...named("محمد"), total: 28, hasSenshu: true, chuiCount: 3 },
-      ao: { ...named("محمد"), total: 28, hansokuCount: 1 },
-    },
-  });
+    const busy = await show({
+      settings,
+      connection: "interrupted",
+      remainingMs: 0,
+      game: {
+        status: "APPROVED",
+        result: aResult({ reason: "SENSHU" }),
+        aka: { ...named("محمد"), total: 28, hasSenshu: true, chuiCount: 3 },
+        ao: { ...named("محمد"), total: 28, hansokuCount: 1 },
+      },
+    });
 
-  expect(positions(busy)).toEqual(before);
-});
+    expect(positions(busy)).toEqual(before);
+  },
+);
 
 test("scoreboard_longNames_shrinkToFitAndNeverBelowTheSmallestSize", async () => {
   const fits = "أحمد محمد علي منصور";
@@ -419,6 +425,7 @@ const shortNames = ["محمد علي", "Sam Lee"] as const;
 /** The word winner beside a name on one line, and on two: stage px. */
 const winnerSizes = {
   refined: ["100px", "70px"],
+  signage: ["100px", "70px"],
   dark: ["110px", "64px"],
   light: ["110px", "64px"],
 } as const satisfies Record<Theme, unknown>;
@@ -432,14 +439,15 @@ const endlessNames = [
 ] as const;
 
 // Light and dark show the audience the same.
-const nameCases = (["refined", "dark"] as const).flatMap((displayTheme) =>
-  ["ar", "en"].flatMap((language) =>
-    (["AKA", "AO"] as const).map((leftSide) => ({
-      displayTheme,
-      language,
-      leftSide,
-    })),
-  ),
+const nameCases = (["refined", "signage", "dark"] as const).flatMap(
+  (displayTheme) =>
+    ["ar", "en"].flatMap((language) =>
+      (["AKA", "AO"] as const).map((leftSide) => ({
+        displayTheme,
+        language,
+        leftSide,
+      })),
+    ),
 );
 
 /** One name per half, then the halves' names the other way round. */
@@ -558,7 +566,7 @@ test.each(nameCases)(
       expect(fontSize(word.element())).toBe(
         winnerSizes[shownAs.displayTheme][1],
       );
-      if (shownAs.displayTheme === "refined") {
+      if (shownAs.displayTheme !== "dark") {
         // Beside the label, at the half's inner edge.
         const label = side
           .getByText("AKA", { exact: true })
@@ -572,8 +580,8 @@ test.each(nameCases)(
           box(word).right <= block.left || box(word).left >= block.right,
         ).toBe(true);
       }
-      // Clear of the row over the block too, which a lost connection grows it into.
-      expect(box(name).bottom).toBeLessThanOrEqual(block.top - 120 + 0.5);
+      // Clear of the row over the clock too, which a lost connection grows the block into.
+      expect(box(name).bottom).toBeLessThanOrEqual(275.6 + 0.5);
       await shown.screen.unmount();
     }
   },
@@ -808,10 +816,70 @@ function offTheMix(color: number[], from: number[], to: number[]) {
   );
 }
 
-const bandNearBlack = [18, 18, 18];
 // Rasterizers differ by a level or so; a line that shows is many levels off.
 const unseen = 2;
 
+const signage = { displayTheme: "signage" } as const;
+const marigold = "rgb(255, 194, 31)";
+const signInk = "rgb(27, 23, 16)";
+
+test("scoreboard_signageNearTheEnd_turnsTheClocksSignOver", async () => {
+  const sign = ({ clock }: { readonly clock: Parameters<typeof color>[0] }) => [
+    getComputedStyle(blockOf(clock)).backgroundColor,
+    color(clock),
+  ];
+  const calm = await show({ settings: signage });
+  expect(sign(calm)).toEqual([marigold, signInk]);
+  await calm.screen.unmount();
+
+  const near = await show({ settings: signage, remainingMs: 7000 });
+
+  expect(sign(near)).toEqual([signInk, marigold]);
+});
+
+test("scoreboard_signage_joinsTheClockAndTheLaddersIntoOneSurface", async () => {
+  // Where parts that only touch would show a line.
+  const { clock } = await show({ settings: signage }, fractional, 0.25);
+  const block = blockOf(clock).getBoundingClientRect();
+
+  const at = await pixels();
+
+  // Down from the clock's block into the strip, and across it from edge to edge.
+  const strip = Math.round((1055 * fractional.width) / 1920) + 70;
+  for (let y = Math.ceil(block.bottom) - 12; y < strip; y += 1) {
+    expect(
+      apart(at(fractional.width / 2, y), [255, 194, 31]),
+      String(y),
+    ).toBeLessThanOrEqual(unseen);
+  }
+  for (let x = 2; x < fractional.width - 2; x += 1) {
+    expect(apart(at(x, strip), [255, 194, 31]), String(x)).toBeLessThanOrEqual(
+      unseen,
+    );
+  }
+});
+
+test("scoreboard_signageWithAReasonOfTwoLines_keepsItOnItsSignAndOffTheStrip", async () => {
+  const { screen, ao, clock } = await show({
+    settings: signage,
+    remainingMs: 0,
+    game: {
+      status: "APPROVED",
+      result: aResult({ winner: "AKA", reason: "HANSOKU" }),
+    },
+  });
+  const words = screen.getByText("Hansoku", { exact: true }).element();
+  const sign = words.closest("p")?.getBoundingClientRect() ?? new DOMRect();
+
+  expect(words.getBoundingClientRect().top).toBeGreaterThanOrEqual(sign.top);
+  expect(box(screen.getByText("استبعاد")).bottom).toBeLessThanOrEqual(
+    sign.bottom,
+  );
+  expect(sign.top).toBeGreaterThan(box(clock).bottom);
+  expect(sign.bottom).toBeLessThan(box(ao.getByRole("list")).top - 24);
+});
+
+const bandNearBlack = [18, 18, 18];
 test("scoreboard_clockBlockAtAFractionOfAPixel_isOneShape", async () => {
   const { clock } = await show(
     {

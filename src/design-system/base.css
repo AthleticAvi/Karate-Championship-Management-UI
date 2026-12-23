@@ -7,7 +7,10 @@
  *   font      families, weight and numeric style
  *   size      text, display type, blocks, targets, corners and rings
  *   space     gaps and padding, an 8px grid
- *   place     where a part goes in a grid
+ *   rows      the lines of a grid's rows, by the name of what starts there
+ *   columns   the same for columns
+ *   place     where a part goes or what it stands on, as a keyword
+ *   shape     a shape cut out of a box
  *   duration  durations and periods
  *   easing    easing curves
  *
@@ -64,6 +67,28 @@
   --base-color-slate-5: #4a535e;
   --base-color-slate-6: #323a44;
   --base-color-slate-7: #14181d;
+  /* A road sign's yellow, what is written on it, and its accents. */
+  --base-color-marigold: #ffc21f;
+  --base-color-marigold-light: #ffd256;
+  --base-color-marigold-dark: #e5aa08;
+  --base-color-marigold-shade: #f0b10a;
+  --base-color-red-deep: #b3121d;
+  --base-color-blue-deep: #123c9c;
+  /* The red a step darker: text on marigold. */
+  --base-color-red-deeper: #a80f19;
+  --base-color-red-night: #4b0f12;
+  --base-color-blue-night: #0c1f4d;
+  /* Warm neutrals: a higher step is darker. */
+  --base-color-sand-1: #fff8e8;
+  --base-color-sand-2: #dcd3c4;
+  --base-color-sand-3: #c9bfa9;
+  --base-color-sand-4: #978c76;
+  --base-color-sand-5: #6b5a2c;
+  --base-color-sand-6: #514730;
+  --base-color-sand-7: #4a3d1c;
+  --base-color-sand-8: #3a3322;
+  --base-color-sand-9: #353025;
+  --base-color-sand-10: #1b1710;
 
   /* Font families. The first is named as its package registers it: the variable faces add
      " Variable" to the font's own name. The rest are the fallback, on the machine already. */
@@ -100,6 +125,7 @@
   --base-size-display-sm-wide: 70px;
   --base-size-display-md-wide: 100px;
   --base-size-display-lg-wide: 300px;
+  --base-size-display-xl-wide: 365px;
   /* How far such a font is lifted, which sits low in its line. */
   --base-size-lift-wide: 12px;
   /* How far a colon is lifted to stand at the middle of the digits, in its own height: by font. */
@@ -123,8 +149,12 @@
   --base-size-radius-full: 9999px;
   /* The corners of a box read at a distance. */
   --base-size-radius-xl: 40px;
+  --base-size-radius-xxl: 56px;
+  /* Of a mark, in em of its own text. */
+  --base-size-radius-mark: 0.3125em;
   /* The outline of a box read at a distance. */
   --base-size-outline: 6px;
+  --base-size-outline-md: 5px;
   /* The outline of a box read up close. */
   --base-size-outline-sm: 2px;
   /* The outline of a small part inside a box. */
@@ -149,9 +179,71 @@
   --base-space-5: 48px;
   --base-space-6: 64px;
 
-  /* Places in a grid of rows and two columns: a third row of its own, or beside the first. */
-  --base-place-third-row: 3 / 1 / auto / -1;
-  --base-place-beside-first: 1 / 2 / auto / auto;
+  /*
+   * The canvas, from its top to its bottom: 1080px in all. A line has the name of the part that starts
+   * at it, or -start and -end for a part as tall as the lines around it.
+   */
+  /* The word winner on a row of its own under the name. */
+  /* prettier-ignore */
+  --base-rows-winner-under:
+    [side-start header-start]            24px
+    [label]                              89.6px
+    [name]                               154px
+    [winner]                             16px
+    [banner-start]                       112px
+    [header-end score-start clock-start] 40px
+    [banner-end]                         320.4px
+    [score-end badge]                    176px
+    [clock-end ladder]                   148px
+    [side-end];
+  /* It stands beside the label. */
+  /* prettier-ignore */
+  --base-rows-winner-beside:
+    [side-start header-start]            24px
+    [label winner]                       89.6px
+    [name]                               170px
+    [banner-start]                       112px
+    [header-end score-start clock-start] 40px
+    [banner-end]                         320.4px
+    [score-end badge]                    176px
+    [clock-end ladder]                   148px
+    [side-end];
+  /* The same, with the ladder on a strip of its own. The clock's block reaches a little into it. */
+  /* prettier-ignore */
+  --base-rows-strip:
+    [side-start header-start]            24px
+    [label winner]                       89.6px
+    [name]                               170px
+    [banner-start]                       112px
+    [header-end score-start clock-start] 40px
+    [banner-end]                         320.4px
+    [score-end badge]                    152px
+    [side-end]                           4px
+    [clock-end]                          20px
+    [ladder]                             148px;
+  /* Half the canvas, from its outer edge to the middle: 960px in all. */
+  /* prettier-ignore */
+  --base-columns-outer:
+    [side-start score-start badge-start] 48px
+    [name-start winner-start]            520px
+    [score-end badge-end]                344px
+    [name-end winner-end]                48px
+    [side-end];
+  /* The height of the clock where it is as tall as the scores' row. */
+  --base-size-row-score: 360.4px;
+
+  /* Places. */
+  --base-place-start: start;
+  --base-place-end: end;
+  --base-place-stretch: stretch;
+  /* On the side's color, or on the board's own fill. */
+  --base-place-side: side;
+  --base-place-board: board;
+  /* How much of a half. */
+  --base-place-header: header;
+
+  /* Shapes. */
+  --base-shape-none: none;
 
   /* Durations. */
   --base-duration-fast: 100ms;

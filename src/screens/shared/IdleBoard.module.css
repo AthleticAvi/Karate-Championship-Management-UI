@@ -2,6 +2,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   block-size: 100%;
+  background: var(--board-fill);
 }
 
 .side {
@@ -42,4 +43,17 @@
   justify-items: center;
   font-size: var(--size-display-names);
   line-height: 1.4;
+}
+
+/* As on the board in SidePanel.module.css: the names off the side's color, and here the marks too. */
+@container style(--names-on: board) {
+  .side[data-side] {
+    background: none;
+    box-shadow: none;
+    color: var(--color-on-board);
+  }
+
+  .mark {
+    color: var(--field);
+  }
 }

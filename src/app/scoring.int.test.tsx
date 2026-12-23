@@ -6,6 +6,7 @@ import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { createApiClient } from "../gateways/apiClient.ts";
 import type { components } from "../gateways/apiSchema.ts";
+import { themes } from "../business/settings.ts";
 import { listenForChosenGame } from "../gateways/chosenGame.ts";
 import { aSideView } from "../gateways/gameViewFixture.ts";
 import { App } from "./App.tsx";
@@ -550,75 +551,90 @@ test("scoring_boutChosen_isAnimatedOnTheDisplayAndStillOnTheDesk", async ({
   expect(thumbnail.element().getAnimations({ subtree: true })).toEqual([]);
 });
 
-test("scoring_laptopScreen_holdsEverythingWithoutScrolling", async ({
-  network,
-}) => {
-  const { screen, sent: writes } = await openBout(network);
-  await page.viewport(1366, 690);
-  for (const [index, letter] of ["a", "s", "d", "j", "k", "l"].entries()) {
-    await userEvent.keyboard(letter);
-    await expect.poll(writes).toHaveLength(index + 1);
-  }
+test.for(themes)(
+  "scoring_laptopScreen_holdsEverythingWithoutScrolling %s",
+  async (theme, { network }) => {
+    const { screen, settings, sent: writes } = await openBout(network);
+    settings.change({ theme });
+    await page.viewport(1366, 690);
+    for (const [index, letter] of ["a", "s", "d", "j", "k", "l"].entries()) {
+      await userEvent.keyboard(letter);
+      await expect.poll(writes).toHaveLength(index + 1);
+    }
 
-  const root = document.documentElement;
-  expect(root.scrollHeight).toBeLessThanOrEqual(root.clientHeight);
-  expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
-  screen
-    .getByRole("button")
-    .elements()
-    .forEach((button) => {
-      const { width, height } = button.getBoundingClientRect();
-      expect(
-        Math.min(width, height),
-        button.textContent,
-      ).toBeGreaterThanOrEqual(44);
-    });
-});
+    const root = document.documentElement;
+    expect(root.scrollHeight).toBeLessThanOrEqual(root.clientHeight);
+    expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+    screen
+      .getByRole("button")
+      .elements()
+      .forEach((button) => {
+        const { width, height } = button.getBoundingClientRect();
+        expect(
+          Math.min(width, height),
+          button.textContent,
+        ).toBeGreaterThanOrEqual(44);
+      });
+  },
+);
 
-test("scoring_boutFillsUp_nothingOnTheDeskMoves", async ({ network }) => {
-  const { screen, game, aka, sent: writes } = await openBout(network);
-  await page.viewport(1366, 690);
-  const places = () =>
-    [
+test.for(themes)(
+  "scoring_boutFillsUp_nothingOnTheDeskMoves %s",
+  async (theme, { network }) => {
+    const {
+      screen,
+      settings,
+      game,
       aka,
-      aka.getByRole("button", { name: /^Yuko/ }),
-      aka.getByRole("button", { name: "إزالة عقوبة" }),
-      aka.getByRole("button", { name: /^تراجع/ }),
-      screen.getByRole("timer").first(),
-      screen.getByRole("button", { name: /\+10/ }),
-      screen.getByRole("button", { name: "فتح شاشة العرض" }),
-    ].map((locator) => {
-      const { x, y, width, height } = locator.element().getBoundingClientRect();
-      return [x, y, width, height].map(Math.round);
-    });
-  const before = places();
+      sent: writes,
+    } = await openBout(network);
+    settings.change({ theme });
+    await page.viewport(1366, 690);
+    const places = () =>
+      [
+        aka,
+        aka.getByRole("button", { name: /^Yuko/ }),
+        aka.getByRole("button", { name: "إزالة عقوبة" }),
+        aka.getByRole("button", { name: /^تراجع/ }),
+        screen.getByRole("timer").first(),
+        screen.getByRole("button", { name: /\+10/ }),
+        screen.getByRole("button", { name: "فتح شاشة العرض" }),
+      ].map((locator) => {
+        const { x, y, width, height } = locator
+          .element()
+          .getBoundingClientRect();
+        return [x, y, width, height].map(Math.round);
+      });
+    const before = places();
 
-  for (const [index, key] of ["k", "m", "m", "m", "p", "a"].entries()) {
-    await userEvent.keyboard(key);
-    await expect.poll(writes).toHaveLength(index + 1);
-  }
-  await expect
-    .element(aka.getByRole("button", { name: /عن الأحمر، منح/ }))
-    .toBeVisible();
-  expect(places()).toEqual(before);
+    for (const [index, key] of ["k", "m", "m", "m", "p", "a"].entries()) {
+      await userEvent.keyboard(key);
+      await expect.poll(writes).toHaveLength(index + 1);
+    }
+    await expect
+      .element(aka.getByRole("button", { name: /عن الأحمر، منح/ }))
+      .toBeVisible();
+    expect(places()).toEqual(before);
 
-  // Nor under more to tell than the place for it holds.
-  for (const key of "slzpdkjmslzpdkjma") {
-    game.answerNext = () => HttpResponse.json({ status: 409 }, { status: 409 });
-    const { length } = writes();
-    await userEvent.keyboard(key);
-    await expect.poll(writes).toHaveLength(length + 1);
-  }
-  const message = screen.getByRole("alert");
-  await expect.element(message).toMatchTextContent(/الأزرق، نقطة\.$/);
-  expect(places()).toEqual(before);
-  const place = message.element().parentElement;
-  expect(place?.scrollHeight).toBeGreaterThan(place?.clientHeight ?? 0);
-  // It can be read from its start.
-  expect(message.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(
-    place?.getBoundingClientRect().top ?? Infinity,
-  );
-});
+    // Nor under more to tell than the place for it holds.
+    for (const key of "slzpdkjmslzpdkjma") {
+      game.answerNext = () =>
+        HttpResponse.json({ status: 409 }, { status: 409 });
+      const { length } = writes();
+      await userEvent.keyboard(key);
+      await expect.poll(writes).toHaveLength(length + 1);
+    }
+    const message = screen.getByRole("alert");
+    await expect.element(message).toMatchTextContent(/الأزرق، نقطة\.$/);
+    expect(places()).toEqual(before);
+    const place = message.element().parentElement;
+    expect(place?.scrollHeight).toBeGreaterThan(place?.clientHeight ?? 0);
+    // It can be read from its start.
+    expect(
+      message.element().getBoundingClientRect().top,
+    ).toBeGreaterThanOrEqual(place?.getBoundingClientRect().top ?? Infinity);
+  },
+);
 
 const steps = [10, 20, 30];
 
@@ -1433,8 +1449,18 @@ function mainButtons(screen: Screen) {
     .filter(
       (button) =>
         button.getAttribute("aria-pressed") === null &&
-        getComputedStyle(button).backgroundColor === "rgb(255, 255, 255)",
+        getComputedStyle(button).backgroundColor === mainFill(button),
     );
+}
+
+/** What a main button is filled with there: the strip can have a color of its own. */
+function mainFill(place: Element) {
+  const probe = document.createElement("i");
+  probe.style.color = "var(--color-action)";
+  place.append(probe);
+  const { color } = getComputedStyle(probe);
+  probe.remove();
+  return color;
 }
 
 test.for(["FIGHTING", "TIME_UP"] as const)(
@@ -1479,64 +1505,73 @@ test.for([
   },
 );
 
-test("scoring_suggestionComesAndGoes_nothingOnTheDeskMoves", async ({
-  network,
-}) => {
-  const {
-    screen,
-    game,
-    sent: writes,
-  } = await openBout(network, {
-    status: "FIGHTING",
-    mainClock: { running: false, remainingMs: 60_000 },
-  });
-  await page.viewport(1366, 690);
-  const places = () =>
-    [
-      screen.getByRole("timer").first(),
-      screen.getByRole("button", { name: /\+10/ }),
-      screen.getByRole("button", { name: "فتح شاشة العرض" }),
-      screen.getByRole("button", { name: "إنهاء المباراة" }).first(),
-    ].map((locator) => {
-      const { x, y, width, height } = locator.element().getBoundingClientRect();
-      return [x, y, width, height].map(Math.round);
+test.for(themes)(
+  "scoring_suggestionComesAndGoes_nothingOnTheDeskMoves %s",
+  async (theme, { network }) => {
+    const {
+      screen,
+      settings,
+      game,
+      sent: writes,
+    } = await openBout(network, {
+      status: "FIGHTING",
+      mainClock: { running: false, remainingMs: 60_000 },
     });
-  const before = places();
+    settings.change({ theme });
+    await page.viewport(1366, 690);
+    const places = () =>
+      [
+        screen.getByRole("timer").first(),
+        screen.getByRole("button", { name: /\+10/ }),
+        screen.getByRole("button", { name: "فتح شاشة العرض" }),
+        screen.getByRole("button", { name: "إنهاء المباراة" }).first(),
+      ].map((locator) => {
+        const { x, y, width, height } = locator
+          .element()
+          .getBoundingClientRect();
+        return [x, y, width, height].map(Math.round);
+      });
+    const before = places();
 
-  game.view = { ...game.view, suggestedResult: outByHansoku };
-  await userEvent.keyboard("j");
-  const card = screen.getByText(/^اقتراح/);
-  await expect.element(card).toBeVisible();
-  expect(places()).toEqual(before);
-  const place = card.element().parentElement?.parentElement;
-  expect(place?.scrollHeight).toBeLessThanOrEqual(place?.clientHeight ?? 0);
-  expect(place?.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-    before[2]?.[1] ?? 0,
-  );
+    game.view = { ...game.view, suggestedResult: outByHansoku };
+    await userEvent.keyboard("j");
+    const card = screen.getByText(/^اقتراح/);
+    await expect.element(card).toBeVisible();
+    expect(places()).toEqual(before);
+    const place = card.element().parentElement?.parentElement;
+    expect(place?.scrollHeight).toBeLessThanOrEqual(place?.clientHeight ?? 0);
+    expect(place?.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      before[2]?.[1] ?? 0,
+    );
 
-  // What went wrong takes its place, and the main button is the strip's again.
-  game.answerNext = () => HttpResponse.json({ status: 409 }, { status: 409 });
-  await userEvent.keyboard("a");
-  await expect.element(screen.getByText(/لم يقبل النظام/)).toBeVisible();
-  await expect.element(card).not.toBeInTheDocument();
-  expect(mainButtons(screen).map(({ textContent }) => textContent)).toEqual([
-    "إنهاء المباراة",
-  ]);
-  expect(places()).toEqual(before);
-  await userEvent.click(screen.getByRole("button", { name: "إخفاء" }));
-  await expect.element(card).toBeVisible();
+    // What went wrong takes its place, and the main button is the strip's again.
+    game.answerNext = () => HttpResponse.json({ status: 409 }, { status: 409 });
+    await userEvent.keyboard("a");
+    await expect.element(screen.getByText(/لم يقبل النظام/)).toBeVisible();
+    await expect.element(card).not.toBeInTheDocument();
+    expect(mainButtons(screen).map(({ textContent }) => textContent)).toEqual([
+      "إنهاء المباراة",
+    ]);
+    expect(places()).toEqual(before);
+    await userEvent.click(screen.getByRole("button", { name: "إخفاء" }));
+    await expect.element(card).toBeVisible();
 
-  game.view = { ...game.view, suggestedResult: null };
-  await userEvent.keyboard("{Control>}z{/Control}");
-  await expect.poll(writes).toHaveLength(3);
-  await expect.element(card).not.toBeInTheDocument();
-  expect(places()).toEqual(before);
-});
+    game.view = { ...game.view, suggestedResult: null };
+    await userEvent.keyboard("{Control>}z{/Control}");
+    await expect.poll(writes).toHaveLength(3);
+    await expect.element(card).not.toBeInTheDocument();
+    expect(places()).toEqual(before);
+  },
+);
 
-test.for(["ar", "en"])(
-  "scoring_longestMessages_%s, areReadInFullOnTheSmallestScreen",
-  async (language, { network }) => {
-    const { screen, game, translations } = await openBout(network, {
+test.for(
+  themes.flatMap((theme) =>
+    ["ar", "en"].map((language) => ({ theme, language })),
+  ),
+)(
+  "scoring_longestMessages_$language, areReadInFullOnTheSmallestScreen $theme",
+  async ({ theme, language }, { network }) => {
+    const { screen, game, translations, settings } = await openBout(network, {
       status: "FIGHTING",
       mainClock: { running: false, remainingMs: 60_000 },
       suggestedResult: outByHansoku,
@@ -1560,6 +1595,7 @@ test.for(["ar", "en"])(
         senshu: true,
       }),
     });
+    settings.change({ theme });
     await translations.changeLanguage(language);
     await page.viewport(1366, 690);
     game.interruptionIds = ["recover-1"];
@@ -1581,7 +1617,10 @@ test.for(["ar", "en"])(
       .toMatchTextContent(/لم يتغير شيء: يلزم|Nothing changed: confirm/);
 
     const place = alert.element().parentElement;
-    expect(place?.scrollHeight).toBeLessThanOrEqual(place?.clientHeight ?? 0);
+    // The dots under a last line reach 2 px past the padding in Noto, and are drawn all the same.
+    expect(place?.scrollHeight).toBeLessThanOrEqual(
+      (place?.clientHeight ?? 0) + 2,
+    );
     expect(place?.getBoundingClientRect().bottom).toBeLessThanOrEqual(690);
   },
 );
