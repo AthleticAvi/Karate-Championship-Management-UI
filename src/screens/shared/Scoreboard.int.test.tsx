@@ -991,10 +991,10 @@ test.each(["ar", "en"])(
           ?.querySelectorAll("span:not(:has(span))") ?? []),
       ].map((term) => term.getBoundingClientRect());
       const [first] = words;
-      const sign = notice
-        .getByText(translations.t("scoreboard.connectionLost"))
-        .element()
-        .getBoundingClientRect();
+      await expect
+        .element(notice)
+        .toHaveTextContent(translations.t("scoreboard.connectionLost"));
+      const sign = box(notice);
       const label = reason + winner;
 
       expect(first, label).toBeDefined();

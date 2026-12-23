@@ -118,7 +118,8 @@
     inset-block: auto var(--space-1);
     inset-inline-end: calc(100% + var(--space-1));
     block-size: var(--size-senshu-badge);
-    padding-inline: var(--space-2);
+    /* Little, for beside the longest result there is no more. */
+    padding-inline: var(--space-1);
     background: var(--color-band);
     white-space: nowrap;
   }
