@@ -29,7 +29,7 @@ these docs.
 ## [contract] Contract
 
 - Offers: custom properties on `:root`. Base values are `--base-<group>-<name>`, the groups
-  `color`, `font`, `size`, `space`, `rows`, `columns`, `place`, `shape`, `duration` and `easing`.
+  `color`, `font`, `size`, `space`, `rows`, `columns`, `place`, `shape`, `seam`, `duration` and `easing`.
 - Roles are `--role-<name>`, each one `var()` of a base value:
   - `primary` and `secondary`, two equal accents, with `-dim` for each stepping back; `on-accent` and
     `on-accent-dim`, the text and marks on them.
@@ -43,9 +43,10 @@ these docs.
   `--role-*`, so its names, such as `--color-*` or `--size-*`, never collide with one.
 - Fonts: `--base-font-family-arabic` ("Noto Sans Arabic Variable": Arabic script and both
   Western and Eastern Arabic digits), `--base-font-family-latin` ("Noto Sans Variable") and
-  `--base-font-family-wide` ("Alexandria Variable", both scripts, with `-wide-digits` for a clock),
-  `--base-font-family-serif` ("Noto Naskh Arabic Centered Variable", both scripts) and
-  `--base-font-family-heavy` ("Rubik Variable", both, with `-heavy-digits` for a clock), the
+  `--base-font-family-wide` ("Alexandria Variable", both scripts, with `-wide-digits` for a clock) and
+  `--base-font-family-serif` ("Noto Naskh Arabic Centered Variable", both scripts),
+  `--base-font-family-heavy` ("Rubik Variable", both, with `-heavy-digits` for a clock) and
+  `--base-font-family-square` ("Cairo Variable", as the wide one, with `-square-digits`), the
   family names the variable packages register, each followed by the same fallback: Segoe UI,
   Tahoma, then `sans-serif`.
 - Requires: the importer loads `base.css` and a theme that fills the roles.

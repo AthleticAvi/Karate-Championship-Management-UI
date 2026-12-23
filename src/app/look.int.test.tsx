@@ -426,6 +426,7 @@ function round(theme: Theme) {
     refined: "8px",
     mark: "2px",
     jersey: "0px",
+    belt: "8px",
   };
   const box = boxes[theme] ?? "12px";
   return {
@@ -446,6 +447,7 @@ const surfaces = {
   light: "rgb(243, 245, 248)",
   mark: "rgb(238, 242, 241)",
   jersey: "rgb(12, 12, 14)",
+  belt: "rgb(217, 226, 198)",
 } as const satisfies Record<Theme, string>;
 
 const looks = themes.flatMap((theme) =>
@@ -602,6 +604,40 @@ test("log_jersey_hasItsRowsInTheSidesColorAndACancelledOneInNone", async ({
   expect(fills()).toContainEqual(["AKA", "false", [120, 5, 23, 1]]);
   expect(fills()).toContainEqual(["AO", "false", [15, 36, 129, 1]]);
   expect(fills()).toContainEqual(["AKA", "true", [0, 0, 0, 0]]);
+});
+
+test("preview_belt_roundsItsStepsAndTheClockUntilCornersAreSquare", async ({
+  network,
+}) => {
+  const opened = await openControlWindow(network, aScoredGame(), "keeper");
+  await openDesk(opened);
+  opened.settings.change({ displayTheme: "belt" });
+  await expect.poll(() => radii(opened).clock).toBe("56px");
+  // In the ladder's own text, 64 stage px.
+  expect(radii(opened).step).toBe("14px");
+
+  opened.settings.change({ corners: "square" });
+
+  expect(radii(opened)).toMatchObject({ clock: "0px", step: "0px" });
+});
+
+test("desk_belt_stitchesTheHalvesOverWhatIsOnThem", async ({ network }) => {
+  const opened = await openControlWindow(network, aScoredGame(), "keeper");
+  await openDesk(opened);
+  const half = opened.screen
+    .getByRole("region", { name: "AO" })
+    .first()
+    .element();
+  const stitching = () => getComputedStyle(half).backgroundImage;
+  expect(stitching()).toBe("none, none");
+
+  opened.settings.change({ theme: "belt" });
+
+  // Two lines, the lower one ending over the first row.
+  expect(stitching()).toMatch(/^linear-gradient\(.* 13px, .* 0px\), none$/);
+  const { top } = half.getBoundingClientRect();
+  const header = half.querySelector("header")?.getBoundingClientRect();
+  expect(header?.top).toBeGreaterThanOrEqual(top + 13);
 });
 
 test("preview_displaysThemeChanged_followsItAndTheWindowDoesNot", async ({

@@ -32,6 +32,7 @@
   --color-on-board-dim: var(--role-on-surface-muted);
   --side-shape-aka: var(--base-shape-none);
   --side-shape-ao: var(--base-shape-none);
+  --side-stitching: var(--base-seam-none);
   --names-on: var(--base-place-side);
   --label-ink: var(--base-place-board);
   --senshu-on: var(--base-place-side);
@@ -56,6 +57,10 @@
   --state-fill: var(--base-color-clear);
   --state-color: var(--role-on-block);
   --state-lift: var(--base-space-3);
+  --clock-stitching: var(--base-seam-none);
+  /* A lost connection, over the clock. */
+  --notice-lead: var(--base-size-block-md);
+  --notice-inset: var(--base-space-1);
 
   /* The banner of the referee's own calls, over the top of that block. */
   --referee-fill: var(--role-block);
@@ -94,6 +99,7 @@
   --field-fill: var(--role-field);
   --side-focus: var(--role-on-accent);
   --desk-side-on: var(--base-place-side);
+  --panel-stitching: var(--base-seam-none);
   --side-button-fill: var(--base-color-clear);
   --side-button-outline: var(--role-on-accent);
   /* On the white of a radio button, which sits on the side's color. */

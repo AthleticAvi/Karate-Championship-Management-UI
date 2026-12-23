@@ -226,6 +226,7 @@ const themeNames = [
   "فاتح",
   "العلامة",
   "رقم القميص",
+  "الحزام",
 ];
 
 test("settingsView_scorekeeper_isNotShownTheDisplaysTheme", async ({

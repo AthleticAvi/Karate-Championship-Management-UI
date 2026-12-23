@@ -66,6 +66,7 @@
   --ladder-on: var(--base-place-board);
   --size-ladder-outline: var(--base-size-outline-md);
   --size-senshu-badge: var(--base-size-block-sm);
+  --notice-lead: var(--base-size-block-sm);
 
   /* The clock, between its two lines. A result of two lines has the room under them. */
   --clock-rule: var(--base-size-outline-md);

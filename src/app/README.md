@@ -155,8 +155,8 @@ with. `-- -t "display refined"` keeps either to some of them.
   changes its theme with the font there. Not past a second, and never for a font that fails. The control
   window's own change applies at once.
 - **`Alexandria Digits Variable` is the same file under a second name,** with no Eastern Arabic digits in
-  its `unicode-range` (`base.css`): the browser takes those from the next family, so no component
-  knows which digits a theme's font can draw. `Rubik Digits Variable` is the same for Rubik.
+  its `unicode-range` (`base.css`), and `Rubik Digits Variable` and `Cairo Digits Variable` likewise: the browser takes those from the next family, so no component
+  knows which digits a theme's font can draw.
 - **`Noto Naskh Arabic Centered Variable` is its package's files with another ascent and descent**
   (`base.css`): as it comes, a capital stands a seventh of its size over the middle of its line, in every
   button and badge. A font that sits high or low is put right there, once, and not in the components.

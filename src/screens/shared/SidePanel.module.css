@@ -65,7 +65,7 @@
 .left::before,
 .right::before {
   grid-area: side-start / side-start / side-end / side-end;
-  background: var(--field);
+  background: var(--side-stitching), var(--field);
   clip-path: var(--side-shape);
   content: "";
 }

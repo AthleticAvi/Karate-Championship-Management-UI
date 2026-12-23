@@ -13,6 +13,7 @@ export const themes = [
   "light",
   "mark",
   "jersey",
+  "belt",
 ] as const;
 export const cornerStyles = ["rounded", "square"] as const;
 export const digitStyles = ["western", "easternArabic"] as const;

@@ -1,6 +1,6 @@
 import { domAnimation, LazyMotion } from "motion/react";
 import type { ComponentProps } from "react";
-import { expect, test } from "vitest";
+import { expect, onTestFinished, test } from "vitest";
 import { page } from "vitest/browser";
 import "../../app/testing/appStyles.ts";
 import { renderWithTranslations } from "../../app/testing/renderWithTranslations.tsx";
@@ -430,6 +430,7 @@ const winnerSizes = {
   light: ["110px", "64px"],
   mark: ["100px", "70px"],
   jersey: ["84px", "84px"],
+  belt: ["100px", "64px"],
 } as const satisfies Record<Theme, unknown>;
 /** The clock's block: stage px. */
 const blockWidths = {
@@ -439,15 +440,18 @@ const blockWidths = {
   light: 784,
   mark: 784,
   jersey: 816,
+  belt: 760,
 } as const satisfies Record<Theme, number>;
-/** What the letters of a name may reach down to: the event banner, or the ladder. */
+/** What the letters of a name may reach down to, the event banner or the ladder: stage px. */
 const underNames = {
   refined: 284,
   signage: 284,
   dark: 284,
   light: 284,
   mark: 284,
-  jersey: 932,
+  // 12 px over the ladder.
+  jersey: 920,
+  belt: 262,
 } as const satisfies Record<Theme, number>;
 const longNames = [
   "عبد الرحمن محمد عبد اللطيف نور الدين الشهابي",
@@ -460,7 +464,7 @@ const endlessNames = [
 
 // Light and dark show the audience the same.
 const nameCases = (
-  ["refined", "signage", "dark", "mark", "jersey"] as const
+  ["refined", "signage", "dark", "mark", "jersey", "belt"] as const
 ).flatMap((displayTheme) =>
   ["ar", "en"].flatMap((language) =>
     (["AKA", "AO"] as const).map((leftSide) => ({
@@ -583,9 +587,6 @@ test.each(nameCases)(
       await expect.poll(() => linesOf(name.element())).toHaveLength(2);
       const block = blockOf(shown.clock).getBoundingClientRect();
 
-      expect(fontSize(word.element())).toBe(
-        winnerSizes[shownAs.displayTheme][1],
-      );
       if (shownAs.displayTheme === "jersey") {
         // Over the score and beside the block; the name is at the other end of the half.
         expect(box(word).top).toBeGreaterThanOrEqual(204);
@@ -597,13 +598,19 @@ test.each(nameCases)(
         await shown.screen.unmount();
         continue;
       }
-      expect(block.width).toBeCloseTo(784, 0);
+      expect(block.width).toBeCloseTo(blockWidths[shownAs.displayTheme], 0);
+      expect(fontSize(word.element())).toBe(
+        winnerSizes[shownAs.displayTheme][1],
+      );
       if (shownAs.displayTheme !== "dark") {
         // Beside the label, at the half's inner edge.
         const label = side
           .getByText("AKA", { exact: true })
           .or(side.getByText("AO", { exact: true }));
-        expect(box(word).top).toBeCloseTo(24, 0);
+        expect(box(word).top).toBeCloseTo(
+          shownAs.displayTheme === "belt" ? 8 : 24,
+          0,
+        );
         expect(Math.abs(box(word).left - box(label).left)).toBeGreaterThan(300);
         expect(box(word).bottom).toBeLessThanOrEqual(box(name).top + 8.5);
       } else {
@@ -703,7 +710,7 @@ test.each(
     expect(reach).toBeLessThanOrEqual(
       line.clientHeight + parseFloat(overflowClipMargin),
     );
-    // And over what is under the name, which starts here.
+    // And over the banner, which starts here.
     expect(line.getBoundingClientRect().top + reach).toBeLessThanOrEqual(
       underNames[displayTheme],
     );
@@ -1185,6 +1192,188 @@ test.each([
       ).toBe("40px");
       await screen.unmount();
     }
+  },
+);
+
+const belt = { displayTheme: "belt" } as const;
+const beltRed = [179, 18, 29];
+const beltBlue = [18, 60, 156];
+const cloth = [20, 21, 15];
+// The line of stitches inside the edge of the knot, with the line itself: stage px.
+const seam = 23;
+
+/** The lowest any letter of a name reaches, in stage px. */
+function inkBottom(name: { readonly element: () => Element }) {
+  const element = name.element();
+  const { font, lineHeight } = getComputedStyle(element);
+  const ink = document.createElement("canvas").getContext("2d");
+  if (ink === null) {
+    throw new Error("No canvas to measure on");
+  }
+  ink.font = font;
+  const {
+    fontBoundingBoxAscent: ascent,
+    fontBoundingBoxDescent: descent,
+    actualBoundingBoxDescent: reach,
+  } = ink.measureText(element.textContent);
+  const lines = Math.round(box(name).height / parseFloat(lineHeight));
+  return (
+    box(name).top +
+    parseFloat(lineHeight) * (lines - 0.5) +
+    (ascent - descent) / 2 +
+    reach
+  );
+}
+
+test.each(["ar", "en"])(
+  "scoreboard_beltConnectionLost_isToldInsideTheKnotAndCoversNoName %s",
+  async (language) => {
+    for (const names of [
+      longNames,
+      ["عبد الرحمن عبد العزيز الشناوي", "علي"] as const,
+    ]) {
+      const { screen, aka, ao, clock, translations } = await show({
+        settings: belt,
+        connection: "interrupted",
+        game: { aka: named(names[0]), ao: named(names[1]) },
+      });
+      await translations.changeLanguage(language);
+      const before = blockOf(clock).getBoundingClientRect();
+      const knot = wholeBlock(clock);
+      const words = box(
+        screen.getByText(translations.t("scoreboard.connectionLost")),
+      );
+
+      expect(knot).toEqual(before);
+      expect(words.top).toBeGreaterThan(knot.top);
+      expect(words.bottom).toBeLessThan(box(clock).top);
+      for (const name of [aka.getByText(names[0]), ao.getByText(names[1])]) {
+        expect(inkBottom(name)).toBeLessThan(knot.top);
+      }
+      await screen.unmount();
+    }
+  },
+);
+
+test("scoreboard_beltWithAnyResult_keepsItBetweenTheClockAndTheStitches", async () => {
+  const reasons = [
+    "LEAD",
+    "SENSHU",
+    "WAZA_ARI",
+    "HANTEI",
+    "HIKIWAKE",
+    "HANSOKU",
+    "SHIKKAKU",
+    "KIKEN",
+    "DOUBLE_DISQUALIFICATION",
+  ] as const;
+  for (const reason of reasons) {
+    const { screen, clock, translations } = await show({
+      settings: belt,
+      game: { status: "APPROVED", result: aResult({ reason }) },
+    });
+    for (const language of ["ar", "en"]) {
+      await translations.changeLanguage(language);
+      const knot = blockOf(clock).getBoundingClientRect();
+      const words = [
+        ...blockOf(clock).querySelectorAll("p span:not(:has(span))"),
+      ].map((word) => word.closest("p > span > span, p > span"));
+      expect(words.length, reason).toBeGreaterThan(0);
+      for (const word of words) {
+        const text = document.createRange();
+        text.selectNodeContents(word as Element);
+        const { left, right } = text.getBoundingClientRect();
+        expect(left, reason).toBeGreaterThan(knot.left + seam);
+        expect(right, reason).toBeLessThan(knot.right - seam);
+      }
+      const state = blockOf(clock).querySelector("p")?.getBoundingClientRect();
+      expect(state?.top, reason).toBeGreaterThan(box(clock).bottom);
+      expect(state?.bottom, reason).toBeLessThanOrEqual(knot.bottom - seam);
+    }
+    await screen.unmount();
+  }
+});
+
+test.each(digitStyles)(
+  "scoreboard_beltBanner_leavesTheDigitsAndTheNameWhole %s",
+  async (digits) => {
+    const { screen, aka, clock } = await show({
+      settings: { ...belt, digits },
+      game: { aka: named("علي") },
+      banner: { kind: "score", entryId: "1", side: "AKA", level: "WAZA_ARI" },
+    });
+    const banner = screen
+      .getByText("Waza-ari")
+      .element()
+      .closest("[data-side]")
+      ?.getBoundingClientRect();
+    const every = new Intl.NumberFormat(
+      digits === "western" ? "ar-u-nu-latn" : "ar-u-nu-arab",
+      { useGrouping: false },
+    ).format(1234567890);
+    const score = aka.getByText(every.slice(-1), { exact: true });
+    const ink = document.createElement("canvas").getContext("2d");
+    if (ink === null) {
+      throw new Error("No canvas to measure on");
+    }
+
+    // The boxes end at the baseline, and some digits reach higher than a capital.
+    for (const shown of [clock, score]) {
+      // In parts: with a numeric style, the whole of a computed font is empty.
+      const { fontWeight, fontSize, fontFamily } = getComputedStyle(
+        shown.element(),
+      );
+      ink.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+      const { actualBoundingBoxAscent: reach } = ink.measureText(every);
+      expect(reach).toBeGreaterThan(200);
+      expect(box(shown).bottom - reach).toBeGreaterThan(banner?.bottom ?? NaN);
+    }
+    // It takes the place of the knot's upper corners.
+    expect(banner?.top).toBeLessThanOrEqual(
+      blockOf(clock).getBoundingClientRect().top,
+    );
+    expect(banner?.top).toBeGreaterThan(inkBottom(aka.getByText("علي")));
+  },
+);
+
+test.each(["rounded", "square"] as const)(
+  "scoreboard_belt_isStitchedAlongTheBeltsAndInsideTheKnot %s",
+  async (corners) => {
+    document.documentElement.dataset.corners = corners;
+    onTestFinished(() => {
+      delete document.documentElement.dataset.corners;
+    });
+    const { clock } = await show({ settings: belt });
+    const knot = blockOf(clock).getBoundingClientRect();
+
+    const at = await pixels();
+
+    // Down each belt, away from its score: where the color is lighter than the belt's own.
+    for (const [x, color] of [
+      [40, beltBlue],
+      [1880, beltRed],
+    ] as const) {
+      const stitched = [...Array(500).keys()].filter(
+        (y) => apart(at(x, 308 + y), color) > unseen,
+      );
+      expect(stitched).toEqual([
+        22, 23, 24, 38, 39, 40, 459, 460, 461, 475, 476, 477,
+      ]);
+    }
+    // Along the knot's upper line: stitches, and gaps between them.
+    const line = [...Array(200).keys()].map(
+      (x) => apart(at(860 + x, knot.top + 21), cloth) > unseen,
+    );
+    expect(line).toContain(true);
+    expect(line).toContain(false);
+    // At its very corner the line is there with square corners only, as the knot itself is.
+    const corner = [...Array(12).keys()].some(
+      (x) => apart(at(knot.left + 20 + x, knot.top + 21), cloth) > unseen,
+    );
+    expect(corner).toBe(corners === "square");
+    expect(apart(at(knot.left + 2, knot.top + 2), cloth) <= unseen).toBe(
+      corners === "square",
+    );
   },
 );
 

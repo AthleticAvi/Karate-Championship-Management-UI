@@ -62,7 +62,7 @@
   --score-outline: var(--base-space-4);
   --score-grows-from: var(--base-place-foot);
   --winner-grows-from: var(--base-place-foot);
-  --size-senshu-badge: var(--base-size-block-xs);
+  --size-senshu-badge: var(--base-size-block-xxs);
 
   /* The clock's block, from the top edge down to the scores. */
   --clock-hangs-from: var(--base-place-top);

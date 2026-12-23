@@ -398,6 +398,7 @@ export const ar = {
       light: "فاتح",
       mark: "العلامة",
       jersey: "رقم القميص",
+      belt: "الحزام",
     },
     corners: {
       label: "زوايا الشاشتين",

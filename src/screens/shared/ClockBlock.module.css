@@ -26,10 +26,22 @@
   background: var(--color-band-near-end);
 }
 
-/* Up by the row over it, which the padding fills, so the clock stays where it is. */
+/* A line of stitching along the inside of the edge, where a theme gives one. */
+.block::before {
+  position: absolute;
+  inset: calc(var(--space-1) * 2.5);
+  border: var(--clock-stitching);
+  border-radius: calc(var(--clock-radius) - var(--space-1) * 2.5)
+    calc(var(--clock-radius) - var(--space-1) * 2.5)
+    calc(var(--clock-radius-end) - var(--space-1) * 2.5)
+    calc(var(--clock-radius-end) - var(--space-1) * 2.5);
+  content: "";
+}
+
+/* Up into the space over it, which the padding fills, so the clock stays where it is. */
 .block:has(.notice) {
-  margin-block-start: calc(-1 * var(--size-senshu-badge));
-  padding-block-start: var(--size-senshu-badge);
+  margin-block-start: calc(-1 * var(--notice-lead));
+  padding-block-start: var(--notice-lead);
   animation: grow-up 0s var(--duration-notice-delay) backwards;
 }
 
@@ -52,7 +64,7 @@
 /* Late on purpose: a stream that only reopens can read as lost for a heartbeat. */
 .notice {
   position: absolute;
-  inset-block: var(--space-1) auto;
+  inset-block: var(--notice-inset) auto;
   justify-self: center;
   block-size: calc(var(--size-senshu-badge) - 2 * var(--space-1));
   animation: appear 0s var(--duration-notice-delay) backwards;

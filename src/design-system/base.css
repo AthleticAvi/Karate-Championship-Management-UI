@@ -11,6 +11,7 @@
  *   columns   the same for columns
  *   place     where a part goes or what it stands on, as a keyword
  *   shape     a shape cut out of a box
+ *   seam      lines of stitching: an image, or a border
  *   duration  durations and periods
  *   easing    easing curves
  *
@@ -24,6 +25,7 @@
 @import "@fontsource-variable/noto-sans/wght.css";
 @import "@fontsource-variable/alexandria/wght.css";
 @import "@fontsource-variable/rubik/wght.css";
+@import "@fontsource-variable/cairo/wght.css";
 
 /*
  * Alexandria for text that changes in place, such as a time or a count. Its Eastern Arabic digits
@@ -35,6 +37,17 @@
   font-display: swap;
   font-weight: 100 900;
   src: url("@fontsource-variable/alexandria/files/alexandria-latin-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range: U+0000-00FF;
+}
+
+/* As Alexandria's for Cairo, whose Eastern Arabic digits differ in width too. */
+@font-face {
+  font-family: "Cairo Digits Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url("@fontsource-variable/cairo/files/cairo-latin-wght-normal.woff2")
     format("woff2-variations");
   unicode-range: U+0000-00FF;
 }
@@ -84,7 +97,7 @@
     U+2000-200B, U+2012-206F, U+20AC, U+2122, U+2212;
 }
 
-/* The same for Rubik, whose Eastern Arabic digits differ in width too. */
+/* Rubik without its Eastern Arabic digits, as Alexandria above: they differ in width too. */
 @font-face {
   font-family: "Rubik Digits Variable";
   font-style: normal;
@@ -172,6 +185,25 @@
   --base-color-coal-6: #33333b;
   --base-color-coal-7: #2a2a30;
   --base-color-coal-8: #0c0c0e;
+  /* A mat's green, and what is written on it: a higher step is darker. */
+  --base-color-moss-1: #d9e2c6;
+  --base-color-moss-2: #c5d2a8;
+  --base-color-moss-3: #c0cda2;
+  --base-color-moss-4: #5f6b4c;
+  --base-color-moss-5: #48523c;
+  --base-color-moss-6: #414b33;
+  --base-color-moss-7: #343d2b;
+  --base-color-moss-8: #1a2114;
+  /* A black cloth, and what is on it. */
+  --base-color-cloth-1: #e2e4da;
+  --base-color-cloth-2: #d9d9d0;
+  --base-color-cloth-3: #cfd3c4;
+  --base-color-cloth-4: #9aa08a;
+  --base-color-cloth-5: #34372b;
+  --base-color-cloth-6: #14150f;
+  /* The accents washed out. */
+  --base-color-red-faded: #5e2a2c;
+  --base-color-blue-faded: #2c3a57;
 
   /* Font families. The first is named as its package registers it: the variable faces add
      " Variable" to the font's own name. The rest are the fallback, on the machine already. */
@@ -195,6 +227,12 @@
   --base-font-family-heavy: "Rubik Variable", "Segoe UI", Tahoma, sans-serif;
   --base-font-family-heavy-digits:
     "Rubik Digits Variable", "Noto Sans Arabic Variable", "Segoe UI", Tahoma,
+    sans-serif;
+  /* Both scripts in one design, narrower and squarer than the wide one. */
+  --base-font-family-square: "Cairo Variable", "Segoe UI", Tahoma, sans-serif;
+  /* The same for digits, as for the wide one. */
+  --base-font-family-square-digits:
+    "Cairo Digits Variable", "Noto Sans Arabic Variable", "Segoe UI", Tahoma,
     sans-serif;
   --base-font-weight-regular: 400;
   --base-font-weight-semibold: 600;
@@ -231,15 +269,18 @@
   --base-size-colon-lift: 9%;
   --base-size-colon-lift-wide: 11.5%;
   --base-size-colon-lift-heavy: 6.6%;
+  --base-size-colon-lift-square: 10.5%;
   /* Blocks: the block-size of a strip, or the side of a box. */
   --base-size-block-sm: 100px;
   --base-size-block-md: 120px;
   --base-size-block-lg: 784px;
-  --base-size-block-xs: 88px;
+  --base-size-block-xxs: 88px;
   --base-size-block-xl: 816px;
   /* How much of one color is mixed into another. */
   --base-size-share-none: 0%;
   --base-size-share-half: 55%;
+  --base-size-block-xs: 96px;
+  --base-size-block-lg-narrow: 760px;
   /* The canvas a fixed-size layout is drawn on, before it is scaled. */
   --base-size-canvas-inline: 1920px;
   --base-size-canvas-block: 1080px;
@@ -258,6 +299,7 @@
   --base-size-radius-xxl: 56px;
   /* Of a mark, in em of its own text. */
   --base-size-radius-mark: 0.3125em;
+  --base-size-radius-mark-sm: 0.21875em;
   /* The outline of a box read at a distance. */
   --base-size-outline: 6px;
   --base-size-outline-md: 5px;
@@ -354,6 +396,24 @@
     [name]                               170px
     [header-end ladder]                  148px
     [side-end];
+  /* The side's color as a band across the middle, with a taller block on it. What fills in over the band
+     reaches a little into it. */
+  /* prettier-ignore */
+  --base-rows-band:
+    [header-start]                       8px
+    [winner]                             8px
+    [label]                              83px
+    [name]                               163px
+    [banner-start]                       46px
+    [side-start]                         12px
+    [header-end]                         16px
+    [score-start clock-start]            68px
+    [banner-end]                         261px
+    [badge]                              57px
+    [score-end]                          86px
+    [side-end]                           36px
+    [clock-end]                          88px
+    [ladder]                             148px;
   /* Half the canvas, from its outer edge to the middle: 960px in all. */
   /* prettier-ignore */
   --base-columns-outer:
@@ -381,6 +441,8 @@
   --base-size-row-score: 360.4px;
   /* And of digits alone, with next to nothing around them. */
   --base-size-row-digits: 216px;
+  /* The same in the band. */
+  --base-size-row-score-band: 386px;
 
   /* Places. */
   --base-place-start: start;
@@ -404,6 +466,30 @@
   --base-shape-circle: circle(50%);
   /* Smaller than the circle in the same box, so both look the same size. */
   --base-shape-square: inset(20px);
+
+  /* Stitching. */
+  --base-seam-none: none;
+  /* Two lines along the top of a box and two along its bottom. */
+  --base-seam-double: linear-gradient(
+    transparent 22px,
+    rgb(255 255 255 / 28%) 0 25px,
+    transparent 0 38px,
+    rgb(255 255 255 / 28%) 0 41px,
+    transparent 0 calc(100% - 41px),
+    rgb(255 255 255 / 28%) 0 calc(100% - 38px),
+    transparent 0 calc(100% - 25px),
+    rgb(255 255 255 / 28%) 0 calc(100% - 22px),
+    transparent 0
+  );
+  /* Two along the top alone, for a box read up close. */
+  --base-seam-double-sm: linear-gradient(
+    transparent 6px,
+    rgb(255 255 255 / 30%) 0 8px,
+    transparent 0 11px,
+    rgb(255 255 255 / 30%) 0 13px,
+    transparent 0
+  );
+  --base-seam-dashed: 3px dashed rgb(255 255 255 / 30%);
 
   /* Durations. */
   --base-duration-fast: 100ms;
