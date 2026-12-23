@@ -95,7 +95,7 @@ test or another fixture may import one: the rule `no-fixtures-outside-tests`.
 What a theme is, and what it may not change: "How a theme is made" in `[tokens]` of `README.md`. No
 component changes for one: it has a name to set, or needs one, with today's look as its value for all.
 
-1. **Pictures first:** `npm run looks -- --update` before any change.
+1. **Pictures first:** `npm run looks:update` before any change.
 2. **The values** go into `src/design-system/base.css`, in generic words, then `themes/<name>.css` points
    at them. Start from the nearest theme's file: every role, then the names of `theme.css` it changes.
 3. **The board** is `--board-rows` and `--half-columns`, the lines each part goes by, listed under "The
@@ -111,13 +111,14 @@ component changes for one: it has a name to set, or needs one, with today's look
 7. **The tests** run through `themes`. Give the new one its entry in `winnerSizes`
    (`Scoreboard.int.test.tsx`), `surfaces` and `round` (`look.int.test.tsx`), and `themeNames`
    (`settings.int.test.tsx`).
-8. **Look at it:** `npm run looks -- --update -t " <name>"` draws the new theme into `.looks/<name>/`, and
+8. **Look at it:** `npm run looks:update -- -t " <name>"` draws the new theme into `.looks/<name>/`, and
    `npm run looks` must then pass for the others.
 
 **Pictures of every theme.** `npm run looks` draws both windows in every theme and state
 (`looks.int.test.tsx`) and compares them with those in `.looks/`, which git ignores: they hold for one
-machine only. What differs is in `.looks/changed/`, with a picture of the difference. `-- --update` takes
-the pictures anew, and `-- -t "display refined"` takes some of them.
+machine only. What differs is in `.looks/changed/`, with a picture of the difference, and one with nothing to
+compare with fails. `npm run looks:update` takes the pictures anew, so take them on the commit to compare
+with. `-- -t "display refined"` keeps either to some of them.
 
 ## [facts] Facts
 

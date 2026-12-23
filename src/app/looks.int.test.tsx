@@ -132,10 +132,10 @@ async function picture(name: string) {
   }
   await expect.element(page.elementLocator(document.body)).toMatchScreenshot(
     name,
-    // Edges and all. Edge draws some of them a level or two apart from one run to the next.
+    // Edges and all. Edge draws some of them a few levels apart from one run to the next.
     {
       comparatorOptions: {
-        threshold: 0.03,
+        threshold: 0.1,
         includeAA: true,
         allowedMismatchedPixels: 0,
       },

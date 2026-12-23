@@ -95,8 +95,6 @@ export default defineConfig(({ mode }) => ({
           // are not in git: "Pictures of every theme" in src/app/README.md.
           name: "looks",
           include: [picturesOfLooks],
-          // Edge now and then draws a dashed edge a little apart; a change stays one every time.
-          retry: 2,
           browser: {
             ...edge(),
             expect: {
