@@ -302,9 +302,8 @@
   --base-place-start: start;
   --base-place-end: end;
   --base-place-stretch: stretch;
-  /* On the way down a box: its middle, its lower part, its foot. */
+  /* On the way down a box: its middle, its foot. */
   --base-place-half-way: 50%;
-  --base-place-low: 73%;
   --base-place-foot: 100%;
   /* In the middle of the canvas, or from its top edge. */
   --base-place-middle: middle;

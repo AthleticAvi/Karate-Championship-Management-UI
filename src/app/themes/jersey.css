@@ -61,7 +61,7 @@
   --winner-fills: var(--base-place-half);
   --score-outline: var(--base-space-4);
   --score-grows-from: var(--base-place-foot);
-  --winner-grows-from: var(--base-place-low);
+  --winner-grows-from: var(--base-place-foot);
   --size-senshu-badge: var(--base-size-block-xs);
 
   /* The clock's block, from the top edge down to the scores. */

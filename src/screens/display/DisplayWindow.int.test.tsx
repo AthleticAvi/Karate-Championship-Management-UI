@@ -574,6 +574,8 @@ test("display_jerseyAtItsLargest_growsOverNothing", async () => {
     expect(baseline - letters.up).toBeGreaterThanOrEqual(206);
     expect(box(group as Element).width).toBeGreaterThan(864);
     const lines = box(side.getByRole("paragraph").element());
+    // The outline of the score ends at 750; the letters start 10 px down the first line.
+    expect(lines.top + 10 * 1.05).toBeGreaterThanOrEqual(750);
     // Of its last line's 77 px the letters stand on the 60th.
     expect(lines.bottom - 17 * 1.05 + letters.down).toBeLessThanOrEqual(932);
     await shown.screen.unmount();
