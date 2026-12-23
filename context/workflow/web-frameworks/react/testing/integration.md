@@ -1,6 +1,6 @@
 # Integration tests in a real browser
 
-Applies when: an integration test of React components, Vitest browser mode, a browser test project, @vitest/browser-playwright, a test in Edge or Chrome, vitest-browser-react, Testing Library in browser mode, cleanup between tests, user-event, jest-dom, expect.element, MSW in tests, mocking the network, mockServiceWorker.js, the worker script in the build output, worker.start throws, the worker is already started, onUnhandledRequest, onUnhandledFrame, a test helper shared across layers, rendering with translations in a test, a screen test that cannot reach the composition root, "Cannot find element with locator: locator('html')", the second test finds two elements, a test that fails only in a shuffled run, a test that fails only on a busy or slow machine, a button detached from the DOM during a click, typing that lands in the wrong form, toHaveTextContent, toMatchTextContent, test.for, page.viewport, an element "not visible" in a narrow test page
+Applies when: an integration test of React components, Vitest browser mode, a browser test project, @vitest/browser-playwright, a test in Edge or Chrome, vitest-browser-react, Testing Library in browser mode, cleanup between tests, user-event, jest-dom, expect.element, MSW in tests, mocking the network, mockServiceWorker.js, the worker script in the build output, worker.start throws, the worker is already started, onUnhandledRequest, onUnhandledFrame, a test helper shared across layers, rendering with translations in a test, a screen test that cannot reach the composition root, "Cannot find element with locator: locator('html')", the second test finds two elements, a test that fails only in a shuffled run, a test that fails only on a busy or slow machine, a button detached from the DOM during a click, typing that lands in the wrong form, toHaveTextContent, toMatchTextContent, test.for, page.viewport, an element "not visible" in a narrow test page, port 23315 already in use, toMatchScreenshot, comparing pictures before and after a style change, a storage event that never fires in a test, tests sharing localStorage
 Status: enforced
 Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
 
@@ -44,6 +44,10 @@ Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
   helper that renders must import `render` from the package's main entry: the `/pure` entry
   registers nothing, and a strict query in the next test then finds two elements and times out.
   Checked by: the suite, which fails that way.
+- **Where `@testing-library/react` stays:** it cleans up by itself only where `afterEach` is a global.
+  With Vitest's globals off, call `cleanup` in an `afterEach` in a setup file, and wrap `render`'s
+  `baseElement` with `page.elementLocator(...)` from `vitest/browser`. Checked by: the suite, which
+  finds two elements in the next test.
 - Assert on the page with `await expect.element(locator)`: it retries until the matcher passes or
   times out. The DOM matchers are built in, a fork of jest-dom: no jest-dom package. Review-only.
 - Interact with `userEvent` from `vitest/browser`, not `@testing-library/user-event`, which the
@@ -83,6 +87,18 @@ Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
 - **The test page is 414 × 896 px by default** (`browser.viewport`). A layout made for a larger window wraps or
   shrinks, and an element squeezed to no width is "not visible". Set the target window with
   `page.viewport(width, height)`. Review-only.
+- **Two browser suites on one machine clash:** "Port 23315 is already in use", Vitest 5's fixed browser
+  port. `--browser.api.port` does nothing: `browser.api` gave way to `test.api`. Set `api.port` in the
+  browser project's own `test` config, or run one at a time. Learned in practice.
+- **A style change that should change nothing** is checked with pictures: `toMatchScreenshot` in a
+  project of its own, with references taken on the commit before. They hold for one machine, so keep
+  them out of git. Load the fonts and finish the animations first.
+- **`toMatchScreenshot` can pass with nothing to compare with:** outside CI a missing reference is
+  written, and a retry then compares the page with itself. Compare with `--update=none`, and take
+  new references with a command of its own. Checked by: a run with one reference removed, which fails.
+- **Test files share one origin, so one `localStorage`.** Give each test a key of its own. The
+  `storage` event never fires in the window that wrote: write from an `iframe` to stand for another
+  window. Review-only.
 
 ## [network] The network, mocked at its boundary
 
@@ -147,14 +163,19 @@ Builds on: `testing/testing.md`, `languages/typescript/testing/unit.md`
   `expect.element`.
 - vitest.dev/guide/test-context: the builder `test.extend`, `auto`, `scope: "file"`,
   `onCleanup`.
+- testing-library.com/docs/react-testing-library/setup: cleanup needs the `afterEach` global, or a
+  manual `cleanup` in a setup file.
 - The vitest-browser-react README: cleanup before each test, the `/pure` entry.
 - vitest.dev/api/browser/assertions, vitest.dev/api/test and vitest.dev/config/browser/viewport:
   the text matchers, `test.for`, the default page size.
+- developer.mozilla.org, "Window: storage event": not fired on the window that made the change.
 - mswjs.io/docs/recipes/vitest-browser-mode and mswjs.io/docs/integrations/vitest: the fixture,
   `resetHandlers`, `worker.use`, no `stop()`.
 - mswjs.io/docs/migrations/2.x-to-3.x: `msw/http`, `onUnhandledFrame`, `start()` throws when
   started.
 - mswjs.io/docs/integrations/vite: the plugin and its `worker-only` mode.
+- Read from the source of Vitest 5.1: the browser project's port from `test.api`, `browser.api`
+  deprecated; a missing reference under each `update` setting.
 - Learned in practice, Vitest 5.1 and MSW 3.0 in Edge, and read from their source: the recipe's
   per-test start failing on a file's second test; the `worker-only` plugin emitting the script in
   `generateBundle`; `vite build` ignoring project plugins; the `"error"` strategy erroring the

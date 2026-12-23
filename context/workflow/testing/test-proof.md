@@ -1,6 +1,6 @@
 # Test proof
 
-Applies when: writing any new test, in any stack, proving a test tests real behaviour
+Applies when: writing any new test, in any stack, proving a test tests real behaviour, a deliberate break, restoring after a break, git checkout discarded uncommitted work
 Status: enforced
 
 ## Index
@@ -18,6 +18,8 @@ A passing test proves nothing until it has failed for the right reason. For ever
 3. Restore the code. Record what was broken in the PR. A restore that keeps the file's older
    timestamp leaves the broken build in place: an incremental build sees nothing newer and keeps
    the output compiled from the break. Touch the file or clean the build after restoring.
+   Restoring with `git checkout <file>` also discards the file's uncommitted work: commit first,
+   or break and restore through a stash or a copy of the file. Learned in practice.
 
 If the test still passes, it is testing nothing. Fix the test, not the code.
 
