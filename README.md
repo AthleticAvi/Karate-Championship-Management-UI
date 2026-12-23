@@ -289,6 +289,9 @@ by him later. What is dated 2026-12-21 below is that proposal.
   loser's half goes to its dim color. The reason sits under the clock. A draw dims neither side;
   a double disqualification dims both, except in a medal bout, which still has a winner: "both
   disqualified" then stands under how it was won. Shown once the result is approved, not before.
+- **Who is out is named too** (2026-12-23): a side that lost by Hansoku, Shikkaku or Kiken says
+  disqualified, or withdrew, in the place where the other says winner, at 64 px and with no animation.
+  Both say it when both are disqualified, but the winner of a medal bout, who says winner.
 - **The winner under a two-line name** (2026-12-22, proposed in issue #42): the word stays under
   the name, at 64 px instead of 110 px, so both fit in the filled header, clear of each other and
   of the clock's block.
@@ -1266,6 +1269,8 @@ the translation in `terms.meaning`.
 | Scorekeeper  | مسجّل النقاط          | Scorekeeper                      |
 | Admin        | المشرف               | Admin                            |
 | Winner       | الفائز               | Winner                           |
+| Disqualified | مستبعَد               | Disqualified                     |
+| Withdrawn    | منسحب                | Withdrew                         |
 
 Roles on the panel (2026-12-22), under `setup.bouts.roles`: Referee حكم الساحة, Judge قاضٍ, Kansa
 مراقب المباراة (Kansa), Video review judge حكم مراجعة الفيديو.

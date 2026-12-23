@@ -626,6 +626,109 @@ test.each(nameCases)(
   },
 );
 
+test.each(nameCases)(
+  "scoreboard_out_isSaidOnTheSideItIsAndCoversNothing $displayTheme, $language, $leftSide on the left",
+  async (shownAs) => {
+    const cases = (
+      [
+        ["HANSOKU", "disqualified"],
+        ["KIKEN", "withdrawn"],
+      ] as const
+    ).flatMap((out) =>
+      [shortNames, longNames].map((pair) => [out, pair] as const),
+    );
+    for (const [[reason, key], pair] of cases) {
+      const winner = shownAs.leftSide;
+      const shown = await showNames(pair, shownAs, {
+        status: "APPROVED",
+        result: aResult({ winner, reason }),
+        aka: {
+          ...named(winner === "AKA" ? pair[0] : pair[1]),
+          hasSenshu: true,
+        },
+        ao: { ...named(winner === "AKA" ? pair[1] : pair[0]), hasSenshu: true },
+      });
+      const text = shown.translations.t(`terms.meaning.${key}`);
+      const word = shown.right.getByText(text, { exact: true });
+
+      await expect.element(word).toBeVisible();
+      await expect
+        .element(shown.left.getByText(text, { exact: true }))
+        .not.toBeInTheDocument();
+      expect(fontSize(word.element())).toBe("64px");
+      const lines = pair === longNames ? 2 : 1;
+      await expect
+        .poll(() => linesOf(shown.names[1].element()))
+        .toHaveLength(lines);
+      // The row it is in: its own letters reach past a line height under 1.
+      const own = box(
+        page.elementLocator(word.element().closest("div") as Element),
+      );
+      expect(linesOf(word.element())).toHaveLength(1);
+      expect(own.left).toBeGreaterThan(960);
+      expect(own.right).toBeLessThanOrEqual(1920 - 47.5);
+      const side = shown.right;
+      const others = {
+        clock: blockOf(shown.clock).getBoundingClientRect(),
+        label: box(side.getByText(/^(AKA|AO)$/)),
+        meaning: box(
+          side.getByText(
+            shown.translations.t(
+              winner === "AKA" ? "terms.meaning.ao" : "terms.meaning.aka",
+            ),
+            { exact: true },
+          ),
+        ),
+        badge: box(side.getByText("Senshu", { exact: true })),
+      };
+      for (const [name, other] of Object.entries(others)) {
+        const isClear =
+          own.right <= other.left ||
+          own.left >= other.right ||
+          own.bottom <= other.top ||
+          own.top >= other.bottom;
+        expect(isClear, `${name}, ${reason}, ${String(lines)}`).toBe(true);
+      }
+      // Their rows overlap by the 12 px some themes lift the name: less than the room around the letters.
+      const name = box(shown.names[1]);
+      expect(
+        own.bottom <= name.top + 12.5 || own.top >= name.bottom - 0.5,
+        `name, ${reason}, ${String(lines)}`,
+      ).toBe(true);
+      await shown.screen.unmount();
+    }
+  },
+);
+
+test("scoreboard_bothDisqualified_isSaidOnBothButTheWinnerOfAMedalBout", async () => {
+  const both = {
+    outcome: "NO_RESULT",
+    winner: undefined,
+    reason: "DOUBLE_DISQUALIFICATION",
+    isBothDisqualified: true,
+  } as const;
+  const none = await show({
+    game: { status: "APPROVED", result: aResult(both) },
+  });
+  await expect.element(none.aka.getByText("مستبعَد")).toBeVisible();
+  await expect.element(none.ao.getByText("مستبعَد")).toBeVisible();
+  await none.screen.unmount();
+
+  const medal = await show({
+    game: {
+      status: "APPROVED",
+      result: aResult({
+        winner: "AKA",
+        reason: "POINTS",
+        isBothDisqualified: true,
+      }),
+    },
+  });
+  await expect.element(medal.ao.getByText("مستبعَد")).toBeVisible();
+  await expect.element(medal.aka.getByText("الفائز")).toBeVisible();
+  await expect.element(medal.aka.getByText("مستبعَد")).not.toBeInTheDocument();
+});
+
 test.each(["-", "\u2010"])(
   "scoreboard_hyphenatedName_breaksBetweenWordsOnly %s",
   async (hyphen) => {

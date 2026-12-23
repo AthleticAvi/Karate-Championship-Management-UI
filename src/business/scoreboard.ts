@@ -58,6 +58,39 @@ export function standing(game: Game, side: SideName): Standing {
 }
 
 /**
+ * What put a side out, once the result is approved. The winner of a medal bout is not told so: that
+ * both were disqualified stands with the reason.
+ */
+export function whyOut(
+  game: Game,
+  side: SideName,
+): "disqualified" | "withdrawn" | undefined {
+  const result = announcedResult(game);
+  if (result === undefined || result.winner === side) {
+    return undefined;
+  }
+  if (result.isBothDisqualified) {
+    return "disqualified";
+  }
+  switch (result.reason) {
+    case "HANSOKU":
+    case "SHIKKAKU":
+    case "DOUBLE_DISQUALIFICATION":
+      return "disqualified";
+    case "KIKEN":
+      return "withdrawn";
+    case "LEAD":
+    case "POINTS":
+    case "SENSHU":
+    case "IPPON":
+    case "WAZA_ARI":
+    case "HANTEI":
+    case "HIKIWAKE":
+      return undefined;
+  }
+}
+
+/**
  * The penalty ladder: one step per CHUI the settings allow, then HANSOKU CHUI and HANSOKU. A
  * level can be given without the ones below it, so each step reads its own count.
  */
