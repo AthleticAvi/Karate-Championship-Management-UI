@@ -70,6 +70,8 @@
   display: -webkit-box;
   /* Room for the dots of a last yeh, and for next to nothing of a line that is cut off. */
   overflow: clip;
+  /* Narrower than its longest word, so it never pushes the score out. */
+  min-inline-size: 0;
   overflow-clip-margin: var(--size-letter-reach);
   font-weight: var(--font-strong-weight);
   line-height: 1.25;

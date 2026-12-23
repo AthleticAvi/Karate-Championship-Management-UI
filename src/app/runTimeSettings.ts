@@ -18,23 +18,26 @@ export function createRunTimeSettings(
   { load, save, listen }: StoredSettings,
   prepare?: (settings: Settings) => Promise<unknown>,
 ): SettingsStore {
-  const { subscribe, getSnapshot, set } = createStore(readSettings(load()));
+  // What is stored, also while a write of another window waits to be shown: a change made here is
+  // added to it, or saving it would take that write back.
+  let latest = readSettings(load());
+  const { subscribe, getSnapshot, set } = createStore(latest);
   return {
     subscribe,
     getSnapshot,
     change: (change) => {
-      const next = { ...getSnapshot(), ...change };
-      set(next);
-      save(next);
+      latest = { ...latest, ...change };
+      set(latest);
+      save(latest);
     },
     close: listen(() => {
-      const next = readSettings(load());
+      latest = readSettings(load());
       if (prepare === undefined) {
-        set(next);
+        set(latest);
       } else {
-        // Read again after the wait: a later write may have been ready first.
-        void prepare(next).then(() => {
-          set(readSettings(load()));
+        // The latest by then: a later write may have been ready first.
+        void prepare(latest).then(() => {
+          set(latest);
         });
       }
     }),

@@ -461,6 +461,26 @@ test("settingsView_eitherLanguageOrLook_staysInTheMiddle", async ({
   expect(legend().left).toBeCloseTo(column.left, 0);
 });
 
+test("desk_nameOfOneEndlessWord_leavesTheScoreInItsPlace", async ({
+  network,
+}) => {
+  const name = "Abdelrahmanabdelmoneimabdellatifelshahaby";
+  const game = aScoredGame({
+    aka: aSideView({ athlete: { id: "a", name, known: true } }),
+  });
+  const opened = await openControlWindow(network, game, "keeper");
+  await userEvent.click(
+    opened.screen.getByRole("button", { name: new RegExp(name) }),
+  );
+  const half = opened.screen.getByRole("region", { name: "AKA" }).last();
+  await expect.element(half.getByRole("status")).toBeVisible();
+  const panel = half.element().getBoundingClientRect();
+  const score = half.getByRole("status").element().getBoundingClientRect();
+
+  expect(score.left).toBeCloseTo(panel.left + 16, 0);
+  expect(score.right).toBeLessThan(panel.right);
+});
+
 test("desk_nameEndingInAYeh_keepsItsDots", async ({ network }) => {
   const name = "الشناوي";
   const game = aScoredGame({

@@ -98,6 +98,23 @@ describe("createRunTimeSettings", () => {
     await Promise.resolve();
     expect(settings.getSnapshot().displayTheme).toBe("light");
   });
+
+  it("adds a change to a write that is still being prepared, and takes none of it back", () => {
+    const storage = fakeStorage();
+    const settings = createRunTimeSettings(
+      storage,
+      () => new Promise(() => undefined),
+    );
+
+    storage.writeFromAnotherWindow({ displayTheme: "dark" });
+    settings.change({ corners: "square" });
+
+    expect(storage.load()).toEqual({
+      ...defaultSettings,
+      displayTheme: "dark",
+      corners: "square",
+    });
+  });
 });
 
 describe("followSettingsLook", () => {
