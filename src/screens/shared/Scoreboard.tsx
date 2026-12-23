@@ -31,7 +31,8 @@ type ScoreboardProps = {
  */
 export function Scoreboard({ followed, cues, settings }: ScoreboardProps) {
   return (
-    <Stage>
+    // Another theme is another board: what was measured in the old one, such as a name, starts anew.
+    <Stage key={settings.displayTheme} theme={settings.displayTheme}>
       {followed === undefined ? (
         <IdleBoard settings={settings} />
       ) : (

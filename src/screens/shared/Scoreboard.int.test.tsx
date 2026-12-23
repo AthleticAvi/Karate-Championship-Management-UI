@@ -12,7 +12,13 @@ import {
   type Connection,
   type LiveGame,
 } from "../../business/liveGame.ts";
-import { defaultSettings, type Settings } from "../../business/settings.ts";
+import {
+  defaultSettings,
+  digitStyles,
+  themes,
+  type Settings,
+  type Theme,
+} from "../../business/settings.ts";
 import { createStore } from "../../data/store.ts";
 import { Scoreboard } from "./Scoreboard.tsx";
 
@@ -410,6 +416,12 @@ function linesPerWord(element: Element) {
 }
 
 const shortNames = ["محمد علي", "Sam Lee"] as const;
+/** The word winner beside a name on one line, and on two: stage px. */
+const winnerSizes = {
+  refined: ["100px", "70px"],
+  dark: ["110px", "64px"],
+  light: ["110px", "64px"],
+} as const satisfies Record<Theme, unknown>;
 const longNames = [
   "عبد الرحمن محمد عبد اللطيف نور الدين الشهابي",
   "Abdelrahman Mohamed Abdellatif Elshahaby",
@@ -419,18 +431,25 @@ const endlessNames = [
   `${longNames[1]} Elhusseiny Abdelmoneim Abdelhamid Elsayed Ibrahim`,
 ] as const;
 
-const nameCases = ["ar", "en"].flatMap((language) =>
-  (["AKA", "AO"] as const).map((leftSide) => ({ language, leftSide })),
+// Light and dark show the audience the same.
+const nameCases = (["refined", "dark"] as const).flatMap((displayTheme) =>
+  ["ar", "en"].flatMap((language) =>
+    (["AKA", "AO"] as const).map((leftSide) => ({
+      displayTheme,
+      language,
+      leftSide,
+    })),
+  ),
 );
 
 /** One name per half, then the halves' names the other way round. */
 async function showNames(
   [first, second]: readonly [string, string],
-  { language, leftSide }: (typeof nameCases)[number],
+  { displayTheme, language, leftSide }: (typeof nameCases)[number],
   game: Partial<Game> = {},
 ) {
   const shown = await show({
-    settings: { leftSide },
+    settings: { displayTheme, leftSide },
     game: {
       aka: named(leftSide === "AKA" ? first : second),
       ao: named(leftSide === "AKA" ? second : first),
@@ -449,7 +468,7 @@ async function showNames(
 }
 
 test.each(nameCases)(
-  "scoreboard_shortName_takesOneLineAtFullSize $language, $leftSide on the left",
+  "scoreboard_shortName_takesOneLineAtFullSize $displayTheme, $language, $leftSide on the left",
   async (shownAs) => {
     const { names, left, translations } = await showNames(shortNames, shownAs, {
       status: "APPROVED",
@@ -457,9 +476,8 @@ test.each(nameCases)(
     });
     const word = left.getByText(translations.t("terms.meaning.winner"));
 
-    // Under a name on one line, the word keeps the names' size.
     await expect.element(word).toBeVisible();
-    expect(fontSize(word.element())).toBe("110px");
+    expect(fontSize(word.element())).toBe(winnerSizes[shownAs.displayTheme][0]);
     for (const name of names) {
       // Shrink to fit keeps a pixel to spare, so a hair under the full size.
       await expect
@@ -471,7 +489,7 @@ test.each(nameCases)(
 );
 
 test.each(nameCases)(
-  "scoreboard_longName_takesTwoLinesAtTheOuterEdge $language, $leftSide on the left",
+  "scoreboard_longName_takesTwoLinesAtTheOuterEdge $displayTheme, $language, $leftSide on the left",
   async (shownAs) => {
     for (const pair of [longNames, [longNames[1], longNames[0]] as const]) {
       const { names, screen } = await showNames(pair, shownAs);
@@ -481,7 +499,7 @@ test.each(nameCases)(
         await expect.poll(() => linesOf(element)).toHaveLength(2);
         expect(fontSize(element)).toBe("64px");
         // Room under the second line for the letters that reach below it.
-        expect(getComputedStyle(element).overflowClipMargin).toBe("16px");
+        expect(getComputedStyle(element).overflowClipMargin).toBe("24px");
         expect(element.scrollWidth).toBeLessThanOrEqual(element.clientWidth);
         expect(new Set(linesPerWord(element))).toEqual(new Set([1]));
         for (const line of linesOf(element)) {
@@ -498,7 +516,7 @@ test.each(nameCases)(
 );
 
 test.each(nameCases)(
-  "scoreboard_nameBeyondTwoLines_isCutAfterTheSecond $language, $leftSide on the left",
+  "scoreboard_nameBeyondTwoLines_isCutAfterTheSecond $displayTheme, $language, $leftSide on the left",
   async (shownAs) => {
     const { names } = await showNames(endlessNames, shownAs);
 
@@ -516,7 +534,7 @@ test.each(nameCases)(
 );
 
 test.each(nameCases)(
-  "scoreboard_winnerWithATwoLineName_keepsBothClearOfTheClock $language, $leftSide on the left",
+  "scoreboard_winnerWithATwoLineName_keepsBothClearOfTheClock $displayTheme, $language, $leftSide on the left",
   async (shownAs) => {
     for (const winner of ["AKA", "AO"] as const) {
       const shown = await showNames(longNames, shownAs, {
@@ -537,13 +555,25 @@ test.each(nameCases)(
       const block = blockOf(shown.clock).getBoundingClientRect();
 
       expect(block.width).toBeCloseTo(784, 0);
-      expect(fontSize(word.element())).toBe("64px");
-      expect(box(word).top).toBeGreaterThanOrEqual(box(name).bottom);
+      expect(fontSize(word.element())).toBe(
+        winnerSizes[shownAs.displayTheme][1],
+      );
+      if (shownAs.displayTheme === "refined") {
+        // Beside the label, at the half's inner edge.
+        const label = side
+          .getByText("AKA", { exact: true })
+          .or(side.getByText("AO", { exact: true }));
+        expect(box(word).top).toBeCloseTo(24, 0);
+        expect(Math.abs(box(word).left - box(label).left)).toBeGreaterThan(300);
+        expect(box(word).bottom).toBeLessThanOrEqual(box(name).top + 8.5);
+      } else {
+        expect(box(word).top).toBeGreaterThanOrEqual(box(name).bottom);
+        expect(
+          box(word).right <= block.left || box(word).left >= block.right,
+        ).toBe(true);
+      }
       // Clear of the row over the block too, which a lost connection grows it into.
       expect(box(name).bottom).toBeLessThanOrEqual(block.top - 120 + 0.5);
-      expect(
-        box(word).right <= block.left || box(word).left >= block.right,
-      ).toBe(true);
       await shown.screen.unmount();
     }
   },
@@ -553,7 +583,7 @@ test.each(["-", "\u2010"])(
   "scoreboard_hyphenatedName_breaksBetweenWordsOnly %s",
   async (hyphen) => {
     const { aka } = await show({
-      game: { aka: named(`Mohamed Aly Abdellatif${hyphen}Elshahaby Omar`) },
+      game: { aka: named(`Mohamed Aly Abdellatif${hyphen}Elshahaby`) },
     });
     const name = aka.getByRole("paragraph");
 
@@ -596,10 +626,26 @@ test("scoreboard_namesOfAnyLength_moveNothingElse", async () => {
   expect(await positions(endlessNames[1])).toEqual(short);
 });
 
-test.each(["علي", "يوسف", "محيي", "إياد", "عمرو", "Gyögy Papp"])(
-  "scoreboard_nameOnOneLine_showsEveryLetterWhole %s",
-  async (name) => {
-    const { aka } = await show({ game: { aka: named(name) } });
+const lettersOfEveryReach = [
+  "علي",
+  "يوسف",
+  "محيي",
+  "إياد",
+  "عمرو",
+  "Gyögy Papp",
+];
+
+test.each(
+  themes.flatMap((displayTheme) =>
+    lettersOfEveryReach.map((name) => ({ displayTheme, name })),
+  ),
+)(
+  "scoreboard_nameOnOneLine_showsEveryLetterWhole $displayTheme, $name",
+  async ({ displayTheme, name }) => {
+    const { aka } = await show({
+      settings: { displayTheme },
+      game: { aka: named(name) },
+    });
     const line = aka.getByText(name).element();
     const { font, lineHeight, overflowClipMargin } = getComputedStyle(line);
     const ink = document.createElement("canvas").getContext("2d");
@@ -617,6 +663,74 @@ test.each(["علي", "يوسف", "محيي", "إياد", "عمرو", "Gyögy Pap
     expect(reach).toBeLessThanOrEqual(
       line.clientHeight + parseFloat(overflowClipMargin),
     );
+    // And over the banner, which starts here.
+    expect(line.getBoundingClientRect().top + reach).toBeLessThanOrEqual(284);
+  },
+);
+
+const digitCases = themes.flatMap((displayTheme) =>
+  digitStyles.map((digits) => ({ displayTheme, digits })),
+);
+
+test.each(digitCases)(
+  "scoreboard_everyDigit_isAsWideAsTheNext $displayTheme, $digits",
+  async (settings) => {
+    const { aka, clock } = await show({
+      settings,
+      game: { aka: { ...named("محمد"), total: 7 } },
+    });
+    const digits = new Intl.NumberFormat(
+      settings.digits === "western" ? "ar-u-nu-latn" : "ar-u-nu-arab",
+    );
+    const seconds = clock.element().querySelectorAll("bdi")[1];
+    const score = aka.getByText(digits.format(7), { exact: true }).element();
+    for (const element of [seconds, score]) {
+      if (element === undefined) {
+        throw new Error("The clock shows no seconds");
+      }
+      const widths = [...Array(10).keys()].map((digit) => {
+        element.textContent = digits.format(digit);
+        return element.getBoundingClientRect().width;
+      });
+      expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(0.1);
+    }
+  },
+);
+
+test.each(digitCases)(
+  "scoreboard_longestTimesAndScores_fitTheirPlaces $displayTheme, $digits",
+  async (settings) => {
+    for (const minutes of [3, 10, 59]) {
+      const { aka, ao, clock, screen } = await show({
+        settings,
+        remainingMs: minutes * 60_000,
+        game: {
+          aka: { ...named("محمد"), total: 28 },
+          ao: { ...named("سالم"), total: 10 },
+        },
+      });
+      const digits = new Intl.NumberFormat(
+        settings.digits === "western" ? "ar-u-nu-latn" : "ar-u-nu-arab",
+      );
+      const block = blockOf(clock).getBoundingClientRect();
+      const time = document.createRange();
+      time.selectNodeContents(clock.element());
+
+      expect(block.width).toBeCloseTo(784, 0);
+      expect(time.getBoundingClientRect().left - block.left).toBeGreaterThan(
+        24,
+      );
+      expect(block.right - time.getBoundingClientRect().right).toBeGreaterThan(
+        24,
+      );
+      const left = box(ao.getByText(digits.format(10), { exact: true }));
+      const right = box(aka.getByText(digits.format(28), { exact: true }));
+      expect(left.left).toBeGreaterThan(24);
+      expect(left.right).toBeLessThan(block.left - 24);
+      expect(right.left).toBeGreaterThan(block.right + 24);
+      expect(right.right).toBeLessThan(1920 - 24);
+      await screen.unmount();
+    }
   },
 );
 

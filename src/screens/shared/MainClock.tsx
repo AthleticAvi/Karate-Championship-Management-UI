@@ -46,6 +46,7 @@ export function MainClock({
     <div
       className={classes.digits}
       role="timer"
+      data-long={minutes > 9}
       data-near-end={phase !== "calm"}
       data-new={isAnimated && seen.isNew ? phase : undefined}
     >

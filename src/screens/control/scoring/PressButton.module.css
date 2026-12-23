@@ -40,7 +40,7 @@
 .key {
   min-inline-size: calc(var(--size-text-sm) * 1.5);
   padding-inline: calc(var(--space-1) / 2);
-  border: var(--size-control-outline) solid currentcolor;
+  border: var(--size-key-outline) solid currentcolor;
   border-radius: var(--key-radius);
   font-family: var(--font-latin);
   font-size: var(--size-text-sm);
@@ -94,7 +94,7 @@
 
 /* On its athlete's color, --field and --ink of SideDesk.module.css. Filled is held, or pressed. */
 .side {
-  border-color: var(--ink);
+  border-color: var(--side-button-outline);
   background-color: var(--side-button-fill);
   color: var(--ink);
 }

@@ -1,6 +1,11 @@
 import { expect, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { cornerStyles, themes, type Settings } from "../business/settings.ts";
+import {
+  cornerStyles,
+  themes,
+  type Settings,
+  type Theme,
+} from "../business/settings.ts";
 import {
   aChampionship,
   anAthlete,
@@ -8,6 +13,7 @@ import {
 } from "./testing/championshipFixture.ts";
 import { test } from "./testing/network.ts";
 import { openControlWindow } from "./testing/openControlWindow.tsx";
+import { aSideView } from "../gateways/gameViewFixture.ts";
 import { aScoredGame } from "./testing/scoredGameFixture.ts";
 
 // The themes and the corners, on the control window as the page builds it.
@@ -40,13 +46,23 @@ function contrast(one: Color, other: Color) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-/** The color behind what an element draws: its own fill, or the nearest one around it. */
+/** One color over another, as the page shows a fill that lets some through. */
+function over([red, green, blue, alpha]: Color, below: Color): Color {
+  const mixed = [red, green, blue].map(
+    (channel, index) => channel * alpha + (below[index] ?? 0) * (1 - alpha),
+  );
+  return [mixed[0] ?? 0, mixed[1] ?? 0, mixed[2] ?? 0, 1];
+}
+
+/** The color behind what an element draws: its own fill, over whatever is around it. */
 function behind(element: Element): Color {
+  const through: Color[] = [];
   for (let at: Element | null = element; at !== null; at = at.parentElement) {
     const fill = parsed(getComputedStyle(at).backgroundColor);
     if (fill[3] === 1) {
-      return fill;
+      return through.reduceRight((below, color) => over(color, below), fill);
     }
+    through.push(fill);
   }
   throw new Error("Nothing is behind it");
 }
@@ -312,14 +328,18 @@ function radii({ screen }: Opened) {
   };
 }
 
-const round = {
-  panel: "12px",
-  button: "12px",
-  key: "6px",
-  preview: "12px",
-  clock: "40px",
-  step: "0px",
-};
+/** Every box's corners when they are rounded, by the theme. */
+function round(theme: Theme) {
+  const box = theme === "refined" ? "8px" : "12px";
+  return {
+    panel: box,
+    button: box,
+    key: "6px",
+    preview: box,
+    clock: "40px",
+    step: "0px",
+  };
+}
 const looks = themes.flatMap((theme) =>
   cornerStyles.map((corners) => ({ theme, corners })),
 );
@@ -330,14 +350,16 @@ test.for(looks)(
     const opened = await openControlWindow(network, aScoredGame(), "keeper");
     await openDesk(opened);
     const before = previewColors(opened);
-    expect(radii(opened)).toEqual(round);
+    expect(radii(opened)).toEqual(round("refined"));
 
     opened.settings.change({ theme, corners });
 
     expect(radii(opened)).toEqual(
       corners === "rounded"
-        ? round
-        : Object.fromEntries(Object.keys(round).map((box) => [box, "0px"])),
+        ? round(theme)
+        : Object.fromEntries(
+            Object.keys(round(theme)).map((box) => [box, "0px"]),
+          ),
     );
     expect(previewColors(opened)).toEqual(before);
     const surface = getComputedStyle(document.documentElement).backgroundColor;
@@ -346,6 +368,29 @@ test.for(looks)(
     );
   },
 );
+
+test("preview_displaysThemeChanged_followsItAndTheWindowDoesNot", async ({
+  network,
+}) => {
+  const opened = await openControlWindow(network, aScoredGame(), "keeper");
+  await openDesk(opened);
+  const { screen, settings } = opened;
+  settings.change({ theme: "light" });
+  const fonts = () =>
+    [screen.getByRole("timer").last(), screen.getByRole("timer").first()].map(
+      (clock) => getComputedStyle(clock.element()).fontFamily.split(",")[0],
+    );
+  expect(fonts()).toEqual([
+    '"Alexandria Digits Variable"',
+    '"Noto Sans Arabic Variable"',
+  ]);
+
+  settings.change({ theme: "refined", displayTheme: "dark" });
+
+  await expect
+    .poll(fonts)
+    .toEqual(['"Noto Sans Arabic Variable"', '"Alexandria Digits Variable"']);
+});
 
 test.for(themes)(
   "focusRing_%s_standsOutOnASideAsOnTheSurface",
@@ -415,3 +460,101 @@ test("settingsView_eitherLanguageOrLook_staysInTheMiddle", async ({
   expect(sideways()).toEqual([column.left, column.right]);
   expect(legend().left).toBeCloseTo(column.left, 0);
 });
+
+test("desk_nameOfOneEndlessWord_leavesTheScoreInItsPlace", async ({
+  network,
+}) => {
+  const name = "Abdelrahmanabdelmoneimabdellatifelshahaby";
+  const game = aScoredGame({
+    aka: aSideView({ athlete: { id: "a", name, known: true } }),
+  });
+  const opened = await openControlWindow(network, game, "keeper");
+  await userEvent.click(
+    opened.screen.getByRole("button", { name: new RegExp(name) }),
+  );
+  const half = opened.screen.getByRole("region", { name: "AKA" }).last();
+  await expect.element(half.getByRole("status")).toBeVisible();
+  const panel = half.element().getBoundingClientRect();
+  const score = half.getByRole("status").element().getBoundingClientRect();
+
+  expect(score.left).toBeCloseTo(panel.left + 16, 0);
+  expect(score.right).toBeLessThan(panel.right);
+});
+
+test("desk_nameEndingInAYeh_keepsItsDots", async ({ network }) => {
+  const name = "الشناوي";
+  const game = aScoredGame({
+    aka: aSideView({ athlete: { id: "a", name, known: true } }),
+  });
+  const opened = await openControlWindow(network, game, "keeper");
+  await userEvent.click(opened.screen.getByRole("button", { name: /الشناوي/ }));
+  const shown = opened.screen
+    .getByRole("region", { name: "AKA" })
+    .last()
+    .getByText(name);
+  await expect.element(shown).toBeVisible();
+  await document.fonts.ready;
+  const line = shown.element();
+  const { font, lineHeight, overflowClipMargin } = getComputedStyle(line);
+  const ink = document.createElement("canvas").getContext("2d");
+  if (ink === null) {
+    throw new Error("No canvas to measure on");
+  }
+  ink.font = font;
+  const measured = ink.measureText(name);
+  const { fontBoundingBoxAscent: ascent, fontBoundingBoxDescent: descent } =
+    measured;
+  // The font's own box is centered on the line, and the letters hang from its baseline.
+  const baseline = (parseFloat(lineHeight) - ascent - descent) / 2 + ascent;
+
+  expect(baseline + measured.actualBoundingBoxDescent).toBeLessThanOrEqual(
+    line.clientHeight + parseFloat(overflowClipMargin),
+  );
+});
+
+test.for(themes)(
+  "desk_%s_holdsTheLongestWordsInTheirButtons",
+  async (theme, { network }) => {
+    const athlete = (id: string, name: string) => ({ id, name, known: true });
+    const game = aScoredGame({
+      status: "FIGHTING",
+      mainClock: { running: false, remainingMs: 600_000 },
+      aka: aSideView({
+        total: 28,
+        athlete: athlete("a", "محمد عبد الرحمن عبد العزيز نور الدين الشناوي"),
+      }),
+      ao: aSideView({
+        total: 28,
+        athlete: athlete("b", "Abdelrahman Mohamed Abdellatif Elshahaby"),
+      }),
+    });
+    const opened = await openControlWindow(network, game, "keeper");
+    const { settings, translations } = opened;
+    settings.change({ theme });
+    await openDesk(opened);
+    await page.viewport(1366, 690);
+    // The final warning, which is the longest to take back, and then the withdrawn advantage.
+    for (const key of ["m", "m", "m", "m", "z", "z", "z", "z", "p", "p"]) {
+      const { length } = game.writes;
+      await userEvent.keyboard(key);
+      await expect.poll(() => game.writes.length).toBe(length + 1);
+    }
+    for (const language of ["ar", "en"]) {
+      await translations.changeLanguage(language);
+      await document.fonts.ready;
+
+      const parts = [...document.querySelectorAll("main button, main output")];
+      expect(parts.length).toBeGreaterThan(20);
+      // A pixel to spare: both widths are rounded.
+      expect(
+        parts
+          .filter(
+            ({ scrollWidth, clientWidth }) => scrollWidth > clientWidth + 1,
+          )
+          .map(({ outerHTML }) => outerHTML),
+        language,
+      ).toEqual([]);
+      expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(690);
+    }
+  },
+);

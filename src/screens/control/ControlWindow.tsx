@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { Account, Credentials } from "../../business/account.ts";
 import {
   controlViews,
+  mayChooseDisplayTheme,
   mayOverrule,
   type Session,
   type SignInOutcome,
@@ -129,7 +130,11 @@ function SignedIn({
       {view === "settings" && (
         <div className={classes.settings}>
           <h1 className={classes.heading}>{t("control.views.settings")}</h1>
-          <SettingsView settings={settings} onChange={onSettingsChange} />
+          <SettingsView
+            settings={settings}
+            canChooseDisplayTheme={mayChooseDisplayTheme(account.role)}
+            onChange={onSettingsChange}
+          />
         </div>
       )}
     </ControlFrame>

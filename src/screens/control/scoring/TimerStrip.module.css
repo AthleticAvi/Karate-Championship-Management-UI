@@ -53,7 +53,7 @@
 
 .digits {
   /* The display's clock, at the size and on the surface of this window. */
-  --size-display-digits: var(--size-text-xl);
+  --clock-size: var(--size-text-xl);
   --color-clock: var(--timer-color);
   --color-near-end: var(--timer-color-near-end);
 }

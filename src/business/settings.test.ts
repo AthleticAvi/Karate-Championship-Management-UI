@@ -7,6 +7,7 @@ const changed: Settings = {
   language: "en",
   digits: "easternArabic",
   theme: "light",
+  displayTheme: "dark",
   corners: "square",
 };
 
@@ -33,6 +34,7 @@ describe("readSettings", () => {
     ["language", "fr"],
     ["digits", null],
     ["theme", "sepia"],
+    ["displayTheme", "sepia"],
     ["corners", true],
   ] as const)(
     "takes the default for a bad %s of %j and keeps the other fields",
@@ -50,9 +52,17 @@ describe("readSettings", () => {
 
     expect(readSettings(older)).toEqual({
       ...older,
-      theme: "dark",
+      theme: "refined",
+      displayTheme: "refined",
       corners: "rounded",
     });
+  });
+
+  it("takes a dark stored before the display had a theme for the default it was", () => {
+    expect(readSettings({ ...changed, theme: "dark" }).theme).toBe("dark");
+    expect(readSettings({ theme: "dark" }).theme).toBe("refined");
+    // Light was never the default, so someone chose it.
+    expect(readSettings({ theme: "light" }).theme).toBe("light");
   });
 
   it.each([1000, 600_000])("keeps a near-end warning of %i ms", (nearEndMs) => {

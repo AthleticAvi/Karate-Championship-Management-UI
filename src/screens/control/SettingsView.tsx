@@ -8,22 +8,29 @@ import {
   nearEndSeconds,
   sides,
   themes,
+  type Theme,
   type Settings,
 } from "../../business/settings.ts";
 import { formatNumber } from "../shared/digits.ts";
 import { SideMarker } from "../shared/SideMarker.tsx";
 import { Term } from "../shared/Term.tsx";
 import { ChoiceGroup } from "./ChoiceGroup.tsx";
+import { SelectField } from "./SelectField.tsx";
 import classes from "./SettingsView.module.css";
 import { TextField } from "./TextField.tsx";
 
 type SettingsViewProps = {
   readonly settings: Settings;
+  readonly canChooseDisplayTheme: boolean;
   readonly onChange: (change: Partial<Settings>) => void;
 };
 
 /** What the windows follow. Each choice applies as it is made: there is nothing to save. */
-export function SettingsView({ settings, onChange }: SettingsViewProps) {
+export function SettingsView({
+  settings,
+  canChooseDisplayTheme,
+  onChange,
+}: SettingsViewProps) {
   const { t } = useTranslation();
   return (
     <div className={classes.settings}>
@@ -40,15 +47,22 @@ export function SettingsView({ settings, onChange }: SettingsViewProps) {
           </span>
         )}
       />
-      <ChoiceGroup
-        legend={t("settings.theme.label")}
-        options={themes}
+      <ThemeField
+        label={t("settings.theme")}
         value={settings.theme}
         onChange={(theme) => {
           onChange({ theme });
         }}
-        renderOption={(theme) => t(`settings.theme.${theme}`)}
       />
+      {canChooseDisplayTheme && (
+        <ThemeField
+          label={t("settings.displayTheme")}
+          value={settings.displayTheme}
+          onChange={(displayTheme) => {
+            onChange({ displayTheme });
+          }}
+        />
+      )}
       <ChoiceGroup
         legend={t("settings.corners.label")}
         options={cornerStyles}
@@ -83,6 +97,28 @@ export function SettingsView({ settings, onChange }: SettingsViewProps) {
       />
       <NearEndField nearEndMs={settings.nearEndMs} onChange={onChange} />
     </div>
+  );
+}
+
+type ThemeFieldProps = {
+  readonly label: string;
+  readonly value: Theme;
+  readonly onChange: (theme: Theme) => void;
+};
+
+/** A list and not a row of buttons: there are more themes than fit one. */
+function ThemeField({ label, value, onChange }: ThemeFieldProps) {
+  const { t } = useTranslation();
+  return (
+    <SelectField
+      label={label}
+      options={themes.map((theme) => ({
+        value: theme,
+        label: t(`settings.themeNames.${theme}`),
+      }))}
+      value={value}
+      onChange={onChange}
+    />
   );
 }
 

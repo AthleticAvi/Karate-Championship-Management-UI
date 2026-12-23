@@ -30,7 +30,9 @@ view of its own.
 - `page.css`: what both windows' pages share: box sizing, the surface behind everything, the font
   of the active language and one line height for both.
 - `themes/`: a file per theme, every value of its look: see "How a theme is made" in `[tokens]` of
-  `README.md`. `corners.css`: the two ways to draw corners.
+  `README.md`. `corners.css`: square corners, over the
+  rounded ones each theme gives.
+- `themeFonts.ts`: `loadThemeFonts`, which loads the fonts a window is about to draw with.
 - `theme.css`: the app's names, those in `[tokens]` of `README.md` and no other, each
   mapped onto a role or base value of the design system. Display sizes are px on the
   1920 × 1080 stage.
@@ -117,8 +119,14 @@ test or another fixture may import one: the rule `no-fixtures-outside-tests`.
   resolved where it is declared. That is what lets the preview be dark on a light page.
 - **The look is on `<html>` before the first paint.** The built page's script blocks rendering
   (`vite.config.ts`), and sets the look before it waits for anything. Checked by `e2e/servedUi.e2e.ts`.
-- **The display's window takes the corners setting and not the theme:** `main.tsx` tells
-  `followSettingsLook` which window it is.
+- **Each window has its own theme on `<html>`:** `main.tsx` tells `followSettingsLook` which window it is.
+- **No text is drawn before its font.** `main.tsx` waits for the shown themes' fonts before the first
+  render, and hands `createRunTimeSettings` the same wait for what another window writes, so the display
+  changes its theme with the font there. Not past a second, and never for a font that fails. The control
+  window's own change applies at once.
+- **`Alexandria Digits Variable` is the same file under a second name,** with no Eastern Arabic digits in
+  its `unicode-range` (`base.css`): the browser takes those from the next family, so no component
+  knows which digits a theme's font can draw.
 - **The themes are checked against the record.** `npm run check:theme` fails when a `[tokens]`
   name is missing from `theme.css` or another name is there, when one holds anything but a
   `var()` of a role or base value, and when a name does not come to the value `[tokens]` gives, under

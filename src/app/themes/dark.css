@@ -1,9 +1,7 @@
 /*
- * The dark theme, and the default: also what a page takes that names none. It is the display's.
- * What a theme holds: [tokens] of README.md.
+ * The dark theme. What a theme holds: [tokens] of README.md.
  */
 
-:root:not([data-theme]),
 [data-theme="dark"] {
   /* The browser's own parts, such as a scrollbar. */
   color-scheme: dark;
@@ -48,4 +46,9 @@
   --role-font-arabic: var(--base-font-family-arabic);
   --role-font-latin: var(--base-font-family-latin);
   --role-font-digits: var(--base-font-family-arabic);
+
+  /* Corners when they are rounded: a small part inside a box, a box, one read at a distance. */
+  --role-corner-small: var(--base-size-radius-sm);
+  --role-corner: var(--base-size-radius-lg);
+  --role-corner-display: var(--base-size-radius-xl);
 }

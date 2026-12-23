@@ -43,7 +43,7 @@ test("entryPoint_anotherWindowChoosesALanguage_followsIt", async () => {
 });
 
 test("entryPoint_anotherWindowChoosesALook_followsIt", async () => {
-  expect(html).toHaveAttribute("data-theme", "dark");
+  expect(html).toHaveAttribute("data-theme", "refined");
   const frame = document.createElement("iframe");
   document.body.append(frame);
 

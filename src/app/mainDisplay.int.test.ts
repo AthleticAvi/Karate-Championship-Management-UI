@@ -3,9 +3,14 @@ import { page } from "vitest/browser";
 
 // The entry point again, in a file of its own: it starts once per page, and here at the display's
 // address. What is stored is a stand-in, since main.int.test.ts owns the real key.
-test("entryPoint_displayWithLightStored_keepsItsThemeAndTakesTheCorners", async () => {
+test("entryPoint_displayWithAThemeOfItsOwnStored_takesThatAndTheCorners", async () => {
   vi.spyOn(Storage.prototype, "getItem").mockReturnValue(
-    JSON.stringify({ theme: "light", corners: "square", leftSide: "AKA" }),
+    JSON.stringify({
+      theme: "light",
+      displayTheme: "dark",
+      corners: "square",
+      leftSide: "AKA",
+    }),
   );
   const address = window.location.href;
   window.history.replaceState(null, "", "/display");

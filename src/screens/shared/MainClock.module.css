@@ -1,7 +1,7 @@
 .digits {
   color: var(--color-clock);
   font-family: var(--font-digits);
-  font-size: var(--size-display-digits);
+  font-size: var(--clock-size);
   font-variant-numeric: var(--font-digits-numeric);
   font-weight: var(--font-digits-weight);
   line-height: 1;
@@ -11,14 +11,19 @@
   white-space: nowrap;
 }
 
+/* Ten minutes or more is a digit longer, and still fits the block. */
+.digits[data-long="true"] {
+  font-size: calc(var(--clock-size) * 0.8);
+}
+
 .digits[data-near-end="true"] {
   color: var(--color-near-end);
 }
 
-/* The font sets the colon on the baseline, for text; between digits it belongs at mid height. */
+/* A font sets the colon on the baseline, for text; between digits it belongs at mid height. */
 .colon {
   display: inline-block;
-  transform: translateY(-9%);
+  transform: translateY(calc(-1 * var(--clock-colon-lift)));
 }
 
 /* One beat as the end comes near, two as the time is up: the rulebook's one buzzer burst and two. */
