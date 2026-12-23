@@ -10,25 +10,60 @@ export type SettingsStore = ReadableStore<Settings> & {
   readonly close: () => void;
 };
 
-/** The run-time settings, wired: read from storage now, and again when another window writes. */
-export function createRunTimeSettings({
-  load,
-  save,
-  listen,
-}: StoredSettings): SettingsStore {
-  const { subscribe, getSnapshot, set } = createStore(readSettings(load()));
+/**
+ * The run-time settings, wired: read from storage now, and again when another window writes. What it
+ * wrote applies once `prepare` is done with it, such as loading a font it needs.
+ */
+export function createRunTimeSettings(
+  { load, save, listen }: StoredSettings,
+  prepare?: (settings: Settings) => Promise<unknown>,
+): SettingsStore {
+  // What is stored, also while a write of another window waits to be shown: a change made here is
+  // added to it, or saving it would take that write back.
+  let latest = readSettings(load());
+  const { subscribe, getSnapshot, set } = createStore(latest);
   return {
     subscribe,
     getSnapshot,
     change: (change) => {
-      const next = { ...getSnapshot(), ...change };
-      set(next);
-      save(next);
+      latest = { ...latest, ...change };
+      set(latest);
+      save(latest);
     },
     close: listen(() => {
-      set(readSettings(load()));
+      latest = readSettings(load());
+      if (prepare === undefined) {
+        set(latest);
+      } else {
+        // The latest by then: a later write may have been ready first.
+        void prepare(latest).then(() => {
+          set(latest);
+        });
+      }
     }),
   };
+}
+
+/**
+ * Has the page's look follow the settings, now and on each later choice: the attributes that
+ * src/app/themes/ and corners.css read. Each window takes its own theme. `target` is the
+ * document's root element.
+ */
+export function followSettingsLook(
+  { subscribe, getSnapshot }: ReadableStore<Settings>,
+  shown: "control" | "display",
+  target: Pick<Element, "setAttribute">,
+): () => void {
+  function apply(): void {
+    const { theme, displayTheme, corners } = getSnapshot();
+    target.setAttribute(
+      "data-theme",
+      shown === "display" ? displayTheme : theme,
+    );
+    target.setAttribute("data-corners", corners);
+  }
+  apply();
+  return subscribe(apply);
 }
 
 /** Has the translations follow the language setting, whichever window chose it. */

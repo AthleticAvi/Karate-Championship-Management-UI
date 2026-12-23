@@ -43,6 +43,10 @@ export function EndDialog({
   const choice = chosen ?? firstChoice(game);
   const result = resultOf(game, choice);
   const reasons = reasonsOf(game, choice.outcome);
+  const winner =
+    choice.outcome === "AKA" || choice.outcome === "AO"
+      ? choice.outcome
+      : undefined;
   return (
     <Dialog title={t("scoringDesk.end.title")} onClose={onClose}>
       <form
@@ -88,7 +92,7 @@ export function EndDialog({
                 : []),
               ...reasons.map((reason) => ({
                 value: reason,
-                label: reasonText(reason),
+                label: reasonText(reason, winner),
               })),
             ]}
             onChange={(reason) => {

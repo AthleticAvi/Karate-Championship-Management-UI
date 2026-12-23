@@ -23,8 +23,10 @@ export type Press =
       readonly kind: "nextPenalty" | "previousPenalty" | "senshu";
       readonly side: SideName;
     }
-  | { readonly kind: "undo" }
-  | { readonly kind: "cancel"; readonly entryId: string };
+  /** Takes back the newest entry that stands: of one side, or of the bout. */
+  | { readonly kind: "undo"; readonly side?: SideName }
+  | { readonly kind: "cancel"; readonly entryId: string }
+  | { readonly kind: "addTime"; readonly amountMs: number };
 
 /** A press on the clock, as what the person asked for at that moment: never worked out later. */
 export type ClockPress = { readonly kind: "startClock" | "pauseClock" };
@@ -35,6 +37,11 @@ export type MeantPress =
 
 /** One write to the backend. */
 export type BoutAction =
+  | {
+      readonly kind: "addTime";
+      readonly timeShownMs: number;
+      readonly amountMs: number;
+    }
   | {
       readonly kind: "startClock" | "pauseClock";
       readonly timeShownMs: number;
@@ -74,6 +81,7 @@ export type BlockedReason =
   | "loading"
   | "boutOver"
   | "timeUp"
+  | "timeUnconfirmed"
   | "clockRunning"
   | "stillRecording"
   | "alreadyStopped"
@@ -129,7 +137,14 @@ export function decide(
           });
     }
     case "undo":
-      return cancel(undoTarget(game), "nothingToUndo");
+      return cancel(undoTarget(game, press.side), "nothingToUndo");
+    // Whether the clock runs or not, and after zero too: the backend then takes the bout up again.
+    case "addTime":
+      return act({
+        kind: "addTime",
+        timeShownMs: clock.remainingMs,
+        amountMs: press.amountMs,
+      });
     case "cancel":
       return cancel(
         boutLog(game).find(
@@ -170,8 +185,17 @@ export function isSamePress(
     case "clock":
     case "startClock":
     case "pauseClock":
-    case "undo":
       return other.kind === one.kind;
+    case "undo":
+      // One of the whole bout may take back the very entry that one of a side does.
+      return (
+        other.kind === "undo" &&
+        (one.side === undefined ||
+          other.side === undefined ||
+          other.side === one.side)
+      );
+    case "addTime":
+      return other.kind === "addTime" && other.amountMs === one.amountMs;
     case "score":
       return (
         other.kind === "score" &&

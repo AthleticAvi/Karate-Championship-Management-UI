@@ -69,4 +69,7 @@ test("keysOf_everyPress_namesTheKeyThatMakesIt", () => {
     "M",
   ]);
   expect(keysOf({ kind: "cancel", entryId: "entry-1" })).toEqual([]);
+  // The keys undo the newest of the bout, not of one side.
+  expect(keysOf({ kind: "undo", side: "AKA" })).toEqual([]);
+  expect(keysOf({ kind: "addTime", amountMs: 10_000 })).toEqual([]);
 });

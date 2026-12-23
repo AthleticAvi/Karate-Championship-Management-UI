@@ -47,6 +47,15 @@ function picker({ screen }: Opened, name: string) {
 
 const addReferee = "إضافة حكم إلى الهيئة";
 
+/**
+ * Opens the bout of أحمد and بدر to edit it, and waits for its form: until the bout is read, the
+ * form for a new one is still there, and would take what is typed.
+ */
+async function editFirstBout(opened: Opened) {
+  await opened.press("تعديل أحمد علي ضد بدر سالم");
+  await expect.element(picker(opened, "AO")).toHaveValue("بدر سالم");
+}
+
 test("bout_enteredByKeyboard_isCreatedAndTheNextKeepsThePanel", async ({
   network,
 }) => {
@@ -161,8 +170,7 @@ test("bout_edited_recordsOnlyWhatChanged", async ({ network }) => {
   );
   const opened = await openControlWindow(network, championship);
   await opened.openSection("المباريات");
-  await opened.press("تعديل أحمد علي ضد بدر سالم");
-  await expect.element(picker(opened, "AO")).toHaveValue("بدر سالم");
+  await editFirstBout(opened);
 
   await userEvent.fill(picker(opened, "AO"), "عبد");
   await userEvent.keyboard("{Enter}");
@@ -187,7 +195,7 @@ test("bout_sidesTraded_isExplainedAndNotSent", async ({ network }) => {
   const championship = withGames(aGame());
   const opened = await openControlWindow(network, championship);
   await opened.openSection("المباريات");
-  await opened.press("تعديل أحمد علي ضد بدر سالم");
+  await editFirstBout(opened);
   // Each is offered once the other side no longer holds them.
   await userEvent.fill(picker(opened, "AKA"), "");
   await userEvent.fill(picker(opened, "AO"), "أحمد");
@@ -249,6 +257,7 @@ test("setup_boutEndsMeanwhile_opensOnCheckingAgain", async ({ network }) => {
   const championship = withGames(aGame({ status: "FIGHTING" }));
   const opened = await openControlWindow(network, championship);
   await opened.press("الإعداد");
+  await opened.gamesListed();
 
   championship.games = [aGame({ status: "APPROVED" })];
   await opened.press("التحقق مجددًا");
@@ -262,6 +271,7 @@ test("setup_boutStartsMeanwhile_locksOnTheNextSection", async ({ network }) => {
   const championship = withGames(aGame());
   const opened = await openControlWindow(network, championship);
   await opened.openSection("اللاعبون");
+  await opened.gamesListed();
 
   championship.games = [aGame({ status: "FIGHTING" })];
   await opened.press("الحكام");
@@ -365,9 +375,10 @@ test("bout_startedWhileEdited_isNotChanged", async ({ network }) => {
   const championship = withGames(aGame());
   const opened = await openControlWindow(network, championship);
   await opened.openSection("المباريات");
-  await opened.press("تعديل أحمد علي ضد بدر سالم");
+  await editFirstBout(opened);
   await userEvent.fill(picker(opened, "AO"), "عبد");
   await userEvent.keyboard("{Enter}");
+  await opened.gamesListed();
 
   championship.games = [aGame({ status: "FIGHTING" })];
   await opened.press("حفظ");
@@ -380,8 +391,7 @@ test("bout_typedOverButNotTaken_isNobody", async ({ network }) => {
   const championship = withGames(aGame());
   const opened = await openControlWindow(network, championship);
   await opened.openSection("المباريات");
-  await opened.press("تعديل أحمد علي ضد بدر سالم");
-  await expect.element(picker(opened, "AO")).toHaveValue("بدر سالم");
+  await editFirstBout(opened);
 
   await userEvent.fill(picker(opened, "AO"), "عبد");
   await opened.press("حفظ");
@@ -431,6 +441,8 @@ test("bout_nextPickedWhileSaving_stays", async ({ network }) => {
 
   await userEvent.fill(picker(opened, "AKA"), "عبد");
   await userEvent.keyboard("{Enter}");
+  // The request may still be on its way: there is nothing to answer until the mock has it.
+  await expect.poll(() => answer).toBeDefined();
   answer?.();
 
   await expect.element(picker(opened, "AO")).toHaveValue("");
@@ -445,11 +457,13 @@ test("setup_lockedMeanwhile_keepsThePanelForTheNextBout", async ({
   await opened.openSection("المباريات");
   await userEvent.fill(picker(opened, addReferee), "ماجد");
   await userEvent.keyboard("{Enter}");
+  await opened.gamesListed();
 
   championship.games = [aGame({ status: "FIGHTING" })];
   await opened.press("المباراة");
   await opened.press("الإعداد");
   await expect.element(opened.screen.getByText(/الإعداد مقفل/)).toBeVisible();
+  await opened.gamesListed();
   championship.games = [aGame({ status: "APPROVED" })];
   await opened.press("التحقق مجددًا");
 
@@ -463,10 +477,8 @@ test("setup_lockedMeanwhile_keepsThePanelForTheNextBout", async ({
 test.for(["NOT_STARTED", "FIGHTING"] as const)(
   "setup_boutsNotReadAgain%s_saysTheLockIsUnsure",
   async (status, { network }) => {
-    const opened = await openControlWindow(
-      network,
-      withGames(aGame({ status })),
-    );
+    const championship = withGames(aGame({ status }));
+    const opened = await openControlWindow(network, championship);
     await opened.press("الإعداد");
     await expect
       .element(
@@ -475,6 +487,7 @@ test.for(["NOT_STARTED", "FIGHTING"] as const)(
         }),
       )
       .toBeVisible();
+    await opened.gamesListed();
     network.use(http.get("/api/v1/kumite-games", () => HttpResponse.error()));
 
     await opened.press(status === "FIGHTING" ? "التحقق مجددًا" : "الحكام");
@@ -600,7 +613,7 @@ test("length_edited_isSavedAlone", async ({ network }) => {
   const championship = withGames(aGame());
   const opened = await openControlWindow(network, championship);
   await opened.openSection("المباريات");
-  await opened.press("تعديل أحمد علي ضد بدر سالم");
+  await editFirstBout(opened);
   await expect.element(lengthField(opened)).toHaveValue("180000");
 
   await userEvent.selectOptions(lengthField(opened), "2:00");
@@ -651,7 +664,7 @@ test("length_notSet_staysSaidThroughAnEditThatLeavesTheLength", async ({
   await enterBout(opened);
   await expect.element(opened.screen.getByRole("alert")).toBeVisible();
 
-  await opened.press("تعديل أحمد علي ضد بدر سالم");
+  await editFirstBout(opened);
   await userEvent.fill(picker(opened, addReferee), "هاني");
   await userEvent.keyboard("{Enter}");
   await opened.press("حفظ");
@@ -694,7 +707,7 @@ test("length_conflictOnAnEdit_keepsTheFormAndSavesOnlyTheLength", async ({
   const championship = withGames(aGame());
   const opened = await openControlWindow(network, championship);
   await opened.openSection("المباريات");
-  await opened.press("تعديل أحمد علي ضد بدر سالم");
+  await editFirstBout(opened);
   await userEvent.fill(picker(opened, "AO"), "عبد");
   await userEvent.keyboard("{Enter}");
   await userEvent.selectOptions(lengthField(opened), "2:00");
@@ -721,7 +734,7 @@ test("length_answerLostThenPutBack_isWrittenBack", async ({ network }) => {
   const championship = withGames(aGame());
   const opened = await openControlWindow(network, championship);
   await opened.openSection("المباريات");
-  await opened.press("تعديل أحمد علي ضد بدر سالم");
+  await editFirstBout(opened);
   await userEvent.selectOptions(lengthField(opened), "2:00");
   // The write lands and its answer is lost.
   network.use(
@@ -801,7 +814,7 @@ test("length_startedBetweenAnEditsWrites_saysWhatWasSaved", async ({
   const championship = withGames(aGame());
   const opened = await openControlWindow(network, championship);
   await opened.openSection("المباريات");
-  await opened.press("تعديل أحمد علي ضد بدر سالم");
+  await editFirstBout(opened);
   await userEvent.fill(picker(opened, "AO"), "عبد");
   await userEvent.keyboard("{Enter}");
   await userEvent.selectOptions(lengthField(opened), "2:00");
@@ -834,7 +847,7 @@ test("length_notSetThenAnotherTried_retriesTheLaterOne", async ({
   await enterBout(opened);
   await expect.element(opened.screen.getByRole("alert")).toBeVisible();
 
-  await opened.press("تعديل أحمد علي ضد بدر سالم");
+  await editFirstBout(opened);
   await expect.element(lengthField(opened)).toHaveValue("180000");
   await userEvent.selectOptions(lengthField(opened), "2:00");
   await userEvent.selectOptions(lengthField(opened), "3:00");

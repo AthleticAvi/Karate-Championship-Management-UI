@@ -1,62 +1,78 @@
 import { useTranslation } from "react-i18next";
 import {
-  deskNotice,
+  needsLook,
   type Asked,
   type Desk,
-  type DeskNotice,
+  type DeskMessage,
   type Warning,
 } from "../../../business/desk.ts";
 import type { LiveGame } from "../../../business/liveGame.ts";
 import { AlertMark } from "../AlertMark.tsx";
 import { Button } from "../Button.tsx";
 import classes from "./Notice.module.css";
+import { ResultCard } from "./ResultCard.tsx";
 import { useAskedText } from "./useAskedText.tsx";
 
 type NoticeProps = {
   readonly desk: Desk;
+  /** What there is to tell, in order. */
+  readonly messages: readonly DeskMessage[];
   readonly live: LiveGame;
   readonly onDismiss: (entryIds: readonly string[]) => void;
+  readonly onEnd: () => void;
 };
 
-/** What became of the last press, in a place always kept for it. */
-export function Notice({ desk, live, onDismiss }: NoticeProps) {
+/** What the scorekeeper is told, in a place always kept for it. */
+export function Notice({
+  desk,
+  messages,
+  live,
+  onDismiss,
+  onEnd,
+}: NoticeProps) {
   const { t } = useTranslation();
-  const { askedText } = useAskedText();
-  const notice = deskNotice(desk, live);
+  const { askedText, resultLines, whyStop } = useAskedText();
+  const [first] = messages;
+  const failures = messages.flatMap((message) =>
+    "failures" in message ? message.failures : [],
+  );
   const [current] = desk.pending;
   const texts = (all: readonly { readonly asked: Asked }[]) =>
     new Intl.ListFormat(document.documentElement.lang, {
       type: "conjunction",
     }).format(all.map(({ asked }) => askedText(asked)));
 
-  const text = () => {
-    switch (notice?.kind) {
-      case "failed":
-        return [
-          // First: it is the newest, and the last of the others ends with no full stop.
-          ...(notice.blocked === undefined
-            ? []
-            : [t(`scoringDesk.blocked.${notice.blocked}`)]),
-          ...notice.groups.map(({ kind, failures }) =>
-            t(`scoringDesk.notice.${kind}`, { what: texts(failures) }),
-          ),
-        ].join(" ");
+  const text = (message: DeskMessage) => {
+    switch (message.kind) {
+      case "startedLate":
+      case "unanswered":
+      case "notRecorded":
+      case "timeFirst":
+      case "changed":
+      case "refused":
+        return t(`scoringDesk.notice.${message.kind}`, {
+          what: texts(message.failures),
+        });
       case "blocked":
-        return t(`scoringDesk.blocked.${notice.reason}`);
+        return t(`scoringDesk.blocked.${message.reason}`);
       case "clockInterrupted":
         return t("scoringDesk.notice.clockInterrupted");
+      case "resultWhileRunning":
+        return `${whyStop(message.result, message.leadPoints)} ${t("scoringDesk.notice.stopClock")}`;
+      case "resultSuggested":
+        return `${t("scoringDesk.suggested")} ${resultLines(message.result).join(". ")}.`;
       case "recorded": {
         const done = t("scoringDesk.notice.recorded", {
-          what: askedText(notice.action),
+          what: askedText(message.action),
         });
-        const warnings = notice.warnings.map((warning) =>
+        const warnings = message.warnings.map((warning) =>
           t(`scoringDesk.warning.${warningKey(warning)}`),
         );
         // The one entry that did nothing: the clock stays at zero.
-        const isDone = !notice.warnings.includes("START_AFTER_TIME_UP");
+        const isDone = !message.warnings.includes("START_AFTER_TIME_UP");
         // An ending takes what was left on the clock, and reopening does not give it back.
         const isTimeGone =
-          notice.action.kind === "reopen" &&
+          message.action.kind === "reopen" &&
           live.held?.game.mainClock.remainingMs === 0;
         return [
           ...(isDone ? [done] : []),
@@ -64,32 +80,36 @@ export function Notice({ desk, live, onDismiss }: NoticeProps) {
           ...new Set(warnings),
         ].join(" ");
       }
-      case undefined:
-        return undefined;
     }
   };
-  const isAlert = notice !== undefined && needsLook(notice);
+  const recording = current && (
+    <p className={classes.recording}>
+      {t("scoringDesk.notice.recording", { what: askedText(current.asked) })}
+    </p>
+  );
+  // Alone, a result has the place to itself. With more to tell, its line is one of them.
+  if (
+    messages.length === 1 &&
+    (first?.kind === "resultSuggested" || first?.kind === "resultWhileRunning")
+  ) {
+    return (
+      <ResultCard message={first} onEnd={onEnd}>
+        {recording}
+      </ResultCard>
+    );
+  }
+  const isAlert = messages.some(needsLook);
   return (
     <div className={classes.notice} data-alert={isAlert}>
       <p className={classes.text} role={isAlert ? "alert" : "status"}>
         {isAlert && <AlertMark />}
-        <span>{text()}</span>
+        <span>{messages.map(text).join(" ")}</span>
       </p>
-      {current !== undefined && (
-        <p className={classes.recording}>
-          {t("scoringDesk.notice.recording", {
-            what: askedText(current.asked),
-          })}
-        </p>
-      )}
-      {notice?.kind === "failed" && (
+      {recording}
+      {failures.length > 0 && (
         <Button
           onClick={() => {
-            onDismiss(
-              notice.groups.flatMap(({ failures }) =>
-                failures.map(({ entryId }) => entryId),
-              ),
-            );
+            onDismiss(failures.map(({ entryId }) => entryId));
           }}
         >
           {t("scoringDesk.notice.dismiss")}
@@ -97,10 +117,6 @@ export function Notice({ desk, live, onDismiss }: NoticeProps) {
       )}
     </div>
   );
-}
-
-function needsLook(notice: DeskNotice): boolean {
-  return notice.kind !== "recorded" || notice.warnings.length > 0;
 }
 
 function warningKey(warning: Warning) {

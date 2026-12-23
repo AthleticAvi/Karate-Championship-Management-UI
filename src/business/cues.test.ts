@@ -191,6 +191,34 @@ test("cues_stopOfAClockAtRest_isNoYame", () => {
   expect(window.cues().banner).toBeUndefined();
 });
 
+test.each([
+  { whileIt: "ran", isRunning: true, kind: "yame" },
+  // It had run out, which no entry says.
+  { whileIt: "stoodAtZero", isRunning: false, kind: undefined },
+] as const)(
+  "cues_stopAfterTimeAddedWhileTheClock_$whileIt, names $kind",
+  ({ isRunning, kind }) => {
+    const start = { entryId: "c1", timer: "MAIN", action: "START" } as const;
+    const added = { entryId: "c2", timer: "MAIN", action: "ADD_TIME" } as const;
+    const stop = { entryId: "c3", timer: "MAIN", action: "PAUSE" } as const;
+    const window = watching({
+      clockActions: [start, added],
+      mainClock: { isRunning, remainingMs: 10_000 },
+    });
+
+    window.change(
+      0,
+      {
+        clockActions: [start, added, stop],
+        mainClock: { isRunning: false, remainingMs: 10_000 },
+      },
+      { kind: "CLOCK_ACTION", entryId: "c3" },
+    );
+
+    expect(window.cues().banner?.cue.kind).toBe(kind);
+  },
+);
+
 test("cues_medicalClock_isNotTheBouts", () => {
   const window = watching({ mainClock: { isRunning: true, remainingMs: 1 } });
 

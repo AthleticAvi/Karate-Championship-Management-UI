@@ -3,14 +3,18 @@
   max-inline-size: 100%;
   padding: var(--space-3);
   border: var(--size-control-outline) solid var(--color-outline);
-  border-radius: var(--radius);
+  border-radius: var(--dialog-radius);
   background: var(--color-surface);
   color: var(--color-text);
 }
 
 .dialog::backdrop {
-  background: var(--color-surface);
+  background: var(--dialog-backdrop);
   opacity: 0.75;
+}
+
+.content {
+  position: relative;
 }
 
 .title {
@@ -69,9 +73,13 @@
   min-block-size: var(--size-target-min);
   padding-inline: var(--space-2);
   border: var(--size-control-outline) solid var(--color-outline);
-  border-radius: var(--radius);
-  color: var(--color-on-side);
+  border-radius: var(--field-radius);
   cursor: pointer;
+}
+
+.choice[data-side="AKA"],
+.choice[data-side="AO"] {
+  color: var(--color-on-side);
 }
 
 .choice[data-side="AKA"] {
@@ -96,7 +104,7 @@
   flex: none;
   margin: 0;
   outline: none;
-  accent-color: var(--color-on-action);
+  accent-color: var(--side-choice-mark);
   inline-size: var(--size-text-lg);
   block-size: var(--size-text-lg);
 }

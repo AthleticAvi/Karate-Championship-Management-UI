@@ -1,0 +1,98 @@
+/*
+ * The mark theme: calm and formal. The score stands in the athlete's own sign, a red circle or a blue
+ * square, on a pale board, and the clock between two lines. What a theme holds: [tokens] of README.md.
+ */
+
+[data-theme="mark"] {
+  /* The browser's own parts, such as a scrollbar. */
+  color-scheme: light;
+
+  /* The two accents, and text and marks on either. */
+  --role-primary: var(--base-color-crimson);
+  --role-secondary: var(--base-color-navy);
+  --role-on-accent: var(--base-color-white);
+
+  /* The accents stepping back, and the text and marks on them: both turn the same grey. */
+  --role-primary-dim: var(--base-color-stone-5);
+  --role-secondary-dim: var(--base-color-stone-5);
+  --role-on-accent-dim: var(--base-color-white);
+
+  /* A block between the accents, what is written on it, and what warns there. */
+  --role-block: var(--base-color-stone-2);
+  --role-on-block: var(--base-color-stone-8);
+  --role-on-block-warning: var(--base-color-amber-dark);
+
+  /* The surface of a window, and what is written on it. */
+  --role-surface: var(--base-color-stone-1);
+  --role-surface-raised: var(--base-color-stone-3);
+  --role-on-surface: var(--base-color-stone-8);
+  --role-on-surface-muted: var(--base-color-stone-6);
+  --role-on-surface-warning: var(--base-color-amber-dark);
+
+  /* The text of what is off, on the raised surface. */
+  --role-on-surface-off: var(--base-color-stone-5);
+
+  /* The edge of a box a user acts on, the inside of one to fill in, and the focus ring. */
+  --role-outline: var(--base-color-stone-4);
+  --role-field: var(--base-color-white);
+  --role-focus: var(--base-color-stone-8);
+
+  /* The one main action of a view, in ink: neither accent is taken for it. */
+  --role-action: var(--base-color-stone-8);
+  --role-action-hover: var(--base-color-stone-7);
+  --role-action-active: var(--base-color-stone-6);
+  --role-on-action: var(--base-color-white);
+
+  /* Fonts: one for both scripts, the clock and the scores. */
+  --role-font-arabic: var(--base-font-family-serif);
+  --role-font-latin: var(--base-font-family-serif);
+  --role-font-digits: var(--base-font-family-serif);
+
+  /* Corners when they are rounded: a small part inside a box, a box, one read at a distance, a mark. */
+  --role-corner-small: var(--base-size-radius-xs);
+  --role-corner: var(--base-size-radius-xs);
+  --role-corner-display: var(--base-size-radius-none);
+  --role-corner-mark: var(--base-size-radius-none);
+
+  /* The board: one pale fill, with each side's color cut to its sign behind the score. */
+  --board-rows: var(--base-rows-shape);
+  --half-columns: var(--base-columns-shape);
+  --board-fill: var(--base-color-stone-2);
+  --side-shape-aka: var(--base-shape-circle);
+  --side-shape-ao: var(--base-shape-square);
+  --names-on: var(--base-place-board);
+  --label-ink: var(--base-place-side);
+  --senshu-on: var(--base-place-board);
+  --ladder-on: var(--base-place-board);
+  --size-ladder-outline: var(--base-size-outline-md);
+  --size-senshu-badge: var(--base-size-block-sm);
+  --notice-lead: var(--base-size-block-sm);
+
+  /* The clock, between its two lines. A result of two lines has the room under them. */
+  --clock-rule: var(--base-size-outline-md);
+  --state-lift: var(--base-space-0);
+
+  /* The referee's call: a sign in ink, for the clock has no block here that it could stand out of. */
+  --referee-fill: var(--base-color-stone-8);
+  --referee-color: var(--base-color-white);
+
+  /* The clock and the scores, for this font: two digits fit inside the circle. */
+  --clock-size: var(--base-size-display-lg-narrow);
+  --size-display-digits: var(--base-size-display-lg-circle);
+
+  /* An athlete's name. */
+  --name-lift: var(--base-size-lift-wide);
+
+  /* The word winner, beside the side's label. */
+  --winner-align: var(--base-place-end);
+  --winner-size: var(--base-size-display-md-wide);
+  --winner-size-two-lines: var(--base-size-display-sm-wide);
+
+  /* This font's strokes are thin: its heaviest, and what else is light one step up. */
+  --font-meaning-weight: var(--base-font-weight-semibold);
+  --font-strong-weight: var(--base-font-weight-bold);
+
+  /* An athlete's half of the desk: a white sheet, with the side's color at its top and in its marks. */
+  --desk-side-on: var(--base-place-board);
+  --size-key-outline: var(--base-size-outline-xs);
+}

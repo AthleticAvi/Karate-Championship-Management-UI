@@ -7,8 +7,6 @@
   inline-size: 100%;
   block-size: 100%;
   overflow: hidden;
-  /* What a frame of another shape leaves around the stage. */
-  background: var(--color-band);
 }
 
 .stage {

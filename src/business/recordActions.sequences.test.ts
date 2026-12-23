@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import type { Press } from "./boutAction.ts";
-import { deskNotice, emptyDesk, nextClockPress, type Desk } from "./desk.ts";
+import type { BoutAction, Press } from "./boutAction.ts";
+import { deskMessages, emptyDesk, nextClockPress, type Desk } from "./desk.ts";
 import type { Game } from "./game.ts";
 import { aGame, aScoreEntry, aSide } from "./gameFixture.ts";
 import { applyEvent, unloadedGame, type LiveGameEvent } from "./liveGame.ts";
@@ -12,6 +12,10 @@ import { recordActions } from "./recordActions.ts";
 
 const seeds = [...Array(400).keys()];
 const pressesPerBout = 14;
+
+const clockActionNames: Partial<
+  Record<BoutAction["kind"], "START" | "ADD_TIME">
+> = { startClock: "START", addTime: "ADD_TIME" };
 
 /** Mulberry32, a small generator of repeatable numbers from 0 up to 1. */
 function randomFrom(seed: number): () => number {
@@ -77,6 +81,7 @@ async function playBout(seed: number, lossRate: number) {
   let stored = aGame({ mainClock: { isRunning: false, remainingMs: 600_000 } });
   let clockSinceMs = 0;
   let streamedMs = 0;
+  let allAddedMs = 0;
   const recordedKinds = new Map<string, string>();
   const read = (): Game => ({
     ...stored,
@@ -88,7 +93,7 @@ async function playBout(seed: number, lossRate: number) {
         (stored.mainClock.isRunning ? nowMs() - clockSinceMs : 0),
     },
   });
-  const land = (kind: string, entryId: string) => {
+  const land = ({ kind, ...action }: BoutAction, entryId: string) => {
     if (recordedKinds.has(entryId)) {
       return;
     }
@@ -96,12 +101,16 @@ async function playBout(seed: number, lossRate: number) {
     const { mainClock } = read();
     clockSinceMs = nowMs();
     const isRunning =
-      kind === "record" ? mainClock.isRunning : kind === "startClock";
+      kind === "record" || kind === "addTime"
+        ? mainClock.isRunning
+        : kind === "startClock";
+    const addedMs = "amountMs" in action ? action.amountMs : 0;
+    allAddedMs += addedMs;
     const version = stored.version + 1;
     stored = {
       ...stored,
       version,
-      mainClock: { ...mainClock, isRunning },
+      mainClock: { remainingMs: mainClock.remainingMs + addedMs, isRunning },
       clockActions:
         kind === "record"
           ? stored.clockActions
@@ -110,7 +119,7 @@ async function playBout(seed: number, lossRate: number) {
               {
                 entryId,
                 timer: "MAIN",
-                action: isRunning ? "START" : "PAUSE",
+                action: clockActionNames[kind] ?? "PAUSE",
               },
             ],
       entryIds: [...stored.entryIds, entryId],
@@ -164,7 +173,7 @@ async function playBout(seed: number, lossRate: number) {
           return;
         }
         after(networkMs(), () => {
-          land(action.kind, entryId);
+          land(action, entryId);
           const game = read();
           const isLost = random() < lossRate;
           after(networkMs(), () => {
@@ -253,22 +262,28 @@ async function playBout(seed: number, lossRate: number) {
   let atMs = 0;
   for (let index = 0; index < pressesPerBout; index += 1) {
     atMs += upTo(random() < 0.5 ? 400 : 4000);
+    const chance = random();
     const asked: Press =
-      random() < 0.7
+      chance < 0.7
         ? { kind: "clock" }
-        : { kind: "score", side: "AO", level: "YUKO" };
+        : chance < 0.85
+          ? { kind: "score", side: "AO", level: "YUKO" }
+          : { kind: "addTime", amountMs: 10_000 };
     after(atMs, () => {
       press(asked);
     });
   }
   await timeline.runAll();
-  const notice = deskNotice(desk, live)?.kind;
+  const isFailureTold = deskMessages(desk, live).some(
+    (message) => "failures" in message,
+  );
   return {
     pressed,
     recordedKinds,
     desk,
     stored,
-    notice,
+    allAddedMs,
+    isFailureTold,
     isShownRunning: isRunning(),
   };
 }
@@ -312,8 +327,13 @@ test.each([
       // The bout stands as last meant, or the screen says why not.
       const lastMeant = pressed.findLast(({ isClock }) => isClock)?.label;
       if (stored.mainClock.isRunning !== (lastMeant === "startClock")) {
-        expect(bout.notice, at).toBe("failed");
+        expect(bout.isFailureTold, at).toBe(true);
       }
+      // Time is added once for each press recorded, however often it was sent.
+      const added = pressed.filter(
+        ({ became }) => recordedKinds.get(became) === "addTime",
+      );
+      expect(bout.allAddedMs, at).toBe(added.length * 10_000);
       expect(bout.isShownRunning, at).toBe(stored.mainClock.isRunning);
       expect(desk.pending, at).toEqual([]);
     }

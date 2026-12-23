@@ -18,6 +18,8 @@
     "test": "vitest run --project unit",
     "test:coverage": "vitest run --project unit --coverage",
     "test:int": "vitest run --project integration",
+    "looks": "vitest run --project looks --update=none",
+    "looks:update": "vitest run --project looks --update",
     "test:e2e": "playwright test",
     "api:generate": "openapi-typescript api/openapi.yaml -o src/gateways/apiSchema.ts",
     "api:refresh": "node scripts/syncApiSpec.ts refresh && npm run api:generate",
@@ -31,8 +33,12 @@
     "prepare": "git config core.hooksPath hooks || exit 0"
   },
   "dependencies": {
+    "@fontsource-variable/alexandria": "5.3.1",
+    "@fontsource-variable/cairo": "5.3.1",
+    "@fontsource-variable/noto-naskh-arabic": "5.3.1",
     "@fontsource-variable/noto-sans": "5.3.0",
     "@fontsource-variable/noto-sans-arabic": "5.3.0",
+    "@fontsource-variable/rubik": "5.3.1",
     "i18next": "27.2.11",
     "motion": "15.0.1",
     "openapi-fetch": "0.17.0",

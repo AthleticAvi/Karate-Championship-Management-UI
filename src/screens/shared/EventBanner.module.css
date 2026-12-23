@@ -1,13 +1,15 @@
 /*
- * In the grid of Scoreboard.module.css: the row over the scores and the clock, which is free while
- * the bout runs. It starts under the letters of a name on two lines and ends over the digits.
+ * In the grid of Scoreboard.module.css, over what is free while the bout runs: from under the letters
+ * of a name on two lines to over the digits, as far down as the corners of the clock's block go. Its
+ * own take their place, so the two are one shape.
  */
 .slot {
+  /* Over the clock's block, also once a fade is done and no transform lifts the banner. */
+  position: relative;
   display: grid;
-  grid-row: 2;
+  grid-row: banner-start / banner-end;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
-  margin-block: var(--space-1) calc(-1 * var(--space-4));
   color: var(--color-on-side);
   font-size: var(--size-display-label);
 }
@@ -34,33 +36,51 @@
 .left {
   grid-column: 1 / 4;
   border-inline-end: var(--space-1) solid var(--color-band);
+  border-start-end-radius: var(--clock-radius);
 }
 
 .right {
   grid-column: 2 / 5;
   flex-direction: row-reverse;
   border-inline-start: var(--space-1) solid var(--color-band);
+  border-start-start-radius: var(--clock-radius);
+}
+
+/*
+ * The side's color fills the inside of the edges, over the band's color, which reaches under them.
+ * A color under the edges shows as a line outside them; edges with nothing under them inside show
+ * one between themselves and the fill.
+ */
+.left,
+.right {
+  background:
+    linear-gradient(var(--field), var(--field)) padding-box,
+    var(--color-band);
 }
 
 .left[data-side="AKA"],
 .right[data-side="AKA"] {
-  background: var(--color-aka);
+  --field: var(--color-aka);
 }
 
 .left[data-side="AO"],
 .right[data-side="AO"] {
-  background: var(--color-ao);
+  --field: var(--color-ao);
 }
 
 /* The top of the clock's block: what is under its edge is hidden, so the band comes out of it. */
 .referee {
   grid-column: 2 / 4;
   overflow: clip;
+  color: var(--referee-color);
 }
 
 .band {
   block-size: 100%;
-  background: var(--color-band);
+  border-color: var(--referee-fill);
+  border-start-start-radius: var(--clock-radius);
+  border-start-end-radius: var(--clock-radius);
+  background: var(--referee-fill);
 }
 
 .words {
@@ -71,5 +91,30 @@
 }
 
 .term {
-  font-size: var(--size-display-names);
+  font-size: var(--banner-size);
+}
+
+/*
+ * Under the digits, where the clock's block hangs from the top edge: over the bout's state, and down
+ * to the foot of the block, whose corners are the lower ones.
+ */
+@container style(--clock-hangs-from: top) {
+  .left,
+  .right,
+  .band {
+    padding-block-end: 0;
+  }
+
+  .left {
+    border-end-end-radius: var(--clock-radius-end);
+  }
+
+  .right {
+    border-end-start-radius: var(--clock-radius-end);
+  }
+
+  .band {
+    border-end-start-radius: var(--clock-radius-end);
+    border-end-end-radius: var(--clock-radius-end);
+  }
 }

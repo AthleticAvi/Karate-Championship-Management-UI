@@ -1,25 +1,15 @@
 /*
- * The stage's grid. Two halves, and the clock's block over the middle where they meet. Every row
- * has its height whether or not anything is in it, so no value moves another.
+ * The stage's grid. Two halves, and the clock's block over the middle where they meet. The theme's
+ * --board-rows names the line each part starts at, and the parts go by those names alone, so a theme
+ * moves a part by moving its line. Every row has its height whether or not anything is in it, so no
+ * value moves another. "The board's arrangement" in [tokens] of README.md lists the lines.
  */
 .board {
   display: grid;
-  grid-template-rows:
-    /* The side's label and the athlete's name. */
-    calc(
-      var(--space-4) + var(--size-display-label) * 1.4 +
-        var(--size-display-names) * 1.4
-    )
-    /* The word winner, and a lost connection. */
-    var(--size-senshu-badge)
-    /* The scores and the clock. */
-    1fr
-    /* Senshu, and the bout's state. */
-    calc(var(--size-display-label) * 2.75)
-    /* The penalties. */
-    calc(var(--size-ladder-height) + var(--space-5));
+  grid-template-rows: var(--board-rows);
   grid-template-columns:
     1fr calc(var(--size-clock-block) / 2) calc(var(--size-clock-block) / 2)
     1fr;
   block-size: 100%;
+  background: var(--board-fill);
 }

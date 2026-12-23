@@ -6,6 +6,9 @@ const changed: Settings = {
   leftSide: "AKA",
   language: "en",
   digits: "easternArabic",
+  theme: "light",
+  displayTheme: "dark",
+  corners: "square",
 };
 
 describe("readSettings", () => {
@@ -30,6 +33,9 @@ describe("readSettings", () => {
     ["leftSide", "RED"],
     ["language", "fr"],
     ["digits", null],
+    ["theme", "sepia"],
+    ["displayTheme", "sepia"],
+    ["corners", true],
   ] as const)(
     "takes the default for a bad %s of %j and keeps the other fields",
     (field, value) => {
@@ -39,6 +45,25 @@ describe("readSettings", () => {
       });
     },
   );
+
+  it("reads settings stored before there were themes and corners", () => {
+    const { nearEndMs, leftSide, language, digits } = changed;
+    const older = { nearEndMs, leftSide, language, digits };
+
+    expect(readSettings(older)).toEqual({
+      ...older,
+      theme: "refined",
+      displayTheme: "refined",
+      corners: "rounded",
+    });
+  });
+
+  it("takes a dark stored before the display had a theme for the default it was", () => {
+    expect(readSettings({ ...changed, theme: "dark" }).theme).toBe("dark");
+    expect(readSettings({ theme: "dark" }).theme).toBe("refined");
+    // Light was never the default, so someone chose it.
+    expect(readSettings({ theme: "light" }).theme).toBe("light");
+  });
 
   it.each([1000, 600_000])("keeps a near-end warning of %i ms", (nearEndMs) => {
     expect(readSettings({ nearEndMs }).nearEndMs).toBe(nearEndMs);

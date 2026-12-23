@@ -112,6 +112,13 @@ function half(page: Page, side: "AKA" | "AO") {
     .filter({ has: page.getByRole("button") });
 }
 
+/** The undo of an entry in its log: its side's own undo can have the same name. */
+function logEntry(page: Page, entry: string) {
+  return page
+    .getByRole("list")
+    .getByRole("button", { name: `تراجع عن ${entry}`, exact: true });
+}
+
 function onDisplay(display: Page, side: "AKA" | "AO") {
   return display.getByRole("region", { name: side });
 }
@@ -212,7 +219,7 @@ test("scoring_wholeBoutByKeyboard_endsWithTheWinnerOnTheDisplay", async ({
   await expect(control.getByText(/انتهى الوقت، فلم تبدأ الساعة/)).toBeVisible();
   await expect(ao.getByRole("status")).toHaveText("2");
 
-  await control.getByRole("button", { name: "إنهاء المباراة" }).focus();
+  await control.getByRole("button", { name: "إنهاء المباراة" }).last().focus();
   await keyboard.press("Enter");
   await expect(control.getByRole("radio", { name: /AO/ })).toBeChecked();
   await keyboard.press("Tab");
@@ -223,6 +230,45 @@ test("scoring_wholeBoutByKeyboard_endsWithTheWinnerOnTheDisplay", async ({
   ).toBeVisible();
   await expect(onDisplay(display, "AO").getByText("الفائز")).toBeVisible();
   await expect(display.getByText("بالنقاط")).toBeVisible();
+});
+
+test("scoring_timeAdded_takesTheBoutUpAgainAfterZeroAndRunsOnWhileItRuns", async ({
+  browser,
+  request,
+  adminCredentials,
+}) => {
+  const { control, display } = await openBout(
+    browser,
+    request,
+    adminCredentials,
+    { durationMs: 1000 },
+  );
+  const { keyboard } = control;
+  const clock = display.getByRole("timer");
+  const add = (seconds: number) =>
+    control
+      .getByRole("button", { name: new RegExp(`\\+${String(seconds)}`) })
+      .click();
+  await keyboard.press("Space");
+  await expect(display.getByText("انتهى الوقت")).toBeVisible();
+  // For a second past zero the backend still takes the clock as running.
+  await control.waitForTimeout(1500);
+
+  await add(10);
+  await expect(clock).toHaveText("0:10");
+  await expect(display.getByText("إيقاف مؤقت")).toBeVisible();
+  await keyboard.press("Space");
+  await expect(control.getByText("الساعة تعمل")).toBeVisible();
+  await add(20);
+  await expect(clock).toHaveText(/0:2\d/);
+  await expect(control.getByText("الساعة تعمل")).toBeVisible();
+  await keyboard.press("Space");
+
+  // Stopped at the time shown, with no remark from the backend on it.
+  await expect(display.getByText("إيقاف مؤقت")).toBeVisible();
+  await expect(
+    control.getByText("تم: إيقاف الساعة.", { exact: true }),
+  ).toBeVisible();
 });
 
 test("scoring_wholeBoutByMouse_endsWithTheWinnerOnTheDisplay", async ({
@@ -247,17 +293,22 @@ test("scoring_wholeBoutByMouse_endsWithTheWinnerOnTheDisplay", async ({
   await expect(aka.getByRole("status")).toHaveText("5");
   await aka.getByRole("button", { name: /^Yuko/ }).click();
   await expect(aka.getByRole("status")).toHaveText("6");
-  await button("إلغاء الأحمر، نقطة").click();
+  await logEntry(control, "الأحمر، نقطة").click();
   await expect(aka.getByRole("status")).toHaveText("5");
   await aka.getByRole("button", { name: /^Ippon/ }).click();
   await expect(
     onDisplay(display, "AKA").getByText("8", { exact: true }),
   ).toBeVisible();
   await half(control, "AO").getByRole("button", { name: /^Chui/ }).click();
+  // The lead is told while the clock runs, which stops only when it is stopped.
+  await expect(control.getByText(/الأحمر متقدم بفارق 8 نقاط/)).toBeVisible();
   await button("إيقاف").click();
-  await expect(control.getByText(/المقترح: الأحمر، بفارق/)).toBeVisible();
+  await expect(control.getByText("يفوز الأحمر", { exact: true })).toBeVisible();
+  await expect(
+    control.getByText("بفارق النقاط", { exact: true }).first(),
+  ).toBeVisible();
 
-  await button("إنهاء المباراة").click();
+  await button("إنهاء المباراة").last().click();
   await button("إنهاء وإعلان النتيجة").click();
 
   await expect(onDisplay(display, "AKA").getByText("الفائز")).toBeVisible();
@@ -284,7 +335,7 @@ test("scoring_wrongWinner_isReopenedCorrectedAndEndedAgain", async ({
   const winner = (side: "AKA" | "AO") =>
     onDisplay(display, side).getByText("الفائز");
   const end = async (side: "AKA" | "AO", reason: string) => {
-    await button("إنهاء المباراة").click();
+    await button("إنهاء المباراة").last().click();
     await control.getByRole("radio", { name: new RegExp(side) }).click();
     await control.getByLabel("السبب").selectOption({ label: reason });
     await button("إنهاء وإعلان النتيجة").click();
@@ -365,17 +416,21 @@ test("scoring_refusedAndChangedAndLost_eachSayWhatWasNotRecorded", async ({
   // Refused: this withdrawal cannot go while the other side holds Senshu since.
   await keyboard.press("KeyP");
   await keyboard.press("KeyP");
-  await expect(button("إلغاء الأحمر، سحب أفضلية النقطة الأولى")).toBeVisible();
+  await expect(
+    logEntry(control, "الأحمر، سحب أفضلية النقطة الأولى"),
+  ).toBeVisible();
   await keyboard.press("KeyQ");
-  await expect(button("إلغاء الأزرق، منح أفضلية النقطة الأولى")).toBeVisible();
-  await button("إلغاء الأحمر، سحب أفضلية النقطة الأولى").click();
+  await expect(
+    logEntry(control, "الأزرق، منح أفضلية النقطة الأولى"),
+  ).toBeVisible();
+  await logEntry(control, "الأحمر، سحب أفضلية النقطة الأولى").click();
   await expect(control.getByText(/لم يقبل النظام ما يلي/)).toBeVisible();
   await button("إخفاء").click();
 
   // Changed: someone else recorded a score while the question was open.
-  await button("إنهاء المباراة").click();
+  await button("إنهاء المباراة").last().click();
   await control.getByRole("radio", { name: /AO/ }).click();
-  await control.getByLabel("السبب").selectOption({ label: "انسحاب" });
+  await control.getByLabel("السبب").selectOption({ label: "انسحاب الأحمر" });
   await score("from-elsewhere");
   await button("إنهاء وإعلان النتيجة").click();
   await expect(control.getByText(/تغيّرت المباراة قبل ذلك/)).toBeVisible();
@@ -416,7 +471,7 @@ test("scoring_abandonedBout_isVoidedOnTheDisplayToo", async ({
   await button("إيقاف").click();
   await expect(control.getByText("الساعة متوقفة")).toBeVisible();
 
-  await button("إنهاء المباراة").click();
+  await button("إنهاء المباراة").last().click();
   await button("إلغاء المباراة…").click();
   await control.getByLabel("سبب الإلغاء").fill("تجربة");
   await button("إلغاء المباراة").click();
@@ -471,4 +526,73 @@ test("scoring_answersComeLate_spaceStillStopsTheClockEachTime", async ({
       control.getByRole("button", { name: "بدء", exact: true }),
     ).toBeVisible();
   }
+});
+
+test("scoring_backendStoppedWithTheClockRunning_putsTheTimeBeforeTheStart", async ({
+  browser,
+  request,
+  adminCredentials,
+  backendControlUrl,
+}) => {
+  test.skip(backendControlUrl === "", "The backend is not the suite's to stop");
+  test.setTimeout(180_000);
+  const { control, display } = await openBout(
+    browser,
+    request,
+    adminCredentials,
+    { durationMs: 180_000 },
+  );
+  const { keyboard } = control;
+  const button = (name: string) =>
+    control.getByRole("button", { name, exact: true });
+  const clock = display.getByRole("timer");
+  const tell = async (order: "stop" | "start") => {
+    expect((await request.post(`${backendControlUrl}/${order}`)).ok()).toBe(
+      true,
+    );
+  };
+  await keyboard.press("Space");
+  await expect(clock).toHaveText("2:57");
+
+  await tell("stop");
+  try {
+    await keyboard.press("Space");
+    await expect(control.getByText(/لم يصل رد من النظام بعد/)).toBeVisible({
+      timeout: 15_000,
+    });
+  } finally {
+    await tell("start");
+    await expect
+      .poll(
+        async () =>
+          request.get("/actuator/health/readiness").then(
+            (response) => response.status(),
+            () => 0,
+          ),
+        { timeout: 90_000 },
+      )
+      .toBe(200);
+  }
+
+  // The clock is back at the start of the bout, the entry recorded last, and that is told first.
+  const lostStop = /^توقف النظام أثناء المباراة.*لم يُسجَّل: إيقاف الساعة\.$/;
+  await expect(control.getByText(lostStop)).toBeVisible({ timeout: 40_000 });
+  await expect(clock).toHaveText("3:00");
+  await expect(button("بدء")).toHaveAttribute("aria-disabled", "true");
+  await keyboard.press("Space");
+  await expect(control.getByText(/لم يتغير شيء: يلزم تأكيد/)).toBeVisible();
+  await expect(control.getByText("الساعة متوقفة")).toBeVisible();
+
+  await button("ضبط الوقت").click();
+  await control.getByLabel("الدقائق").fill("2");
+  await control.getByLabel("الثواني").fill("57");
+  await keyboard.press("Enter");
+  await expect(clock).toHaveText("2:57");
+  await expect(control.getByText(/توقف النظام أثناء/)).toHaveCount(0);
+  await expect(control.getByText("لم يُسجَّل: إيقاف الساعة.")).toBeVisible();
+
+  await keyboard.press("Space");
+  await expect(control.getByText("الساعة تعمل")).toBeVisible();
+  await keyboard.press("Space");
+  await expect(control.getByText("الساعة متوقفة")).toBeVisible();
 });

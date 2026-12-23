@@ -7,6 +7,7 @@ import {
   whyNotSettled,
 } from "../../../business/boutAction.ts";
 import {
+  isClockInterrupted,
   isLeftRunning,
   nextClockPress,
   type Desk,
@@ -23,8 +24,6 @@ import { MainClock } from "../../shared/MainClock.tsx";
 import { Button } from "../Button.tsx";
 import { PressButton } from "./PressButton.tsx";
 import classes from "./TimerStrip.module.css";
-import { useAskedText } from "./useAskedText.tsx";
-import { useHasFocus } from "./useHasFocus.tsx";
 
 type TimerStripProps = {
   readonly game: Game;
@@ -35,6 +34,8 @@ type TimerStripProps = {
   readonly onPress: (press: Press) => void;
   readonly onExtraClick: () => void;
   readonly onSetTime: () => void;
+  /** Whether the suggested result offers to end the bout, and so holds the main button. */
+  readonly isEndBelow: boolean;
   readonly onEnd: () => void;
   /** Absent for a role that may not. */
   readonly onReopen: (() => void) | undefined;
@@ -51,13 +52,12 @@ export function TimerStrip({
   onPress,
   onExtraClick,
   onSetTime,
+  isEndBelow,
   onEnd,
   onReopen,
   onAnother,
 }: TimerStripProps) {
   const { t } = useTranslation();
-  const { resultText } = useAskedText();
-  const hasFocus = useHasFocus();
   // Primitive snapshots: the clock changes every frame, these only now and then.
   const isRunning = useSyncExternalStore(
     clock.subscribe,
@@ -70,22 +70,16 @@ export function TimerStrip({
       isNearEnd(game.status, now.remainingMs, settings.nearEndMs)
     );
   });
-  const main = mainAction(game, isRunning);
+  const isTimeFirst = !isRunning && isClockInterrupted(desk, game);
+  const main = mainAction(game, isRunning, isTimeFirst);
+  const next = nextClockPress(desk, game, isRunning);
   const whyNot = whyNotSettled(game, isRunning);
   const state = stateKey(game, isRunning);
 
   const nearEnd = t("scoringDesk.nearEnd");
   const detail = () => {
-    if (!hasFocus) {
-      return t("scoringDesk.noFocus");
-    }
     if (connection === "interrupted") {
       return t("scoringDesk.reconnecting");
-    }
-    if (main === "end" && game.suggestedResult !== undefined) {
-      return t("scoringDesk.suggested", {
-        result: resultText(game.suggestedResult),
-      });
     }
     if (isOver(game) && canReopen(game) && onReopen === undefined) {
       return t("scoringDesk.reopen.adminOnly");
@@ -116,7 +110,9 @@ export function TimerStrip({
             press={{ kind: "clock" }}
             look={main === "clock" ? "primary" : "quiet"}
             size="large"
-            isOff={whyNot === "boutOver"}
+            isOff={
+              whyNot === "boutOver" || (isTimeFirst && next === "startClock")
+            }
             onPress={onPress}
             onExtraClick={() => {
               // Perhaps meant to stop it.
@@ -126,13 +122,17 @@ export function TimerStrip({
             }}
           >
             {t(
-              nextClockPress(desk, game, isRunning) === "pauseClock"
+              next === "pauseClock"
                 ? "scoringDesk.clock.stop"
                 : "scoringDesk.clock.start",
             )}
           </PressButton>
         </div>
-        <Button aria-disabled={whyNot !== undefined} onClick={onSetTime}>
+        <Button
+          look={main === "setTime" ? "primary" : "quiet"}
+          aria-disabled={whyNot !== undefined}
+          onClick={onSetTime}
+        >
           {t("scoringDesk.clock.set")}
         </Button>
       </div>
@@ -146,7 +146,7 @@ export function TimerStrip({
           </Button>
         ) : (
           <Button
-            look={main === "end" ? "primary" : "quiet"}
+            look={main === "end" && !isEndBelow ? "primary" : "quiet"}
             aria-disabled={whyNot !== undefined}
             onClick={onEnd}
           >
@@ -169,7 +169,8 @@ export function TimerStrip({
 function mainAction(
   { status, suggestedResult }: Game,
   isRunning: boolean,
-): "clock" | "end" | "another" {
+  isTimeFirst: boolean,
+): "clock" | "setTime" | "end" | "another" {
   switch (status) {
     case "APPROVED":
     case "VOIDED":
@@ -179,7 +180,10 @@ function mainAction(
       return "end";
     case "NOT_STARTED":
     case "FIGHTING":
-      return suggestedResult !== undefined && !isRunning ? "end" : "clock";
+      if (suggestedResult !== undefined && !isRunning) {
+        return "end";
+      }
+      return isTimeFirst ? "setTime" : "clock";
   }
 }
 

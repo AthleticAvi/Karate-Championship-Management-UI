@@ -26,6 +26,16 @@ export function mayOverrule(role: Role): boolean {
   }
 }
 
+/** What the audience sees is an Admin's to choose. The settings never reach the backend. */
+export function mayChooseDisplayTheme(role: Role): boolean {
+  switch (role) {
+    case "SCOREKEEPER":
+      return false;
+    case "ADMIN":
+      return true;
+  }
+}
+
 /** The views of the control window a role may open, the one it starts on first. */
 export function controlViews(
   role: Role,

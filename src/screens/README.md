@@ -23,16 +23,22 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
 - `control/Scoring.tsx`: the scoring view: `BoutList` to choose from, then the chosen bout's
   `ScoringDesk`.
 - `control/scoring/`: the bout being scored. `ScoringDesk.tsx` lays out `TimerStrip.tsx`, a
-  `SideDesk.tsx` on each side of the preview, `Notice.tsx` and `EventLog.tsx`, and opens the
+  `SideDesk.tsx` on each side of the preview, `AddTime.tsx` under it, and at the foot `Notice.tsx`
+  between the two athletes' `EventLog.tsx`, and opens the
   questions, `EndDialog.tsx`, `SetTimeDialog.tsx` and `ReasonDialog.tsx` (voiding and reopening), in `Dialog.tsx`. `ports.ts`
   types the bout it is given.
   - `PressButton.tsx`: a button that does what a key does, with the key drawn on it.
+  - `ResultCard.tsx`: the suggested result, in the place of `Notice.tsx` when there is nothing else to
+    tell.
+  - `EntryTerm.tsx`: the term an entry goes by, in the log and on the undo.
+  - `LostKeys.tsx`: the white frame that says the keys go to another window, on the view and on a
+    question over it. It lies in the padding around them, so it covers no button and moves nothing.
   - `useScoringKeys.tsx`: the keyboard map. `useAskedText.tsx`: how a message names what was done.
 - `control/setup/`: the admin's view. `Setup.tsx` holds its four sections and locks them while a bout
   is in progress. `PeopleSetup.tsx` is both the athletes and the referees, `BoutSetup.tsx` the bouts,
   `AccountSetup.tsx` the accounts. `ports.ts` types the calls they need.
-- `control/SettingsView.tsx`: the run-time settings, for every role. Each choice applies as it is
-  made.
+- `control/SettingsView.tsx`: the run-time settings, for every role, and the display's theme for an Admin
+  only (`mayChooseDisplayTheme`). Each choice applies as it is made.
 - `control/ControlFrame.tsx`: the bar with the views, the account and signing out, over the view.
 - The control window's shared parts, used by every view rather than styled again:
   - `control/Button.tsx`: `look` is `primary`, for a view's one main action, or `quiet`. While its
@@ -42,7 +48,9 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
   - `control/ChoiceGroup.tsx`: one of a few options, as native radio buttons.
   - `control/ProblemNotice.tsx`: what went wrong and what to do next, read out as it appears.
   - `control/AlertMark.tsx`: the mark that says problem without color.
-  - `control/SelectField.tsx`: a labelled choice of one from a few.
+  - `control/SelectField.tsx`: a labelled choice of one from a few. It draws its own arrow: the
+    browser's sits against the edge whatever the padding.
+  - `control/UndoMark.tsx`: the arrow beside the word undo.
   - `control/ViewNav.tsx`: the buttons that switch between views.
   - `control/Listed.tsx`: a list from `data`, or that it is loading, failed, old or empty.
   - `control/BoutList.tsx` and `control/BoutSides.tsx`: the bouts, and one bout's two athletes.
@@ -92,12 +100,30 @@ in `src/app/README.md` names. Checked by the `allowed` rules in `.dependency-cru
   and how, is `CLAUDE.md` hard rule 14.
 - **Styles are CSS Modules** next to the component, `<Name>.module.css`, imported as the default
   export: `classes.camelCase` for a kebab-case class. They use the theme's names from
-  `src/app/theme.css` through `var()`, never a design-system name (review-only). `npm run
+  `src/app/theme.css` through `var()`, never a design-system name: `npm run check:theme` fails on a
+  name that neither the theme nor a component declares. `npm run
 lint:css` fails a physical property, value or unit, a raw color, an absolute or font-relative
   length (`px`, `rem`, `em`, `ch` and the like), and a class that is not kebab-case. A percentage,
   `fr` and viewport units such as `dvb` pass. A size with no theme name needs a new token, not a
   literal. A raw duration passes (review-only). A `composes` across the two windows passes the
   architecture test unseen (review-only).
+- **No component asks which theme or corners are on.** It draws with names, and one whose value differs
+  for that component alone has a name of its own, such as `--log-row-fill` or `--button-radius`.
+  A color on a side's color is not the surface's: a side sets `--color-focus` for what is on it, and
+  the bout form's `--color-outline` too.
+- **The board always has the display's theme:** `Stage.tsx` sets it on its own box. Another theme is a new
+  board (`key` in `Scoreboard.tsx`), so a name is measured again in the new font.
+- **The parts of the board go by named lines,** `--board-rows` and `--half-columns`, never by a number: a
+  theme gives the lines ("The board's arrangement" in `[tokens]` of `README.md`). The right half runs the
+  other way (`direction`), so one list of columns serves both. It takes the rows anew instead of as a
+  subgrid: in a subgrid that runs the other way, Edge turns the names of the rows upside down too.
+- **What a part stands on is asked of the theme's own names,** with a style query such as
+  `@container style(--ladder-on: board)`: on the side's color, or on the board's own fill. A misspelled
+  name there matches nothing, and only a test tells.
+- **The side's color is a box of its own** (`::before` of the half), so a theme can make it a band or a
+  shape. The half itself has no background: a test that looks for what is behind a text must ask it.
+- **`isolation`, or a `z-index`, on a half changes how Edge draws every letter in the preview,** by a
+  shade: found by `npm run looks`.
 - **Every label from `t()`:** `const { t } = useTranslation()`, keys typed from the Arabic texts
   in `src/app/locales/`. `npm run lint` fails a literal in JSX text, in a label attribute of a DOM
   or SVG element, and in any prop of a component but those `unreadProps` in `eslint.config.js`
@@ -130,6 +156,8 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   click has the message. The keyboard's clicks have 0.
 - **The desk's parts are drawn left to right:** put a text of its own direction in `bdi`, or its
   full stop lands on the wrong side.
+- **The preview is an item of the desk's own grid,** not of a grid within it: there Edge left the
+  stage at the scale of an earlier size. Checked in `scoring.int.test.tsx`.
 - **The scoring view is not left while the clock runs,** since the keys work there only.
 - **A Hook's file is `.tsx`,** as a component's: only the integration suite can run it, and coverage
   counts `.ts` files.
@@ -153,6 +181,10 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   `LazyMotion`. Checked by `no-restricted-imports` in `eslint.config.js`.
 - **A row of the board has its height whether or not anything is in it** (`Scoreboard.module.css`),
   so no value moves another. Add to a row that is there; a new row changes every position.
+- **Parts of the board that must read as one surface are one box or overlap:** touching ones show a line
+  at a display scaling. The clock's block is one box that holds the notice, the clock and the
+  state, since overlapping edges still show a step where two are drawn. The two halves overlap. The
+  banner's color is layered inside its edges for the same reason; the CSS says why.
 - **A half sets `--field` and `--ink`,** its color and what is drawn on it, and its parts use only
   those: winning swaps them in the header, losing points both at the dim colors.
 - **The settings come in as one prop,** `Settings` from `src/business/settings.ts`, and the control

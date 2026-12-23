@@ -1,12 +1,48 @@
-/* In the rows of Scoreboard.module.css: the notice, the clock and the state. */
+/*
+ * In the rows of Scoreboard.module.css: the clock at its line, the state under it and the notice over
+ * it. One box holds all three and draws the background once, as tall as what is in it or as the lines
+ * the theme gives it, so its corners are the shape's own and no part shows a line or a step where it
+ * meets another.
+ */
 .block {
+  position: relative;
   display: grid;
-  grid-row: 2 / 5;
+  grid-row: clock-start / clock-end;
   grid-column: 2 / 4;
-  grid-template-rows: subgrid;
-  color: var(--color-on-side);
+  grid-template-rows: var(--clock-height) auto;
+  align-self: var(--clock-fit);
+  /* It starts this much over the clock, which stays at its line. */
+  margin-block-start: calc(-1 * var(--clock-lead));
+  padding-block-start: var(--clock-lead);
+  border-radius: var(--clock-radius) var(--clock-radius) var(--clock-radius-end)
+    var(--clock-radius-end);
+  background: var(--color-band);
+  color: var(--color-clock);
   font-size: var(--size-display-label);
   line-height: 1.2;
+}
+
+.block:has([data-near-end="true"]) {
+  background: var(--color-band-near-end);
+}
+
+/* A line of stitching along the inside of the edge, where a theme gives one. */
+.block::before {
+  position: absolute;
+  inset: calc(var(--space-1) * 2.5);
+  border: var(--clock-stitching);
+  border-radius: calc(var(--clock-radius) - var(--space-1) * 2.5)
+    calc(var(--clock-radius) - var(--space-1) * 2.5)
+    calc(var(--clock-radius-end) - var(--space-1) * 2.5)
+    calc(var(--clock-radius-end) - var(--space-1) * 2.5);
+  content: "";
+}
+
+/* Up into the space over it, which the padding fills, so the clock stays where it is. */
+.block:has(.notice) {
+  margin-block-start: calc(-1 * var(--notice-lead));
+  padding-block-start: var(--notice-lead);
+  animation: grow-up 0s var(--duration-notice-delay) backwards;
 }
 
 .clock,
@@ -15,13 +51,30 @@
   display: grid;
   place-items: center;
   margin: 0;
-  background: var(--color-band);
+}
+
+.notice,
+.state {
+  padding-inline: var(--space-4);
+  border-radius: calc(var(--clock-radius) / 2);
+  background: var(--state-fill);
+  color: var(--state-color);
 }
 
 /* Late on purpose: a stream that only reopens can read as lost for a heartbeat. */
 .notice {
-  grid-row: 1;
+  position: absolute;
+  inset-block: var(--notice-inset) auto;
+  justify-self: center;
+  block-size: calc(var(--size-senshu-badge) - 2 * var(--space-1));
   animation: appear 0s var(--duration-notice-delay) backwards;
+}
+
+@keyframes grow-up {
+  from {
+    margin-block-start: calc(-1 * var(--clock-lead));
+    padding-block-start: var(--clock-lead);
+  }
 }
 
 @keyframes appear {
@@ -30,14 +83,15 @@
   }
 }
 
+/* Ruled over and under the digits, where a theme gives the lines a width. */
 .clock {
-  grid-row: 2;
+  margin-inline: var(--space-2);
+  border-block: var(--clock-rule) solid;
 }
 
 .state {
-  grid-row: 3;
+  place-self: start center;
   align-content: center;
-  align-self: start;
   /* One line is as tall as the Senshu badge, so both sit on one row. */
   min-block-size: var(--size-senshu-badge);
 }
@@ -48,10 +102,54 @@
 }
 
 /* Two lines start in the space under the digits, to stay clear of the penalties. */
-.result > :first-child:not(:last-child) {
-  margin-block-start: calc(-1 * var(--space-3));
+.state:has(.result > :first-child:not(:last-child)) {
+  margin-block-start: calc(-1 * var(--state-lift));
 }
 
 .result > :last-child:not(:first-child) {
   margin-block-end: var(--space-1);
+}
+
+/*
+ * From the top edge of the stage, with nothing over it and the scores right under it. So it grows to
+ * the sides: a result is on one line, and a lost connection is told on a sign beside the block.
+ */
+@container style(--clock-hangs-from: top) {
+  .block {
+    justify-self: center;
+    min-inline-size: 100%;
+  }
+
+  .notice {
+    inset-block: auto var(--space-1);
+    inset-inline-end: calc(100% + var(--space-1));
+    block-size: var(--size-senshu-badge);
+    /* Little, for beside the longest result there is no more. */
+    padding-inline: var(--space-1);
+    background: var(--color-band);
+    white-space: nowrap;
+  }
+
+  /* Never on the winner's half, whose word stands there. */
+  [data-standing="won"]:first-child ~ .block .notice {
+    inset-inline: calc(100% + var(--space-1)) auto;
+  }
+
+  .state {
+    padding-inline: var(--space-2);
+  }
+
+  .result {
+    grid-auto-flow: column;
+    column-gap: var(--space-2);
+    align-items: baseline;
+  }
+
+  .state:has(.result > :first-child:not(:last-child)) {
+    margin-block-start: 0;
+  }
+
+  .result > :last-child:not(:first-child) {
+    margin-block-end: 0;
+  }
 }

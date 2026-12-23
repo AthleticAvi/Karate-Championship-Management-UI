@@ -2,6 +2,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   block-size: 100%;
+  background: var(--board-fill);
 }
 
 .side {
@@ -13,11 +14,20 @@
 }
 
 .side[data-side="AKA"] {
-  background: var(--color-aka);
+  --field: var(--color-aka);
 }
 
 .side[data-side="AO"] {
-  background: var(--color-ao);
+  --field: var(--color-ao);
+}
+
+.side[data-side] {
+  background: var(--field);
+}
+
+/* Under the other half, as on the board in SidePanel.module.css, so no line shows where they meet. */
+.side:first-child {
+  box-shadow: var(--space-1) 0 var(--field);
 }
 
 /* As tall as a score. One height for both shapes, so the names under them line up. */
@@ -33,4 +43,17 @@
   justify-items: center;
   font-size: var(--size-display-names);
   line-height: 1.4;
+}
+
+/* As on the board in SidePanel.module.css: the names off the side's color, and here the marks too. */
+@container style(--names-on: board) {
+  .side[data-side] {
+    background: none;
+    box-shadow: none;
+    color: var(--color-on-board);
+  }
+
+  .mark {
+    color: var(--field);
+  }
 }

@@ -41,6 +41,7 @@ no layer owns stay in the root `README.md`.
 | Rules and domain types                                               | `src/business/README.md`                         |
 | The store a screen reads                                             | `src/data/README.md`                             |
 | Design tokens, fonts, the generic check, what the theme maps         | `src/design-system/README.md`                    |
+| Making a theme, pictures of every theme                              | `[theme]` in `src/app/README.md`                 |
 | Why the app exists, who uses it, the first real date                 | `[mission]` in `README.md`                       |
 | Requirements, packaging, UI approach, data flow, ruled-out options   | `[stack]` in `README.md`                         |
 | Roles, windows, the target machine, what the display shows           | `[scope]` in `README.md`                         |
@@ -60,8 +61,9 @@ Vite, React and TypeScript, with React Router in declarative mode. `npm run buil
 static files to `dist/`, which the backend serves. Only the dependencies an issue approves are
 installed, at exact versions. UI libraries, decided 2026-12-05: CSS Modules and CSS custom
 properties for styling and tokens, CSS keyframes and Motion for animation, the Web Audio API for
-sound, i18next with react-i18next for English and Arabic, Noto Sans Arabic and Noto Sans
-self-hosted via Fontsource. See `[stack]` in `README.md`.
+sound, i18next with react-i18next for English and Arabic, Noto Sans Arabic, Noto Sans and,
+since 2026-12-23, Alexandria, Noto Naskh Arabic, Rubik and Cairo, self-hosted via Fontsource. See `[stack]` in
+`README.md`.
 
 ## Commands
 
@@ -87,6 +89,8 @@ npm run api:generate                  regenerate src/gateways/apiSchema.ts from 
 npm test                              the unit suite; test:coverage adds the coverage floor
 npm run test:int                      the integration suite, Vitest browser mode in Edge; CI
                                       runs it too
+npm run looks                         pictures of both windows in every theme, compared with
+                                      those of an earlier commit; see [theme] in src/app/README.md
 npm run test:e2e                      the end-to-end suite, Playwright Test in Edge against the
                                       real backend; local only, see below
 npm run verify:all                    every suite: verify, then test:int and test:e2e

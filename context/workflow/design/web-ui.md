@@ -1,6 +1,6 @@
 # Web UI
 
-Applies when: a web page or screen in any framework, a form, validation messages, validate on blur, a submit click that misses, an error under a field, aria-describedby, aria-invalid, a submit that seems to do nothing on a phone, a message off screen, the on-screen keyboard covering content, a font without the letters of a second language, a fallback font that looks thin, styling by lang attribute, :lang versus [lang], right-to-left layout, logical properties, margin-left in a right-to-left page, digits or a time in the wrong order, :dir(rtl), scaling a fixed-size screen, a stage off center, shrinking text to fit, an ellipsis that stays, letters cut off under a clamped line, response headers missing on the live site, CSP or frame options seem dropped by a host, a stale build on the preview, scripts injected by a host, a consent banner blocked by CSP, works locally but not on the host, accessibility testing, 200% zoom, reflow, focus ring contrast, focus hidden under a sticky header, a language switch showing codes, label in name, visually hidden text, contrast checker undecided results, error states not scanned, form text forwarded to an email, control characters, bidi override, forged lines in an email, a lead refused for a tab
+Applies when: a web page or screen in any framework, a form, validation messages, validate on blur, a submit click that misses, an error under a field, aria-describedby, aria-invalid, a submit that seems to do nothing on a phone, a message off screen, the on-screen keyboard covering content, a font without the letters of a second language, a fallback font that looks thin, styling by lang attribute, :lang versus [lang], right-to-left layout, logical properties, margin-left in a right-to-left page, digits or a time in the wrong order, :dir(rtl), scaling a fixed-size screen, a stage off center, shrinking text to fit, an ellipsis that stays, letters cut off under a clamped line, overflow-clip-margin ignored, a faint line between two boxes at some zoom or window size, digits of different widths in one script, a subgrid in the other direction, response headers missing on the live site, CSP or frame options seem dropped by a host, a stale build on the preview, scripts injected by a host, a consent banner blocked by CSP, works locally but not on the host, accessibility testing, 200% zoom, reflow, focus ring contrast, focus hidden under a sticky header, a language switch showing codes, label in name, visually hidden text, contrast checker undecided results, error states not scanned, form text forwarded to an email, control characters, bidi override, forged lines in an email, a lead refused for a tab
 Status: enforced
 
 ## Index
@@ -40,6 +40,9 @@ Status: enforced
   for each system, then a generic family. Not `[lang='<code>']`: it misses subtags, such as
   `<code>-<region>`, and text that inherits the language from an ancestor. Raise the weight when
   it still looks lighter than the text around it.
+- **A font whose digits differ in width in one script:** declare its file again under a second
+  family name, with a `unicode-range` that leaves those digits out, and list a font that has them
+  next. No component has to know. Checked by: a test that measures each digit.
 - A stack that names several systems' fonts is proven only on the systems seen. Name the ones
   not seen.
 
@@ -62,6 +65,9 @@ Status: enforced
   rewrite it to a list of `:lang()`, which follows the page's language instead: right in
   development, wrong in the build. Set the target to browsers that have it. Checked by: an
   end-to-end test on the built page.
+- **Row names upside down in a mirrored subgrid:** in a subgrid whose `direction` differs from its
+  parent's, Edge mirrors the names of the lines on both axes. Give the mirrored grid its own rows
+  instead. Checked by: a test of where its parts are.
 
 ## [stage] A fixed stage, scaled
 
@@ -85,6 +91,18 @@ sizes, and at another shape.
   descenders and marks reach out of the box. `overflow-clip-margin` makes room. It needs
   `overflow: clip` on both axes, `hidden` ignores it, and Safari does not have it. It also shows the
   tops of the next clamped line: widen it only when there is none.
+- **`overflow-clip-margin` with `calc()` is dropped without a word,** and nothing is let through:
+  give it a length, or a custom property that holds one. Checked by: `CSS.supports()`, or the
+  computed value.
+- **A faint line where two boxes meet,** only at some window sizes or scale factors: the edge falls
+  on a fraction of a device pixel, each box covers part of it, and what is behind shows through.
+  Overlap them: a negative margin with the same padding moves no text, and a `box-shadow` under a
+  later sibling moves nothing. A border over a background of another color does it too, outside
+  the border. Do not clip that away, or the line moves inside: layer the two, as
+  `linear-gradient(<fill>, <fill>) padding-box, <border color>`.
+- **A test for that line reads screenshot pixels.** At a scale factor of 1 the browser snaps a half
+  pixel between two halves of a centered stage: move the stage by a quarter pixel. Compare colors
+  within a level or two: a CI machine's rasterizer rounds differently.
 - `text-box: trim-both cap alphabetic` trims the box to the capital height and the baseline. That is
   the digits' own box where the font draws them that tall, so centering the box centers what is seen:
   check each digit set used. An older browser ignores it: fix the row's height, so nothing moves.
@@ -149,6 +167,8 @@ sizes, and at another shape.
   "overflow-clip-margin" and "text-align": browser support, `match-parent`.
 - Learned in practice, in one Chromium browser: the reversed time in both directions, the off-center stage and the rounded
   widths; `:dir()` rewritten in the built CSS by a build tool with its default target.
+- Learned in practice, in Edge: `overflow-clip-margin` and `calc()`; the face without some digits;
+  the mirrored subgrid; the line where two boxes meet.
 - Learned in practice: the status line off screen and the keyboard covering it on a phone; a web
   font for one script leaving a second script in a thin fallback.
 - Learned in practice: a host injecting scripts at its edge, and a stale preview upload mistaken

@@ -7,6 +7,9 @@ const settings: Settings = {
   leftSide: "AKA",
   language: "en",
   digits: "easternArabic",
+  theme: "light",
+  displayTheme: "dark",
+  corners: "square",
 };
 
 function memoryStorage(initial: Record<string, string> = {}) {

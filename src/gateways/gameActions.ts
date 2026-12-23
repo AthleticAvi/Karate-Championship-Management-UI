@@ -144,6 +144,17 @@ function post(
           timeShownMs: action.timeShownMs,
         },
       });
+    case "addTime":
+      return client.POST("/api/v1/kumite-games/{gameId}/clock-actions", {
+        ...target,
+        body: {
+          id,
+          timer: "MAIN",
+          action: "ADD_TIME",
+          timeShownMs: action.timeShownMs,
+          amountMs: action.amountMs,
+        },
+      });
     case "setTime":
       return client.POST("/api/v1/kumite-games/{gameId}/clock-actions", {
         ...target,

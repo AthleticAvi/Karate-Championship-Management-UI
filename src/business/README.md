@@ -41,14 +41,15 @@ transport, no storage: it runs and is tested in Node with nothing else.
   ports it is given.
 - `boutAction.ts`: `Press`, what a button or key asks for, and `decide`, the `BoutAction` it comes to
   on the game as it stands, or why nothing is sent.
-- `boutLog.ts`: the entries that can be cancelled, which one an undo takes, and the penalty ladder's
+- `boutLog.ts`: the entries that can be cancelled, which one an undo takes, of the bout or of one side, and the penalty ladder's
   next and highest step.
 - `keyMap.ts`: the keyboard map, both ways: the press of a key and the key of a press.
 - `ending.ts`: the choice of a result, starting from the backend's suggestion.
 - `recordActions.ts`: `recordActions`, which records presses one at a time through the ports it is
   given.
-- `desk.ts`: what became of each press, and `deskNotice`, what the scorekeeper is told. Also
-  `nextClockPress`, whether the clock's button is a start or a stop.
+- `desk.ts`: what became of each press, and `deskMessages`, what the scorekeeper is told, in order.
+  Also `nextClockPress`, whether the clock's button is a start or a stop, and `isClockInterrupted`,
+  whether the time is still the backend's guess.
 - `typedNumber.ts`: Arabic digits as typed, in Western form.
 - `gameFixture.ts`: made-up games for tests in any layer that may import business.
 
@@ -116,8 +117,32 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
 - **A stop outlives an unanswered press before it,** with 6 s of its own: that press may have been a
   start that landed, and the backend takes a stop on a stopped clock and only records it.
 - **A start given up on can still land after a stop,** up to `lateLandingMs` later. The clock then runs
-  and `deskNotice` says so first. Only the backend could prevent it.
-- **Yame is a stop with a start before it:** a stop sent in doubt is recorded but stops nothing.
+  and `deskMessages` says so first. Only the backend could prevent it.
+- **What the scorekeeper is told, in this order** (`deskMessages`). All that applies is told, so none
+  hides another:
+  1. A late start was recorded and the clock runs.
+  2. The backend stopped with the clock running: the time may be wrong.
+  3. Why the last press was not taken, or the backend's remark on it.
+  4. What failed: no answer yet, not recorded, not recorded and not to be repeated, the bout had
+     changed, refused.
+  5. That a result is suggested while the clock runs, which someone must stop.
+  6. With nothing of the above but the last press: the result suggested once the clock stands still, before a bout has
+     one, except just after a reopening, whose message says what to do first.
+  7. That the last press was recorded, only when there is nothing else to tell.
+- **After the backend stopped with the clock running, the time comes first.** Its restart puts the
+  clock back to the entry recorded last. Until a `SET_TIME`, the same time included, no start and no
+  `ADD_TIME` is sent (`timeUnconfirmed`); a stop always is. A late `START` does not make the time right either.
+- **A clock press that such an interruption overtook is never to be done again** (`isTimeFirst`), even
+  once the time is set: it is still named as not recorded, until it is hidden.
+- **Yame is a stop with a start before it:** a stop sent in doubt is recorded but stops nothing. After
+  time added to a clock that ran out, only the game before tells that it stood.
+- **`ADD_TIME` leaves the clock as it is, running or not,** and takes a bout at time up back to
+  `FIGHTING`. For a second past zero the backend still has the clock running, so time added then runs
+  at once: until it is seen (`mayRunAgain`), a press on the clock at zero is a stop, and is sent.
+- **A press behind added time counts it** (`withTimeAdded`) once the game holds it: without it a start
+  after time up would be blocked, and a stop would carry a time the backend finds wrong.
+- **A stop goes before added time that still waits to be sent:** the time left comes out the same. Behind
+  a request already on its way it waits its turn, as behind any press.
 - **One id per press, however often it is sent,** and nothing is sent later than 6 s after its press: a
   late start would run the clock when nobody expects it. With no answer by then it is `unanswered`, and
   what waited behind it is `notSent`.
@@ -125,6 +150,7 @@ Checked by the `allowed` rules in `.dependency-cruiser.js`, run by `npm run arch
   one datastore operation: until then the write can still land, and recording it again would count
   twice. `entryIds` of that read tells.
 - **The same press again after a second without an answer is not repeated:** by then it is impatience.
+  An undo of the bout and one of a side count as the same: they may mean the same entry.
   A clock press while a start waits is no repeat, but a stop.
 - **A start at zero is not sent.** The backend warns only from the time shown tolerance (1 s) after
   zero; sooner it records a start that runs nothing.

@@ -9,17 +9,22 @@
   box-sizing: border-box;
 }
 
-:root {
-  /* The browser's own parts, such as a scrollbar, follow the dark surface. */
-  color-scheme: dark;
-  background-color: var(--color-surface);
+/* Again where a part of the page has a theme of its own: it takes neither from around it. */
+:root,
+[data-theme] {
+  color: var(--color-text);
   font-family: var(--font-arabic);
-  /* Set, not left to the font: Arabic and Latin faces have different line heights. */
-  line-height: 1.5;
 }
 
-:root:lang(en) {
+:root:lang(en),
+[data-theme]:lang(en) {
   font-family: var(--font-latin);
+}
+
+:root {
+  background-color: var(--color-surface);
+  /* Set, not left to the font: Arabic and Latin faces have different line heights. */
+  line-height: 1.5;
 }
 
 body {

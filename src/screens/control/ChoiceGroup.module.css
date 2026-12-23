@@ -22,7 +22,7 @@
   min-block-size: var(--size-target-min);
   padding-inline: var(--space-2);
   border: var(--size-control-outline) solid var(--color-outline);
-  border-radius: var(--radius);
+  border-radius: var(--field-radius);
   font-size: var(--size-text-md);
   white-space: nowrap;
   cursor: pointer;
@@ -37,7 +37,7 @@
   background-color: var(--color-surface);
 }
 
-/* The filled radio and the white outline, not color alone. */
+/* The filled radio and the strong outline, not color alone. */
 .option:has(:checked) {
   border-color: var(--color-text);
   font-weight: var(--font-strong-weight);

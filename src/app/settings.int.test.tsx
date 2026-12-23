@@ -15,6 +15,7 @@ import { openLiveGame } from "./liveGame.ts";
 import {
   createRunTimeSettings,
   followSettingsLanguage,
+  followSettingsLook,
 } from "./runTimeSettings.ts";
 import "./testing/appStyles.ts";
 import { test } from "./testing/network.ts";
@@ -74,7 +75,27 @@ async function openWindow(path: "/control" | "/display") {
     </MemoryRouter>,
   );
   onTestFinished(followSettingsLanguage(settings, translations));
+  onTestFinished(
+    followSettingsLook(
+      settings,
+      path === "/control" ? "control" : "display",
+      document.documentElement,
+    ),
+  );
   return { screen, settings, controlSession };
+}
+
+function signedInAs(role: "ADMIN" | "SCOREKEEPER") {
+  return [
+    http.get("/api/v1/me", () =>
+      HttpResponse.json({ username: "someone", role }),
+    ),
+  ];
+}
+
+/** The control window's own theme, and not the display's. */
+function themeField(screen: Awaited<ReturnType<typeof openWindow>>["screen"]) {
+  return screen.getByRole("combobox", { name: /^مظهر لوحة التحكم/ });
 }
 
 function game(clockMs: number) {
@@ -174,6 +195,8 @@ test("settingsView_scorekeeperChoosesEach_storesItForTheOtherWindow", async ({
 
   await userEvent.click(screen.getByRole("radio", { name: /AKA/ }));
   await userEvent.click(screen.getByRole("radio", { name: /مشرقية/ }));
+  await userEvent.selectOptions(themeField(screen), "فاتح");
+  await userEvent.click(screen.getByRole("radio", { name: "قائمة" }));
   await userEvent.fill(screen.getByRole("spinbutton"), "30");
   await userEvent.keyboard("{Enter}");
   await userEvent.click(screen.getByRole("radio", { name: "English" }));
@@ -183,6 +206,9 @@ test("settingsView_scorekeeperChoosesEach_storesItForTheOtherWindow", async ({
     leftSide: "AKA",
     language: "en",
     digits: "easternArabic",
+    theme: "light",
+    displayTheme: "refined",
+    corners: "square",
   });
   await expect
     .element(screen.getByRole("group", { name: "Language" }))
@@ -190,6 +216,139 @@ test("settingsView_scorekeeperChoosesEach_storesItForTheOtherWindow", async ({
   await expect
     .element(screen.getByRole("radio", { name: /AKA/ }))
     .toBeChecked();
+});
+
+/** The themes there are, by their names in Arabic. */
+const themeNames = [
+  "الحالي المحسّن",
+  "لافتة الصالة",
+  "داكن",
+  "فاتح",
+  "العلامة",
+  "رقم القميص",
+  "الحزام",
+];
+
+test("settingsView_scorekeeper_isNotShownTheDisplaysTheme", async ({
+  network,
+}) => {
+  network.use(...signedInAs("SCOREKEEPER"));
+  const other = openOtherWindow();
+  other.write({ displayTheme: "dark" });
+  const { screen, controlSession } = await openWindow("/control");
+  await controlSession.signIn({ username: "keeper", password: "a-secret" });
+  await userEvent.click(screen.getByRole("button", { name: "الخيارات" }));
+
+  await expect.element(themeField(screen)).toBeVisible();
+  expect(screen.getByRole("combobox").elements()).toHaveLength(1);
+  expect(document.body.textContent).not.toContain("شاشة العرض");
+
+  // What else they choose leaves it as it was.
+  await userEvent.selectOptions(themeField(screen), "فاتح");
+  expect(other.read()).toMatchObject({ theme: "light", displayTheme: "dark" });
+});
+
+test("settingsView_adminChoosesTheDisplaysTheme_storesItAndKeepsTheWindowsOwn", async ({
+  network,
+}) => {
+  network.use(...signedInAs("ADMIN"));
+  const { screen, controlSession } = await openWindow("/control");
+  await controlSession.signIn({ username: "admin", password: "a-secret" });
+  await userEvent.click(screen.getByRole("button", { name: "الخيارات" }));
+  const field = screen.getByRole("combobox", { name: /^مظهر شاشة العرض/ });
+  await expect.element(field).toHaveDisplayValue("الحالي المحسّن");
+  expect(
+    [...field.element().querySelectorAll("option")].map(
+      ({ textContent }) => textContent,
+    ),
+  ).toEqual(themeNames);
+
+  await userEvent.selectOptions(field, "داكن");
+
+  expect(openOtherWindow().read()).toMatchObject({
+    theme: "refined",
+    displayTheme: "dark",
+  });
+  expect(document.documentElement).toHaveAttribute("data-theme", "refined");
+  await expect.element(themeField(screen)).toHaveDisplayValue("الحالي المحسّن");
+});
+
+test("display_themeChosen_followsItsOwnAtOnceAndAnUnknownNameIsTheDefault", async ({
+  network,
+}) => {
+  network.use(...game(16_000));
+  const { screen } = await openWindow("/display");
+  const timer = screen.getByRole("timer");
+  await expect.element(timer).toBeVisible();
+  const look = () => {
+    const { fontFamily, fontSize } = getComputedStyle(timer.element());
+    return [
+      document.documentElement.getAttribute("data-theme"),
+      fontFamily.split(",")[0],
+      fontSize,
+    ];
+  };
+  const refined = ["refined", '"Alexandria Digits Variable"', "300px"];
+  const dark = ["dark", '"Noto Sans Arabic Variable"', "340px"];
+  const other = openOtherWindow();
+  expect(look()).toEqual(refined);
+
+  other.write({ theme: "light", displayTheme: "dark" });
+  await expect.poll(look).toEqual(dark);
+
+  other.write({ theme: "light", displayTheme: "neon" });
+  await expect.poll(look).toEqual(refined);
+});
+
+test("display_themeChanged_fitsTheNamesAnew", async ({ network }) => {
+  const name = "عبد الرحمن عبد العزيز الشناوي";
+  network.use(
+    http.get("/api/v1/kumite-games/game-7", () =>
+      HttpResponse.json(
+        aGameView({
+          aka: aSideView({
+            athlete: { id: "athlete-1", name, known: true },
+          }),
+        }),
+      ),
+    ),
+    sse("/api/v1/kumite-games/game-7/changes", () => undefined),
+  );
+  const { screen, settings } = await openWindow("/display");
+  const lines = () =>
+    screen.getByText(name).element().getAttribute("data-lines");
+  // Too wide for one line in the wide font only.
+  await expect.poll(lines).toBe("two");
+
+  settings.change({ displayTheme: "dark" });
+
+  await expect.poll(lines).toBeNull();
+});
+
+test("settingsView_lightChosen_appliesAtOnceAndHoldsOnTheSignInPage", async ({
+  network,
+}) => {
+  network.use(
+    http.get("/api/v1/me", () =>
+      HttpResponse.json({ username: "keeper", role: "SCOREKEEPER" }),
+    ),
+  );
+  const root = getComputedStyle(document.documentElement);
+  const { screen, controlSession } = await openWindow("/control");
+  await controlSession.signIn({ username: "keeper", password: "a-secret" });
+  await userEvent.click(screen.getByRole("button", { name: "الخيارات" }));
+  await expect.element(themeField(screen)).toHaveDisplayValue("الحالي المحسّن");
+  expect(root.backgroundColor).toBe("rgb(18, 18, 18)");
+  expect(root.colorScheme).toBe("dark");
+
+  await userEvent.selectOptions(themeField(screen), "فاتح");
+
+  expect(root.backgroundColor).toBe("rgb(243, 245, 248)");
+  expect(root.colorScheme).toBe("light");
+  controlSession.signOut();
+  const field = screen.getByLabelText("اسم المستخدم");
+  await expect.element(field).toBeVisible();
+  expect(getComputedStyle(field.element()).color).toBe("rgb(20, 24, 29)");
 });
 
 test("settingsView_warningNotAWholeNumberInRange_saysSoAndKeepsTheOld", async ({
@@ -230,9 +389,10 @@ test("settingsView_everyChoiceAndField_isAtLeastTheSmallestTarget", async ({
   // A radio is clicked anywhere on its label.
   const targets = [...document.querySelectorAll("label:has(input[type=radio])")]
     .concat(screen.getByRole("spinbutton").element())
+    .concat([...document.querySelectorAll("select")])
     .map((target) => target.getBoundingClientRect().height);
 
-  expect(targets).toHaveLength(7);
+  expect(targets).toHaveLength(10);
   expect(targets.filter((height) => height < 44)).toEqual([]);
 });
 

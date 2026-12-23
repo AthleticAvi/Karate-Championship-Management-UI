@@ -11,7 +11,7 @@ import {
   aScoreEntry,
   aSide,
 } from "../../business/gameFixture.ts";
-import { defaultSettings } from "../../business/settings.ts";
+import { defaultSettings, type Theme } from "../../business/settings.ts";
 import { createCueStore } from "../../data/cueStore.ts";
 import { createLiveGameStore } from "../../data/liveGameStore.ts";
 import { createStore } from "../../data/store.ts";
@@ -28,12 +28,14 @@ type Loaded = {
   readonly game?: Partial<Game>;
   readonly leftSide?: SideName;
   readonly remainingMs?: number;
+  readonly displayTheme?: Theme;
 };
 
 async function open({
   game = {},
   leftSide = "AO",
   remainingMs = 90_000,
+  displayTheme = defaultSettings.displayTheme,
 }: Loaded = {}) {
   await page.viewport(1920, 1080);
   const live = createLiveGameStore();
@@ -67,7 +69,7 @@ async function open({
     }),
     receivedAtMs: 0,
   });
-  const settings = { ...defaultSettings, leftSide };
+  const settings = { ...defaultSettings, leftSide, displayTheme };
   const followed = { game: live, mainClock };
   const { screen, translations } = await renderWithTranslations(
     <LazyMotion features={domAnimation} strict>
@@ -533,6 +535,53 @@ test.each([
   }
 });
 
+test("display_jerseyAtItsLargest_growsOverNothing", async () => {
+  // With letters that reach under their line, on both lines.
+  const name = "عبد الرحمن محمد عبد اللطيف نور الدين الشهابي";
+  const both = aSide({ athlete: { id: "1", name }, total: 28 });
+  for (const winner of ["AKA", "AO"] as const) {
+    const shown = await open({
+      displayTheme: "jersey",
+      game: { aka: { ...both, hasSenshu: true }, ao: both },
+    });
+    const side = winner === "AKA" ? shown.aka : shown.ao;
+    const nameTop = box(side.getByRole("paragraph").element()).top;
+
+    score(shown, winner, "YUKO");
+    const total = side.getByText("29", { exact: true });
+    await expect.element(total).toBeInTheDocument();
+    for (const animation of total.element().getAnimations()) {
+      animation.pause();
+      animation.currentTime = 0;
+    }
+    expect(box(total.element()).height).toBeGreaterThan(400);
+    // The outline shows 16 px outside the digits.
+    expect(box(total.element()).bottom + 16).toBeLessThanOrEqual(nameTop);
+
+    approve(shown, aResult({ winner }));
+    const word = side.getByText("الفائز");
+    await expect.element(word).toBeInTheDocument();
+    const group = side.getByRole("paragraph").element().parentElement;
+    await expect.poll(() => group?.getAnimations().length).toBe(1);
+    for (const animation of moving(side)) {
+      animation.pause();
+      animation.currentTime = 1000;
+    }
+    const letters = { up: 0.8 * 84, down: 0.44 * 64 * 1.05 };
+    const wordBox = box(word.element());
+    const baseline = (wordBox.top + wordBox.bottom) / 2 + 0.34 * 84;
+    // The badge's row ends at 206, the ladder starts at 932.
+    expect(baseline - letters.up).toBeGreaterThanOrEqual(206);
+    expect(box(group as Element).width).toBeGreaterThan(864);
+    const lines = box(side.getByRole("paragraph").element());
+    // The outline of the score ends at 750; the letters start 10 px down the first line.
+    expect(lines.top + 10 * 1.05).toBeGreaterThanOrEqual(750);
+    // Of its last line's 77 px the letters stand on the 60th.
+    expect(lines.bottom - 17 * 1.05 + letters.down).toBeLessThanOrEqual(932);
+    await shown.screen.unmount();
+  }
+});
+
 test("display_senshu_growsInAndShrinksAway", async () => {
   const shown = await open();
 
@@ -702,6 +751,25 @@ test("display_reducedMotion_holdsTheColorAndMovesNothing", async () => {
   await expect
     .poll(colors, { timeout: 2000 })
     .toEqual([white, "rgba(0, 0, 0, 0)"]);
+});
+
+test("display_reducedMotion_keepsTheBannerOverTheClocksBlock", async () => {
+  await reduceMotion("reduce");
+  const shown = await open();
+
+  score(shown, "AKA", "IPPON");
+  await expect.poll(() => banners(shown)).toHaveLength(1);
+  await settled(shown);
+
+  const [banner] = banners(shown);
+  if (banner === undefined) {
+    throw new Error("No banner");
+  }
+  // Its bottom edge, which lies over the top of the block.
+  const { bottom } = box(banner);
+  expect(bottom).toBeGreaterThan(box(shown.clock.element()).top - 40);
+  const onTop = document.elementFromPoint(960, bottom - 4);
+  expect(banner.contains(onTop)).toBe(true);
 });
 
 test("display_reducedMotion_announcesTheWinnerStill", async () => {

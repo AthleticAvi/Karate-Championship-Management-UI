@@ -43,9 +43,12 @@ export function boutLog(game: Game): readonly LogEntry[] {
   ].toSorted((one, other) => other.order - one.order);
 }
 
-/** The entry an undo takes back: the newest one that still stands. */
-export function undoTarget(game: Game): LogEntry | undefined {
-  return boutLog(game).find(({ isCancelled }) => !isCancelled);
+/** The entry an undo takes back: the newest one that still stands, of one side or of the bout. */
+export function undoTarget(game: Game, side?: SideName): LogEntry | undefined {
+  return boutLog(game).find(
+    ({ content, isCancelled }) =>
+      !isCancelled && (side === undefined || content.side === side),
+  );
 }
 
 const levelsUp = ["CHUI", "HANSOKU_CHUI", "HANSOKU", "SHIKKAKU"] as const;

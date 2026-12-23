@@ -3,7 +3,7 @@
   min-inline-size: var(--size-target-min);
   padding-inline: var(--space-2);
   border: var(--size-control-outline) solid;
-  border-radius: var(--radius);
+  border-radius: var(--button-radius);
   font: inherit;
   font-size: var(--size-text-md);
   font-weight: var(--font-strong-weight);
@@ -41,7 +41,7 @@
   background-color: var(--color-surface);
 }
 
-/* The gap keeps the ring apart from a white fill. */
+/* The gap keeps the ring apart from the fill. */
 .button:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: var(--focus-ring-width);
@@ -52,6 +52,6 @@
 .button[aria-disabled="true"] {
   border-color: var(--color-raised);
   background-color: var(--color-raised);
-  color: var(--color-outline);
+  color: var(--color-text-off);
   cursor: default;
 }

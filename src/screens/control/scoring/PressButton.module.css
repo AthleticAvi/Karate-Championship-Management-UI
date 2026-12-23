@@ -7,7 +7,7 @@
   min-inline-size: var(--size-target-min);
   padding-inline: var(--space-1);
   border: var(--size-control-outline) solid;
-  border-radius: var(--radius);
+  border-radius: var(--button-radius);
   font: inherit;
   font-size: var(--size-text-sm);
   font-weight: var(--font-strong-weight);
@@ -40,8 +40,8 @@
 .key {
   min-inline-size: calc(var(--size-text-sm) * 1.5);
   padding-inline: calc(var(--space-1) / 2);
-  border: var(--size-control-outline) solid currentcolor;
-  border-radius: var(--radius);
+  border: var(--size-key-outline) solid currentcolor;
+  border-radius: var(--key-radius);
   font-family: var(--font-latin);
   font-size: var(--size-text-sm);
   font-weight: var(--font-strong-weight);
@@ -65,6 +65,18 @@
   background-color: var(--color-action-active);
 }
 
+.clear {
+  border-color: var(--color-text);
+  background-color: transparent;
+  color: var(--color-text);
+}
+
+.clear:hover,
+.clear:active {
+  background-color: var(--color-text);
+  color: var(--color-surface);
+}
+
 .quiet {
   border-color: var(--color-outline);
   background-color: transparent;
@@ -80,10 +92,10 @@
   background-color: var(--color-surface);
 }
 
-/* On its athlete's color, --field and --ink of SideDesk.module.css. Filled is held, or pressed. */
+/* On its athlete's color, --field, --ink and --ink-off of SideDesk.module.css. Filled is held, or pressed. */
 .side {
-  border-color: var(--ink);
-  background-color: transparent;
+  border-color: var(--side-button-outline);
+  background-color: var(--side-button-fill);
   color: var(--ink);
 }
 
@@ -104,13 +116,13 @@
 .quiet[aria-disabled="true"] {
   border-color: var(--color-raised);
   background-color: var(--color-raised);
-  color: var(--color-outline);
+  color: var(--color-text-off);
   cursor: default;
 }
 
 .side[aria-disabled="true"] {
   border-color: transparent;
   background-color: transparent;
-  color: var(--color-on-side-dim);
+  color: var(--ink-off);
   cursor: default;
 }
