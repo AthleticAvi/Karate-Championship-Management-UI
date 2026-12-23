@@ -439,10 +439,10 @@ test("scoring_clockRunning_isNotLeftForAnotherView", async ({ network }) => {
     .toBeVisible();
 });
 
-test("scoring_sidesSwapped_swapsTheHalvesAndKeepsEachAthletesKeys", async ({
+test("scoring_sidesSwapped_swapsTheHalvesAndTheKeysStayWithTheScreen", async ({
   network,
 }) => {
-  const { aka, ao, settings, sent: writes } = await openBout(network);
+  const { screen, aka, ao, settings, sent: writes } = await openBout(network);
   const left = (half: typeof aka) =>
     half.element().getBoundingClientRect().left;
   expect(left(ao)).toBeLessThan(left(aka));
@@ -450,8 +450,17 @@ test("scoring_sidesSwapped_swapsTheHalvesAndKeepsEachAthletesKeys", async ({
   settings.change({ leftSide: "AKA" });
 
   await expect.poll(() => left(aka) < left(ao)).toBe(true);
+  // The cap on the button names the key that works it.
+  const yuko = screen.getByRole("button", { name: /^Yuko/ });
+  await expect.element(yuko.first()).toHaveAttribute("aria-keyshortcuts", "A");
+  await expect.element(yuko.last()).toHaveAttribute("aria-keyshortcuts", "J");
   await userEvent.keyboard("a");
-  await expect.poll(writes).toEqual([["scores", "AO", "YUKO"]]);
+  await expect.poll(writes).toEqual([["scores", "AKA", "YUKO"]]);
+  await userEvent.keyboard("j");
+  await expect.poll(writes).toEqual([
+    ["scores", "AKA", "YUKO"],
+    ["scores", "AO", "YUKO"],
+  ]);
 });
 
 test("scoring_clockStoppedByTheBackend_asksForTheTimeUntilItIsSet", async ({

@@ -1,14 +1,13 @@
 import type { ReactNode } from "react";
 import type { Press } from "../../../business/boutAction.ts";
-import { keysOf } from "../../../business/keyMap.ts";
 import classes from "./PressButton.module.css";
 
 type PressButtonProps = {
-  /** What it does, and so the key drawn on it. */
+  /** What it does. */
   readonly press: Press;
   /** `side` sits on its athlete's color. `clear` is a quiet one that must be found at once. */
   readonly look: "primary" | "quiet" | "clear" | "side";
-  /** The keys drawn on it, where they are not the press's own. */
+  /** The keys drawn on it: those that do the same. */
   readonly keys?: readonly string[];
   readonly size?: "large" | "normal";
   /** For a button that is on or off, such as Senshu. */
@@ -26,7 +25,7 @@ type PressButtonProps = {
 export function PressButton({
   press,
   look,
-  keys = keysOf(press),
+  keys = [],
   size = "normal",
   isPressed,
   isOff = false,
