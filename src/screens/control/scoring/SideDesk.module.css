@@ -86,7 +86,7 @@
   flex: none;
   margin-inline-start: auto;
   font-family: var(--font-digits);
-  font-size: var(--size-text-xl);
+  font-size: var(--size-side-total);
   font-variant-numeric: var(--font-digits-numeric);
   font-weight: var(--font-digits-weight);
   line-height: 1;

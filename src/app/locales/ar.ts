@@ -397,6 +397,7 @@ export const ar = {
       dark: "داكن",
       light: "فاتح",
       mark: "العلامة",
+      jersey: "رقم القميص",
       belt: "الحزام",
     },
     corners: {

@@ -91,5 +91,30 @@
 }
 
 .term {
-  font-size: var(--size-display-names);
+  font-size: var(--banner-size);
+}
+
+/*
+ * Under the digits, where the clock's block hangs from the top edge: over the bout's state, and down
+ * to the foot of the block, whose corners are the lower ones.
+ */
+@container style(--clock-hangs-from: top) {
+  .left,
+  .right,
+  .band {
+    padding-block-end: 0;
+  }
+
+  .left {
+    border-end-end-radius: var(--clock-radius-end);
+  }
+
+  .right {
+    border-end-start-radius: var(--clock-radius-end);
+  }
+
+  .band {
+    border-end-start-radius: var(--clock-radius-end);
+    border-end-end-radius: var(--clock-radius-end);
+  }
 }

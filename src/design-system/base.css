@@ -24,6 +24,7 @@
 @import "@fontsource-variable/noto-sans-arabic/wght.css";
 @import "@fontsource-variable/noto-sans/wght.css";
 @import "@fontsource-variable/alexandria/wght.css";
+@import "@fontsource-variable/rubik/wght.css";
 @import "@fontsource-variable/cairo/wght.css";
 
 /*
@@ -96,6 +97,17 @@
     U+2000-200B, U+2012-206F, U+20AC, U+2122, U+2212;
 }
 
+/* Rubik without its Eastern Arabic digits, as Alexandria above: they differ in width too. */
+@font-face {
+  font-family: "Rubik Digits Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range: U+0000-00FF;
+}
+
 :root {
   /* Palette. */
   --base-color-red: #c8102e;
@@ -159,6 +171,20 @@
   --base-color-stone-6: #46565b;
   --base-color-stone-7: #2c3f45;
   --base-color-stone-8: #17252a;
+  /* A sports shirt's red and blue. */
+  --base-color-red-vivid: #d1001f;
+  --base-color-blue-vivid: #1237e0;
+  --base-color-red-dusk: #3a0b12;
+  --base-color-blue-dusk: #10194d;
+  /* Greys with a little blue: a higher step is darker. */
+  --base-color-coal-1: #e2e2e6;
+  --base-color-coal-2: #c9c9d2;
+  --base-color-coal-3: #8f8f99;
+  --base-color-coal-4: #6d6d77;
+  --base-color-coal-5: #4a4a52;
+  --base-color-coal-6: #33333b;
+  --base-color-coal-7: #2a2a30;
+  --base-color-coal-8: #0c0c0e;
   /* A mat's green, and what is written on it: a higher step is darker. */
   --base-color-moss-1: #d9e2c6;
   --base-color-moss-2: #c5d2a8;
@@ -197,6 +223,11 @@
   /* Both scripts in one design again, with serifs. Its digits are as wide as each other in both. */
   --base-font-family-serif:
     "Noto Naskh Arabic Centered Variable", "Segoe UI", Tahoma, sans-serif;
+  /* Both scripts, up to a weight of 900. Its digits are done as the wide one's are. */
+  --base-font-family-heavy: "Rubik Variable", "Segoe UI", Tahoma, sans-serif;
+  --base-font-family-heavy-digits:
+    "Rubik Digits Variable", "Noto Sans Arabic Variable", "Segoe UI", Tahoma,
+    sans-serif;
   /* Both scripts in one design, narrower and squarer than the wide one. */
   --base-font-family-square: "Cairo Variable", "Segoe UI", Tahoma, sans-serif;
   /* The same for digits, as for the wide one. */
@@ -216,6 +247,7 @@
   --base-size-text-md: 20px;
   --base-size-text-lg: 24px;
   --base-size-text-xl: 32px;
+  --base-size-text-xxl: 48px;
   /* Display type: large text read at a distance, not the window. */
   --base-size-display-sm: 64px;
   --base-size-display-md: 110px;
@@ -228,16 +260,25 @@
   /* For a narrow font, which has room to be larger; and for two digits inside a circle. */
   --base-size-display-lg-narrow: 360px;
   --base-size-display-lg-circle: 320px;
+  /* For a heavy font, and digits as large as on a sports shirt. */
+  --base-size-display-md-heavy: 84px;
+  --base-size-display-xxl-heavy: 500px;
   /* How far such a font is lifted, which sits low in its line. */
   --base-size-lift-wide: 12px;
   /* How far a colon is lifted to stand at the middle of the digits, in its own height: by font. */
   --base-size-colon-lift: 9%;
   --base-size-colon-lift-wide: 11.5%;
+  --base-size-colon-lift-heavy: 6.6%;
   --base-size-colon-lift-square: 10.5%;
   /* Blocks: the block-size of a strip, or the side of a box. */
   --base-size-block-sm: 100px;
   --base-size-block-md: 120px;
   --base-size-block-lg: 784px;
+  --base-size-block-xxs: 88px;
+  --base-size-block-xl: 816px;
+  /* How much of one color is mixed into another. */
+  --base-size-share-none: 0%;
+  --base-size-share-half: 55%;
   --base-size-block-xs: 96px;
   --base-size-block-lg-narrow: 760px;
   /* The canvas a fixed-size layout is drawn on, before it is scaled. */
@@ -341,6 +382,20 @@
     [side-end score-end]      16px
     [badge]                   138px
     [clock-end ladder]        148px;
+  /* The clock hangs from the top edge, the scores stand under it, and the names under them. */
+  /* prettier-ignore */
+  --base-rows-top:
+    [side-start header-start]            16px
+    [label]                              8px
+    [clock-start]                        94px
+    [badge]                              124px
+    [winner banner-start]                102px
+    [clock-end banner-end]               8px
+    [score-start]                        398px
+    [score-end]                          12px
+    [name]                               170px
+    [header-end ladder]                  148px
+    [side-end];
   /* The side's color as a band across the middle, with a taller block on it. What fills in over the band
      reaches a little into it. */
   /* prettier-ignore */
@@ -374,8 +429,18 @@
     [side-start score-start badge-start name-start winner-start] 470px
     [side-end score-end badge-end]                               394px
     [name-end winner-end]                                        48px;
+  /* A score in the middle of its half, and the badge at the outer edge: its track is as wide as it is. */
+  /* prettier-ignore */
+  --base-columns-edge:
+    [side-start score-start]             48px
+    [name-start winner-start badge-start] 372px
+    [badge-end]                          492px
+    [name-end winner-end]                48px
+    [side-end score-end];
   /* The height of the clock where it is as tall as the scores' row. */
   --base-size-row-score: 360.4px;
+  /* And of digits alone, with next to nothing around them. */
+  --base-size-row-digits: 216px;
   /* The same in the band. */
   --base-size-row-score-band: 386px;
 
@@ -383,11 +448,18 @@
   --base-place-start: start;
   --base-place-end: end;
   --base-place-stretch: stretch;
+  /* On the way down a box: its middle, its foot. */
+  --base-place-half-way: 50%;
+  --base-place-foot: 100%;
+  /* In the middle of the canvas, or from its top edge. */
+  --base-place-middle: middle;
+  --base-place-top: top;
   /* On the side's color, or on the board's own fill. */
   --base-place-side: side;
   --base-place-board: board;
   /* How much of a half. */
   --base-place-header: header;
+  --base-place-half: half;
 
   /* Shapes. */
   --base-shape-none: none;

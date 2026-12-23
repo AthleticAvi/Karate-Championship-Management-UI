@@ -27,6 +27,10 @@ function parsed(color: string): Color {
   const [red = 0, green = 0, blue = 0, alpha = 1] = (
     color.match(/[\d.]+/g) ?? []
   ).map(Number);
+  // What a mix of two colors comes to: shares of one, not of 255.
+  if (color.startsWith("color(srgb ")) {
+    return [red * 255, green * 255, blue * 255, alpha];
+  }
   return [red, green, blue, alpha];
 }
 
@@ -421,13 +425,14 @@ function round(theme: Theme) {
   const boxes: Partial<Record<Theme, string>> = {
     refined: "8px",
     mark: "2px",
+    jersey: "0px",
     belt: "8px",
   };
   const box = boxes[theme] ?? "12px";
   return {
     panel: box,
     button: box,
-    key: theme === "mark" ? "2px" : "6px",
+    key: { mark: "2px", jersey: "0px" }[theme as string] ?? "6px",
     preview: box,
     clock: "40px",
     step: "0px",
@@ -441,6 +446,7 @@ const surfaces = {
   dark: "rgb(18, 18, 18)",
   light: "rgb(243, 245, 248)",
   mark: "rgb(238, 242, 241)",
+  jersey: "rgb(12, 12, 14)",
   belt: "rgb(217, 226, 198)",
 } as const satisfies Record<Theme, string>;
 
@@ -533,6 +539,71 @@ test("desk_mark_isASheetWithTheSidesColorAtItsTopAndInItsMarks", async ({
   expect(
     contrast(parsed(getComputedStyle(off).color), behind(off)),
   ).toBeGreaterThan(4.5);
+});
+
+test("preview_jersey_roundsTheFootOfTheClockUntilCornersAreSquare", async ({
+  network,
+}) => {
+  const opened = await openControlWindow(network, aScoredGame(), "keeper");
+  await openDesk(opened);
+  opened.settings.change({ displayTheme: "jersey" });
+  const block = () =>
+    getComputedStyle(
+      opened.screen.getByRole("timer").last().element().parentElement
+        ?.parentElement as Element,
+    );
+  await expect.poll(() => block().borderEndEndRadius).toBe("40px");
+  expect(block().borderEndStartRadius).toBe("40px");
+  expect(block().borderStartStartRadius).toBe("0px");
+
+  opened.settings.change({ corners: "square" });
+
+  expect(block().borderEndEndRadius).toBe("0px");
+});
+
+test("log_jersey_hasItsRowsInTheSidesColorAndACancelledOneInNone", async ({
+  network,
+}) => {
+  const entry = (order: number, cancelled: boolean) => ({
+    source: "JUDGES" as const,
+    level: "YUKO" as const,
+    exchange: 1,
+    clockRemainingMs: 60_000,
+    cancelled,
+    meta: {
+      id: `e${String(order)}`,
+      order,
+      recordedAt: "2027-01-02T09:00:00Z",
+    },
+  });
+  const opened = await openControlWindow(
+    network,
+    aScoredGame({
+      aka: aSideView({
+        athlete: named("a", "محمد"),
+        scores: [entry(1, false), entry(2, true)],
+      }),
+      ao: aSideView({ athlete: named("b", "Omar"), scores: [entry(3, false)] }),
+    }),
+    "keeper",
+  );
+  await openDesk(opened);
+  const fills = () =>
+    [...document.querySelectorAll("li[data-side]")].map((row) => [
+      row.getAttribute("data-side"),
+      row.getAttribute("data-cancelled"),
+      parsed(getComputedStyle(row).backgroundColor).map(Math.round),
+    ]);
+  expect(fills()).toHaveLength(3);
+  const plain = [36, 36, 36, 1];
+  expect(fills()).toContainEqual(["AKA", "false", plain]);
+
+  opened.settings.change({ theme: "jersey" });
+
+  // A little over half of the side's color, in black.
+  expect(fills()).toContainEqual(["AKA", "false", [120, 5, 23, 1]]);
+  expect(fills()).toContainEqual(["AO", "false", [15, 36, 129, 1]]);
+  expect(fills()).toContainEqual(["AKA", "true", [0, 0, 0, 0]]);
 });
 
 test("preview_belt_roundsItsStepsAndTheClockUntilCornersAreSquare", async ({

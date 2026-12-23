@@ -44,8 +44,12 @@
   --winner-fills: var(--base-place-header);
   --winner-align: var(--base-place-start);
   --score-outline: var(--base-space-0);
+  /* How far down each stays in its place as it grows for a moment. */
+  --score-grows-from: var(--base-place-half-way);
+  --winner-grows-from: var(--base-place-half-way);
 
   /* The clock's block. */
+  --clock-hangs-from: var(--base-place-middle);
   --clock-fit: var(--base-place-start);
   --clock-lead: var(--base-space-0);
   --clock-height: var(--base-size-row-score);
@@ -82,6 +86,7 @@
   --timer-fill: var(--base-color-clear);
   --timer-fill-near-end: var(--base-color-clear);
   --timer-padding: var(--base-space-0);
+  --timer-bleed: var(--base-space-0);
   --timer-color-muted: var(--role-on-surface-muted);
   --timer-color-off: var(--role-on-surface-off);
   --timer-raised: var(--role-surface-raised);
@@ -100,6 +105,7 @@
   /* On the white of a radio button, which sits on the side's color. */
   --side-choice-mark: var(--base-color-near-black);
   --log-row-fill: var(--role-surface-raised);
+  --log-row-side: var(--base-size-share-none);
   --dialog-backdrop: var(--role-surface);
 
   /* Corners. --radius is for a box with no name of its own here. */
@@ -136,11 +142,14 @@
   /* The word winner on the board: its size, also beside a name on two lines. */
   --winner-size: var(--base-size-display-md);
   --winner-size-two-lines: var(--base-size-display-sm);
+  /* What the event banner names, in Japanese. */
+  --banner-size: var(--base-size-display-md);
   /* Control window. */
   --size-text-sm: var(--base-size-text-sm);
   --size-text-md: var(--base-size-text-md);
   --size-text-lg: var(--base-size-text-lg);
   --size-text-xl: var(--base-size-text-xl);
+  --size-side-total: var(--base-size-text-xl);
   --font-strong-weight: var(--base-font-weight-semibold);
 
   /* Spacing. */
