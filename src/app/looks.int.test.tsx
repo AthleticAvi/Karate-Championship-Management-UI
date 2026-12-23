@@ -79,6 +79,25 @@ const boards: Readonly<Record<string, Shown | undefined>> = {
   winner: { remainingMs: 0, game: won },
   winnerLongNames: { remainingMs: 0, game: { ...won, ...long } },
   winnerHansoku: { game: byHansoku },
+  winnerHansokuLongNames: {
+    game: {
+      ...byHansoku,
+      aka: { ...byHansoku.aka, athlete: long.aka.athlete },
+      ao: { ...byHansoku.ao, athlete: long.ao.athlete },
+    },
+  },
+  englishBothDisqualified: {
+    game: {
+      ...byHansoku,
+      result: aResult({
+        outcome: "NO_RESULT",
+        winner: undefined,
+        reason: "DOUBLE_DISQUALIFICATION",
+        isBothDisqualified: true,
+      }),
+    },
+    settings: english,
+  },
   tenMinutes: {
     remainingMs: 600_000,
     game: { aka: { ...aka, total: 28 }, ao: { ...ao, total: 10 } },

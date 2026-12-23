@@ -30,6 +30,8 @@ export const en = {
       scorekeeper: "Scorekeeper",
       admin: "Admin",
       winner: "Winner",
+      disqualified: "Disqualified",
+      withdrawn: "Withdrew",
       disqualification: "Disqualification",
       lead: "By points lead",
       points: "On points",

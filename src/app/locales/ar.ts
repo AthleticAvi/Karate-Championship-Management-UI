@@ -29,6 +29,8 @@ export const ar = {
       scorekeeper: "مسجّل النقاط",
       admin: "المشرف",
       winner: "الفائز",
+      disqualified: "مستبعَد",
+      withdrawn: "منسحب",
       disqualification: "استبعاد",
       lead: "بفارق النقاط",
       points: "بالنقاط",
