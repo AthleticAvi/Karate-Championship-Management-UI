@@ -25,11 +25,18 @@ export function listBouts(client: ApiClient): Promise<readonly Bout[]> {
     }
     return {
       page: data.page,
-      content: data.content.map(({ id, status, aka, ao }) => ({
+      content: data.content.map(({ id, status, aka, ao, currentResult }) => ({
         id,
         status,
         aka: toAthlete(aka),
         ao: toAthlete(ao),
+        result:
+          currentResult === null
+            ? undefined
+            : {
+                outcome: currentResult.outcome,
+                winner: currentResult.winner ?? undefined,
+              },
       })),
     };
   });

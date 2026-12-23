@@ -17,6 +17,8 @@ export type Game = {
   readonly panel: readonly Schemas["PanelMemberRequest"][];
   /** The default, 3:00, when absent. */
   readonly durationMs?: number;
+  /** None when absent. */
+  readonly result?: Schemas["ResultSummaryResponse"];
 };
 
 /** One page of a list that has no other. */
@@ -66,12 +68,12 @@ export function aChampionship(
       return { id, name: found?.name ?? null, known: found !== undefined };
     };
   };
-  const summary = ({ id, status, aka, ao }: Game) => ({
+  const summary = ({ id, status, aka, ao, result }: Game) => ({
     id,
     status,
     aka: { colour: "red", athlete: participant(state.athletes)(aka) },
     ao: { colour: "blue", athlete: participant(state.athletes)(ao) },
-    currentResult: null,
+    currentResult: result ?? null,
   });
   const view = ({ id, status, aka, ao, panel, durationMs }: Game) =>
     aGameView({

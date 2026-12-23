@@ -39,3 +39,22 @@
   overflow-wrap: anywhere;
   font-weight: var(--font-strong-weight);
 }
+
+/* At the end of its side, the other way round: found at a glance, and read without the color. */
+.winner {
+  flex: none;
+  margin-inline-start: auto;
+  padding-inline: var(--space-1);
+  border-radius: var(--key-radius);
+  background-color: var(--color-on-side);
+  font-size: var(--size-text-sm);
+  font-weight: var(--font-strong-weight);
+}
+
+.aka > .winner {
+  color: var(--color-aka);
+}
+
+.ao > .winner {
+  color: var(--color-ao);
+}

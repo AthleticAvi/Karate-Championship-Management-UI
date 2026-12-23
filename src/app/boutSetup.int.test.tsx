@@ -321,6 +321,55 @@ test("scoring_searchByEitherAthlete_findsAFinishedBoutToo", async ({
     .toMatchTextContent(/عبد الرحمن.*أحمد علي.*معتمدة/);
 });
 
+test("scoring_finishedBouts_sayHowEachEnded", async ({ network }) => {
+  const result = {
+    outcome: "WIN",
+    winner: "AO",
+    reason: "POINTS",
+    bothDisqualified: false,
+  } as const;
+  const opened = await openControlWindow(
+    network,
+    withGames(
+      aGame({ id: "won", status: "APPROVED", result }),
+      aGame({
+        id: "draw",
+        status: "APPROVED",
+        result: {
+          ...result,
+          outcome: "DRAW",
+          winner: null,
+          reason: "HIKIWAKE",
+        },
+      }),
+      aGame({
+        id: "both",
+        status: "APPROVED",
+        result: {
+          outcome: "NO_RESULT",
+          winner: null,
+          reason: "DOUBLE_DISQUALIFICATION",
+          bothDisqualified: true,
+        },
+      }),
+      aGame({ id: "voided", status: "VOIDED", result }),
+    ),
+    "keeper",
+  );
+  await userEvent.click(opened.screen.getByText(/^المنتهية/));
+  const rows = opened.screen.getByRole("listitem");
+
+  await expect.element(rows).toHaveLength(4);
+  // Blue is on the left, so the tag stands between the two names.
+  await expect
+    .element(rows.nth(0))
+    .toMatchTextContent(/^AO.*الفائز.*AKA.*معتمدة$/);
+  await expect.element(rows.nth(1)).toMatchTextContent(/تعادل$/);
+  await expect.element(rows.nth(2)).toMatchTextContent(/استبعاد الطرفين$/);
+  await expect.element(rows.nth(3)).toMatchTextContent(/ملغاة$/);
+  await expect.element(opened.screen.getByText("الفائز")).toHaveLength(1);
+});
+
 test("scoring_noBouts_saysWhereTheyComeFrom", async ({ network }) => {
   const opened = await openControlWindow(network, aChampionship(), "keeper");
 

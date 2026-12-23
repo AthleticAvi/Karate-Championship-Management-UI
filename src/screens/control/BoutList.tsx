@@ -1,6 +1,12 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { arrangeBouts, boutNames, type Bout } from "../../business/bout.ts";
+import {
+  arrangeBouts,
+  boutEnding,
+  boutNames,
+  type Bout,
+  type BoutEnding,
+} from "../../business/bout.ts";
 import type { GameStatus, SideName } from "../../business/game.ts";
 import { findByName } from "../../business/person.ts";
 import type { Listing } from "../../data/listingStore.ts";
@@ -106,13 +112,22 @@ type BoutRowProps = {
 
 function BoutRow({ bout, leftSide, onChoose }: BoutRowProps) {
   const { t } = useTranslation();
+  const ending = boutEnding(bout);
   const content = (
     <>
-      <BoutSides aka={bout.aka} ao={bout.ao} leftSide={leftSide} />
+      <BoutSides
+        aka={bout.aka}
+        ao={bout.ao}
+        leftSide={leftSide}
+        winner={ending?.kind === "won" ? ending.winner : undefined}
+      />
       {/* Those not started have a heading that says so. */}
       {bout.status !== "NOT_STARTED" && (
-        <span className={classes.status}>
-          {t(`bouts.status.${statusText(bout.status)}`)}
+        <span
+          className={classes.status}
+          data-ending={ending !== undefined && ending.kind !== "won"}
+        >
+          {t(statusKey(bout.status, ending))}
         </span>
       )}
     </>
@@ -132,17 +147,30 @@ function BoutRow({ bout, leftSide, onChoose }: BoutRowProps) {
   );
 }
 
-function statusText(status: Exclude<GameStatus, "NOT_STARTED">) {
+function statusKey(
+  status: Exclude<GameStatus, "NOT_STARTED">,
+  ending: BoutEnding | undefined,
+) {
   switch (status) {
     case "FIGHTING":
-      return "fighting";
+      return "bouts.status.fighting";
     case "TIME_UP":
-      return "timeUp";
+      return "bouts.status.timeUp";
     case "DECIDED":
-      return "decided";
-    case "APPROVED":
-      return "approved";
+      return "bouts.status.decided";
     case "VOIDED":
-      return "voided";
+      return "bouts.status.voided";
+    case "APPROVED":
+      switch (ending?.kind) {
+        case "draw":
+          return "terms.meaning.hikiwake";
+        case "bothDisqualified":
+          return "terms.meaning.doubleDisqualification";
+        // The winner is tagged on their side.
+        case "won":
+        case "voided":
+        case undefined:
+          return "bouts.status.approved";
+      }
   }
 }
