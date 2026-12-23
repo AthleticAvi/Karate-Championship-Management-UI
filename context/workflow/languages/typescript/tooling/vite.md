@@ -113,7 +113,11 @@ Builds on: `tooling/static-analysis.md`
   It names each weight as its own family, such as `<Font> SemiBold`: match the name's start.
 - **Fontsource static per-subset files carry no `unicode-range`.** The browser tries the last
   imported face first and fetches another only for the letters it lacks, so import the page's
-  main script last.
+  main script last. For two scripts on different pages, that breaks one of them: declare the
+  `@font-face` rules yourself, with the ranges from the package's `unicode.json`. A bare
+  `url('<package>/files/<file>.woff2')` resolves in Vite CSS as `@import` does. One style sheet
+  then serves every language, and each page fetches only the files whose letters it shows.
+  Declare Latin last, so it takes the punctuation the ranges share.
 - **A web font's swap shifts the text.** A local fallback face with `size-adjust` and the ascent
   and descent overrides, measured against the web font's text, keeps the lines where they are:
   a shift of 0.004 went to 0 on a fast local server, with no preload. A preload, by importing the
@@ -122,6 +126,16 @@ Builds on: `tooling/static-analysis.md`
 - **One fallback face per weight.** A single regular face drawn bold by the browser is narrower
   than the real bold, so bold lines still move on the swap: size a bold local face for each bold
   weight.
+- **One fallback family can hold several local fonts.** Faces of the fallback family can share a
+  `unicode-range`, each sized to a different system's font (for example one for Windows and
+  macOS, one for Linux). A face whose `local()` font is missing is skipped, so declare the most
+  common system's last; check which face loaded through `document.fonts`.
+- **Measure `size-adjust` in the DOM, not on a canvas.** Compare the total width of nowrap spans
+  of the page's real text with the font files blocked and loaded. A canvas run leaves out spaces
+  and Latin drawn from another face and was off by 1.5 to 2%. Chromium on Linux snaps font sizes
+  to whole pixels, so there a small `size-adjust` change can jump the width by about 6%.
+- **A new script's font widens the nav.** Re-check every header breakpoint when a language's
+  font changes.
 
 ## [verify] Verify
 

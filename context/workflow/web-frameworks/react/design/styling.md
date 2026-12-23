@@ -1,6 +1,6 @@
 # Styling and motion in React
 
-Applies when: styling a component, CSS Modules, design tokens, CSS custom properties, a theme, a design system folder, where a stylesheet goes, Motion, LazyMotion, the m component, an animation library inflating the main bundle, "You have rendered a motion component within a LazyMotion component"
+Applies when: styling a component, CSS Modules, design tokens, CSS custom properties, a theme, several themes on one page, a nested theme that keeps the outer colors, a design system folder, where a stylesheet goes, Motion, LazyMotion, the m component, an animation library inflating the main bundle, "You have rendered a motion component within a LazyMotion component"
 Status: enforced
 Builds on: `design/layers.md`, `design/web-ui.md`, `web-frameworks/react/design/layers.md`
 
@@ -55,6 +55,13 @@ Builds on: `design/layers.md`, `design/web-ui.md`, `web-frameworks/react/design/
   the browser falls back without a word. Use the registered name, and check the first family of
   each family token against the `font-family` of the `@font-face` rules the imported stylesheets
   declare. The families after it are the fallback, from the machine: no face declares them.
+- **A theme set on part of a page needs the derived names declared again there.** A `var()` inside a
+  custom property is resolved on the element that declares it, and what is inherited is the result.
+  Declare the theme's names on `:root` and on every element with the theme attribute, not on `:root`
+  alone. Checked by: a browser test of one theme inside another.
+- **A theme changes values, never components.** No component asks which theme is on. Where one needs
+  another structure, it asks a named value with a style query, `@container style(--<name>: <value>)`.
+  A misspelled name there matches nothing, without a word: only a test tells.
 - **An `em` in a custom property resolves where it is used,** not where it is declared: the
   property passes the text on. It suits a mark sized by the text beside it. A property registered
   with `@property` as a length resolves on the element that declares it instead.

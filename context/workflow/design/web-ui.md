@@ -1,6 +1,6 @@
 # Web UI
 
-Applies when: a web page or screen in any framework, a form, validation messages, validate on blur, a submit click that misses, an error under a field, aria-describedby, aria-invalid, a submit that seems to do nothing on a phone, a message off screen, the on-screen keyboard covering content, a font without the letters of a second language, a fallback font that looks thin, styling by lang attribute, :lang versus [lang], right-to-left layout, logical properties, margin-left in a right-to-left page, digits or a time in the wrong order, :dir(rtl), scaling a fixed-size screen, a stage off center, shrinking text to fit, an ellipsis that stays, letters cut off under a clamped line, overflow-clip-margin ignored, a faint line between two boxes at some zoom or window size, digits of different widths in one script, a subgrid in the other direction, response headers missing on the live site, CSP or frame options seem dropped by a host, a stale build on the preview, scripts injected by a host, a consent banner blocked by CSP, works locally but not on the host, accessibility testing, 200% zoom, reflow, focus ring contrast, focus hidden under a sticky header, a language switch showing codes, label in name, visually hidden text, contrast checker undecided results, error states not scanned, form text forwarded to an email, control characters, bidi override, forged lines in an email, a lead refused for a tab
+Applies when: a web page or screen in any framework, a form, validation messages, validate on blur, a submit click that misses, an error under a field, aria-describedby, aria-invalid, a submit that seems to do nothing on a phone, a message off screen, the on-screen keyboard covering content, a font without the letters of a second language, a fallback font that looks thin, styling by lang attribute, :lang versus [lang], right-to-left layout, logical properties, margin-left in a right-to-left page, digits or a time in the wrong order, :dir(rtl), scaling a fixed-size screen, a stage off center, shrinking text to fit, an ellipsis that stays, letters cut off under a clamped line, overflow-clip-margin ignored, a faint line between two boxes at some zoom or window size, digits of different widths in one script, letters too high in every button, a subgrid in the other direction, response headers missing on the live site, CSP or frame options seem dropped by a host, a stale build on the preview, scripts injected by a host, a consent banner blocked by CSP, works locally but not on the host, accessibility testing, 200% zoom, reflow, focus ring contrast, focus hidden under a sticky header, a language switch showing codes, label in name, visually hidden text, contrast checker undecided results, error states not scanned, form text forwarded to an email, control characters, bidi override, forged lines in an email, a lead refused for a tab
 Status: enforced
 
 ## Index
@@ -43,6 +43,8 @@ Status: enforced
 - **A font whose digits differ in width in one script:** declare its file again under a second
   family name, with a `unicode-range` that leaves those digits out, and list a font that has them
   next. No component has to know. Checked by: a test that measures each digit.
+- **A font whose letters sit too high or too low in every button:** correct it once, with
+  `ascent-override` and `descent-override` in its `@font-face`, not in each component.
 - A stack that names several systems' fonts is proven only on the systems seen. Name the ones
   not seen.
 
@@ -80,6 +82,9 @@ sizes, and at another shape.
   Take the smaller of the two axes.
 - **The stage off center in a frame smaller than itself:** an automatic grid track grows to the
   stage's unscaled size. Give the frame `grid-template: 100% / 100%`.
+- **The stage keeps the scale of an earlier window size:** seen in Edge with its frame in a grid
+  inside another grid. Make the frame an item of the outer grid. Checked by: a test that resizes the
+  window and compares the stage's width with the frame's.
 - **Text shrunk to fit still ends in an ellipsis:** `clientWidth` and `scrollWidth` are rounded, so
   a fraction too many remains. Aim a pixel under the box, and fit again on the document's fonts'
   `loadingdone`.
@@ -168,7 +173,8 @@ sizes, and at another shape.
 - Learned in practice, in one Chromium browser: the reversed time in both directions, the off-center stage and the rounded
   widths; `:dir()` rewritten in the built CSS by a build tool with its default target.
 - Learned in practice, in Edge: `overflow-clip-margin` and `calc()`; the face without some digits;
-  the mirrored subgrid; the line where two boxes meet.
+  the mirrored subgrid; the line where two boxes meet; the scale kept in a nested grid; a font
+  centered by its overrides.
 - Learned in practice: the status line off screen and the keyboard covering it on a phone; a web
   font for one script leaving a second script in a thin fallback.
 - Learned in practice: a host injecting scripts at its edge, and a stale preview upload mistaken

@@ -120,6 +120,10 @@ Builds on: `testing/testing.md`
   position read after the element first enters the viewport is a frame on the way.
 - **To test the fallback font, block every font format,** `.woff2` and `.woff`: block one and the
   browser fetches the other and draws the web font anyway.
+- **Run layout-shift and fallback-font tests on Linux too.** CI's Linux has other local fonts, so a
+  test that passes on Windows can fail there. For a quick check, use Playwright's Docker image
+  against a build served from the host; Vite preview refuses `host.docker.internal`, so use the
+  host's IPv4 address from `getent ahostsv4`.
 - Learned in practice.
 
 ## [verify] Verify
