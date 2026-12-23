@@ -60,9 +60,14 @@ type Profile = {
   readonly declared: readonly Declaration[];
 };
 
+type Profiles = {
+  readonly found: readonly Profile[];
+  readonly problems: readonly string[];
+};
+
 const basePrefix = "--base-";
 const rolePrefix = "--role-";
-// The heading of a value that is the same whatever is on.
+// The heading of a value that holds unless the table of what is on gives another.
 const always = "Value";
 const namesSelector = ":where(:root, [data-theme])";
 
@@ -99,12 +104,8 @@ export function problems(text: Sources, faces: readonly string[]): string[] {
   const namesFile = declarations(sources.names, text.names, [namesSelector]);
   const base = declaredOn(baseFile, ":root");
   const names = declaredOn(namesFile, namesSelector);
-  const themes = profiles(text.themes, (name) => themeFile(name), "data-theme");
-  const corners = profiles(
-    Object.fromEntries(text.cornerStyles.map((name) => [name, text.corners])),
-    () => sources.corners,
-    "data-corners",
-  );
+  const themes = themeProfiles(text.themes);
+  const corners = cornerProfiles(text.cornerStyles, text.corners);
   const roles = [...themes.found, ...corners.found].flatMap(
     ({ declared }) => declared,
   );
@@ -114,7 +115,8 @@ export function problems(text: Sources, faces: readonly string[]): string[] {
     ...namesFile.problems,
     ...themes.problems,
     ...corners.problems,
-    ...unregistered(base, faces),
+    // The base values can hold a face of their own too.
+    ...unregistered(base, [...faces, text.base]),
     ...duplicates([...base, ...names]),
     ...namedOutside(base, (name) => name.startsWith(basePrefix), "--base-*"),
     ...raw(base),
@@ -136,7 +138,7 @@ export function problems(text: Sources, faces: readonly string[]): string[] {
       "--role-*",
     ),
     ...incomplete(themes.found),
-    ...incomplete(corners.found),
+    ...unfilled(corners.found, themes.found),
     ...pointing(names, [...base, ...roles], "a role or base value"),
     ...unusedRoles(roles, names),
     ...heldTwice(base),
@@ -151,20 +153,10 @@ export function problems(text: Sources, faces: readonly string[]): string[] {
   ];
 }
 
-/** The profiles of one setting, each from its own file or block, and what is wrong with them. */
-function profiles(
-  texts: Readonly<Record<string, string | undefined>>,
-  fileOf: (name: string) => string,
-  attribute: "data-theme" | "data-corners",
-): { found: Profile[]; problems: string[] } {
-  const entries = Object.entries(texts);
-  // The first is the default, also for a page that names none.
-  const selectorOf = (name: string) =>
-    (name === entries[0]?.[0] ? `:root:not([${attribute}]), ` : "") +
-    `[${attribute}="${name}"]`;
-  const isTheme = attribute === "data-theme";
-  const read = entries.map(([name, css]) => {
-    const file = fileOf(name);
+/** Each theme from its own file, and what is wrong with them. */
+function themeProfiles(texts: Sources["themes"]): Profiles {
+  const read = Object.entries(texts).map(([name, css], index) => {
+    const file = themeFile(name);
     if (css === undefined) {
       return {
         name,
@@ -172,31 +164,62 @@ function profiles(
         problems: [`${file}: missing, though the settings offer '${name}'`],
       };
     }
-    const selector = selectorOf(name);
-    // The corner styles share a file, so another's block there is no mistake.
-    const parsed = declarations(
-      file,
-      css,
-      isTheme ? [selector] : entries.map(([other]) => selectorOf(other)),
-    );
+    // The first is the default, also for a page that names none.
+    const selector =
+      (index === 0 ? ":root:not([data-theme]), " : "") +
+      `[data-theme="${name}"]`;
+    const parsed = declarations(file, css, [selector]);
     return {
       name,
       declared: declaredOn(parsed, selector),
       problems: [
         ...parsed.problems,
-        ...(isTheme && !/\bcolor-scheme\s*:/.test(css)
-          ? [
+        ...(/\bcolor-scheme\s*:/.test(css)
+          ? []
+          : [
               `${file}: gives no color-scheme, which the browser's own parts follow`,
-            ]
-          : []),
+            ]),
       ],
     };
   });
   return {
     found: read.map(({ name, declared }) => ({ name, declared })),
-    // The corner styles share a file, whose problems are each found once per style.
-    problems: [...new Set(read.flatMap((profile) => profile.problems))],
+    problems: read.flatMap((profile) => profile.problems),
   };
+}
+
+/** Each corner style from its block in the one file. The first is the theme's own, with no block. */
+function cornerProfiles(styles: readonly string[], css: string): Profiles {
+  const selectorOf = (name: string) =>
+    `:root[data-corners="${name}"], [data-corners="${name}"] [data-theme]`;
+  const parsed = declarations(
+    sources.corners,
+    css,
+    styles.slice(1).map(selectorOf),
+  );
+  return {
+    found: styles.map((name) => ({
+      name,
+      declared: declaredOn(parsed, selectorOf(name)),
+    })),
+    problems: parsed.problems,
+  };
+}
+
+/** A role a corner style changes that no theme fills: misspelled in one of them. */
+function unfilled(
+  corners: readonly Profile[],
+  themes: readonly Profile[],
+): string[] {
+  const filled = themes
+    .flatMap(({ declared }) => declared)
+    .map(({ name }) => name);
+  return corners.flatMap(({ name: style, declared }) =>
+    declared
+      .filter(({ name }) => name.startsWith(rolePrefix))
+      .filter(({ name }) => !filled.includes(name))
+      .map(({ name }) => `'${style}' changes ${name}, which no theme fills`),
+  );
 }
 
 /** A role one profile fills and another does not: missed there, or misspelled in either. */
@@ -501,8 +524,9 @@ function listed(
 }
 
 /**
- * Each name, followed through var() to its raw value, holds the recorded one: under every theme and
- * every corner style, so a value recorded once cannot change with one of them unseen.
+ * Each name, followed through var() to its raw value, holds the recorded one under every theme with
+ * every corner style: the one under the corner style's heading, or else the theme's, or else the value
+ * for all. So nothing changes with one of them unseen.
  */
 function values(
   tokens: readonly Recorded[],
@@ -511,69 +535,66 @@ function values(
   themes: readonly Profile[],
   corners: readonly Profile[],
 ): string[] {
-  const under = (profile?: Profile) =>
-    // One of each setting is on: this one, and the default of the other. What it sets comes first,
-    // since the first declaration found counts.
-    [themes, corners]
-      .flatMap((found) =>
-        profile !== undefined && found.includes(profile)
-          ? [profile]
-          : found.slice(0, 1),
-      )
-      .flatMap(({ declared }) => declared)
-      .concat(names, base);
-  return tokens.flatMap(({ name, values: recordedAs }) => {
-    const usual = resolved(name, under(), []);
-    const fixed = recordedAs[always];
-    if (fixed !== undefined) {
-      const changing = [...themes, ...corners].flatMap((profile) => {
-        const held = resolved(name, under(profile), []);
-        return held === usual ? [] : [{ held, on: ` with '${profile.name}'` }];
-      });
-      return [{ held: usual, on: "" }, ...changing].flatMap(({ held, on }) =>
-        differs(name, held, fixed, on),
-      );
-    }
-    // The headings are the profiles of the one setting the token changes with.
-    const setting = [themes, corners].find((found) =>
-      found.some((profile) => valueUnder(recordedAs, profile) !== undefined),
+  // A theme with nothing in it has been told as missing.
+  const looks = themes
+    .filter(({ declared }) => declared.length > 0)
+    .flatMap((theme) =>
+      corners.map((corner) => ({
+        theme,
+        corner,
+        // What is on comes first, since the first declaration found counts.
+        declared: [...corner.declared, ...theme.declared, ...names, ...base],
+      })),
     );
-    return (setting ?? []).flatMap((profile) => {
-      const wanted = valueUnder(recordedAs, profile);
-      return wanted === undefined
-        ? [
-            `${sources.record}: [tokens] gives ${name} no value for '${profile.name}'`,
-          ]
-        : differs(
-            name,
-            resolved(name, under(profile), []),
-            wanted,
-            ` with '${profile.name}'`,
-          );
+  return [...new Set(tokens.map(({ name }) => name))].flatMap((name) => {
+    const rows = tokens.filter((token) => token.name === name);
+    const recordedAs = rows.flatMap((token) => Object.entries(token.values));
+    const wrong = looks.flatMap(({ theme, corner, declared }) => {
+      const wanted =
+        valueUnder(recordedAs, corner.name) ??
+        valueUnder(recordedAs, theme.name) ??
+        valueUnder(recordedAs, always);
+      const held = resolved(name, declared, []);
+      const isCorners =
+        valueUnder(recordedAs, corner.name) !== undefined ||
+        held !== resolved(name, theme.declared.concat(names, base), []);
+      const on = ` with '${theme.name}'${isCorners ? `, '${corner.name}'` : ""}`;
+      if (wanted === undefined) {
+        return [
+          {
+            on,
+            reason: `${sources.record}: [tokens] gives ${name} no value`,
+            wanted: "",
+          },
+        ];
+      }
+      return held === undefined || same(held, wanted)
+        ? []
+        : [
+            {
+              on,
+              reason: `${sources.names}: ${name} comes to '${held}'`,
+              wanted: `, but [tokens] in ${sources.record} gives '${wanted}'`,
+            },
+          ];
     });
+    // The same mistake whatever is on is told once.
+    const told = new Set(wrong.map(({ reason, wanted }) => reason + wanted));
+    return wrong.length === looks.length && told.size === 1
+      ? [...told]
+      : [
+          ...new Set(
+            wrong.map(({ on, reason, wanted }) => reason + on + wanted),
+          ),
+        ];
   });
 }
 
 function valueUnder(
-  recordedAs: Recorded["values"],
-  profile: Profile,
-): string | undefined {
-  return Object.entries(recordedAs).find(([heading]) =>
-    same(heading, profile.name),
-  )?.[1];
-}
-
-function differs(
+  recordedAs: readonly (readonly [heading: string, value: string])[],
   name: string,
-  held: string | undefined,
-  wanted: string,
-  on: string,
-): string[] {
-  return held === undefined || same(held, wanted)
-    ? []
-    : [
-        `${sources.names}: ${name} comes to '${held}'${on}, but [tokens] in ${sources.record} gives '${wanted}'`,
-      ];
+): string | undefined {
+  return recordedAs.find(([heading]) => same(heading, name))?.[1];
 }
 
 /** The raw value a name comes to, or undefined when it is not declared or loops. */
@@ -644,7 +665,8 @@ function firstFamily(list: string): string {
   return quoted ?? String(list.split(",")[0]).trim();
 }
 
-/** Two values are the same regardless of case, as a hex color is. */
+/** Two values are the same regardless of case, as a hex color is, and of where a line breaks. */
 function same(held: string, value: string): boolean {
-  return held.toLowerCase() === value.toLowerCase();
+  const plain = (text: string) => text.toLowerCase().replace(/\s+/g, " ");
+  return plain(held) === plain(value);
 }

@@ -68,7 +68,9 @@
 /* Two lines hold a long name, in a height that is always there. */
 .name {
   display: -webkit-box;
-  overflow: hidden;
+  /* Room for the dots of a last yeh, and for next to nothing of a line that is cut off. */
+  overflow: clip;
+  overflow-clip-margin: var(--size-letter-reach);
   font-weight: var(--font-strong-weight);
   line-height: 1.25;
   -webkit-box-orient: vertical;

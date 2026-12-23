@@ -110,6 +110,11 @@ sizes, and at another shape.
 - **Letters cut off under the last clamped line:** a line pitch below the font's height lets
   descenders and marks reach out of the box. `overflow-clip-margin` makes room, but it also shows
   the tops of the next clamped line: widen it only when there is none.
+- **`overflow-clip-margin` with `calc()` is dropped without a word,** and nothing is let through: give it a
+  length, or a custom property that holds one. Checked by: `CSS.supports()`, or the computed value.
+- **A font whose digits differ in width in one script:** declare its file again under a second family name,
+  with a `unicode-range` that leaves those digits out, and list a font that has them next. No component
+  has to know.
 - **A faint line where two boxes meet,** only at some window sizes or scale factors: the edge falls
   on a fraction of a device pixel, each box covers part of it, and what is behind shows through.
   Overlap them: a negative margin with the same padding moves no text, and a `box-shadow` under a
@@ -194,6 +199,7 @@ Stylelint, run over every stylesheet, in the gate with `--max-warnings 0`.
   motion.dev/docs/react-accessibility: `useReducedMotion`.
 - motion.dev/docs/react-reduce-bundle-size and /react-lazy-motion: `m`, `LazyMotion`, the
   feature bundles and their contents, the dynamic import, `strict`.
+- Learned in practice, in Edge: `overflow-clip-margin` and `calc()`; the face without some digits.
 - Learned in practice: the reversed time, the off-center stage and the rounded widths, in Edge; `:dir()`
   rewritten in the built CSS, Vite 8 with its default target.
 - Learned in practice, version 15: `useReducedMotion` keeps its first value in state, and

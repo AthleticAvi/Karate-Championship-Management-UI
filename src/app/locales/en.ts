@@ -383,8 +383,10 @@ export const en = {
   },
   settings: {
     language: "Language",
-    theme: {
-      label: "Control window appearance",
+    theme: "Control window appearance (this window)",
+    displayTheme: "Display appearance (what the audience sees)",
+    themeNames: {
+      refined: "Current, refined",
       dark: "Dark",
       light: "Light",
     },

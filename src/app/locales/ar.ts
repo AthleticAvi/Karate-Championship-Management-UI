@@ -389,8 +389,10 @@ export const ar = {
   },
   settings: {
     language: "اللغة",
-    theme: {
-      label: "مظهر لوحة التحكم",
+    theme: "مظهر لوحة التحكم (هذه النافذة)",
+    displayTheme: "مظهر شاشة العرض (ما يراه الجمهور)",
+    themeNames: {
+      refined: "الحالي المحسّن",
       dark: "داكن",
       light: "فاتح",
     },

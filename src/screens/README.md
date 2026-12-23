@@ -37,8 +37,8 @@ folder per window: `control/` for the scorekeeper or admin, `display/` for the a
 - `control/setup/`: the admin's view. `Setup.tsx` holds its four sections and locks them while a bout
   is in progress. `PeopleSetup.tsx` is both the athletes and the referees, `BoutSetup.tsx` the bouts,
   `AccountSetup.tsx` the accounts. `ports.ts` types the calls they need.
-- `control/SettingsView.tsx`: the run-time settings, for every role. Each choice applies as it is
-  made.
+- `control/SettingsView.tsx`: the run-time settings, for every role, and the display's theme for an Admin
+  only (`mayChooseDisplayTheme`). Each choice applies as it is made.
 - `control/ControlFrame.tsx`: the bar with the views, the account and signing out, over the view.
 - The control window's shared parts, used by every view rather than styled again:
   - `control/Button.tsx`: `look` is `primary`, for a view's one main action, or `quiet`. While its
@@ -111,7 +111,11 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   for that component alone has a name of its own, such as `--log-row-fill` or `--button-radius`.
   A color on a side's color is not the surface's: a side sets `--color-focus` for what is on it, and
   the bout form's `--color-outline` too.
-- **The board always has the display's theme:** `Stage.tsx` sets it on its own box.
+- **The board always has the display's theme:** `Stage.tsx` sets it on its own box. Another theme is a new
+  board (`key` in `Scoreboard.tsx`), so a name is measured again in the new font.
+- **The header of a half is one grid,** which the name and the word winner share with the label, so a theme
+  places the word with `--winner-place`. The right half's runs the other way (`direction`), so one value
+  serves both.
 - **Every label from `t()`:** `const { t } = useTranslation()`, keys typed from the Arabic texts
   in `src/app/locales/`. `npm run lint` fails a literal in JSX text, in a label attribute of a DOM
   or SVG element, and in any prop of a component but those `unreadProps` in `eslint.config.js`

@@ -7,6 +7,7 @@
  *   font      families, weight and numeric style
  *   size      text, display type, blocks, targets, corners and rings
  *   space     gaps and padding, an 8px grid
+ *   place     where a part goes in a grid
  *   duration  durations and periods
  *   easing    easing curves
  *
@@ -18,6 +19,21 @@
    browser fetches only the subsets the page uses. */
 @import "@fontsource-variable/noto-sans-arabic/wght.css";
 @import "@fontsource-variable/noto-sans/wght.css";
+@import "@fontsource-variable/alexandria/wght.css";
+
+/*
+ * Alexandria for text that changes in place, such as a time or a count. Its Eastern Arabic digits
+ * differ in width, so this face leaves them out, and the next family in the list draws them.
+ */
+@font-face {
+  font-family: "Alexandria Digits Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/alexandria/files/alexandria-latin-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range: U+0000-00FF;
+}
 
 :root {
   /* Palette. */
@@ -30,6 +46,8 @@
   --base-color-amber-dark: #8a4b00;
   /* No fill: what is behind shows. */
   --base-color-clear: transparent;
+  /* A shade over whatever is behind: a third darker. */
+  --base-color-shade: rgb(0 0 0 / 34%);
   /* The accents with the light turned down. */
   --base-color-red-dark: #4a0a14;
   --base-color-blue-dark: #06254a;
@@ -55,6 +73,13 @@
   /* Latin script. */
   --base-font-family-latin:
     "Noto Sans Variable", "Segoe UI", Tahoma, sans-serif;
+  /* Both scripts in one design, wider than the two above. */
+  --base-font-family-wide:
+    "Alexandria Variable", "Segoe UI", Tahoma, sans-serif;
+  /* The same for digits: the Eastern Arabic ones come from the second family. */
+  --base-font-family-wide-digits:
+    "Alexandria Digits Variable", "Noto Sans Arabic Variable", "Segoe UI",
+    Tahoma, sans-serif;
   --base-font-weight-regular: 400;
   --base-font-weight-semibold: 600;
   --base-font-weight-bold: 700;
@@ -71,6 +96,15 @@
   --base-size-display-sm: 64px;
   --base-size-display-md: 110px;
   --base-size-display-lg: 340px;
+  /* For a wide font, which needs more room at the same size. */
+  --base-size-display-sm-wide: 70px;
+  --base-size-display-md-wide: 100px;
+  --base-size-display-lg-wide: 300px;
+  /* How far such a font is lifted, which sits low in its line. */
+  --base-size-lift-wide: 12px;
+  /* How far a colon is lifted to stand at the middle of the digits, in its own height: by font. */
+  --base-size-colon-lift: 9%;
+  --base-size-colon-lift-wide: 11.5%;
   /* Blocks: the block-size of a strip, or the side of a box. */
   --base-size-block-sm: 100px;
   --base-size-block-md: 120px;
@@ -80,18 +114,24 @@
   --base-size-canvas-block: 1080px;
   /* The smallest click target. */
   --base-size-target-min: 44px;
-  /* Corners: none, a small part inside a box, a box. */
+  /* Corners: none, a small part inside a box, a box, a rounder box. */
   --base-size-radius-none: 0px;
   --base-size-radius-sm: 6px;
-  --base-size-radius-md: 12px;
+  --base-size-radius-md: 8px;
+  --base-size-radius-lg: 12px;
   /* Longer than any box is tall, so the ends are round: a pill. */
   --base-size-radius-full: 9999px;
   /* The corners of a box read at a distance. */
-  --base-size-radius-lg: 40px;
+  --base-size-radius-xl: 40px;
   /* The outline of a box read at a distance. */
   --base-size-outline: 6px;
   /* The outline of a box read up close. */
   --base-size-outline-sm: 2px;
+  /* The outline of a small part inside a box. */
+  --base-size-outline-xs: 1.5px;
+  /* How far the letters of a control reach under a tight line, such as the dots of a last yeh. A length
+     of its own: overflow-clip-margin takes no calc(). */
+  --base-size-letter-reach: 6px;
   /* The width of a short form, one field to a row. */
   --base-size-column-sm: 400px;
   /* Marks beside a label, sized by the label's own text: em resolves where the token is used.
@@ -101,12 +141,17 @@
   --base-size-focus-ring: 3px;
 
   /* Space steps. */
+  --base-space-0: 0px;
   --base-space-1: 8px;
   --base-space-2: 16px;
   --base-space-3: 24px;
   --base-space-4: 32px;
   --base-space-5: 48px;
   --base-space-6: 64px;
+
+  /* Places in a grid of rows and two columns: a third row of its own, or beside the first. */
+  --base-place-third-row: 3 / 1 / auto / -1;
+  --base-place-beside-first: 1 / 2 / auto / auto;
 
   /* Durations. */
   --base-duration-fast: 100ms;

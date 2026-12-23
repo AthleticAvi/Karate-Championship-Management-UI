@@ -18,7 +18,7 @@ const record = `# App
 | \`--font-text\`  | \`"Sans Variable", Tahoma, sans-serif\` | text |
 | \`--step-1\` to \`--step-2\` | \`8px\`, \`16px\` | a grid |
 
-| Token | Round | Sharp | Use |
+| Token | Value | Sharp | Use |
 | ----- | ----- | ----- | --- |
 | \`--box-corner\` | \`8px\` | \`16px\` | a box |
 
@@ -52,10 +52,9 @@ const names = `:where(:root, [data-theme]) {
 }`;
 
 const day = `:root:not([data-theme]),
-[data-theme="day"] { color-scheme: light; --role-primary: var(--base-color-red); }`;
+[data-theme="day"] { color-scheme: light; --role-primary: var(--base-color-red); --role-corner: var(--base-space-1); }`;
 
-const corners = `:root:not([data-corners]), [data-corners="round"] { --role-corner: var(--base-space-1); }
-[data-corners="sharp"] { --role-corner: var(--base-space-2); }`;
+const corners = `:root[data-corners="sharp"], [data-corners="sharp"] [data-theme] { --role-corner: var(--base-space-2); }`;
 
 // The face the fixture's base imports, as its package registers it.
 const faces = [
@@ -212,7 +211,7 @@ test("problems_whenValueDiffersFromTheRecord_reportsIt", () => {
 
   expect(check({ base: changed })).toEqual([
     "src/app/theme.css: --step-1 comes to '12px', but [tokens] in README.md gives '8px'",
-    "src/app/theme.css: --box-corner comes to '12px' with 'round', but [tokens] in README.md gives '8px'",
+    "src/app/theme.css: --box-corner comes to '12px' with 'day', but [tokens] in README.md gives '8px'",
   ]);
 });
 
@@ -280,7 +279,6 @@ test("problems_whenCornersSetMoreThanRoles_reportsIt", () => {
 
   expect(check({ corners: more })).toEqual([
     "src/app/corners.css: --step-1 is not named --role-*",
-    "src/app/corners.css: --step-1 is not named --role-*",
   ]);
 });
 
@@ -339,18 +337,12 @@ test("problems_whenStringHoldsBracesOrSemicolons_keepsItWhole", () => {
 });
 
 // The fixture with a second theme: the one color changes, the rest stays.
-const night = `[data-theme="night"] { color-scheme: dark; --role-primary: var(--base-color-pink); }`;
+const night = `[data-theme="night"] { color-scheme: dark; --role-primary: var(--base-color-pink); --role-corner: var(--base-space-1); }`;
 const twoThemes = {
-  record: record
-    .replace(
-      "| Token          | Value     | Use     |",
-      "| Token | Day | Night | Use |",
-    )
-    .replace("| `#AA0000` |", "| `#AA0000` | `#FFEEEE` |")
-    .replace(
-      "| `--font-text`",
-      "| x | y | z |\n\n| Token | Value | Use |\n| --- | --- | --- |\n| `--font-text`",
-    ),
+  record: record.replace(
+    "**Settings",
+    "| Token | Night | Use |\n| --- | --- | --- |\n| `--color-one` | `#FFEEEE` | a side |\n\n**Settings",
+  ),
   base: base.replace("}", ";\n  --base-color-pink: #ffeeee;\n}"),
   themes: { day, night },
 } as const;
@@ -375,12 +367,40 @@ test("problems_whenAThemeChangesAValueRecordedOnce_reportsIt", () => {
   ]);
 });
 
-test("problems_whenAThemeHasNoColumnInTheRecord_reportsIt", () => {
+test("problems_whenAThemeHasNoTableOfItsOwn_isHeldToTheValueForAll", () => {
   const dusk = night.replaceAll("night", "dusk");
 
   expect(check({ ...twoThemes, themes: { day, night, dusk } })).toEqual([
-    "README.md: [tokens] gives --color-one no value for 'dusk'",
+    "src/app/theme.css: --color-one comes to '#ffeeee' with 'dusk', but [tokens] in README.md gives '#AA0000'",
   ]);
+});
+
+test("problems_whenANameIsRecordedForOneThemeOnly_reportsTheOthers", () => {
+  const only = twoThemes.record.replace(/\| `--color-one` {2}\|.*\n/, "");
+
+  expect(check({ ...twoThemes, record: only })).toEqual([
+    "README.md: [tokens] gives --color-one no value with 'day'",
+  ]);
+});
+
+test("problems_whenCornersChangeARoleNoThemeFills_reportsIt", () => {
+  const typo = corners.replace("}", " --role-cornr: var(--base-space-2); }");
+
+  expect(check({ corners: typo })).toContain(
+    "'sharp' changes --role-cornr, which no theme fills",
+  );
+});
+
+test("problems_whenAFaceIsInTheBaseItself_findsIt", () => {
+  const own = `${base.replace('"Sans Variable"', '"Own Variable"')}
+@font-face { font-family: "Own Variable"; src: url("own.woff2"); }`;
+
+  expect(
+    check({
+      base: own,
+      record: record.replace('"Sans Variable"', '"Own Variable"'),
+    }),
+  ).toEqual([]);
 });
 
 test("problems_whenAThemeHasNoFile_reportsIt", () => {
@@ -414,18 +434,16 @@ test("problems_whenTheDefaultThemeSetsAComponentsOwnName_keepsItToThatTheme", ()
 
   // The other theme still takes the name's own value, so it is not in the list.
   expect(check({ ...twoThemes, themes: { day: own, night } })).toEqual([
-    "src/app/theme.css: --step-1 comes to '16px', but [tokens] in README.md gives '8px'",
+    "src/app/theme.css: --step-1 comes to '16px' with 'day', but [tokens] in README.md gives '8px'",
   ]);
   expect(
     check({
       ...twoThemes,
       themes: { day: own, night },
-      record: twoThemes.record
-        .replace("| `--step-1` to `--step-2` | `8px`, `16px` | a grid |", "")
-        .replace(
-          "| `--color-one`",
-          "| `--step-1` | `16px` | `8px` | x |\n| `--step-2` | `16px` | `16px` | x |\n| `--color-one`",
-        ),
+      record: twoThemes.record.replace(
+        "**Settings",
+        "| Token | Day | Use |\n| --- | --- | --- |\n| `--step-1` | `16px` | x |\n\n**Settings",
+      ),
     }),
   ).toEqual([]);
 });
@@ -450,7 +468,7 @@ test("problems_whenACornerStyleDiffersFromTheRecord_reportsIt", () => {
   const same = corners.replace("--base-space-2", "--base-space-1");
 
   expect(check({ corners: same })).toEqual([
-    "src/app/theme.css: --box-corner comes to '8px' with 'sharp', but [tokens] in README.md gives '16px'",
+    "src/app/theme.css: --box-corner comes to '8px' with 'day', 'sharp', but [tokens] in README.md gives '16px'",
   ]);
 });
 

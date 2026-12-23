@@ -21,7 +21,7 @@ these docs.
 
 ## [owns] Owns
 
-- `base.css`: the base values, and the fonts. It imports the two variable font packages, whose
+- `base.css`: the base values, and the fonts. It imports the variable font packages, whose
   faces each cover a subset by `unicode-range`, and names their families.
 - The names of the roles, listed in `[contract]`. No file here fills them: a theme does, whole, so
   every value of a look sits in one place.
@@ -29,7 +29,7 @@ these docs.
 ## [contract] Contract
 
 - Offers: custom properties on `:root`. Base values are `--base-<group>-<name>`, the groups
-  `color`, `font`, `size`, `space`, `duration` and `easing`.
+  `color`, `font`, `size`, `space`, `place`, `duration` and `easing`.
 - Roles are `--role-<name>`, each one `var()` of a base value:
   - `primary` and `secondary`, two equal accents, with `-dim` for each stepping back; `on-accent` and
     `on-accent-dim`, the text and marks on them.
@@ -38,11 +38,12 @@ these docs.
     `field` and `focus`.
   - `action`, with `-hover` and `-active`, and `on-action`: the one main action, neutral.
   - `font-arabic`, `font-latin` and `font-digits`.
-  - `corner`, `corner-small` and `corner-display`, filled apart from a theme.
+  - `corner`, `corner-small` and `corner-display`: how round a theme makes its corners.
 - The two prefixes are the design system's own: an app names nothing of its own `--base-*` or
   `--role-*`, so its names, such as `--color-*` or `--size-*`, never collide with one.
 - Fonts: `--base-font-family-arabic` ("Noto Sans Arabic Variable": Arabic script and both
-  Western and Eastern Arabic digits) and `--base-font-family-latin` ("Noto Sans Variable"), the
+  Western and Eastern Arabic digits), `--base-font-family-latin` ("Noto Sans Variable") and
+  `--base-font-family-wide` ("Alexandria Variable", both scripts, with `-wide-digits` for a clock), the
   family names the variable packages register, each followed by the same fallback: Segoe UI,
   Tahoma, then `sans-serif`.
 - Requires: the importer loads `base.css` and a theme that fills the roles.
@@ -75,7 +76,7 @@ Nothing in the app, and only the font packages from outside. Checked by:
   apart; within one scale, a repeat is review-only.
 - **A font starts with the name its package registers.** The variable packages add " Variable" to
   the font's name, and a first family no face registers falls back without a word. The theme
-  check reads the faces `base.css` imports and fails on such a family. The families after the
+  check reads the faces `base.css` imports or declares and fails on such a family. The families after the
   first are on the machine, so nothing checks them against a face.
 - **A mark's size is in em,** which a custom property passes on as written: it resolves on the
   element that uses it, against that element's own font size. Use it where the label's font size

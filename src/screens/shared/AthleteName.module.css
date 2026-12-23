@@ -1,16 +1,18 @@
 .name {
   /* --fit is set by AthleteName.tsx: the box's width over the name's. */
   max-inline-size: 100%;
+  /* A font can sit low in its line: lifted, it keeps clear of what is under the name. */
   margin: 0;
+  margin-block: calc(-1 * var(--name-lift)) var(--name-lift);
   overflow: clip;
   /* An Arabic letter can reach past its own width, and its dots under the line's height. */
-  overflow-clip-margin: var(--space-2);
+  overflow-clip-margin: var(--space-4);
   font-family: var(--font-latin);
   font-size: max(
     var(--size-display-label),
     calc(var(--size-display-names) * var(--fit, 1))
   );
-  font-weight: var(--font-label-weight);
+  font-weight: var(--font-name-weight);
   /* Not relative to the text, so a name that shrinks keeps the row and its middle. */
   line-height: calc(var(--size-display-names) * 1.4);
   text-overflow: ellipsis;
@@ -41,7 +43,7 @@
  * line fills the two it shows, and keeps the smaller margin, or the top of that line would show.
  */
 .name[data-lines="two"] {
-  overflow-clip-margin: var(--space-2);
+  overflow-clip-margin: var(--space-3);
   text-wrap: balance;
 }
 

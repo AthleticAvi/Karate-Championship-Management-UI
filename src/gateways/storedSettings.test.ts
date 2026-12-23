@@ -8,6 +8,7 @@ const settings: Settings = {
   language: "en",
   digits: "easternArabic",
   theme: "light",
+  displayTheme: "dark",
   corners: "square",
 };
 

@@ -3,7 +3,7 @@
  * design system with var(), never a raw value. Components use these names through CSS Modules, and
  * never ask which theme is on. Checked by npm run check:theme.
  *
- * The roles come from the theme that is on, themes/<name>.css, and from corners.css. The names are
+ * The roles come from the theme that is on, themes/<name>.css, or corners.css. The names are
  * worked out again wherever a theme starts, so a part of a page can have another theme than the
  * page. :where() weighs nothing, so a theme can set any of these names itself.
  *
@@ -42,6 +42,7 @@
   --field-fill: var(--role-field);
   --side-focus: var(--role-on-accent);
   --side-button-fill: var(--base-color-clear);
+  --side-button-outline: var(--role-on-accent);
   /* On the white of a radio button, which sits on the side's color. */
   --side-choice-mark: var(--base-color-near-black);
   --log-row-fill: var(--role-surface-raised);
@@ -66,11 +67,20 @@
   --font-digits-numeric: var(--base-font-numeric-tabular);
   --font-senshu-weight: var(--base-font-weight-extrabold);
   --font-label-weight: var(--base-font-weight-bold);
+  --font-name-weight: var(--base-font-weight-bold);
   --font-meaning-weight: var(--base-font-weight-regular);
   /* Stage px. */
   --size-display-digits: var(--base-size-display-lg);
   --size-display-names: var(--base-size-display-md);
   --size-display-label: var(--base-size-display-sm);
+  --name-lift: var(--base-space-0);
+  --clock-size: var(--base-size-display-lg);
+  --clock-colon-lift: var(--base-size-colon-lift);
+
+  /* The word winner on the board: where it goes, and its size, also beside a name on two lines. */
+  --winner-place: var(--base-place-third-row);
+  --winner-size: var(--base-size-display-md);
+  --winner-size-two-lines: var(--base-size-display-sm);
   /* Control window. */
   --size-text-sm: var(--base-size-text-sm);
   --size-text-md: var(--base-size-text-md);
@@ -100,6 +110,8 @@
   --size-target-min: var(--base-size-target-min);
   --size-alert-mark: var(--base-size-mark-circle);
   --size-control-outline: var(--base-size-outline-sm);
+  --size-key-outline: var(--base-size-outline-sm);
+  --size-letter-reach: var(--base-size-letter-reach);
   --size-form: var(--base-size-column-sm);
   --focus-ring-width: var(--base-size-focus-ring);
 

@@ -6,12 +6,14 @@ import type { SideName } from "./game.ts";
 export const languages = ["ar", "en"] as const;
 export const sides = ["AO", "AKA"] as const satisfies readonly SideName[];
 /** Each has its values in src/app/themes/<name>.css. The first is the default. */
-export const themes = ["dark", "light"] as const;
+export const themes = ["refined", "dark", "light"] as const;
 export const cornerStyles = ["rounded", "square"] as const;
 export const digitStyles = ["western", "easternArabic"] as const;
 
 /** The near-end warning is set in whole seconds, within these. */
 export const nearEndSeconds = { min: 1, max: 600 } as const;
+
+export type Theme = (typeof themes)[number];
 
 export type Settings = {
   /** The clock warns from this much time left. */
@@ -20,21 +22,24 @@ export type Settings = {
   readonly leftSide: SideName;
   readonly language: (typeof languages)[number];
   readonly digits: (typeof digitStyles)[number];
-  /** The control window's theme. The display's is `displayTheme`, whatever this says. */
-  readonly theme: (typeof themes)[number];
+  /** The control window's theme. */
+  readonly theme: Theme;
+  /**
+   * What the audience sees, on the display and in the control window's preview of it. Only an Admin
+   * chooses it: `mayChooseDisplayTheme`.
+   */
+  readonly displayTheme: Theme;
   /** Of the boxes in both windows. */
   readonly corners: (typeof cornerStyles)[number];
 };
-
-/** What the audience sees, on the display and in the control window's preview of it. */
-export const displayTheme: Settings["theme"] = "dark";
 
 export const defaultSettings: Settings = {
   nearEndMs: 15_000,
   leftSide: "AO",
   language: "ar",
   digits: "western",
-  theme: "dark",
+  theme: "refined",
+  displayTheme: "refined",
   corners: "rounded",
 };
 
@@ -59,6 +64,18 @@ function oneOf<Option extends string>(
 }
 
 /**
+ * The control window's theme as someone chose it. The settings are stored whole, so one stored before
+ * the display had a theme can hold the default of that time, dark, with nobody having chosen it.
+ */
+function chosenTheme(
+  fields: Partial<Record<keyof Settings, unknown>>,
+): unknown {
+  return fields.displayTheme === undefined && fields.theme === "dark"
+    ? undefined
+    : fields.theme;
+}
+
+/**
  * The settings a stored value holds. It is untrusted: each field is checked on its own, and one
  * that is missing or not valid takes its default without losing the others.
  */
@@ -72,7 +89,12 @@ export function readSettings(stored: unknown): Settings {
     leftSide: oneOf(sides, fields.leftSide, defaultSettings.leftSide),
     language: oneOf(languages, fields.language, defaultSettings.language),
     digits: oneOf(digitStyles, fields.digits, defaultSettings.digits),
-    theme: oneOf(themes, fields.theme, defaultSettings.theme),
+    theme: oneOf(themes, chosenTheme(fields), defaultSettings.theme),
+    displayTheme: oneOf(
+      themes,
+      fields.displayTheme,
+      defaultSettings.displayTheme,
+    ),
     corners: oneOf(cornerStyles, fields.corners, defaultSettings.corners),
   };
 }

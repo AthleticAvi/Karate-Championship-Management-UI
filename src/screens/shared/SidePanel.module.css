@@ -67,11 +67,18 @@
   grid-row: 1 / 3;
   grid-column: 1 / -1;
   /* No wider than the half, however long the name. */
-  grid-template-columns: minmax(0, 1fr);
+  /* The label, the name and a third row; the second column is for what stands beside the label. */
+  grid-template-rows: repeat(3, auto);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-content: start;
   justify-items: start;
   padding-block-start: var(--space-3);
   padding-inline: var(--space-5);
+}
+
+/* The other way round, so the first column is at the outer edge on both halves. */
+.right .header {
+  direction: rtl;
 }
 
 /* Filled, as everything held on this board is: a given penalty, Senshu, and now the bout. */
@@ -80,10 +87,16 @@
   color: var(--field);
 }
 
-/* The name and the word winner, as wide as the half. They beat as one: useBeat.ts. */
+/*
+ * The name and the word winner, in the rows and columns of the header, over the label's own. They beat
+ * as one: beat.ts.
+ */
 .identity {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-row: 1 / -1;
+  grid-column: 1 / -1;
+  grid-template-rows: subgrid;
+  grid-template-columns: subgrid;
   justify-items: start;
   inline-size: 100%;
   /* The outer edge stays where it is. */
@@ -91,37 +104,33 @@
 }
 
 .right .identity {
-  justify-items: end;
   transform-origin: 100% 50%;
+}
+
+.identity > p {
+  grid-row: 2;
+  grid-column: 1 / -1;
 }
 
 .label {
   display: flex;
+  grid-row: 1;
+  grid-column: 1;
   gap: var(--space-3);
   align-items: center;
   line-height: 1.4;
 }
 
-.right .label {
-  flex-direction: row-reverse;
-}
-
-/* text-align is what a name on two lines takes its edge from: AthleteName.module.css. */
-.right .header {
-  justify-items: end;
-  text-align: end;
-}
-
-/* In the row a lost connection has beside it: free while the bout runs. */
+/* As tall as the label's row wherever it stands, so it moves nothing. */
 .winner {
-  font-size: var(--size-display-names);
-  line-height: 0.8;
+  grid-area: var(--winner-place);
+  font-size: var(--winner-size);
+  line-height: calc(var(--size-display-label) * 1.4);
 }
 
-/* Under a name on two lines (AthleteName.tsx), the word takes the label's size, to stay clear. */
+/* With a name on two lines (AthleteName.tsx), which reaches further down. */
 [data-lines] ~ .winner {
-  font-size: var(--size-display-label);
-  line-height: 1.4;
+  font-size: var(--winner-size-two-lines);
 }
 
 .score {
