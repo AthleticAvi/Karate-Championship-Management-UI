@@ -70,7 +70,7 @@ Edge is the browser.
 **The scaffold (issue #1).**
 
 - Vite, React, TypeScript, and React Router in declarative mode. Only the dependencies an issue
-  approves are installed, at exact versions, with a lock file. Node 24 or later.
+  approves are installed, at exact versions, with a lock file. Node 24.2 or later.
 - TypeScript strict, plus `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
   `verbatimModuleSyntax` and `erasableSyntaxOnly`. `tsc -b` checks `src/` and `vite.config.ts`.
 - Routes: `/control` and `/display`, with `/` redirecting to `/control`: see `src/app/README.md`.
@@ -112,8 +112,9 @@ Edge is the browser.
 - Motion: `LazyMotion` with `strict` at the composition root, the `domAnimation` features in a
   chunk of their own, `m` components only. A lint rule refuses the eager `motion` component.
 - Stylelint (`stylelint.config.js`, `npm run lint:css`, in the gate) holds every stylesheet to
-  logical properties, values and units, raw colors and sizes in `base.css` only, and kebab-case
-  class names. It is version 17: version 18 needs Node 24.15, above the floor of 24.2.
+  logical properties, values and units, raw colors and sizes in `base.css` only, but for a theme's
+  board lists (`[tokens]`), and kebab-case class names. It is version 17: version 18 needs Node
+  24.15, above the floor of 24.2.
 
 **The texts (issue #10).**
 
@@ -565,6 +566,10 @@ the display's preview has. No component asks which theme is on.
 It fills every role, and may also set a name below that one component draws with alone, such as
 `--side-button-fill` or `--clock-size`, which otherwise has the value for all. It gets tables of its own
 below, headed with its name, of what differs. The steps are in `[theme]` of `src/app/README.md`.
+
+Each role and name points at a value in `base.css`, never a raw one. The exceptions are `--board-rows`
+and `--half-columns`: a list only one theme uses is written in that theme's file. The one for all, and
+one several themes use, stay in `base.css`.
 
 What is not a theme's: the sizes a click needs, spacing and motion, which hold the layout; whether corners
 are square, a setting of its own in `src/app/corners.css`; and the wording.

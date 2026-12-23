@@ -54,9 +54,27 @@
   --role-corner-display: var(--base-size-radius-none);
   --role-corner-mark: var(--base-size-radius-none);
 
-  /* The board: one pale fill, with each side's color cut to its sign behind the score. */
-  --board-rows: var(--base-rows-shape);
-  --half-columns: var(--base-columns-shape);
+  /* The board: one pale fill, with each side's color cut to its sign behind the score.
+     The badge is under the sign, and the clock beside its middle. */
+  /* prettier-ignore */
+  --board-rows:
+    [header-start]            24px
+    [label winner]            89.6px
+    [name]                    162.4px
+    [header-end banner-start] 32px
+    [side-start score-start]  88px
+    [clock-start]             22px
+    [banner-end]              360px
+    [side-end score-end]      16px
+    [badge]                   138px
+    [clock-end ladder]        148px;
+  /* The score's columns are as wide as the sign is tall. */
+  /* prettier-ignore */
+  --half-columns:
+    48px
+    [side-start score-start badge-start name-start winner-start] 470px
+    [side-end score-end badge-end]                               394px
+    [name-end winner-end]                                        48px;
   --board-fill: var(--base-color-stone-2);
   --side-shape-aka: var(--base-shape-circle);
   --side-shape-ao: var(--base-shape-square);
