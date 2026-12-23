@@ -54,18 +54,30 @@ function over([red, green, blue, alpha]: Color, below: Color): Color {
   return [mixed[0] ?? 0, mixed[1] ?? 0, mixed[2] ?? 0, 1];
 }
 
+/** From where to where a named part of a grid goes, as shares of all its tracks. */
+function shareOf(tracks: string, part: string) {
+  const lines = new Map<string, number>();
+  let at = 0;
+  for (const [, names, size] of tracks.matchAll(/\[([^\]]*)\]|([\d.]+)px/g)) {
+    names?.split(" ").forEach((name) => lines.set(name, at));
+    at += Number(size ?? 0);
+  }
+  return [`${part}-start`, `${part}-end`].map(
+    (line) => (lines.get(line) ?? NaN) / at,
+  ) as [number, number];
+}
+
 /**
- * The color a half of the board has under this part of it. It is drawn apart from the half, so a theme
- * can stand a part on the board's fill instead (SidePanel.module.css).
+ * The color a half of the board has under this part of it. It is a box of its own in the half's grid
+ * (SidePanel.module.css), so a part can stand beside it, on the board's fill.
  */
 function sideFill(half: Element, part: Element): Color {
   const { backgroundColor, content } = getComputedStyle(half, "::before");
-  const standsOn = part.closest("ol")
-    ? "--ladder-on"
-    : part.closest("header") && "--names-on";
-  return content === "none" ||
-    (standsOn !== null &&
-      getComputedStyle(half).getPropertyValue(standsOn) === "board")
+  const [from, to] = shareOf(getComputedStyle(half).gridTemplateRows, "side");
+  const around = half.getBoundingClientRect();
+  const { top, height } = part.getBoundingClientRect();
+  const middle = (top + height / 2 - around.top) / around.height;
+  return content === "none" || middle < from || middle > to
     ? parsed("transparent")
     : parsed(backgroundColor);
 }
