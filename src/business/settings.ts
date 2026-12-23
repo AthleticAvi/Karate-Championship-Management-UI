@@ -6,7 +6,14 @@ import type { SideName } from "./game.ts";
 export const languages = ["ar", "en"] as const;
 export const sides = ["AO", "AKA"] as const satisfies readonly SideName[];
 /** Each has its values in src/app/themes/<name>.css. The first is the default. */
-export const themes = ["refined", "signage", "dark", "light", "belt"] as const;
+export const themes = [
+  "refined",
+  "signage",
+  "dark",
+  "light",
+  "mark",
+  "belt",
+] as const;
 export const cornerStyles = ["rounded", "square"] as const;
 export const digitStyles = ["western", "easternArabic"] as const;
 

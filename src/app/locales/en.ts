@@ -390,6 +390,7 @@ export const en = {
       signage: "Hall signage",
       dark: "Dark",
       light: "Light",
+      mark: "The mark",
       belt: "The belt",
     },
     corners: {

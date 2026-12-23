@@ -241,7 +241,7 @@ by him later. What is dated 2026-12-21 below is that proposal.
   Arabic-Indic, so the timer does not jitter) and Noto Sans for Latin text. Self-hosted via
   Fontsource, offline. (2026-12-05) Behind each, Segoe UI, then Tahoma: on every Windows 11
   machine, with Arabic. (2026-12-21) A theme can bring its own: `refined` has Alexandria, OFL-1.1, for
-  both scripts, and `belt` has Cairo, OFL-1.1. (2026-12-23)
+  both scripts, `mark` has Noto Naskh Arabic and `belt` has Cairo, OFL-1.1 too. (2026-12-23)
 - **Input:** keyboard and mouse. (2026-12-05)
 - **Screens:** the control window on the laptop's 15.6 inch screen (2026-12-05); the display
   window on a monitor of at most 30 inches (2026-12-21).
@@ -443,10 +443,21 @@ in `[tokens]`):
   - A name stands up to 18 px higher, clear of the event banner, as in `refined`.
   - A result of two lines has a taller sign, which starts nearer the digits.
   - The timer strip's corners are 12 px, as the halves' under it, not 16.
+- **`mark`** (approved 2026-12-23, design C): the score stands in the athlete's own sign, a red circle or a
+  blue square, on a pale board, and the clock between two lines. A lost side turns grey. On the desk the
+  halves are white under a header in the side's color, and a button fills with that color when held. The font
+  is Noto Naskh Arabic, with the Latin letters and digits it brings. It differs from its mock-up where the
+  mock-up did not hold up:
+  - The scores are 320 px, not 350: 28 touched the edge of the circle. The clock is 360 px, not 370, for
+    10:00 to fit.
+  - The strokes are thinner than in the other themes, so a term's translation is at weight 600, not 400, and the
+    desk's buttons at 700, not 600.
+  - The signs stand 8 px lower, clear of the event banner.
+  - Hajime and Yame, which the mock-up did not show, are a sign in ink over the clock.
 - **`belt`** (approved 2026-12-23, design E): a red and a blue belt meet at a black knot, which is the clock, on
   a mat's green, with the names and the ladders on the mat. The belts, the knot and the desk's halves are
   stitched. It differs from its mock-up where the mock-up did not hold up:
-  - The label stands 14 px higher and the name 29, and the scores are 340 px, not 355, and 16 px lower: the
+  - The label stands 16 px higher and the name 31, and the scores are 340 px, not 355, and 17 px lower: the
     event banner, which the mock-up did not show, covered a name's dots and the top of the digits.
   - The ladder's red is a step darker: the mock-up's was 4.48:1 on the green.
   - A lost connection is told inside the knot, over the digits, so the knot never grows over a name.
@@ -482,6 +493,7 @@ itself (`languageNames`): العربية, English.
 | The control window's theme    | مظهر لوحة التحكم (هذه النافذة)                       | Control window appearance (this window)                  |
 | The display's theme           | مظهر شاشة العرض (ما يراه الجمهور)                    | Display appearance (what the audience sees)              |
 | Refined, signage, dark, light | الحالي المحسّن، لافتة الصالة، داكن، فاتح              | Current, refined; Hall signage; Dark; Light              |
+| The mark theme                | العلامة                                              | The mark                                                 |
 | The belt theme                | الحزام                                               | The belt                                                 |
 | Corners                       | زوايا الشاشتين                                       | Corners, on both screens                                 |
 | Rounded, square               | مستديرة، قائمة                                       | Rounded, Square                                          |
@@ -519,7 +531,7 @@ spacing, motion), and the settings the app changes at run time. The rules behind
 `[design]`, `[colors]`, `[texts]` and `[animations]`.
 
 Decided 2026-12-05. His words, on the recommended values: "I agree with your recommendations."
-Added 2026-12-23: the stitching and the place of a lost connection, with the belt theme; the board's arrangement and the timer strip's own surface, with the signage theme; the refined theme and the names it needed, the light theme, the corners, the names of one component alone, and
+Added 2026-12-23: the stitching and the place of a lost connection, with the belt theme; what a desk's half stands on and the referee's banner, with the mark theme; the board's arrangement and the timer strip's own surface, with the signage theme; the refined theme and the names it needed, the light theme, the corners, the names of one component alone, and
 `--color-text-off`, apart from the outline because a light outline is too weak for text.
 Added 2026-12-22: `--duration-banner-min`. Added 2026-12-21: the font fallback, the Senshu badge's weight and radius, the ladder outline,
 the markers, the reduced-motion hold, and the control window's greys, primary button, heading
@@ -568,7 +580,7 @@ what it changes, so it reads as what makes it that theme.
 | `--color-aka-dim`        | `#4A0A14`     | AKA panel once the bout is lost                                                         |
 | `--color-ao-dim`         | `#06254A`     | AO panel once the bout is lost                                                          |
 | `--color-on-side-dim`    | `#BDBDBD`     | digits, names, marks and ladder steps on a dimmed panel (8.2:1 at the least)            |
-| `--color-band`           | `#121212`     | the clock's block; Hajime and Yame banners                                              |
+| `--color-band`           | `#121212`     | the clock's block, and the edges of an event banner                                     |
 | `--color-clock`          | `#FFFFFF`     | clock digits, and the words on the band (18.7:1)                                        |
 | `--color-near-end`       | `#FFB81C`     | clock digits under 15 s (10.8:1 on the band)                                            |
 | `--color-band-near-end`  | `#121212`     | the clock's block under 15 s                                                            |
@@ -581,6 +593,8 @@ what it changes, so it reads as what makes it that theme.
 | `--ladder-ao-dim`        | `#06254A`     | AO's ladder there, once the bout is lost                                                |
 | `--state-fill`           | `transparent` | a sign behind the bout's state and a lost connection                                    |
 | `--state-color`          | `#FFFFFF`     | those words                                                                             |
+| `--referee-fill`         | `#121212`     | the banner of the referee's own calls, Hajime and Yame                                  |
+| `--referee-color`        | `#FFFFFF`     | its words                                                                               |
 | `--color-surface`        | `#121212`     | control window background                                                               |
 | `--color-raised`         | `#242424`     | control: a quiet button under the pointer, and a button that is off                     |
 | `--color-text`           | `#FFFFFF`     | control window text (18.7:1)                                                            |
@@ -727,6 +741,7 @@ line, over or under any other. A part that is told an end as well has `-start` a
 | `--clock-stitching` | `none`    | a line of stitching, 20 px inside the edge of the clock's block, as a border                                              |
 | `--notice-lead`     | `120px`   | how far the block starts over the clock once a connection is lost                                                         |
 | `--notice-inset`    | `8px`     | how far under the block's top that is told                                                                                |
+| `--desk-side-on`    | `side`    | control: a half's parts stand on the side's color, or on a sheet of the lettering's color with a header in the side's     |
 
 **Motion**
 
@@ -796,6 +811,8 @@ the time and the penalties, like a road sign.
 | `--ladder-ao-dim`         | `#123C9C`                                                                                   |                                                          |
 | `--state-fill`            | `#1B1710`                                                                                   | the state is a sign of its own                           |
 | `--state-color`           | `#FFC21F`                                                                                   |                                                          |
+| `--referee-fill`          | `#FFC21F`                                                                                   |                                                          |
+| `--referee-color`         | `#1B1710`                                                                                   |                                                          |
 | `--color-surface`         | `#1B1710`                                                                                   |                                                          |
 | `--color-raised`          | `#353025`                                                                                   |                                                          |
 | `--color-text`            | `#FFF8E8`                                                                                   | 16.8:1, 12.3:1 raised                                    |
@@ -885,6 +902,95 @@ the time and the penalties, like a road sign.
 | `--timer-action-active`  | `#4A535E` |                       |
 | `--timer-on-action`      | `#FFFFFF` |                       |
 
+**`mark`: the mark** (2026-12-23, approved by the owner as design C). Calm and formal: the score stands in the
+athlete's own sign, a red circle or a blue square, on a pale board, and the clock between two lines.
+
+| Token                     | Mark                                                                    | Use                                                                                     |
+| ------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `--color-aka`             | `#AB1020`                                                               | white on it 7.4:1; on the board 5.6:1                                                   |
+| `--color-ao`              | `#0B3F91`                                                               | 9.8:1; 7.5:1                                                                            |
+| `--color-aka-dim`         | `#546165`                                                               | a lost side turns grey, the same for both: 4.9:1 on the board                           |
+| `--color-ao-dim`          | `#546165`                                                               |                                                                                         |
+| `--color-on-side-dim`     | `#FFFFFF`                                                               | 6.4:1                                                                                   |
+| `--color-band`            | `#DBE2E0`                                                               | the clock has no block of its own to see: the board's fill                              |
+| `--color-clock`           | `#17252A`                                                               | 12.0:1                                                                                  |
+| `--color-near-end`        | `#8A4B00`                                                               | 5.2:1                                                                                   |
+| `--color-band-near-end`   | `#DBE2E0`                                                               |                                                                                         |
+| `--board-fill`            | `#DBE2E0`                                                               |                                                                                         |
+| `--color-on-board`        | `#17252A`                                                               |                                                                                         |
+| `--color-on-board-dim`    | `#46565B`                                                               | 5.8:1                                                                                   |
+| `--ladder-aka`            | `#AB1020`                                                               |                                                                                         |
+| `--ladder-ao`             | `#0B3F91`                                                               |                                                                                         |
+| `--ladder-aka-dim`        | `#546165`                                                               |                                                                                         |
+| `--ladder-ao-dim`         | `#546165`                                                               |                                                                                         |
+| `--state-color`           | `#17252A`                                                               |                                                                                         |
+| `--referee-fill`          | `#17252A`                                                               | a sign in ink, since there is no block for it to come out of                            |
+| `--referee-color`         | `#FFFFFF`                                                               | 15.7:1                                                                                  |
+| `--color-surface`         | `#EEF2F1`                                                               |                                                                                         |
+| `--color-raised`          | `#D7DFDD`                                                               |                                                                                         |
+| `--color-text`            | `#17252A`                                                               | 13.9:1, 11.6:1 raised                                                                   |
+| `--color-text-muted`      | `#46565B`                                                               | 6.8:1, 5.6:1 raised                                                                     |
+| `--color-text-off`        | `#546165`                                                               | 4.7:1 raised, 6.4:1 on a half's white                                                   |
+| `--color-outline`         | `#66767B`                                                               | 4.2:1, 3.5:1 raised                                                                     |
+| `--color-focus`           | `#17252A`                                                               |                                                                                         |
+| `--color-action`          | `#17252A`                                                               |                                                                                         |
+| `--color-action-hover`    | `#2C3F45`                                                               |                                                                                         |
+| `--color-action-active`   | `#46565B`                                                               |                                                                                         |
+| `--color-on-action`       | `#FFFFFF`                                                               | 15.7:1, 7.7:1 pressed                                                                   |
+| `--timer-color`           | `#17252A`                                                               |                                                                                         |
+| `--timer-color-near-end`  | `#8A4B00`                                                               | 6.0:1                                                                                   |
+| `--timer-words-near-end`  | `#8A4B00`                                                               |                                                                                         |
+| `--timer-color-muted`     | `#46565B`                                                               |                                                                                         |
+| `--timer-color-off`       | `#546165`                                                               |                                                                                         |
+| `--timer-raised`          | `#D7DFDD`                                                               |                                                                                         |
+| `--timer-pressed`         | `#EEF2F1`                                                               |                                                                                         |
+| `--timer-outline`         | `#66767B`                                                               |                                                                                         |
+| `--timer-action`          | `#17252A`                                                               |                                                                                         |
+| `--timer-action-hover`    | `#2C3F45`                                                               |                                                                                         |
+| `--timer-action-active`   | `#46565B`                                                               |                                                                                         |
+| `--timer-on-action`       | `#FFFFFF`                                                               |                                                                                         |
+| `--field-fill`            | `#FFFFFF`                                                               |                                                                                         |
+| `--log-row-fill`          | `#D7DFDD`                                                               |                                                                                         |
+| `--dialog-backdrop`       | `#EEF2F1`                                                               |                                                                                         |
+| `--font-arabic`           | `"Noto Naskh Arabic Centered Variable", "Segoe UI", Tahoma, sans-serif` | one font for both scripts                                                               |
+| `--font-latin`            | `"Noto Naskh Arabic Centered Variable", "Segoe UI", Tahoma, sans-serif` |                                                                                         |
+| `--font-digits`           | `"Noto Naskh Arabic Centered Variable", "Segoe UI", Tahoma, sans-serif` | every digit as wide as the next, Western and Eastern Arabic; its heaviest weight is 700 |
+| `--font-meaning-weight`   | `600`                                                                   | a thin font: a step heavier than the mock-up's 400                                      |
+| `--font-strong-weight`    | `700`                                                                   |                                                                                         |
+| `--size-display-digits`   | `320px`                                                                 | 28 keeps 20 px and more to the circle, at its corners too                               |
+| `--name-lift`             | `12px`                                                                  |                                                                                         |
+| `--clock-size`            | `360px`                                                                 | `10:00` keeps 26 px on each side                                                        |
+| `--winner-size`           | `100px`                                                                 |                                                                                         |
+| `--winner-size-two-lines` | `70px`                                                                  |                                                                                         |
+| `--size-ladder-outline`   | `5px`                                                                   |                                                                                         |
+| `--size-senshu-badge`     | `100px`                                                                 |                                                                                         |
+| `--size-key-outline`      | `1.5px`                                                                 |                                                                                         |
+| `--clock-radius`          | `0px`                                                                   |                                                                                         |
+| `--clock-radius-end`      | `0px`                                                                   |                                                                                         |
+| `--button-radius`         | `2px`                                                                   |                                                                                         |
+| `--key-radius`            | `2px`                                                                   |                                                                                         |
+| `--field-radius`          | `2px`                                                                   |                                                                                         |
+| `--panel-radius`          | `2px`                                                                   |                                                                                         |
+| `--preview-radius`        | `2px`                                                                   |                                                                                         |
+| `--log-row-radius`        | `2px`                                                                   |                                                                                         |
+| `--dialog-radius`         | `2px`                                                                   |                                                                                         |
+| `--radius`                | `2px`                                                                   |                                                                                         |
+| `--names-on`              | `board`                                                                 |                                                                                         |
+| `--label-ink`             | `side`                                                                  |                                                                                         |
+| `--senshu-on`             | `board`                                                                 |                                                                                         |
+| `--ladder-on`             | `board`                                                                 |                                                                                         |
+| `--side-shape-aka`        | `circle(50%)`                                                           | 470 px across                                                                           |
+| `--side-shape-ao`         | `inset(20px)`                                                           | 430 px, so that both look the same size                                                 |
+| `--winner-align`          | `end`                                                                   | beside the label, as in `refined`                                                       |
+| `--clock-rule`            | `5px`                                                                   |                                                                                         |
+| `--state-lift`            | `0px`                                                                   |                                                                                         |
+| `--desk-side-on`          | `board`                                                                 | white halves under a header in the side's color                                         |
+
+| Token            | Mark                                                                                                                                                                                                                           | Use                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `--board-rows`   | `[header-start] 24px [label winner] 89.6px [name] 162.4px [header-end banner-start] 32px [side-start score-start] 88px [clock-start] 22px [banner-end] 360px [side-end score-end] 16px [badge] 138px [clock-end ladder] 148px` | the sign is as tall as its columns are wide, and the banner ends over the digits in it |
+| `--half-columns` | `48px [side-start score-start badge-start name-start winner-start] 470px [side-end score-end badge-end] 394px [name-end winner-end] 48px`                                                                                      | the sign at the outer edge, under the name's start                                     |
+
 **`belt`: the belt** (2026-12-23, approved by the owner as design E). A red and a blue belt meet at a black knot,
 which is the clock, on a mat's green. The names and the ladders are on the mat.
 
@@ -897,6 +1003,7 @@ which is the clock, on a mat's green. The names and the ladders are on the mat.
 | `--color-on-side-dim`   | `#D9D9D0`                                                                              | 8.0:1 at the least                                                                    |
 | `--color-band`          | `#14150F`                                                                              | the knot                                                                              |
 | `--color-band-near-end` | `#14150F`                                                                              |                                                                                       |
+| `--referee-fill`        | `#14150F`                                                                              | comes out of the knot                                                                 |
 | `--board-fill`          | `#C5D2A8`                                                                              | the mat                                                                               |
 | `--color-on-board`      | `#1A2114`                                                                              | 10.4:1                                                                                |
 | `--color-on-board-dim`  | `#1A2114`                                                                              | the lost side's belt and mark dim, its name does not                                  |
@@ -958,7 +1065,7 @@ which is the clock, on a mat's green. The names and the ladders are on the mat.
 | `--winner-align`        | `end`                                                                                  | beside the label, as in `refined`                                                     |
 | `--clock-fit`           | `stretch`                                                                              |                                                                                       |
 | `--clock-lead`          | `64px`                                                                                 | the knot is taller than the belts                                                     |
-| `--clock-height`        | `384px`                                                                                |                                                                                       |
+| `--clock-height`        | `386px`                                                                                |                                                                                       |
 | `--state-lift`          | `64px`                                                                                 | two lines stay over the stitches                                                      |
 | `--notice-lead`         | `64px`                                                                                 | as the lead: the knot does not grow, and covers no name                               |
 | `--notice-inset`        | `24px`                                                                                 | under the stitches                                                                    |
@@ -969,9 +1076,9 @@ which is the clock, on a mat's green. The names and the ladders are on the mat.
 | `--clock-stitching` | `3px dashed rgb(255 255 255 / 30%)`                                                                                                                                                                                                                                                              | a line inside the edge of the knot            |
 | `--panel-stitching` | `linear-gradient( transparent 6px, rgb(255 255 255 / 30%) 0 8px, transparent 0 11px, rgb(255 255 255 / 30%) 0 13px, transparent 0 )`                                                                                                                                                             | two lines along the top of a half on the desk |
 
-| Token          | Belt                                                                                                                                                                                                                                                 | Use                                                                                                                        |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `--board-rows` | `[header-start] 10px [winner] 8px [label] 83px [name] 163px [banner-start] 44px [side-start] 12px [header-end] 16px [score-start clock-start] 70px [banner-end] 259px [badge] 55px [score-end] 88px [side-end] 36px [clock-end] 88px [ladder] 148px` | the belt is 500 px tall, the knot 36 px taller at each end; the winner's color reaches 12 px into the belt, over no stitch |
+| Token          | Belt                                                                                                                                                                                                                                                | Use                                                                                                                        |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `--board-rows` | `[header-start] 8px [winner] 8px [label] 83px [name] 163px [banner-start] 46px [side-start] 12px [header-end] 16px [score-start clock-start] 68px [banner-end] 261px [badge] 57px [score-end] 86px [side-end] 36px [clock-end] 88px [ladder] 148px` | the belt is 500 px tall, the knot 36 px taller at each end; the winner's color reaches 12 px into the belt, over no stitch |
 
 **Settings: changed at run time, not CSS.** App settings with their defaults.
 
@@ -980,7 +1087,7 @@ which is the clock, on a mat's green. The names and the ladders are on the mat.
 | Near-end warning  | 15 s                                         | configurable                                                                                   |
 | Sides             | AO left, AKA right                           | swap in setup, to match the mat                                                                |
 | Language          | Arabic                                       | English                                                                                        |
-| Theme             | refined                                      | signage, dark, light, belt; the control window                                                 |
+| Theme             | refined                                      | signage, dark, light, mark, belt; the control window                                           |
 | Display's theme   | refined                                      | the same; only an Admin sees and changes it                                                    |
 | Corners           | rounded                                      | square; both windows                                                                           |
 | Scoreboard digits | Western (0-9)                                | Eastern Arabic (٠-٩)                                                                           |

@@ -157,6 +157,9 @@ with. `-- -t "display refined"` keeps either to some of them.
 - **`Alexandria Digits Variable` is the same file under a second name,** with no Eastern Arabic digits in
   its `unicode-range` (`base.css`), and `Cairo Digits Variable` likewise: the browser takes those from the next family, so no component
   knows which digits a theme's font can draw.
+- **`Noto Naskh Arabic Centered Variable` is its package's files with another ascent and descent**
+  (`base.css`): as it comes, a capital stands a seventh of its size over the middle of its line, in every
+  button and badge. A font that sits high or low is put right there, once, and not in the components.
 - **The themes are checked against the record.** `npm run check:theme` fails when a `[tokens]`
   name is missing from `theme.css` or another name is there, when one holds anything but a
   `var()` of a role or base value, and when a name does not come to the value `[tokens]` gives, under

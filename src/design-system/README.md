@@ -44,7 +44,8 @@ these docs.
 - Fonts: `--base-font-family-arabic` ("Noto Sans Arabic Variable": Arabic script and both
   Western and Eastern Arabic digits), `--base-font-family-latin` ("Noto Sans Variable") and
   `--base-font-family-wide` ("Alexandria Variable", both scripts, with `-wide-digits` for a clock) and
-  `--base-font-family-square` ("Cairo Variable", the same, with `-square-digits`), the
+  `--base-font-family-serif` ("Noto Naskh Arabic Centered Variable", both scripts) and
+  `--base-font-family-square` ("Cairo Variable", as the wide one, with `-square-digits`), the
   family names the variable packages register, each followed by the same fallback: Segoe UI,
   Tahoma, then `sans-serif`.
 - Requires: the importer loads `base.css` and a theme that fills the roles.
