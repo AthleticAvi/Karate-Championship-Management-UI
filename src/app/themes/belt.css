@@ -54,8 +54,24 @@
   --role-corner-display: var(--base-size-radius-xxl);
   --role-corner-mark: var(--base-size-radius-mark-sm);
 
-  /* The board: the mat, with the names and the ladders on it, and the belts across the middle. */
-  --board-rows: var(--base-rows-band);
+  /* The board: the mat, with the names and the ladders on it, and the belts across the middle.
+     What fills in for the winner reaches a little into the belt. */
+  /* prettier-ignore */
+  --board-rows:
+    [header-start]                       8px
+    [winner]                             8px
+    [label]                              83px
+    [name]                               163px
+    [banner-start]                       46px
+    [side-start]                         12px
+    [header-end]                         16px
+    [score-start clock-start]            68px
+    [banner-end]                         261px
+    [badge]                              57px
+    [score-end]                          86px
+    [side-end]                           36px
+    [clock-end]                          88px
+    [ladder]                             148px;
   --board-fill: var(--base-color-moss-2);
   --color-on-board-dim: var(--base-color-moss-8);
   --names-on: var(--base-place-board);

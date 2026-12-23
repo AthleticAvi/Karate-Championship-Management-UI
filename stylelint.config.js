@@ -68,5 +68,15 @@ export default {
         "unit-disallowed-list": null,
       },
     },
+    {
+      // A theme's own arrangement of the board holds its lines as they are.
+      files: ["src/app/themes/*.css"],
+      rules: {
+        "unit-disallowed-list": [
+          sizeUnits,
+          { ignoreProperties: { px: ["--board-rows", "--half-columns"] } },
+        ],
+      },
+    },
   ],
 };

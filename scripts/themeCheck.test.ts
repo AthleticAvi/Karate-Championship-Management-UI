@@ -448,6 +448,61 @@ test("problems_whenTheDefaultThemeSetsAComponentsOwnName_keepsItToThatTheme", ()
   ).toEqual([]);
 });
 
+// The fixture with the board's rows: a shared list for all, and the second theme's own.
+const ownRows = "[name] 10px [score] 20px";
+const withRows = {
+  ...twoThemes,
+  record: twoThemes.record
+    .replace(
+      "| `--color-one`  |",
+      "| `--board-rows` | `[score] 30px` | rows |\n| `--color-one`  |",
+    )
+    .replace(
+      "| `--color-one` | `#FFEEEE`",
+      `| \`--board-rows\` | \`${ownRows}\` | rows |\n| \`--color-one\` | \`#FFEEEE\``,
+    ),
+  base: twoThemes.base.replace(/\}$/, "  --base-rows-one: [score] 30px;\n}"),
+  names: names.replace("}", "  --board-rows: var(--base-rows-one);\n}"),
+};
+
+function checkRows(rows: string): string[] {
+  const own = night.replace("}", ` --board-rows: ${rows}; }`);
+  return check({ ...withRows, themes: { day, night: own } });
+}
+
+test("problems_whenAThemeWritesItsOwnRows_findsNothing", () => {
+  expect(checkRows("[name]  10px\n  [score] 20px")).toEqual([]);
+});
+
+test("problems_whenAThemesOwnRowsDifferFromTheRecord_reportsIt", () => {
+  expect(checkRows("[score] 20px")).toEqual([
+    `src/app/theme.css: --board-rows comes to '[score] 20px' with 'night', but [tokens] in README.md gives '${ownRows}'`,
+  ]);
+});
+
+test("problems_whenAThemesRowsPointAtNoList_reportsIt", () => {
+  expect(checkRows("var(--base-rows-two)")).toContain(
+    "src/app/themes/night.css: --board-rows points at --base-rows-two, which is not a base value",
+  );
+});
+
+test("problems_whenAThemesOwnRowsMixInAVar_reportsIt", () => {
+  expect(checkRows("[name] var(--base-space-1) [score] 20px")).toContain(
+    "src/app/themes/night.css: --board-rows holds '[name] var(--base-space-1) [score] 20px', not var() of a base value",
+  );
+});
+
+test("problems_whenTheRowsForAllAreRaw_reportsIt", () => {
+  const raw = withRows.names.replace("var(--base-rows-one)", "[score] 30px");
+  const own = night.replace("}", ` --board-rows: ${ownRows}; }`);
+
+  expect(
+    check({ ...withRows, names: raw, themes: { day, night: own } }),
+  ).toEqual([
+    "src/app/theme.css: --board-rows holds '[score] 30px', not var() of a role or base value",
+  ]);
+});
+
 test("problems_whenAThemeIsUnderAnotherSelector_reportsIt", () => {
   const other = night.replace('"night"', '"nihgt"');
 

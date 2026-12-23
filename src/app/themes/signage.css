@@ -54,8 +54,20 @@
   --role-corner-display: var(--base-size-radius-xxl);
   --role-corner-mark: var(--base-size-radius-mark);
 
-  /* The board: the sign's color behind the ladders and up to the clock, as one. */
-  --board-rows: var(--base-rows-strip);
+  /* The board: the sign's color behind the ladders and up to the clock, as one.
+     The clock's block reaches a little into the ladder's strip. */
+  /* prettier-ignore */
+  --board-rows:
+    [side-start header-start]            24px
+    [label winner]                       89.6px
+    [name]                               170px
+    [banner-start]                       112px
+    [header-end score-start clock-start] 40px
+    [banner-end]                         320.4px
+    [score-end badge]                    152px
+    [side-end]                           4px
+    [clock-end]                          20px
+    [ladder]                             148px;
   --board-fill: var(--base-color-marigold);
   --ladder-on: var(--base-place-board);
   --ladder-aka: var(--base-color-red-deeper);
