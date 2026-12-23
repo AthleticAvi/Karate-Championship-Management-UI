@@ -241,7 +241,7 @@ by him later. What is dated 2026-12-21 below is that proposal.
   Arabic-Indic, so the timer does not jitter) and Noto Sans for Latin text. Self-hosted via
   Fontsource, offline. (2026-12-05) Behind each, Segoe UI, then Tahoma: on every Windows 11
   machine, with Arabic. (2026-12-21) A theme can bring its own: `refined` has Alexandria, OFL-1.1, for
-  both scripts. (2026-12-23)
+  both scripts. (2026-12-23) `jersey` has Rubik, OFL-1.1, likewise.
 - **Input:** keyboard and mouse. (2026-12-05)
 - **Screens:** the control window on the laptop's 15.6 inch screen (2026-12-05); the display
   window on a monitor of at most 30 inches (2026-12-21).
@@ -443,6 +443,19 @@ in `[tokens]`):
   - A name stands up to 18 px higher, clear of the event banner, as in `refined`.
   - A result of two lines has a taller sign, which starts nearer the digits.
   - The timer strip's corners are 12 px, as the halves' under it, not 16.
+- **`jersey`** (approved 2026-12-23, design D): the scores are the numbers on a sports shirt, white with a
+  black outline, in Rubik at its heaviest; the clock hangs from the top edge; the winner's whole half turns
+  white. On the desk the timer strip is a white band from edge to edge, the buttons are black, and a log's
+  rows have their side's color. Every box is square but the clock's block. It differs from its mock-up where
+  the mock-up did not hold up:
+  - The clock is 300 px, not 240, as large as in the other wide fonts. The scores are 500 px, not 600: a
+    name on two lines leaves 557 at most, and the larger clock takes the rest. One size for one digit and two.
+  - The label, the Senshu badge and the word winner stand one under the other: with this clock the last two do
+    not fit side by side. The badge is 88 px tall, not 112.
+  - Nothing is over the clock, so its block grows to the sides: a result is on one line, and a lost connection
+    is told on a sign beside the block, on the half that has not won.
+  - The event banner comes in under the digits, over the bout's state, which it hides for its 2.5 s.
+  - The clock's round corners are 40 px, not 44.
 - **A ladder step can have rounded corners** (2026-12-23), in a theme whose mock-up has them: small ones,
   so it is still never read as the Senshu badge. They are square with square corners.
 - **A theme is picked from a list,** as seven do not fit a row of buttons. Each setting says in its
@@ -473,6 +486,7 @@ itself (`languageNames`): العربية, English.
 | The control window's theme    | مظهر لوحة التحكم (هذه النافذة)                       | Control window appearance (this window)                  |
 | The display's theme           | مظهر شاشة العرض (ما يراه الجمهور)                    | Display appearance (what the audience sees)              |
 | Refined, signage, dark, light | الحالي المحسّن، لافتة الصالة، داكن، فاتح              | Current, refined; Hall signage; Dark; Light              |
+| Jersey                        | رقم القميص                                           | Shirt number                                             |
 | Corners                       | زوايا الشاشتين                                       | Corners, on both screens                                 |
 | Rounded, square               | مستديرة، قائمة                                       | Rounded, Square                                          |
 | Near-end warning              | تنبيه اقتراب النهاية (بالثواني المتبقية)             | Clock warning (seconds left)                             |
@@ -602,6 +616,7 @@ what it changes, so it reads as what makes it that theme.
 | `--side-button-outline`  | `#FFFFFF`     | its edge                                                                                |
 | `--side-choice-mark`     | `#121212`     | the dot of the chosen winner, on white                                                  |
 | `--log-row-fill`         | `#242424`     | a row of the event log                                                                  |
+| `--log-row-side`         | `0%`          | how much of the side's color is mixed into that row                                     |
 | `--dialog-backdrop`      | `#121212`     | what lies over the view behind a question, at three quarters                            |
 
 **Typography**
@@ -625,10 +640,12 @@ what it changes, so it reads as what makes it that theme.
 | `--clock-colon-lift`      | `9%`                                                          | how far the clock's colon is lifted to stand at mid height, in its own height |
 | `--winner-size`           | `110px`                                                       | the word winner (stage px)                                                    |
 | `--winner-size-two-lines` | `64px`                                                        | the same, with a name on two lines (stage px)                                 |
+| `--banner-size`           | `110px`                                                       | the Japanese term on the event banner (stage px)                              |
 | `--size-text-sm`          | `16px`                                                        | control: body                                                                 |
 | `--size-text-md`          | `20px`                                                        | control: buttons                                                              |
 | `--size-text-lg`          | `24px`                                                        | control: headings                                                             |
 | `--size-text-xl`          | `32px`                                                        | control: the timer strip and scores                                           |
+| `--size-side-total`       | `32px`                                                        | control: the score on a side's half                                           |
 | `--font-strong-weight`    | `600`                                                         | control: headings, buttons and labels                                         |
 
 **Spacing**
@@ -649,6 +666,7 @@ what it changes, so it reads as what makes it that theme.
 | `--size-alert-mark`        | `1em`                                         | control: the mark beside a problem, in em of the text it sits beside                        |
 | `--size-control-outline`   | `2px`                                         | control: outline of a field, a button or a message                                          |
 | `--timer-padding`          | `0px`                                         | control: padding of the timer strip, twice that at its ends; taken from the space around it |
+| `--timer-bleed`            | `0px`                                         | control: how far the timer strip reaches past the desk's edges                              |
 | `--size-key-outline`       | `2px`                                         | control: outline of a key cap                                                               |
 | `--size-letter-reach`      | `6px`                                         | control: room under a clipped line, for the dots of a last yeh                              |
 | `--size-form`              | `400px`                                       | control: width of a short form                                                              |
@@ -696,22 +714,25 @@ line, over or under any other. A part that is told an end as well has `-start` a
 | `--board-rows`   | `[side-start header-start] 24px [label] 89.6px [name] 154px [winner] 16px [banner-start] 112px [header-end score-start clock-start] 40px [banner-end] 320.4px [score-end badge] 176px [clock-end ladder] 148px [side-end]` | the rows: 1080 px in all             |
 | `--half-columns` | `[side-start score-start badge-start] 48px [name-start winner-start] 520px [score-end badge-end] 344px [name-end winner-end] 48px [side-end]`                                                                              | the columns of a half: 960 px in all |
 
-| Token              | Value     | Use                                                                                                                       |
-| ------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `--names-on`       | `side`    | the label and the name stand on the side's color, or on the `board`'s fill                                                |
-| `--label-ink`      | `board`   | on the board's fill, the label is written as the name is, or in the color of its `side`; the marker always has the side's |
-| `--senshu-on`      | `side`    | as `--names-on`, for the Senshu badge                                                                                     |
-| `--ladder-on`      | `side`    | as `--names-on`, for the penalties                                                                                        |
-| `--side-shape-aka` | `none`    | a shape cut out of AKA's color, for `clip-path`                                                                           |
-| `--side-shape-ao`  | `none`    | the same for AO                                                                                                           |
-| `--winner-fills`   | `header`  | what turns to the other color for the winner: the header, or the whole `half`                                             |
-| `--winner-align`   | `start`   | the word winner, in its columns                                                                                           |
-| `--score-outline`  | `0px`     | outline of a score, half of it outside the digits, in the color of the clock's block                                      |
-| `--clock-fit`      | `start`   | the clock's block is as tall as what is in it, or with `stretch` as its lines                                             |
-| `--clock-lead`     | `0px`     | how far the block starts over the clock                                                                                   |
-| `--clock-height`   | `360.4px` | the clock's own row in the block; the state comes under it                                                                |
-| `--clock-rule`     | `0px`     | a line over and under the clock                                                                                           |
-| `--state-lift`     | `24px`    | how far a result of two lines starts over the state's place                                                               |
+| Token                 | Value     | Use                                                                                                                                                                            |
+| --------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--names-on`          | `side`    | the label and the name stand on the side's color, or on the `board`'s fill                                                                                                     |
+| `--label-ink`         | `board`   | on the board's fill, the label is written as the name is, or in the color of its `side`; the marker always has the side's                                                      |
+| `--senshu-on`         | `side`    | as `--names-on`, for the Senshu badge                                                                                                                                          |
+| `--ladder-on`         | `side`    | as `--names-on`, for the penalties                                                                                                                                             |
+| `--side-shape-aka`    | `none`    | a shape cut out of AKA's color, for `clip-path`                                                                                                                                |
+| `--side-shape-ao`     | `none`    | the same for AO                                                                                                                                                                |
+| `--winner-fills`      | `header`  | what turns to the other color for the winner: the header, or the whole `half`                                                                                                  |
+| `--winner-align`      | `start`   | the word winner, in its columns                                                                                                                                                |
+| `--score-outline`     | `0px`     | outline of a score, half of it outside the digits, in the color of the clock's block                                                                                           |
+| `--score-grows-from`  | `50%`     | how far down a new score stays in place as it grows for a moment                                                                                                               |
+| `--winner-grows-from` | `50%`     | the same for the winner's name and the word winner, which beat as one, from the top of the header                                                                              |
+| `--clock-fit`         | `start`   | the clock's block is as tall as what is in it, or with `stretch` as its lines                                                                                                  |
+| `--clock-lead`        | `0px`     | how far the block starts over the clock                                                                                                                                        |
+| `--clock-height`      | `360.4px` | the clock's own row in the block; the state comes under it                                                                                                                     |
+| `--clock-rule`        | `0px`     | a line over and under the clock                                                                                                                                                |
+| `--state-lift`        | `24px`    | how far a result of two lines starts over the state's place                                                                                                                    |
+| `--clock-hangs-from`  | `middle`  | where the clock's block is; from the `top` edge nothing is over it: it grows to the sides, a lost connection is told beside it, and the event banner comes in under its digits |
 
 **Motion**
 
@@ -870,6 +891,91 @@ the time and the penalties, like a road sign.
 | `--timer-action-active`  | `#4A535E` |                       |
 | `--timer-on-action`      | `#FFFFFF` |                       |
 
+**`jersey`: shirt number** (2026-12-23, approved by the owner as design D). Loud and sporty: the scores are
+the numbers on a sports shirt, and the clock hangs from the top edge.
+
+| Token                     | Jersey                                                                                 | Use                                                                                                       |
+| ------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `--color-aka`             | `#D1001F`                                                                              | white on it 5.6:1                                                                                         |
+| `--color-ao`              | `#1237E0`                                                                              | white on it 7.9:1                                                                                         |
+| `--color-aka-dim`         | `#3A0B12`                                                                              |                                                                                                           |
+| `--color-ao-dim`          | `#10194D`                                                                              |                                                                                                           |
+| `--color-on-side-dim`     | `#C9C9D2`                                                                              | on the dim sides                                                                                          |
+| `--color-band`            | `#0C0C0E`                                                                              | the clock's block, the scores' outline and the buttons                                                    |
+| `--color-band-near-end`   | `#0C0C0E`                                                                              |                                                                                                           |
+| `--color-on-board-dim`    | `#C9C9D2`                                                                              |                                                                                                           |
+| `--ladder-aka`            | `#D1001F`                                                                              |                                                                                                           |
+| `--ladder-ao`             | `#1237E0`                                                                              |                                                                                                           |
+| `--ladder-aka-dim`        | `#3A0B12`                                                                              |                                                                                                           |
+| `--ladder-ao-dim`         | `#10194D`                                                                              |                                                                                                           |
+| `--color-surface`         | `#0C0C0E`                                                                              |                                                                                                           |
+| `--color-raised`          | `#2A2A30`                                                                              |                                                                                                           |
+| `--color-text-muted`      | `#C9C9D2`                                                                              | on the surface, and raised                                                                                |
+| `--color-text-off`        | `#C9C9D2`                                                                              |                                                                                                           |
+| `--color-outline`         | `#8F8F99`                                                                              |                                                                                                           |
+| `--color-action-hover`    | `#E2E2E6`                                                                              |                                                                                                           |
+| `--color-action-active`   | `#C9C9D2`                                                                              |                                                                                                           |
+| `--color-on-action`       | `#0C0C0E`                                                                              |                                                                                                           |
+| `--timer-color`           | `#0C0C0E`                                                                              |                                                                                                           |
+| `--timer-words-near-end`  | `#8A4B00`                                                                              |                                                                                                           |
+| `--timer-fill`            | `#FFFFFF`                                                                              | a white band, with black on it                                                                            |
+| `--timer-fill-near-end`   | `#0C0C0E`                                                                              | amber cannot be read on white, so the clock stands in a black box                                         |
+| `--timer-color-muted`     | `#4A4A52`                                                                              |                                                                                                           |
+| `--timer-color-off`       | `#4A4A52`                                                                              |                                                                                                           |
+| `--timer-raised`          | `#E2E2E6`                                                                              |                                                                                                           |
+| `--timer-pressed`         | `#C9C9D2`                                                                              |                                                                                                           |
+| `--timer-outline`         | `#6D6D77`                                                                              |                                                                                                           |
+| `--timer-action`          | `#0C0C0E`                                                                              |                                                                                                           |
+| `--timer-action-hover`    | `#33333B`                                                                              |                                                                                                           |
+| `--timer-action-active`   | `#4A4A52`                                                                              |                                                                                                           |
+| `--timer-on-action`       | `#FFFFFF`                                                                              |                                                                                                           |
+| `--side-button-fill`      | `#0C0C0E`                                                                              |                                                                                                           |
+| `--side-button-outline`   | `transparent`                                                                          |                                                                                                           |
+| `--log-row-fill`          | `#0C0C0E`                                                                              |                                                                                                           |
+| `--dialog-backdrop`       | `#0C0C0E`                                                                              |                                                                                                           |
+| `--font-arabic`           | `"Rubik Variable", "Segoe UI", Tahoma, sans-serif`                                     |                                                                                                           |
+| `--font-latin`            | `"Rubik Variable", "Segoe UI", Tahoma, sans-serif`                                     |                                                                                                           |
+| `--font-digits`           | `"Rubik Digits Variable", "Noto Sans Arabic Variable", "Segoe UI", Tahoma, sans-serif` | Rubik's Eastern Arabic digits differ in width, so Noto draws them, as in `refined`                        |
+| `--font-digits-weight`    | `900`                                                                                  |                                                                                                           |
+| `--font-senshu-weight`    | `900`                                                                                  |                                                                                                           |
+| `--font-label-weight`     | `800`                                                                                  |                                                                                                           |
+| `--font-name-weight`      | `800`                                                                                  |                                                                                                           |
+| `--size-display-digits`   | `500px`                                                                                | as large as the clock and a name of two lines leave; 28 is 732 px wide with its outline                   |
+| `--name-lift`             | `8px`                                                                                  |                                                                                                           |
+| `--clock-size`            | `300px`                                                                                | the mock-up has 240                                                                                       |
+| `--clock-colon-lift`      | `6.6%`                                                                                 |                                                                                                           |
+| `--winner-size`           | `84px`                                                                                 | over the score, at the half's outer edge                                                                  |
+| `--winner-size-two-lines` | `84px`                                                                                 |                                                                                                           |
+| `--size-clock-block`      | `816px`                                                                                | `10:00` keeps 33 px on each side                                                                          |
+| `--size-senshu-badge`     | `88px`                                                                                 | three rows stand beside the clock's block: label, badge, winner                                           |
+| `--timer-padding`         | `8px`                                                                                  |                                                                                                           |
+| `--clock-radius`          | `0px`                                                                                  | the block comes out of the edge                                                                           |
+| `--button-radius`         | `0px`                                                                                  | every box is square; only the clock's block has round corners                                             |
+| `--key-radius`            | `0px`                                                                                  |                                                                                                           |
+| `--field-radius`          | `0px`                                                                                  |                                                                                                           |
+| `--panel-radius`          | `0px`                                                                                  |                                                                                                           |
+| `--preview-radius`        | `0px`                                                                                  |                                                                                                           |
+| `--log-row-radius`        | `0px`                                                                                  |                                                                                                           |
+| `--dialog-radius`         | `0px`                                                                                  |                                                                                                           |
+| `--radius`                | `0px`                                                                                  |                                                                                                           |
+| `--winner-fills`          | `half`                                                                                 |                                                                                                           |
+| `--score-outline`         | `32px`                                                                                 | 16 px show outside the digits                                                                             |
+| `--clock-fit`             | `stretch`                                                                              |                                                                                                           |
+| `--clock-lead`            | `24px`                                                                                 | from the edge to the clock's row                                                                          |
+| `--clock-height`          | `216px`                                                                                |                                                                                                           |
+| `--timer-bleed`           | `24px`                                                                                 | to the window's edges                                                                                     |
+| `--log-row-side`          | `55%`                                                                                  | a row in its side's color, darkened; one that was cancelled has none                                      |
+| `--banner-size`           | `84px`                                                                                 | the banner is 102 px tall here                                                                            |
+| `--size-side-total`       | `48px`                                                                                 |                                                                                                           |
+| `--score-grows-from`      | `100%`                                                                                 | away from the name                                                                                        |
+| `--winner-grows-from`     | `73%`                                                                                  | the word and the name stand apart; from here the name keeps clear of the ladder and the word of the badge |
+| `--clock-hangs-from`      | `top`                                                                                  |                                                                                                           |
+
+| Token            | Jersey                                                                                                                                                                                                                      | Use                                                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `--board-rows`   | `[side-start header-start] 16px [label] 8px [clock-start] 94px [badge] 124px [winner banner-start] 102px [clock-end banner-end] 8px [score-start] 398px [score-end] 12px [name] 170px [header-end ladder] 148px [side-end]` | the clock's block, the scores, the names and the ladders, from top to bottom                                |
+| `--half-columns` | `[side-start score-start] 48px [name-start winner-start badge-start] 372px [badge-end] 492px [name-end winner-end] 48px [side-end score-end]`                                                                               | a score in the middle of its half; the badge's columns are as wide as it is, so it stands at the outer edge |
+
 **Settings: changed at run time, not CSS.** App settings with their defaults.
 
 | Setting           | Default                                      | Options                                                                                        |
@@ -877,7 +983,7 @@ the time and the penalties, like a road sign.
 | Near-end warning  | 15 s                                         | configurable                                                                                   |
 | Sides             | AO left, AKA right                           | swap in setup, to match the mat                                                                |
 | Language          | Arabic                                       | English                                                                                        |
-| Theme             | refined                                      | signage, dark, light; the control window                                                       |
+| Theme             | refined                                      | signage, dark, light, jersey; the control window                                               |
 | Display's theme   | refined                                      | the same; only an Admin sees and changes it                                                    |
 | Corners           | rounded                                      | square; both windows                                                                           |
 | Scoreboard digits | Western (0-9)                                | Eastern Arabic (٠-٩)                                                                           |

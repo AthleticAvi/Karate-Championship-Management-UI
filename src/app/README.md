@@ -156,7 +156,7 @@ with. `-- -t "display refined"` keeps either to some of them.
   window's own change applies at once.
 - **`Alexandria Digits Variable` is the same file under a second name,** with no Eastern Arabic digits in
   its `unicode-range` (`base.css`): the browser takes those from the next family, so no component
-  knows which digits a theme's font can draw.
+  knows which digits a theme's font can draw. `Rubik Digits Variable` is the same for Rubik.
 - **The themes are checked against the record.** `npm run check:theme` fails when a `[tokens]`
   name is missing from `theme.css` or another name is there, when one holds anything but a
   `var()` of a role or base value, and when a name does not come to the value `[tokens]` gives, under

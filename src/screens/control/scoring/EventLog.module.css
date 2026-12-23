@@ -37,6 +37,23 @@
   color: var(--color-on-side);
 }
 
+/* The side's color, as much of it as the theme mixes in. */
+.entry[data-side="AKA"] {
+  background: color-mix(
+    in srgb,
+    var(--color-aka) var(--log-row-side),
+    var(--log-row-fill)
+  );
+}
+
+.entry[data-side="AO"] {
+  background: color-mix(
+    in srgb,
+    var(--color-ao) var(--log-row-side),
+    var(--log-row-fill)
+  );
+}
+
 .entry[data-side="AKA"] .side {
   background: var(--color-aka);
 }

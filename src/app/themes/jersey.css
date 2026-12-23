@@ -1,0 +1,113 @@
+/*
+ * The shirt number theme. The scores are the numbers on a sports shirt, outlined and as large as the
+ * board allows, with the names under them; the clock hangs from the top edge. Every box is square but
+ * the clock's. What a theme holds: [tokens] of README.md.
+ */
+
+[data-theme="jersey"] {
+  /* The browser's own parts, such as a scrollbar. */
+  color-scheme: dark;
+
+  /* The two accents, and text and marks on either. */
+  --role-primary: var(--base-color-red-vivid);
+  --role-secondary: var(--base-color-blue-vivid);
+  --role-on-accent: var(--base-color-white);
+
+  /* The accents stepping back, and the text and marks on them. */
+  --role-primary-dim: var(--base-color-red-dusk);
+  --role-secondary-dim: var(--base-color-blue-dusk);
+  --role-on-accent-dim: var(--base-color-coal-2);
+
+  /* A block between the accents, what is written on it, and what warns there. */
+  --role-block: var(--base-color-coal-8);
+  --role-on-block: var(--base-color-white);
+  --role-on-block-warning: var(--base-color-amber);
+
+  /* The surface of a window, and what is written on it. */
+  --role-surface: var(--base-color-coal-8);
+  --role-surface-raised: var(--base-color-coal-7);
+  --role-on-surface: var(--base-color-white);
+  --role-on-surface-muted: var(--base-color-coal-2);
+  --role-on-surface-warning: var(--base-color-amber);
+
+  /* The text of what is off, on the raised surface. */
+  --role-on-surface-off: var(--base-color-coal-2);
+
+  /* The edge of a box a user acts on, the inside of one to fill in, and the focus ring. */
+  --role-outline: var(--base-color-coal-3);
+  --role-field: var(--base-color-clear);
+  --role-focus: var(--base-color-white);
+
+  /* The one main action of a view. */
+  --role-action: var(--base-color-white);
+  --role-action-hover: var(--base-color-coal-1);
+  --role-action-active: var(--base-color-coal-2);
+  --role-on-action: var(--base-color-coal-8);
+
+  /* Fonts: one for both scripts, and the same for the clock and the scores. */
+  --role-font-arabic: var(--base-font-family-heavy);
+  --role-font-latin: var(--base-font-family-heavy);
+  --role-font-digits: var(--base-font-family-heavy-digits);
+
+  /* Corners when they are rounded: only the clock's are. */
+  --role-corner-small: var(--base-size-radius-none);
+  --role-corner: var(--base-size-radius-none);
+  --role-corner-display: var(--base-size-radius-xl);
+  --role-corner-mark: var(--base-size-radius-none);
+
+  /* The board: the clock, the scores and the names, from top to bottom. */
+  --board-rows: var(--base-rows-top);
+  --half-columns: var(--base-columns-edge);
+  --winner-fills: var(--base-place-half);
+  --score-outline: var(--base-space-4);
+  --score-grows-from: var(--base-place-foot);
+  --winner-grows-from: var(--base-place-low);
+  --size-senshu-badge: var(--base-size-block-xs);
+
+  /* The clock's block, from the top edge down to the scores. */
+  --clock-hangs-from: var(--base-place-top);
+  --clock-fit: var(--base-place-stretch);
+  --clock-lead: var(--base-space-3);
+  --clock-height: var(--base-size-row-digits);
+  --clock-radius: var(--base-size-radius-none);
+  --size-clock-block: var(--base-size-block-xl);
+
+  /* The clock and the scores, for this font. */
+  --size-display-digits: var(--base-size-display-xxl-heavy);
+  --font-digits-weight: var(--base-font-weight-black);
+  --clock-size: var(--base-size-display-lg-wide);
+  --clock-colon-lift: var(--base-size-colon-lift-heavy);
+
+  /* The other words on the board. */
+  --font-senshu-weight: var(--base-font-weight-black);
+  --font-label-weight: var(--base-font-weight-extrabold);
+  --font-name-weight: var(--base-font-weight-extrabold);
+  --name-lift: var(--base-space-1);
+  --winner-size: var(--base-size-display-md-heavy);
+  --winner-size-two-lines: var(--base-size-display-md-heavy);
+  --banner-size: var(--base-size-display-md-heavy);
+
+  /* The timer strip: a white band from edge to edge, with black on it. */
+  --timer-fill: var(--base-color-white);
+  --timer-padding: var(--base-space-1);
+  --timer-bleed: var(--base-space-3);
+  --timer-color: var(--base-color-coal-8);
+  --timer-color-muted: var(--base-color-coal-5);
+  --timer-color-off: var(--base-color-coal-5);
+  --timer-fill-near-end: var(--base-color-coal-8);
+  --timer-words-near-end: var(--base-color-amber-dark);
+  --timer-raised: var(--base-color-coal-1);
+  --timer-pressed: var(--base-color-coal-2);
+  --timer-outline: var(--base-color-coal-4);
+  --timer-action: var(--base-color-coal-8);
+  --timer-action-hover: var(--base-color-coal-6);
+  --timer-action-active: var(--base-color-coal-5);
+  --timer-on-action: var(--base-color-white);
+
+  /* A side's half on the desk, and its log. */
+  --side-button-fill: var(--base-color-coal-8);
+  --side-button-outline: var(--base-color-clear);
+  --size-side-total: var(--base-size-text-xxl);
+  --log-row-fill: var(--base-color-coal-8);
+  --log-row-side: var(--base-size-share-half);
+}

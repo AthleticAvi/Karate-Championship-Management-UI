@@ -97,3 +97,52 @@
 .result > :last-child:not(:first-child) {
   margin-block-end: var(--space-1);
 }
+
+/*
+ * From the top edge of the stage, with nothing over it and the scores right under it. So it grows to
+ * the sides: a result is on one line, and a lost connection is told on a sign beside the block.
+ */
+@container style(--clock-hangs-from: top) {
+  .block {
+    justify-self: center;
+    min-inline-size: 100%;
+  }
+
+  .block:has(.notice) {
+    margin-block-start: calc(-1 * var(--clock-lead));
+    padding-block-start: var(--clock-lead);
+    animation: none;
+  }
+
+  .notice {
+    inset-block: auto var(--space-1);
+    inset-inline-end: calc(100% + var(--space-1));
+    block-size: var(--size-senshu-badge);
+    padding-inline: var(--space-2);
+    background: var(--color-band);
+    white-space: nowrap;
+  }
+
+  /* Never on the winner's half, whose word stands there. */
+  [data-standing="won"]:first-child ~ .block .notice {
+    inset-inline: calc(100% + var(--space-1)) auto;
+  }
+
+  .state {
+    padding-inline: var(--space-2);
+  }
+
+  .result {
+    grid-auto-flow: column;
+    column-gap: var(--space-2);
+    align-items: baseline;
+  }
+
+  .state:has(.result > :first-child:not(:last-child)) {
+    margin-block-start: 0;
+  }
+
+  .result > :last-child:not(:first-child) {
+    margin-block-end: 0;
+  }
+}

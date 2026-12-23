@@ -23,7 +23,9 @@
   margin-block: calc(-1 * var(--timer-padding))
     calc(var(--space-1) - var(--timer-padding));
   padding-block: var(--timer-padding);
-  padding-inline: calc(2 * var(--timer-padding));
+  /* Past the desk's own edges, where the theme takes the strip to the window's. */
+  margin-inline: calc(-1 * var(--timer-bleed));
+  padding-inline: calc(2 * var(--timer-padding) + var(--timer-bleed));
   border-radius: var(--panel-radius);
   background: var(--timer-fill);
   color: var(--color-text);

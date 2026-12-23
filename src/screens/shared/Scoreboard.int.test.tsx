@@ -428,7 +428,24 @@ const winnerSizes = {
   signage: ["100px", "70px"],
   dark: ["110px", "64px"],
   light: ["110px", "64px"],
+  jersey: ["84px", "84px"],
 } as const satisfies Record<Theme, unknown>;
+/** The clock's block: stage px. */
+const blockWidths = {
+  refined: 784,
+  signage: 784,
+  dark: 784,
+  light: 784,
+  jersey: 816,
+} as const satisfies Record<Theme, number>;
+/** What the letters of a name may reach down to: the event banner, or the ladder. */
+const underNames = {
+  refined: 284,
+  signage: 284,
+  dark: 284,
+  light: 284,
+  jersey: 932,
+} as const satisfies Record<Theme, number>;
 const longNames = [
   "عبد الرحمن محمد عبد اللطيف نور الدين الشهابي",
   "Abdelrahman Mohamed Abdellatif Elshahaby",
@@ -439,7 +456,7 @@ const endlessNames = [
 ] as const;
 
 // Light and dark show the audience the same.
-const nameCases = (["refined", "signage", "dark"] as const).flatMap(
+const nameCases = (["refined", "signage", "dark", "jersey"] as const).flatMap(
   (displayTheme) =>
     ["ar", "en"].flatMap((language) =>
       (["AKA", "AO"] as const).map((leftSide) => ({
@@ -562,10 +579,21 @@ test.each(nameCases)(
       await expect.poll(() => linesOf(name.element())).toHaveLength(2);
       const block = blockOf(shown.clock).getBoundingClientRect();
 
-      expect(block.width).toBeCloseTo(784, 0);
       expect(fontSize(word.element())).toBe(
         winnerSizes[shownAs.displayTheme][1],
       );
+      if (shownAs.displayTheme === "jersey") {
+        // Over the score and beside the block; the name is at the other end of the half.
+        expect(box(word).top).toBeGreaterThanOrEqual(204);
+        expect(box(word).bottom).toBeLessThanOrEqual(block.bottom);
+        expect(
+          box(word).right <= block.left || box(word).left >= block.right,
+        ).toBe(true);
+        expect(box(name).bottom).toBeLessThanOrEqual(932);
+        await shown.screen.unmount();
+        continue;
+      }
+      expect(block.width).toBeCloseTo(784, 0);
       if (shownAs.displayTheme !== "dark") {
         // Beside the label, at the half's inner edge.
         const label = side
@@ -671,8 +699,10 @@ test.each(
     expect(reach).toBeLessThanOrEqual(
       line.clientHeight + parseFloat(overflowClipMargin),
     );
-    // And over the banner, which starts here.
-    expect(line.getBoundingClientRect().top + reach).toBeLessThanOrEqual(284);
+    // And over what is under the name, which starts here.
+    expect(line.getBoundingClientRect().top + reach).toBeLessThanOrEqual(
+      underNames[displayTheme],
+    );
   },
 );
 
@@ -724,7 +754,7 @@ test.each(digitCases)(
       const time = document.createRange();
       time.selectNodeContents(clock.element());
 
-      expect(block.width).toBeCloseTo(784, 0);
+      expect(block.width).toBeCloseTo(blockWidths[settings.displayTheme], 0);
       expect(time.getBoundingClientRect().left - block.left).toBeGreaterThan(
         24,
       );
@@ -734,8 +764,10 @@ test.each(digitCases)(
       const left = box(ao.getByText(digits.format(10), { exact: true }));
       const right = box(aka.getByText(digits.format(28), { exact: true }));
       expect(left.left).toBeGreaterThan(24);
-      expect(left.right).toBeLessThan(block.left - 24);
-      expect(right.left).toBeGreaterThan(block.right + 24);
+      // Beside the clock's block, or each in the middle of its half, under it.
+      const isUnder = settings.displayTheme === "jersey";
+      expect(left.right).toBeLessThan((isUnder ? 960 : block.left) - 24);
+      expect(right.left).toBeGreaterThan((isUnder ? 960 : block.right) + 24);
       expect(right.right).toBeLessThan(1920 - 24);
       await screen.unmount();
     }
@@ -878,6 +910,188 @@ test("scoreboard_signageWithAReasonOfTwoLines_keepsItOnItsSignAndOffTheStrip", a
   expect(sign.top).toBeGreaterThan(box(clock).bottom);
   expect(sign.bottom).toBeLessThan(box(ao.getByRole("list")).top - 24);
 });
+
+const jersey = { displayTheme: "jersey" } as const;
+const jerseyRed = [209, 0, 31];
+const jerseyBlue = [18, 55, 224];
+
+test.each(digitStyles)(
+  "scoreboard_jersey_keepsTheScoresApartFromTheClockTheNamesAndTheLadder %s",
+  async (digits) => {
+    // Of these the names reach furthest up and down.
+    const scores = [
+      [28, 10],
+      [13, 9],
+      [24, 7],
+      [6, 5],
+    ] as const;
+    for (const [aka, ao] of scores) {
+      const { screen } = await show({
+        settings: { ...jersey, digits },
+        game: {
+          aka: { ...named(longNames[0]), total: aka },
+          ao: { ...named(longNames[1]), total: ao },
+          mainClock: { isRunning: false, remainingMs: 90_000 },
+        },
+      });
+
+      const at = await pixels();
+
+      // Under the clock's block, under the scores and their outline, and over the ladders.
+      for (const y of [348, 761, 926]) {
+        const strange = [...Array(640).keys()]
+          .map((third) => third * 3)
+          .filter(
+            (x) =>
+              Math.abs(x - 960) > 1 &&
+              apart(at(x, y), x < 960 ? jerseyBlue : jerseyRed) > unseen,
+          );
+        expect(strange, `${String(aka)}, line ${String(y)}`).toEqual([]);
+      }
+      await screen.unmount();
+    }
+  },
+);
+
+test.each(["ar", "en"])(
+  "scoreboard_jerseyWithAResultAndALostConnection_tellsBothWholeAndApart %s",
+  async (language) => {
+    const results = (
+      [
+        "POINTS",
+        "LEAD",
+        "SENSHU",
+        "HANTEI",
+        "HIKIWAKE",
+        "HANSOKU",
+        "SHIKKAKU",
+        "KIKEN",
+        "DOUBLE_DISQUALIFICATION",
+      ] as const
+    ).flatMap((reason) =>
+      (["AKA", "AO"] as const).map((winner) => ({ reason, winner })),
+    );
+    for (const { reason, winner } of results) {
+      const { screen, clock, aka, ao, translations } = await show({
+        settings: jersey,
+        connection: "interrupted",
+        game: {
+          status: "APPROVED",
+          result: aResult({ winner, reason }),
+          aka: { ...named("محمد"), hasSenshu: true },
+          ao: { ...named("سالم"), hasSenshu: true },
+        },
+      });
+      await translations.changeLanguage(language);
+      const block = wholeBlock(clock);
+      const notice = screen.getByRole("status");
+      const words = [
+        ...(blockOf(clock)
+          .querySelector("p:not([role])")
+          ?.querySelectorAll("span:not(:has(span))") ?? []),
+      ].map((term) => term.getBoundingClientRect());
+      const [first] = words;
+      const sign = notice
+        .getByText(translations.t("scoreboard.connectionLost"))
+        .element()
+        .getBoundingClientRect();
+      const label = reason + winner;
+
+      expect(first, label).toBeDefined();
+      for (const word of words) {
+        // On one line, inside the block and clear of its corners.
+        expect(word.top, label).toBeCloseTo(first?.top ?? NaN, 0);
+        expect(word.left, label).toBeGreaterThanOrEqual(block.left + 15.5);
+        expect(word.right, label).toBeLessThanOrEqual(block.right - 15.5);
+        expect(word.bottom, label).toBeLessThanOrEqual(block.bottom);
+      }
+      // The clock stays in the middle, and the block clear of the sides' labels and badges.
+      expect(block.left + block.right).toBeCloseTo(1920, 0);
+      for (const side of [aka, ao]) {
+        const badge = box(side.getByText("Senshu", { exact: true }));
+        expect(
+          badge.right < block.left || badge.left > block.right,
+          label,
+        ).toBe(true);
+      }
+      expect(sign.left, label).toBeGreaterThanOrEqual(0);
+      expect(sign.right, label).toBeLessThanOrEqual(1920);
+      expect(sign.right <= block.left || sign.left >= block.right, label).toBe(
+        true,
+      );
+      const word = box(
+        screen.getByText(translations.t("terms.meaning.winner"), {
+          exact: true,
+        }),
+      );
+      expect(word.right <= sign.left || word.left >= sign.right, label).toBe(
+        true,
+      );
+      await screen.unmount();
+    }
+  },
+);
+
+test.each([
+  { name: "score", banner: { kind: "score", side: "AO", level: "IPPON" } },
+  {
+    name: "longest",
+    banner: { kind: "penalty", side: "AKA", level: "HANSOKU_CHUI" },
+  },
+  { name: "senshu", banner: { kind: "senshu", side: "AKA" } },
+  { name: "referee", banner: { kind: "hajime" } },
+] as const)(
+  "scoreboard_jerseyBanner_coversTheStateAndNothingElse $name",
+  async ({ banner }) => {
+    for (const language of ["ar", "en"]) {
+      const { clock, aka, screen, translations } = await show({
+        settings: jersey,
+        game: {
+          mainClock: { isRunning: false, remainingMs: 90_000 },
+          aka: { ...named("محمد"), total: 28, hasSenshu: true },
+        },
+        banner: { ...banner, entryId: "1" },
+      });
+      await translations.changeLanguage(language);
+      const shown = [...document.querySelectorAll("[style]")].find(
+        (element) =>
+          element.querySelector("[dir]") !== null &&
+          element.closest("section") === null &&
+          element.getBoundingClientRect().height < 200,
+      );
+      if (shown === undefined) {
+        throw new Error("No banner");
+      }
+      const block = blockOf(clock).getBoundingClientRect();
+      const end = "side" in banner && banner.side === "AKA" ? "left" : "right";
+      await expect
+        .poll(() => shown.getBoundingClientRect()[end])
+        .toBeCloseTo(block[end], 0);
+      await expect
+        .poll(() => shown.getBoundingClientRect().bottom)
+        .toBeCloseTo(block.bottom, 0);
+      const { top, left, right } = shown.getBoundingClientRect();
+
+      expect(top).toBeGreaterThan(box(clock).bottom);
+      expect(top).toBeGreaterThan(
+        box(aka.getByText("Senshu", { exact: true })).bottom,
+      );
+      expect(box(aka.getByText("28")).top - 16).toBeGreaterThan(block.bottom);
+      for (const part of shown.querySelectorAll("[dir] span")) {
+        const word = part.getBoundingClientRect();
+        expect(word.left).toBeGreaterThan(left);
+        expect(word.right).toBeLessThan(right);
+      }
+      // Its corner is the block's own.
+      expect(
+        getComputedStyle(shown)[
+          end === "left" ? "borderEndStartRadius" : "borderEndEndRadius"
+        ],
+      ).toBe("40px");
+      await screen.unmount();
+    }
+  },
+);
 
 const bandNearBlack = [18, 18, 18];
 test("scoreboard_clockBlockAtAFractionOfAPixel_isOneShape", async () => {
