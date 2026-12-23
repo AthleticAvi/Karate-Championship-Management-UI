@@ -422,22 +422,16 @@ function radii({ screen }: Opened) {
 
 /** Every box's corners when they are rounded, by the theme. */
 function round(theme: Theme) {
-  // The clock's is the preview's, which has the display's theme.
-  if (theme === "jersey") {
-    return {
-      panel: "0px",
-      button: "0px",
-      key: "0px",
-      preview: "0px",
-      clock: "40px",
-      step: "0px",
-    };
-  }
-  const box = theme === "refined" ? "8px" : "12px";
+  const boxes: Partial<Record<Theme, string>> = {
+    refined: "8px",
+    mark: "2px",
+    jersey: "0px",
+  };
+  const box = boxes[theme] ?? "12px";
   return {
     panel: box,
     button: box,
-    key: "6px",
+    key: { mark: "2px", jersey: "0px" }[theme as string] ?? "6px",
     preview: box,
     clock: "40px",
     step: "0px",
@@ -450,6 +444,7 @@ const surfaces = {
   signage: "rgb(27, 23, 16)",
   dark: "rgb(18, 18, 18)",
   light: "rgb(243, 245, 248)",
+  mark: "rgb(238, 242, 241)",
   jersey: "rgb(12, 12, 14)",
 } as const satisfies Record<Theme, string>;
 
@@ -493,6 +488,55 @@ test("preview_signage_roundsItsStepsAndTheTopOfTheClockUntilCornersAreSquare", a
   opened.settings.change({ corners: "square" });
 
   expect(radii(opened)).toMatchObject({ clock: "0px", step: "0px" });
+});
+
+test("desk_mark_isASheetWithTheSidesColorAtItsTopAndInItsMarks", async ({
+  network,
+}) => {
+  const opened = await openControlWindow(
+    network,
+    aScoredGame({
+      status: "FIGHTING",
+      mainClock: { running: false, remainingMs: 60_000 },
+      aka: aSideView({ senshu: true, athlete: named("a", "محمد") }),
+      ao: aSideView({ athlete: named("b", "سالم") }),
+    }),
+    "keeper",
+  );
+  opened.settings.change({ theme: "mark" });
+  await openDesk(opened);
+  // On either side of the preview, which has the same two.
+  const halfOf = (side: "AKA" | "AO") => {
+    const halves = opened.screen.getByRole("region", { name: side });
+    return side === "AO" ? halves.first() : halves.last();
+  };
+  const white = [255, 255, 255, 1];
+
+  for (const [side, color] of [
+    ["AKA", [171, 16, 32, 1]],
+    ["AO", [11, 63, 145, 1]],
+  ] as const) {
+    const half = halfOf(side);
+    const score = half.getByRole("button", { name: /^Yuko/ }).element();
+    const total = half.getByRole("status").element();
+
+    expect(behind(half.element())).toEqual(white);
+    expect(behind(total)).toEqual(color);
+    expect(parsed(getComputedStyle(total).color)).toEqual(white);
+    expect(parsed(getComputedStyle(score).color)).toEqual(color);
+    expect(parsed(getComputedStyle(score).borderTopColor)).toEqual(color);
+  }
+  // Held is filled; what the other side holds is off, and still read on the sheet.
+  const senshuOf = (side: "AKA" | "AO") =>
+    halfOf(side)
+      .getByRole("button", { name: /^Senshu/ })
+      .element();
+  const [held, off] = [senshuOf("AKA"), senshuOf("AO")];
+  expect(behind(held)).toEqual([171, 16, 32, 1]);
+  expect(off).toHaveAttribute("aria-disabled", "true");
+  expect(
+    contrast(parsed(getComputedStyle(off).color), behind(off)),
+  ).toBeGreaterThan(4.5);
 });
 
 test("preview_jersey_roundsTheFootOfTheClockUntilCornersAreSquare", async ({

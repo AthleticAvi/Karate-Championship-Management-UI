@@ -72,14 +72,15 @@
 .referee {
   grid-column: 2 / 4;
   overflow: clip;
-  color: var(--color-clock);
+  color: var(--referee-color);
 }
 
 .band {
   block-size: 100%;
+  border-color: var(--referee-fill);
   border-start-start-radius: var(--clock-radius);
   border-start-end-radius: var(--clock-radius);
-  background: var(--color-band);
+  background: var(--referee-fill);
 }
 
 .words {

@@ -43,8 +43,9 @@ these docs.
   `--role-*`, so its names, such as `--color-*` or `--size-*`, never collide with one.
 - Fonts: `--base-font-family-arabic` ("Noto Sans Arabic Variable": Arabic script and both
   Western and Eastern Arabic digits), `--base-font-family-latin` ("Noto Sans Variable") and
-  `--base-font-family-wide` ("Alexandria Variable", both scripts, with `-wide-digits` for a clock), and
-  `--base-font-family-heavy` ("Rubik Variable", likewise with `-heavy-digits`), the
+  `--base-font-family-wide` ("Alexandria Variable", both scripts, with `-wide-digits` for a clock),
+  `--base-font-family-serif` ("Noto Naskh Arabic Centered Variable", both scripts) and
+  `--base-font-family-heavy` ("Rubik Variable", both, with `-heavy-digits` for a clock), the
   family names the variable packages register, each followed by the same fallback: Segoe UI,
   Tahoma, then `sans-serif`.
 - Requires: the importer loads `base.css` and a theme that fills the roles.

@@ -57,6 +57,10 @@
   --state-color: var(--role-on-block);
   --state-lift: var(--base-space-3);
 
+  /* The banner of the referee's own calls, over the top of that block. */
+  --referee-fill: var(--role-block);
+  --referee-color: var(--role-on-block);
+
   /* Control window: shared by its components. */
   --color-surface: var(--role-surface);
   --color-raised: var(--role-surface-raised);
@@ -89,6 +93,7 @@
   --timer-on-action: var(--role-on-action);
   --field-fill: var(--role-field);
   --side-focus: var(--role-on-accent);
+  --desk-side-on: var(--base-place-side);
   --side-button-fill: var(--base-color-clear);
   --side-button-outline: var(--role-on-accent);
   /* On the white of a radio button, which sits on the side's color. */

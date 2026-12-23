@@ -11,6 +11,7 @@ export const themes = [
   "signage",
   "dark",
   "light",
+  "mark",
   "jersey",
 ] as const;
 export const cornerStyles = ["rounded", "square"] as const;
