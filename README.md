@@ -312,10 +312,11 @@ by him later. What is dated 2026-12-21 below is that proposal.
 - Two halves mirroring the display's sides and colors, a live thumbnail of the display, a
   timer strip across the top, each athlete's log with undo at the bottom.
 - **Keyboard and mouse both:** every action has a clickable button, and the keyboard map for
-  speed: Space start or stop; A, S, D AO Yuko, Waza-ari, Ippon; J, K, L the same for AKA;
-  Z and M next warning step (Shift goes back); Q and P Senshu; Ctrl+Z undo. Space works with Ctrl
-  still held from an undo. Bound by physical
-  key (`KeyboardEvent.code`), so an Arabic layout does not break it. No F5 or F11. His words:
+  speed: Space start or stop; A, S, D Yuko, Waza-ari, Ippon for the athlete on the left; J, K, L
+  the same for the one on the right; Z and M next warning step (Shift goes back); Q and P Senshu;
+  Ctrl+Z undo. The keys stay with the side of the screen when the sides are swapped (2026-12-23).
+  Space works with Ctrl still held from an undo. Bound by physical key (`KeyboardEvent.code`),
+  so an Arabic layout does not break it. No F5 or F11. His words:
   "I like the keyboard options, we should also allow mouse clicks as well."
 - Undo and an editable event log instead of confirmation dialogs; confirm only ending the
   bout and declaring the winner.

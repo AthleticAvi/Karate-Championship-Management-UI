@@ -103,7 +103,7 @@ function OpenDesk({
   const { t, i18n } = useTranslation();
   const desk = useSyncExternalStore(bout.desk.subscribe, bout.desk.getSnapshot);
   const [question, setQuestion] = useState<Question | undefined>(undefined);
-  useScoringKeys(bout.press, question === undefined);
+  useScoringKeys(bout.press, question === undefined, settings.leftSide);
   const messages = deskMessages(desk, live);
   const [left, right] = sidesFromLeft(settings.leftSide);
   const shared = {
@@ -157,7 +157,7 @@ function OpenDesk({
           onReopen={canOverrule ? () => void ask("reopen") : undefined}
           onAnother={() => void bout.leave(onAnother)}
         />
-        <SideDesk {...shared} side={left} place="left" />
+        <SideDesk {...shared} side={left} leftSide={left} />
         {/* The halves say all of it, so it is a picture to a screen reader. */}
         <div
           className={classes.preview}
@@ -169,7 +169,7 @@ function OpenDesk({
         <div className={classes.addTime} dir={i18n.dir()}>
           <AddTime game={game} desk={desk} onPress={bout.press} />
         </div>
-        <SideDesk {...shared} side={right} place="right" />
+        <SideDesk {...shared} side={right} leftSide={left} />
       </div>
       {/* Under each athlete, what they were given. */}
       <div className={classes.foot} dir="ltr">

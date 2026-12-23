@@ -27,7 +27,8 @@ import {
 
 type SideDeskProps = {
   readonly side: SideName;
-  readonly place: "left" | "right";
+  /** The keys go by the side of the screen. */
+  readonly leftSide: SideName;
   readonly game: Game;
   readonly digits: Settings["digits"];
   readonly onPress: (press: Press) => void;
@@ -39,7 +40,7 @@ type SideDeskProps = {
  */
 export function SideDesk({
   side: name,
-  place,
+  leftSide,
   game,
   digits,
   onPress,
@@ -54,10 +55,11 @@ export function SideDesk({
   const target = undoTarget(game, name);
   // The keys take back the newest entry of the bout, so they show on the side that holds it.
   const isNewest = undoTarget(game)?.content.side === name;
-  const shared = { look: "side", onPress } as const;
+  const own = (press: Press) =>
+    ({ look: "side", onPress, press, keys: keysOf(press, leftSide) }) as const;
   return (
     <section
-      className={classes[place]}
+      className={classes[name === leftSide ? "left" : "right"]}
       aria-label={t(`terms.japanese.${key}`)}
       data-side={name}
       data-standing={standing(game, name)}
@@ -76,8 +78,7 @@ export function SideDesk({
       </header>
       <div className={classes.row}>
         <PressButton
-          {...shared}
-          press={{ kind: "senshu", side: name }}
+          {...own({ kind: "senshu", side: name })}
           isPressed={side.hasSenshu}
           isOff={over || hasOtherSenshu}
         >
@@ -90,9 +91,8 @@ export function SideDesk({
       <div className={classes.scores}>
         {scoreLevels.map((level) => (
           <PressButton
-            {...shared}
+            {...own({ kind: "score", side: name, level })}
             key={level}
-            press={{ kind: "score", side: name, level }}
             size="large"
             isOff={over}
           >
@@ -110,8 +110,7 @@ export function SideDesk({
       </div>
       <div className={classes.penalties}>
         <PressButton
-          {...shared}
-          press={{ kind: "nextPenalty", side: name }}
+          {...own({ kind: "nextPenalty", side: name })}
           isOff={over || next === undefined}
         >
           {next === undefined ? (
@@ -121,8 +120,7 @@ export function SideDesk({
           )}
         </PressButton>
         <PressButton
-          {...shared}
-          press={{ kind: "previousPenalty", side: name }}
+          {...own({ kind: "previousPenalty", side: name })}
           isOff={over || highestPenalty(game, name) === undefined}
           label={t("scoringDesk.previousPenalty")}
         >
@@ -130,9 +128,8 @@ export function SideDesk({
         </PressButton>
       </div>
       <PressButton
-        {...shared}
-        press={{ kind: "undo", side: name }}
-        keys={isNewest ? keysOf({ kind: "undo" }) : []}
+        {...own({ kind: "undo", side: name })}
+        keys={isNewest ? keysOf({ kind: "undo" }, leftSide) : []}
         isOff={over || target === undefined}
         label={
           target &&
