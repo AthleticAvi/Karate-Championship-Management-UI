@@ -739,7 +739,7 @@ line, over or under any other. A part that is told an end as well has `-start` a
 | `--clock-rule`      | `0px`     | a line over and under the clock                                                                                           |
 | `--state-lift`      | `24px`    | how far a result of two lines starts over the state's place                                                               |
 | `--clock-stitching` | `none`    | a line of stitching, 20 px inside the edge of the clock's block, as a border                                              |
-| `--notice-lead`     | `120px`   | how far the block starts over the clock once a connection is lost                                                         |
+| `--notice-lead`     | `120px`   | how far the block starts over the clock once a connection is lost; a badge of another height needs its own                |
 | `--notice-inset`    | `8px`     | how far under the block's top that is told                                                                                |
 | `--desk-side-on`    | `side`    | control: a half's parts stand on the side's color, or on a sheet of the lettering's color with a header in the side's     |
 
@@ -964,6 +964,7 @@ athlete's own sign, a red circle or a blue square, on a pale board, and the cloc
 | `--winner-size-two-lines` | `70px`                                                                  |                                                                                         |
 | `--size-ladder-outline`   | `5px`                                                                   |                                                                                         |
 | `--size-senshu-badge`     | `100px`                                                                 |                                                                                         |
+| `--notice-lead`           | `100px`                                                                 | as tall as the badge                                                                    |
 | `--size-key-outline`      | `1.5px`                                                                 |                                                                                         |
 | `--clock-radius`          | `0px`                                                                   |                                                                                         |
 | `--clock-radius-end`      | `0px`                                                                   |                                                                                         |
