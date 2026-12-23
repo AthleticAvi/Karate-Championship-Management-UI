@@ -131,12 +131,21 @@
 }
 
 /* As tall as the label's row wherever it stands. */
-.winner {
+.winner,
+.out {
   grid-row: winner;
   grid-column: winner-start / winner-end;
   justify-self: var(--winner-align);
-  font-size: var(--winner-size);
   line-height: calc(var(--size-display-label) * 1.4);
+}
+
+.winner {
+  font-size: var(--winner-size);
+}
+
+/* In the winner's place on the other half, and quieter: the board is about who won. */
+.out {
+  font-size: var(--size-display-label);
 }
 
 /* With a name on two lines (AthleteName.tsx), which reaches further down. */

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { aGame, aResult, aSide } from "./gameFixture.ts";
-import { boutState, penaltySteps, standing } from "./scoreboard.ts";
+import { boutState, penaltySteps, standing, whyOut } from "./scoreboard.ts";
 
 const running = { isRunning: true, remainingMs: 90_000 };
 const stopped = { isRunning: false, remainingMs: 90_000 };
@@ -69,6 +69,66 @@ function given(steps: ReturnType<typeof penaltySteps>): string[] {
       `${step.mark === "chui" ? String(step.number) : step.mark}:${String(step.isGiven)}`,
   );
 }
+
+test("whyOut_resultNotApproved_tellsNobody", () => {
+  const game = aGame({
+    status: "DECIDED",
+    result: aResult({ winner: "AO", reason: "HANSOKU" }),
+  });
+
+  expect(whyOut(game, "AKA")).toBeUndefined();
+});
+
+test.each([
+  ["HANSOKU", "disqualified"],
+  ["SHIKKAKU", "disqualified"],
+  ["KIKEN", "withdrawn"],
+  ["LEAD", undefined],
+  ["POINTS", undefined],
+  ["SENSHU", undefined],
+  ["IPPON", undefined],
+  ["WAZA_ARI", undefined],
+  ["HANTEI", undefined],
+] as const)("whyOut_wonBy_%s_isToldOfTheLoserOnly", (reason, out) => {
+  const game = aGame({
+    status: "APPROVED",
+    result: aResult({ winner: "AO", reason }),
+  });
+
+  expect(whyOut(game, "AKA")).toBe(out);
+  expect(whyOut(game, "AO")).toBeUndefined();
+});
+
+test("whyOut_draw_tellsNobody", () => {
+  const result = aResult({
+    outcome: "DRAW",
+    winner: undefined,
+    reason: "HIKIWAKE",
+  });
+
+  expect(whyOut(aGame({ status: "APPROVED", result }), "AKA")).toBeUndefined();
+});
+
+test("whyOut_bothDisqualified_isToldOfBothButTheWinnerOfAMedalBout", () => {
+  const none = aResult({
+    outcome: "NO_RESULT",
+    winner: undefined,
+    reason: "DOUBLE_DISQUALIFICATION",
+    isBothDisqualified: true,
+  });
+  const medal = aResult({
+    winner: "AKA",
+    reason: "POINTS",
+    isBothDisqualified: true,
+  });
+  const out = (result: typeof none) =>
+    (["AKA", "AO"] as const).map((side) =>
+      whyOut(aGame({ status: "APPROVED", result }), side),
+    );
+
+  expect(out(none)).toEqual(["disqualified", "disqualified"]);
+  expect(out(medal)).toEqual([undefined, "disqualified"]);
+});
 
 test("penaltySteps_chuiLimit_setsHowManyChuiSteps", () => {
   expect(given(penaltySteps(aSide({ chuiCount: 1 }), 2))).toEqual([

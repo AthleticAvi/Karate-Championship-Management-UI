@@ -3,7 +3,7 @@ import * as m from "motion/react-m";
 import { useTranslation } from "react-i18next";
 import { freshCue, type Cues } from "../../business/cues.ts";
 import type { Game, SideName } from "../../business/game.ts";
-import { penaltySteps, standing } from "../../business/scoreboard.ts";
+import { penaltySteps, standing, whyOut } from "../../business/scoreboard.ts";
 import type { Settings } from "../../business/settings.ts";
 import { AthleteName } from "./AthleteName.tsx";
 import { beat } from "./beat.ts";
@@ -36,6 +36,7 @@ export function SidePanel({
   const key = name === "AKA" ? "aka" : "ao";
   const side = game[key];
   const sideStanding = standing(game, name);
+  const out = whyOut(game, name);
   const isResultNew = cues.approvalId !== undefined;
   const isBeating =
     useReducedMotion() !== true && isResultNew && sideStanding === "won";
@@ -62,6 +63,11 @@ export function SidePanel({
           {sideStanding === "won" && (
             <div className={classes.winner} data-new={isResultNew}>
               <Term text={t("terms.meaning.winner")} />
+            </div>
+          )}
+          {out !== undefined && (
+            <div className={classes.out}>
+              <Term text={t(`terms.meaning.${out}`)} />
             </div>
           )}
         </m.div>
