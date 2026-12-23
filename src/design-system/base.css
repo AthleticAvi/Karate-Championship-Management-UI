@@ -38,6 +38,51 @@
   unicode-range: U+0000-00FF;
 }
 
+/*
+ * Noto Naskh Arabic, set in the middle of its line. As it comes, its letters stand a seventh of their
+ * size too high in a button or a badge; these two metrics share its line's height out evenly over and
+ * under a capital. The files of its package, whose own stylesheet has no such setting.
+ */
+@font-face {
+  font-family: "Noto Naskh Arabic Centered Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("@fontsource-variable/noto-naskh-arabic/files/noto-naskh-arabic-arabic-wght-normal.woff2")
+    format("woff2-variations");
+  ascent-override: 121%;
+  descent-override: 49%;
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+2010-2011,
+    U+FB50-FDFF, U+FE70-FEFC;
+}
+
+@font-face {
+  font-family: "Noto Naskh Arabic Centered Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("@fontsource-variable/noto-naskh-arabic/files/noto-naskh-arabic-latin-ext-wght-normal.woff2")
+    format("woff2-variations");
+  ascent-override: 121%;
+  descent-override: 49%;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB;
+}
+
+@font-face {
+  font-family: "Noto Naskh Arabic Centered Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("@fontsource-variable/noto-naskh-arabic/files/noto-naskh-arabic-latin-wght-normal.woff2")
+    format("woff2-variations");
+  ascent-override: 121%;
+  descent-override: 49%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-200B, U+2012-206F,
+    U+20AC, U+2122, U+2212;
+}
+
 :root {
   /* Palette. */
   --base-color-red: #c8102e;
@@ -89,6 +134,18 @@
   --base-color-sand-8: #3a3322;
   --base-color-sand-9: #353025;
   --base-color-sand-10: #1b1710;
+  /* Two calm accents, for a pale surface. */
+  --base-color-crimson: #ab1020;
+  --base-color-navy: #0b3f91;
+  /* Green-greys, a pale stone and the ink on it: a higher step is darker. */
+  --base-color-stone-1: #eef2f1;
+  --base-color-stone-2: #dbe2e0;
+  --base-color-stone-3: #d7dfdd;
+  --base-color-stone-4: #66767b;
+  --base-color-stone-5: #546165;
+  --base-color-stone-6: #46565b;
+  --base-color-stone-7: #2c3f45;
+  --base-color-stone-8: #17252a;
 
   /* Font families. The first is named as its package registers it: the variable faces add
      " Variable" to the font's own name. The rest are the fallback, on the machine already. */
@@ -105,6 +162,9 @@
   --base-font-family-wide-digits:
     "Alexandria Digits Variable", "Noto Sans Arabic Variable", "Segoe UI",
     Tahoma, sans-serif;
+  /* Both scripts in one design again, with serifs. Its digits are as wide as each other in both. */
+  --base-font-family-serif:
+    "Noto Naskh Arabic Centered Variable", "Segoe UI", Tahoma, sans-serif;
   --base-font-weight-regular: 400;
   --base-font-weight-semibold: 600;
   --base-font-weight-bold: 700;
@@ -126,6 +186,9 @@
   --base-size-display-md-wide: 100px;
   --base-size-display-lg-wide: 300px;
   --base-size-display-xl-wide: 365px;
+  /* For a narrow font, which has room to be larger; and for two digits inside a circle. */
+  --base-size-display-lg-narrow: 360px;
+  --base-size-display-lg-circle: 320px;
   /* How far such a font is lifted, which sits low in its line. */
   --base-size-lift-wide: 12px;
   /* How far a colon is lifted to stand at the middle of the digits, in its own height: by font. */
@@ -142,6 +205,7 @@
   --base-size-target-min: 44px;
   /* Corners: none, a small part inside a box, a box, a rounder box. */
   --base-size-radius-none: 0px;
+  --base-size-radius-xs: 2px;
   --base-size-radius-sm: 6px;
   --base-size-radius-md: 8px;
   --base-size-radius-lg: 12px;
@@ -221,6 +285,19 @@
     [side-end]                           4px
     [clock-end]                          20px
     [ladder]                             148px;
+  /* Room for a tall shape around the score, with the badge under it, and the clock beside its middle. */
+  /* prettier-ignore */
+  --base-rows-shape:
+    [header-start]            24px
+    [label winner]            89.6px
+    [name]                    162.4px
+    [header-end banner-start] 32px
+    [side-start score-start]  88px
+    [clock-start]             22px
+    [banner-end]              360px
+    [side-end score-end]      16px
+    [badge]                   138px
+    [clock-end ladder]        148px;
   /* Half the canvas, from its outer edge to the middle: 960px in all. */
   /* prettier-ignore */
   --base-columns-outer:
@@ -229,6 +306,13 @@
     [score-end badge-end]                344px
     [name-end winner-end]                48px
     [side-end];
+  /* The score's columns are as wide as that shape is tall. */
+  /* prettier-ignore */
+  --base-columns-shape:
+    48px
+    [side-start score-start badge-start name-start winner-start] 470px
+    [side-end score-end badge-end]                               394px
+    [name-end winner-end]                                        48px;
   /* The height of the clock where it is as tall as the scores' row. */
   --base-size-row-score: 360.4px;
 
@@ -244,6 +328,9 @@
 
   /* Shapes. */
   --base-shape-none: none;
+  --base-shape-circle: circle(50%);
+  /* Smaller than the circle in the same box, so both look the same size. */
+  --base-shape-square: inset(20px);
 
   /* Durations. */
   --base-duration-fast: 100ms;

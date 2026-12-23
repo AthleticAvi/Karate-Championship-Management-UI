@@ -92,7 +92,7 @@
   background-color: var(--color-surface);
 }
 
-/* On its athlete's color, --field and --ink of SideDesk.module.css. Filled is held, or pressed. */
+/* On its athlete's color, --field, --ink and --ink-off of SideDesk.module.css. Filled is held, or pressed. */
 .side {
   border-color: var(--side-button-outline);
   background-color: var(--side-button-fill);
@@ -123,6 +123,6 @@
 .side[aria-disabled="true"] {
   border-color: transparent;
   background-color: transparent;
-  color: var(--color-on-side-dim);
+  color: var(--ink-off);
   cursor: default;
 }

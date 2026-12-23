@@ -396,6 +396,7 @@ export const ar = {
       signage: "لافتة الصالة",
       dark: "داكن",
       light: "فاتح",
+      mark: "العلامة",
     },
     corners: {
       label: "زوايا الشاشتين",

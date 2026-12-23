@@ -428,6 +428,7 @@ const winnerSizes = {
   signage: ["100px", "70px"],
   dark: ["110px", "64px"],
   light: ["110px", "64px"],
+  mark: ["100px", "70px"],
 } as const satisfies Record<Theme, unknown>;
 const longNames = [
   "عبد الرحمن محمد عبد اللطيف نور الدين الشهابي",
@@ -439,7 +440,7 @@ const endlessNames = [
 ] as const;
 
 // Light and dark show the audience the same.
-const nameCases = (["refined", "signage", "dark"] as const).flatMap(
+const nameCases = (["refined", "signage", "dark", "mark"] as const).flatMap(
   (displayTheme) =>
     ["ar", "en"].flatMap((language) =>
       (["AKA", "AO"] as const).map((leftSide) => ({
@@ -877,6 +878,96 @@ test("scoreboard_signageWithAReasonOfTwoLines_keepsItOnItsSignAndOffTheStrip", a
   );
   expect(sign.top).toBeGreaterThan(box(clock).bottom);
   expect(sign.bottom).toBeLessThan(box(ao.getByRole("list")).top - 24);
+});
+
+const crimson = [171, 16, 32];
+const navy = [11, 63, 145];
+const stone = [219, 226, 224];
+
+test.each(digitStyles)(
+  "scoreboard_markWithTwoDigits_keepsThemInsideEachSidesSign %s",
+  async (digits) => {
+    const { aka, ao } = await show({
+      settings: { displayTheme: "mark", digits },
+      game: {
+        aka: { ...named("محمد"), total: 28 },
+        ao: { ...named("سالم"), total: 28 },
+      },
+    });
+    const text = new Intl.NumberFormat(
+      digits === "western" ? "ar-u-nu-latn" : "ar-u-nu-arab",
+    ).format(28);
+
+    const at = await pixels();
+
+    for (const [side, sign] of [
+      [aka, crimson],
+      [ao, navy],
+    ] as const) {
+      const score = box(side.getByText(text, { exact: true }));
+      const middle = score.left + score.width / 2;
+      // Room around the digits, at their corners too, where a circle is narrowest.
+      for (const x of [score.left - 10, score.right + 10]) {
+        for (const y of [score.top - 10, score.bottom + 10]) {
+          expect(apart(at(x, y), sign)).toBeLessThanOrEqual(unseen);
+        }
+      }
+      // A circle has no corners, and a square has: 200 is inside the square and outside the circle.
+      const corner = at(middle - 200, score.top + score.height / 2 - 200);
+      expect(apart(corner, side === aka ? stone : navy)).toBeLessThanOrEqual(
+        unseen,
+      );
+    }
+  },
+);
+
+test("scoreboard_markCapitals_standInTheMiddleOfTheirLine", async () => {
+  const { aka } = await show({ settings: { displayTheme: "mark" } });
+  const step = aka.getByRole("listitem").first().element();
+  const ink = document.createElement("canvas").getContext("2d");
+  if (ink === null) {
+    throw new Error("No canvas to measure on");
+  }
+  ink.font = getComputedStyle(step).font;
+  const {
+    fontBoundingBoxAscent: ascent,
+    fontBoundingBoxDescent: descent,
+    actualBoundingBoxAscent: capital,
+  } = ink.measureText("H");
+
+  // As much of the line over a capital as under it, in the font's own box at 64 stage px.
+  expect(Math.abs(ascent - capital - descent)).toBeLessThan(2);
+});
+
+test("scoreboard_markRefereesCall_isASignOfItsOwnOnTheBoard", async () => {
+  const { screen } = await show({
+    settings: { displayTheme: "mark" },
+    banner: { kind: "hajime", entryId: "1" },
+  });
+  const words = screen.getByText("Hajime");
+  await expect.element(words).toBeVisible();
+
+  const drawn = getComputedStyle(words.element().closest("[style]") as Element);
+
+  expect(drawn.backgroundColor).toBe("rgb(23, 37, 42)");
+  expect(color(words)).toBe("rgb(255, 255, 255)");
+});
+
+test.each(themes)("scoreboard_banner_coversNoDigit %s", async (theme) => {
+  const { screen, aka, clock } = await show({
+    settings: { displayTheme: theme },
+    game: { aka: { ...named("محمد"), total: 28 } },
+    banner: { kind: "score", entryId: "1", side: "AKA", level: "IPPON" },
+  });
+  const banner = screen.getByText("Ippon").element().closest("[data-side]");
+  if (banner === null) {
+    throw new Error("No banner");
+  }
+  const { bottom } = banner.getBoundingClientRect();
+
+  // A round digit reaches a little over the height of a capital, which its box has.
+  expect(bottom).toBeLessThan(box(aka.getByText("28")).top - 5);
+  expect(bottom).toBeLessThan(box(clock).top - 5);
 });
 
 const bandNearBlack = [18, 18, 18];
