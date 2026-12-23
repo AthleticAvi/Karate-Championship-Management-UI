@@ -391,6 +391,7 @@ export const en = {
       dark: "Dark",
       light: "Light",
       mark: "The mark",
+      belt: "The belt",
     },
     corners: {
       label: "Corners, on both screens",

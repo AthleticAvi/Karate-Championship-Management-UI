@@ -219,7 +219,14 @@ test("settingsView_scorekeeperChoosesEach_storesItForTheOtherWindow", async ({
 });
 
 /** The themes there are, by their names in Arabic. */
-const themeNames = ["الحالي المحسّن", "لافتة الصالة", "داكن", "فاتح", "العلامة"];
+const themeNames = [
+  "الحالي المحسّن",
+  "لافتة الصالة",
+  "داكن",
+  "فاتح",
+  "العلامة",
+  "الحزام",
+];
 
 test("settingsView_scorekeeper_isNotShownTheDisplaysTheme", async ({
   network,
