@@ -1,6 +1,7 @@
 // Keeps the app's names and themes in step with the decided tokens, and every tier of tokens pointing
 // at the one below: the names at roles and base values, a theme and a corner style at base values,
-// and only base values raw. A theme is whole: it fills every role the others fill.
+// and only base values raw, but for a theme's own arrangement of the board.
+// A theme is whole: it fills every role the others fill.
 // The record is the [tokens] section of README.md; its tables list each name and its values.
 
 export const sources = {
@@ -69,10 +70,14 @@ const basePrefix = "--base-";
 const rolePrefix = "--role-";
 // The heading of a value that holds unless the table of what is on gives another.
 const always = "Value";
+// The names a theme may give a raw list of its own: the board's arrangement.
+const arrangement = ["--board-rows", "--half-columns"];
 const namesSelector = ":where(:root, [data-theme])";
 
 // One var() of a custom property, with no fallback: a fallback would be a raw value.
 const reference = /^var\(\s*(--[\w-]+)\s*\)$/;
+
+const hasVar = /\bvar\(/i;
 
 const paletteGroup = "--base-color-";
 const familyGroup = "--base-font-family-";
@@ -122,7 +127,11 @@ export function problems(text: Sources, faces: readonly string[]): string[] {
     ...raw(base),
     ...[...themes.found, ...corners.found].flatMap(({ declared }) => [
       ...duplicates(declared),
-      ...pointing(declared, base, "a base value"),
+      ...pointing(
+        declared.filter((declaration) => !isOwnList(declaration)),
+        base,
+        "a base value",
+      ),
     ]),
     // A theme may also set a component's own name; a corner style only fills roles.
     ...namedOutside(
@@ -473,11 +482,16 @@ function namedOutside(
 
 function raw(base: readonly Declaration[]): string[] {
   return base
-    .filter((declaration) => /\bvar\(/i.test(declaration.value))
+    .filter((declaration) => hasVar.test(declaration.value))
     .map(
       (declaration) =>
         `${declaration.file}: ${declaration.name} holds '${declaration.value}', but a base value is raw`,
     );
+}
+
+/** A list of the board's lines written out, so with no var() in it. */
+function isOwnList({ name, value }: Declaration): boolean {
+  return arrangement.includes(name) && !hasVar.test(value);
 }
 
 /** Each declaration is one var() of a name the tier below declares. */
