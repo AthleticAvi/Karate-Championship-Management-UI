@@ -68,6 +68,7 @@
   --clock-hangs-from: var(--base-place-top);
   --clock-fit: var(--base-place-stretch);
   --clock-lead: var(--base-space-3);
+  --notice-lead: var(--base-space-3);
   --clock-height: var(--base-size-row-digits);
   --clock-radius: var(--base-size-radius-none);
   --size-clock-block: var(--base-size-block-xl);

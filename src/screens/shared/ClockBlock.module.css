@@ -120,12 +120,6 @@
     min-inline-size: 100%;
   }
 
-  .block:has(.notice) {
-    margin-block-start: calc(-1 * var(--clock-lead));
-    padding-block-start: var(--clock-lead);
-    animation: none;
-  }
-
   .notice {
     inset-block: auto var(--space-1);
     inset-inline-end: calc(100% + var(--space-1));

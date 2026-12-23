@@ -1085,6 +1085,7 @@ the numbers on a sports shirt, and the clock hangs from the top edge.
 | `--score-outline`         | `32px`                                                                                 | 16 px show outside the digits                                                           |
 | `--clock-fit`             | `stretch`                                                                              |                                                                                         |
 | `--clock-lead`            | `24px`                                                                                 | from the edge to the clock's row                                                        |
+| `--notice-lead`           | `24px`                                                                                 | as `--clock-lead`: a lost connection is told beside the block, which does not grow up   |
 | `--clock-height`          | `216px`                                                                                |                                                                                         |
 | `--timer-bleed`           | `24px`                                                                                 | to the window's edges                                                                   |
 | `--log-row-side`          | `55%`                                                                                  | a row in its side's color, darkened; one that was cancelled has none                    |

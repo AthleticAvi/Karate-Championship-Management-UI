@@ -1100,6 +1100,8 @@ test.each(["ar", "en"])(
       const label = reason + winner;
 
       expect(first, label).toBeDefined();
+      // Still from the top edge: it grew to the sides only.
+      expect(block.top, label).toBeCloseTo(0, 0);
       for (const word of words) {
         // On one line, inside the block and clear of its corners.
         expect(word.top, label).toBeCloseTo(first?.top ?? NaN, 0);
