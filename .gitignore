@@ -26,6 +26,9 @@ dist-ssr
 # Unit test coverage reports
 coverage
 
+# Pictures of every theme: npm run looks
+.looks
+
 # Browser test output: Vitest failure screenshots, Playwright results and reports
 .vitest
 test-results

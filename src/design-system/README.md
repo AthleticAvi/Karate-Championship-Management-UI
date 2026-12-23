@@ -29,7 +29,7 @@ these docs.
 ## [contract] Contract
 
 - Offers: custom properties on `:root`. Base values are `--base-<group>-<name>`, the groups
-  `color`, `font`, `size`, `space`, `place`, `duration` and `easing`.
+  `color`, `font`, `size`, `space`, `rows`, `columns`, `place`, `shape`, `duration` and `easing`.
 - Roles are `--role-<name>`, each one `var()` of a base value:
   - `primary` and `secondary`, two equal accents, with `-dim` for each stepping back; `on-accent` and
     `on-accent-dim`, the text and marks on them.
@@ -38,7 +38,7 @@ these docs.
     `field` and `focus`.
   - `action`, with `-hover` and `-active`, and `on-action`: the one main action, neutral.
   - `font-arabic`, `font-latin` and `font-digits`.
-  - `corner`, `corner-small` and `corner-display`: how round a theme makes its corners.
+  - `corner`, `corner-small`, `corner-display` and `corner-mark`: how round a theme makes its corners.
 - The two prefixes are the design system's own: an app names nothing of its own `--base-*` or
   `--role-*`, so its names, such as `--color-*` or `--size-*`, never collide with one.
 - Fonts: `--base-font-family-arabic` ("Noto Sans Arabic Variable": Arabic script and both

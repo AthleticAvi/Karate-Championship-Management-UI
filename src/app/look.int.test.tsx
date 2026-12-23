@@ -54,11 +54,31 @@ function over([red, green, blue, alpha]: Color, below: Color): Color {
   return [mixed[0] ?? 0, mixed[1] ?? 0, mixed[2] ?? 0, 1];
 }
 
+/**
+ * The color a half of the board has under this part of it. It is drawn apart from the half, so a theme
+ * can stand a part on the board's fill instead (SidePanel.module.css).
+ */
+function sideFill(half: Element, part: Element): Color {
+  const { backgroundColor, content } = getComputedStyle(half, "::before");
+  const standsOn = part.closest("ol")
+    ? "--ladder-on"
+    : part.closest("header") && "--names-on";
+  return content === "none" ||
+    (standsOn !== null &&
+      getComputedStyle(half).getPropertyValue(standsOn) === "board")
+    ? parsed("transparent")
+    : parsed(backgroundColor);
+}
+
 /** The color behind what an element draws: its own fill, over whatever is around it. */
 function behind(element: Element): Color {
   const through: Color[] = [];
   for (let at: Element | null = element; at !== null; at = at.parentElement) {
-    const fill = parsed(getComputedStyle(at).backgroundColor);
+    const own = parsed(getComputedStyle(at).backgroundColor);
+    const fill =
+      own[3] === 0 && at.matches("section[data-side]")
+        ? sideFill(at, element)
+        : own;
     if (fill[3] === 1) {
       return through.reduceRight((below, color) => over(color, below), fill);
     }
@@ -294,6 +314,62 @@ test.for(themes)(
   },
 );
 
+const aWin = {
+  outcome: "WIN",
+  winner: "AKA",
+  reason: "HANSOKU",
+  bothDisqualified: false,
+  suggested: null,
+  meta: { id: "result-1", order: 1, recordedAt: "2027-01-02T09:00:00Z" },
+} as const;
+
+test.for(
+  themes.flatMap((theme) =>
+    [
+      { state: "paused", remainingMs: 60_000 },
+      { state: "near the end", remainingMs: 9000 },
+      { state: "won", remainingMs: 0, winner: "AKA" },
+      { state: "won by the other", remainingMs: 0, winner: "AO" },
+    ].map((shown) => ({ theme, ...shown })),
+  ),
+)(
+  "display_$theme, $state, keepsItsPartsReadable",
+  async ({ theme, remainingMs, winner }, { network }) => {
+    const side = { senshu: true, chuiCount: 2, total: 8 };
+    const opened = await openControlWindow(
+      network,
+      aScoredGame({
+        status: winner === undefined ? "FIGHTING" : "APPROVED",
+        mainClock: { running: false, remainingMs },
+        currentResult:
+          winner === undefined
+            ? null
+            : { ...aWin, winner: winner as "AKA" | "AO" },
+        aka: aSideView({ ...side, athlete: named("a", "محمد") }),
+        ao: aSideView({ ...side, athlete: named("b", "Omar") }),
+      }),
+      "keeper",
+    );
+    opened.settings.change({ theme, displayTheme: theme });
+    if (winner !== undefined) {
+      await userEvent.click(opened.screen.getByText(/^المنتهية/));
+    }
+    await userEvent.click(opened.screen.getByRole("button", { name: /محمد/ }));
+    await expect
+      .element(opened.screen.getByRole("listitem").first())
+      .toBeVisible();
+    if (winner !== undefined) {
+      await expect.element(opened.screen.getByText("الفائز")).toBeVisible();
+    }
+
+    expect(weakParts()).toEqual([]);
+  },
+);
+
+function named(id: string, name: string) {
+  return { id, name, known: true };
+}
+
 /** What the preview draws with: every color in it, element by element. */
 function previewColors({ screen }: Opened) {
   const preview = screen
@@ -340,6 +416,15 @@ function round(theme: Theme) {
     step: "0px",
   };
 }
+
+/** What the control window stands on. */
+const surfaces = {
+  refined: "rgb(18, 18, 18)",
+  signage: "rgb(27, 23, 16)",
+  dark: "rgb(18, 18, 18)",
+  light: "rgb(243, 245, 248)",
+} as const satisfies Record<Theme, string>;
+
 const looks = themes.flatMap((theme) =>
   cornerStyles.map((corners) => ({ theme, corners })),
 );
@@ -363,11 +448,24 @@ test.for(looks)(
     );
     expect(previewColors(opened)).toEqual(before);
     const surface = getComputedStyle(document.documentElement).backgroundColor;
-    expect(surface).toBe(
-      theme === "light" ? "rgb(243, 245, 248)" : "rgb(18, 18, 18)",
-    );
+    expect(surface).toBe(surfaces[theme]);
   },
 );
+
+test("preview_signage_roundsItsStepsAndTheTopOfTheClockUntilCornersAreSquare", async ({
+  network,
+}) => {
+  const opened = await openControlWindow(network, aScoredGame(), "keeper");
+  await openDesk(opened);
+  opened.settings.change({ displayTheme: "signage" });
+  await expect.poll(() => radii(opened).clock).toBe("56px");
+  // In the ladder's own text, 64 stage px.
+  expect(radii(opened).step).toBe("20px");
+
+  opened.settings.change({ corners: "square" });
+
+  expect(radii(opened)).toMatchObject({ clock: "0px", step: "0px" });
+});
 
 test("preview_displaysThemeChanged_followsItAndTheWindowDoesNot", async ({
   network,

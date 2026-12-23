@@ -387,6 +387,7 @@ export const en = {
     displayTheme: "Display appearance (what the audience sees)",
     themeNames: {
       refined: "Current, refined",
+      signage: "Hall signage",
       dark: "Dark",
       light: "Light",
     },

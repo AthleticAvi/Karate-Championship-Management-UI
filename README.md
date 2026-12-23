@@ -294,7 +294,8 @@ by him later. What is dated 2026-12-21 below is that proposal.
 - **The clock's block has rounded corners** (2026-12-23), 40 px, at the outer corners of the whole
   shape only, also when it grows. His words: "The rounded clock is better, and feels nicer." The event
   banner, and Hajime and Yame, take the place of the corners they cover. This replaces "the pill is
-  the only rounded box on the display": a ladder step stays square, so none is read as one.
+  the only rounded box on the display": a ladder step is square, or its corners are small, so none is
+  read as one.
 - **Nothing shifts when a value changes.**
 - No text under 64 px. Only the clock and scores read across the hall.
 - **Sides follow the mat, not the language:** AO left, AKA right by default, with a setup
@@ -417,7 +418,7 @@ in `[tokens]`):
   outline is 6 px, about 1.7 mm on a 24 inch 1080p monitor. (2026-12-21)
 - **Senshu badge:** a white pill, 120 px tall and fully rounded, with SENSHU in the athlete's own
   color, 64 px at weight 800. White on a side means "held", as a given ladder step does; amber
-  stays the clock's alone. Its ends are fully rounded and a ladder step is square, so it is never
+  stays the clock's alone. Its ends are fully rounded and a ladder step is square or nearly, so it is never
   read as one. (2026-12-21)
 - **Control window:** a dark surface with the same red and blue halves; text 16, 20, 24 and
   32 px; spacing on an 8 px grid; corners 12 px (4 px until 2026-12-23); a 3 px white focus ring.
@@ -434,6 +435,16 @@ in `[tokens]`):
   - Beside a name on two lines the word winner is 70 px, not 100 px: it touched the first line.
   - A name stands up to 18 px higher, clear of the event banner.
   - Eastern Arabic digits on the clock and in the scores are Noto's: Alexandria's differ in width.
+- **`signage`** (approved 2026-12-23, design B): marigold holds the time and the penalties, like a road
+  sign. The ladders stand on one strip that runs up into the clock's block; paused, or the result, is a dark
+  sign on it; near the end the clock's sign turns over, marigold on ink. On the desk the timer strip is
+  that sign. It differs from its mock-up where the mock-up did not hold up:
+  - The scores are 365 px, not 380: 28 came within 18 px of the clock's sign.
+  - A name stands up to 18 px higher, clear of the event banner, as in `refined`.
+  - A result of two lines has a taller sign, which starts nearer the digits.
+  - The timer strip's corners are 12 px, as the halves' under it, not 16.
+- **A ladder step can have rounded corners** (2026-12-23), in a theme whose mock-up has them: small ones,
+  so it is still never read as the Senshu badge. They are square with square corners.
 - **A theme is picked from a list,** as seven do not fit a row of buttons. Each setting says in its
   label which screen it is for.
 - **A dark theme stored before the display had one of its own** counts as no choice: the settings are
@@ -442,7 +453,7 @@ in `[tokens]`):
   component theme variable that makes each component change according to the theme". See "How a
   theme is made" in `[tokens]`.
 - **Corners are rounded or square,** chosen apart from the theme, in both windows. Rounded is the
-  default. A shape with a meaning does not change: the markers, the Senshu badge, the ladder's steps.
+  default. A shape with a meaning does not change: the markers and the Senshu badge.
 - **In the light theme** what is white in the dark one turns dark: the primary button, the focus ring,
   a message's outline, the frame of lost keys. On a side's color the ring and a field's edge are white
   in both, as the greys are too weak there. Fields
@@ -451,21 +462,21 @@ in `[tokens]`):
 **Words the settings add** (2026-12-22), drafted by the wording rules. Each language is named in
 itself (`languageNames`): العربية, English.
 
-| Word                        | Arabic                                               | English                                                  |
-| --------------------------- | ---------------------------------------------------- | -------------------------------------------------------- |
-| The view's name             | الخيارات                                             | Settings                                                 |
-| Language                    | اللغة                                                | Language                                                 |
-| The side on the left        | الجهة على يسار لوحة النتائج                          | Side on the left of the scoreboard                       |
-| Digits                      | أرقام لوحة النتائج                                   | Scoreboard digits                                        |
-| Western, before 123         | عادية                                                | Western                                                  |
-| Eastern Arabic, before ١٢٣  | مشرقية                                               | Eastern Arabic                                           |
-| The control window's theme  | مظهر لوحة التحكم (هذه النافذة)                       | Control window appearance (this window)                  |
-| The display's theme         | مظهر شاشة العرض (ما يراه الجمهور)                    | Display appearance (what the audience sees)              |
-| Refined, dark, light        | الحالي المحسّن، داكن، فاتح                            | Current, refined; Dark; Light                            |
-| Corners                     | زوايا الشاشتين                                       | Corners, on both screens                                 |
-| Rounded, square             | مستديرة، قائمة                                       | Rounded, Square                                          |
-| Near-end warning            | تنبيه اقتراب النهاية (بالثواني المتبقية)             | Clock warning (seconds left)                             |
-| A warning time not accepted | يلزم إدخال عدد صحيح من الثواني بين {{min}} و{{max}}. | Enter a whole number of seconds from {{min}} to {{max}}. |
+| Word                          | Arabic                                               | English                                                  |
+| ----------------------------- | ---------------------------------------------------- | -------------------------------------------------------- |
+| The view's name               | الخيارات                                             | Settings                                                 |
+| Language                      | اللغة                                                | Language                                                 |
+| The side on the left          | الجهة على يسار لوحة النتائج                          | Side on the left of the scoreboard                       |
+| Digits                        | أرقام لوحة النتائج                                   | Scoreboard digits                                        |
+| Western, before 123           | عادية                                                | Western                                                  |
+| Eastern Arabic, before ١٢٣    | مشرقية                                               | Eastern Arabic                                           |
+| The control window's theme    | مظهر لوحة التحكم (هذه النافذة)                       | Control window appearance (this window)                  |
+| The display's theme           | مظهر شاشة العرض (ما يراه الجمهور)                    | Display appearance (what the audience sees)              |
+| Refined, signage, dark, light | الحالي المحسّن، لافتة الصالة، داكن، فاتح              | Current, refined; Hall signage; Dark; Light              |
+| Corners                       | زوايا الشاشتين                                       | Corners, on both screens                                 |
+| Rounded, square               | مستديرة، قائمة                                       | Rounded, Square                                          |
+| Near-end warning              | تنبيه اقتراب النهاية (بالثواني المتبقية)             | Clock warning (seconds left)                             |
+| A warning time not accepted   | يلزم إدخال عدد صحيح من الثواني بين {{min}} و{{max}}. | Enter a whole number of seconds from {{min}} to {{max}}. |
 
 ## [colors] Colors
 
@@ -498,7 +509,7 @@ spacing, motion), and the settings the app changes at run time. The rules behind
 `[design]`, `[colors]`, `[texts]` and `[animations]`.
 
 Decided 2026-12-05. His words, on the recommended values: "I agree with your recommendations."
-Added 2026-12-23: the refined theme and the names it needed, the light theme, the corners, the names of one component alone, and
+Added 2026-12-23: the board's arrangement and the timer strip's own surface, with the signage theme; the refined theme and the names it needed, the light theme, the corners, the names of one component alone, and
 `--color-text-off`, apart from the outline because a light outline is too weak for text.
 Added 2026-12-22: `--duration-banner-min`. Added 2026-12-21: the font fallback, the Senshu badge's weight and radius, the ladder outline,
 the markers, the reduced-motion hold, and the control window's greys, primary button, heading
@@ -514,14 +525,9 @@ differ from the tables below, so a changed value changes here too.
 look and taking effect as a unit under `data-theme="<name>"`: on `<html>`, or on a part of the page, as
 the display's preview has. No component asks which theme is on.
 
-1. The file fills every role, colors, fonts and rounded corners, from the base values; a new value goes
-   into `base.css` first. It may also set a name below that one component draws with alone, such as
-   `--side-button-fill` or `--clock-size`, which otherwise has the value for all.
-2. Its name goes into `themes` in `src/business/settings.ts`, and its label into both languages.
-3. It gets a table of its own below, headed with its name, of the values that differ from those for all.
-
-`npm run check:theme` fails on a missing file or role, on a misspelled name, and on a value that differs
-from the tables; the type check on a missing label.
+It fills every role, and may also set a name below that one component draws with alone, such as
+`--side-button-fill` or `--clock-size`, which otherwise has the value for all. It gets tables of its own
+below, headed with its name, of what differs. The steps are in `[theme]` of `src/app/README.md`.
 
 What is not a theme's: the sizes a click needs, spacing and motion, which hold the layout; whether corners
 are square, a setting of its own in `src/app/corners.css`; and the wording.
@@ -555,6 +561,16 @@ what it changes, so it reads as what makes it that theme.
 | `--color-band`           | `#121212`     | the clock's block; Hajime and Yame banners                                              |
 | `--color-clock`          | `#FFFFFF`     | clock digits, and the words on the band (18.7:1)                                        |
 | `--color-near-end`       | `#FFB81C`     | clock digits under 15 s (10.8:1 on the band)                                            |
+| `--color-band-near-end`  | `#121212`     | the clock's block under 15 s                                                            |
+| `--board-fill`           | `transparent` | the board under the halves, where a side's color leaves it free                         |
+| `--color-on-board`       | `#FFFFFF`     | a name on the board's fill                                                              |
+| `--color-on-board-dim`   | `#BDBDBD`     | the same, once the bout is lost                                                         |
+| `--ladder-aka`           | `#C8102E`     | AKA's ladder where it stands on the board's fill                                        |
+| `--ladder-ao`            | `#0057B8`     | AO's ladder there                                                                       |
+| `--ladder-aka-dim`       | `#4A0A14`     | AKA's ladder there, once the bout is lost                                               |
+| `--ladder-ao-dim`        | `#06254A`     | AO's ladder there, once the bout is lost                                                |
+| `--state-fill`           | `transparent` | a sign behind the bout's state and a lost connection                                    |
+| `--state-color`          | `#FFFFFF`     | those words                                                                             |
 | `--color-surface`        | `#121212`     | control window background                                                               |
 | `--color-raised`         | `#242424`     | control: a quiet button under the pointer, and a button that is off                     |
 | `--color-text`           | `#FFFFFF`     | control window text (18.7:1)                                                            |
@@ -568,6 +584,18 @@ what it changes, so it reads as what makes it that theme.
 | `--color-on-action`      | `#121212`     | text on the primary button (18.7:1, 10.0:1 pressed)                                     |
 | `--timer-color`          | `#FFFFFF`     | the timer strip's clock                                                                 |
 | `--timer-color-near-end` | `#FFB81C`     | the timer strip's clock and words near the end (10.8:1 on the surface)                  |
+| `--timer-words-near-end` | `#FFB81C`     | the strip's words near the end, apart from its clock                                    |
+| `--timer-fill`           | `transparent` | the timer strip; the names below are for what is on it                                  |
+| `--timer-fill-near-end`  | `transparent` | behind the strip's clock near the end                                                   |
+| `--timer-color-muted`    | `#BDBDBD`     | text that ranks below the rest                                                          |
+| `--timer-color-off`      | `#8C8C8C`     | text of a button that is off                                                            |
+| `--timer-raised`         | `#242424`     | a quiet button under the pointer, and one that is off                                   |
+| `--timer-pressed`        | `#121212`     | a quiet button, pressed                                                                 |
+| `--timer-outline`        | `#8C8C8C`     | edge of a quiet button                                                                  |
+| `--timer-action`         | `#FFFFFF`     | the primary button                                                                      |
+| `--timer-action-hover`   | `#E0E0E0`     | the primary button under the pointer                                                    |
+| `--timer-action-active`  | `#BDBDBD`     | the primary button, pressed                                                             |
+| `--timer-on-action`      | `#121212`     | text on the primary button                                                              |
 | `--field-fill`           | `transparent` | inside of a field; a dark one shows the surface or the side it is on                    |
 | `--side-focus`           | `#FFFFFF`     | focus ring drawn on a side's color, where a theme's own may be too weak                 |
 | `--side-button-fill`     | `transparent` | a score, penalty or Senshu button at rest                                               |
@@ -595,7 +623,6 @@ what it changes, so it reads as what makes it that theme.
 | `--name-lift`             | `0px`                                                         | how far a name is lifted in its row, for a font that sits low (stage px)      |
 | `--clock-size`            | `340px`                                                       | the clock (stage px); four fifths of it from 10:00 on, to fit the block       |
 | `--clock-colon-lift`      | `9%`                                                          | how far the clock's colon is lifted to stand at mid height, in its own height |
-| `--winner-place`          | `3 / 1 / auto / -1`                                           | the word winner: its place in the grid of the label, the name and a third row |
 | `--winner-size`           | `110px`                                                       | the word winner (stage px)                                                    |
 | `--winner-size-two-lines` | `64px`                                                        | the same, with a name on two lines (stage px)                                 |
 | `--size-text-sm`          | `16px`                                                        | control: body                                                                 |
@@ -606,43 +633,85 @@ what it changes, so it reads as what makes it that theme.
 
 **Spacing**
 
-| Token                      | Value                                         | Use                                                                  |
-| -------------------------- | --------------------------------------------- | -------------------------------------------------------------------- |
-| `--space-1` to `--space-6` | `8px`, `16px`, `24px`, `32px`, `48px`, `64px` | gaps and padding, an 8 px grid                                       |
-| `--size-stage-inline`      | `1920px`                                      | the stage's width, before scaling                                    |
-| `--size-stage-block`       | `1080px`                                      | the stage's height, before scaling                                   |
-| `--size-clock-block`       | `784px`                                       | the clock's block: `3:00` and 48 px on each side (stage px)          |
-| `--size-ladder-height`     | `100px`                                       | penalty ladder per athlete (stage px)                                |
-| `--size-ladder-outline`    | `6px`                                         | outline of a ladder step (stage px)                                  |
-| `--size-senshu-badge`      | `120px`                                       | Senshu badge's height (stage px)                                     |
-| `--radius-senshu-badge`    | `9999px`                                      | Senshu badge: fully rounded ends                                     |
-| `--size-marker-aka`        | `1em`                                         | the AKA circle, in em of the label it sits beside                    |
-| `--size-marker-ao`         | `0.875em`                                     | the AO square, in em of the label it sits beside                     |
-| `--size-target-min`        | `44px`                                        | smallest click target in the control window                          |
-| `--size-alert-mark`        | `1em`                                         | control: the mark beside a problem, in em of the text it sits beside |
-| `--size-control-outline`   | `2px`                                         | control: outline of a field, a button or a message                   |
-| `--size-key-outline`       | `2px`                                         | control: outline of a key cap                                        |
-| `--size-letter-reach`      | `6px`                                         | control: room under a clipped line, for the dots of a last yeh       |
-| `--size-form`              | `400px`                                       | control: width of a short form                                       |
-| `--focus-ring-width`       | `3px`                                         | control focus ring                                                   |
+| Token                      | Value                                         | Use                                                                                         |
+| -------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `--space-1` to `--space-6` | `8px`, `16px`, `24px`, `32px`, `48px`, `64px` | gaps and padding, an 8 px grid                                                              |
+| `--size-stage-inline`      | `1920px`                                      | the stage's width, before scaling                                                           |
+| `--size-stage-block`       | `1080px`                                      | the stage's height, before scaling                                                          |
+| `--size-clock-block`       | `784px`                                       | the clock's block: `3:00` and 48 px on each side (stage px)                                 |
+| `--size-ladder-height`     | `100px`                                       | penalty ladder per athlete (stage px)                                                       |
+| `--size-ladder-outline`    | `6px`                                         | outline of a ladder step (stage px)                                                         |
+| `--size-senshu-badge`      | `120px`                                       | Senshu badge's height (stage px)                                                            |
+| `--radius-senshu-badge`    | `9999px`                                      | Senshu badge: fully rounded ends                                                            |
+| `--size-marker-aka`        | `1em`                                         | the AKA circle, in em of the label it sits beside                                           |
+| `--size-marker-ao`         | `0.875em`                                     | the AO square, in em of the label it sits beside                                            |
+| `--size-target-min`        | `44px`                                        | smallest click target in the control window                                                 |
+| `--size-alert-mark`        | `1em`                                         | control: the mark beside a problem, in em of the text it sits beside                        |
+| `--size-control-outline`   | `2px`                                         | control: outline of a field, a button or a message                                          |
+| `--timer-padding`          | `0px`                                         | control: padding of the timer strip, twice that at its ends; taken from the space around it |
+| `--size-key-outline`       | `2px`                                         | control: outline of a key cap                                                               |
+| `--size-letter-reach`      | `6px`                                         | control: room under a clipped line, for the dots of a last yeh                              |
+| `--size-form`              | `400px`                                       | control: width of a short form                                                              |
+| `--focus-ring-width`       | `3px`                                         | control focus ring                                                                          |
 
 **Corners** (2026-12-23). The value is for rounded ones, and a theme can give its own; square ones are
 the same in every theme.
 
-| Token              | Value  | Square | Use                                                                                   |
-| ------------------ | ------ | ------ | ------------------------------------------------------------------------------------- |
-| `--clock-radius`   | `40px` | `0px`  | the clock's block, and the event banner where it covers the block's corner (stage px) |
-| `--button-radius`  | `12px` | `0px`  | buttons, the views in the bar, a bout to choose                                       |
-| `--key-radius`     | `6px`  | `0px`  | the key cap on a button, and a side's mark beside a suggested result                  |
-| `--field-radius`   | `12px` | `0px`  | fields, choices and the names found under a field                                     |
-| `--panel-radius`   | `12px` | `0px`  | a side's half on the scoring desk and in the bout form                                |
-| `--preview-radius` | `12px` | `0px`  | the display's preview                                                                 |
-| `--log-row-radius` | `12px` | `0px`  | a row of the event log                                                                |
-| `--dialog-radius`  | `12px` | `0px`  | a question over the view                                                              |
-| `--radius`         | `12px` | `0px`  | any other box: a message, the state of a stopped clock                                |
+| Token                | Value  | Square | Use                                                                                   |
+| -------------------- | ------ | ------ | ------------------------------------------------------------------------------------- |
+| `--clock-radius`     | `40px` | `0px`  | the clock's block, and the event banner where it covers the block's corner (stage px) |
+| `--clock-radius-end` | `40px` | `0px`  | the lower corners of the clock's block (stage px)                                     |
+| `--ladder-radius`    | `0px`  | `0px`  | a step of the ladder, in em of its label                                              |
+| `--button-radius`    | `12px` | `0px`  | buttons, the views in the bar, a bout to choose                                       |
+| `--key-radius`       | `6px`  | `0px`  | the key cap on a button, and a side's mark beside a suggested result                  |
+| `--field-radius`     | `12px` | `0px`  | fields, choices and the names found under a field                                     |
+| `--panel-radius`     | `12px` | `0px`  | a side's half on the scoring desk and in the bout form                                |
+| `--preview-radius`   | `12px` | `0px`  | the display's preview                                                                 |
+| `--log-row-radius`   | `12px` | `0px`  | a row of the event log                                                                |
+| `--dialog-radius`    | `12px` | `0px`  | a question over the view                                                              |
+| `--radius`           | `12px` | `0px`  | any other box: a message, the state of a stopped clock                                |
 
-A shape with a meaning takes no part in this: the AKA circle, the AO square, the Senshu badge and the
-steps of the ladder. A focus ring follows the corners of what it is around.
+A shape with a meaning takes no part in this: the AKA circle, the AO square and the Senshu badge. A focus ring follows the corners of what it is around.
+
+**The board's arrangement** (2026-12-23, issue #66). `--board-rows` is the board from top to bottom, and
+`--half-columns` a half from its outer edge to the middle, the same for both halves. Each names the lines
+of a grid by the part that starts there; the part goes by the name, so a theme moves it by moving its
+line, over or under any other. A part that is told an end as well has `-start` and `-end`.
+
+| Line     | What it places                                                                                  |
+| -------- | ----------------------------------------------------------------------------------------------- |
+| `side`   | where the side's color is: the whole half, a band, or a shape                                   |
+| `header` | what fills in for the winner; the next three lie within it                                      |
+| `label`  | the marker, AKA or AO, and its meaning                                                          |
+| `name`   | the athlete's name, 154 px tall; its columns also hold the label                                |
+| `winner` | the word winner                                                                                 |
+| `score`  | the score, in the middle of its rows and columns                                                |
+| `badge`  | the Senshu badge, from its line down, in the middle of its columns                              |
+| `ladder` | the penalties, 100 px tall, always as wide as the half                                          |
+| `banner` | the event banner, rows only: over the top of the clock's block, clear of names and digits       |
+| `clock`  | the clock's block, rows only: from the top of the clock to where a block of a fixed height ends |
+
+| Token            | Value                                                                                                                                                                                                                      | Use                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `--board-rows`   | `[side-start header-start] 24px [label] 89.6px [name] 154px [winner] 16px [banner-start] 112px [header-end score-start clock-start] 40px [banner-end] 320.4px [score-end badge] 176px [clock-end ladder] 148px [side-end]` | the rows: 1080 px in all             |
+| `--half-columns` | `[side-start score-start badge-start] 48px [name-start winner-start] 520px [score-end badge-end] 344px [name-end winner-end] 48px [side-end]`                                                                              | the columns of a half: 960 px in all |
+
+| Token              | Value     | Use                                                                                                                       |
+| ------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `--names-on`       | `side`    | the label and the name stand on the side's color, or on the `board`'s fill                                                |
+| `--label-ink`      | `board`   | on the board's fill, the label is written as the name is, or in the color of its `side`; the marker always has the side's |
+| `--senshu-on`      | `side`    | as `--names-on`, for the Senshu badge                                                                                     |
+| `--ladder-on`      | `side`    | as `--names-on`, for the penalties                                                                                        |
+| `--side-shape-aka` | `none`    | a shape cut out of AKA's color, for `clip-path`                                                                           |
+| `--side-shape-ao`  | `none`    | the same for AO                                                                                                           |
+| `--winner-fills`   | `header`  | what turns to the other color for the winner: the header, or the whole `half`                                             |
+| `--winner-align`   | `start`   | the word winner, in its columns                                                                                           |
+| `--score-outline`  | `0px`     | outline of a score, half of it outside the digits, in the color of the clock's block                                      |
+| `--clock-fit`      | `start`   | the clock's block is as tall as what is in it, or with `stretch` as its lines                                             |
+| `--clock-lead`     | `0px`     | how far the block starts over the clock                                                                                   |
+| `--clock-height`   | `360.4px` | the clock's own row in the block; the state comes under it                                                                |
+| `--clock-rule`     | `0px`     | a line over and under the clock                                                                                           |
+| `--state-lift`     | `24px`    | how far a result of two lines starts over the state's place                                                               |
 
 **Motion**
 
@@ -671,7 +740,7 @@ made", "land A first"). The dark theme's colors, in one wide font.
 | `--name-lift`             | `12px`                                                                                      | Alexandria sits lower in its line than Noto                                           |
 | `--clock-size`            | `300px`                                                                                     | `3:00` as wide as in Noto at 340 px                                                   |
 | `--clock-colon-lift`      | `11.5%`                                                                                     |                                                                                       |
-| `--winner-place`          | `1 / 2 / auto / auto`                                                                       | beside the side's label                                                               |
+| `--winner-align`          | `end`                                                                                       | at the half's inner edge, beside the label                                            |
 | `--winner-size`           | `100px`                                                                                     |                                                                                       |
 | `--winner-size-two-lines` | `70px`                                                                                      | clear of the first line of the name, which reaches under it                           |
 | `--side-button-fill`      | `rgb(0 0 0 / 34%)`                                                                          | a third darker than the side's color; white on it is over 10:1                        |
@@ -684,6 +753,87 @@ made", "land A first"). The dark theme's colors, in one wide font.
 | `--log-row-radius`        | `8px`                                                                                       |                                                                                       |
 | `--dialog-radius`         | `8px`                                                                                       |                                                                                       |
 | `--radius`                | `8px`                                                                                       |                                                                                       |
+
+| Token          | Refined                                                                                                                                                                                                             | Use                                        |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `--board-rows` | `[side-start header-start] 24px [label winner] 89.6px [name] 170px [banner-start] 112px [header-end score-start clock-start] 40px [banner-end] 320.4px [score-end badge] 176px [clock-end ladder] 148px [side-end]` | the word winner starts at the label's line |
+
+**`signage`: hall signage** (2026-12-23, approved by the owner as design B). Marigold, with ink on it, holds
+the time and the penalties, like a road sign.
+
+| Token                     | Signage                                                                                     | Use                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `--color-aka`             | `#B3121D`                                                                                   | white on it 6.9:1                                        |
+| `--color-ao`              | `#123C9C`                                                                                   | white on it 9.7:1                                        |
+| `--color-aka-dim`         | `#4B0F12`                                                                                   |                                                          |
+| `--color-ao-dim`          | `#0C1F4D`                                                                                   |                                                          |
+| `--color-on-side-dim`     | `#DCD3C4`                                                                                   | 10.2:1 at the least                                      |
+| `--color-band`            | `#FFC21F`                                                                                   | the sign                                                 |
+| `--color-clock`           | `#1B1710`                                                                                   | 11.0:1                                                   |
+| `--color-near-end`        | `#FFC21F`                                                                                   | 11.0:1: near the end the sign turns over                 |
+| `--color-band-near-end`   | `#1B1710`                                                                                   |                                                          |
+| `--board-fill`            | `#FFC21F`                                                                                   | behind the ladders, one surface with the clock's block   |
+| `--color-on-board`        | `#FFF8E8`                                                                                   |                                                          |
+| `--color-on-board-dim`    | `#C9BFA9`                                                                                   |                                                          |
+| `--ladder-aka`            | `#A80F19`                                                                                   | a step darker than the side's red: 4.7:1                 |
+| `--ladder-ao`             | `#123C9C`                                                                                   | 6.0:1                                                    |
+| `--ladder-aka-dim`        | `#A80F19`                                                                                   | the strip is both sides', so a lost bout does not dim it |
+| `--ladder-ao-dim`         | `#123C9C`                                                                                   |                                                          |
+| `--state-fill`            | `#1B1710`                                                                                   | the state is a sign of its own                           |
+| `--state-color`           | `#FFC21F`                                                                                   |                                                          |
+| `--color-surface`         | `#1B1710`                                                                                   |                                                          |
+| `--color-raised`          | `#353025`                                                                                   |                                                          |
+| `--color-text`            | `#FFF8E8`                                                                                   | 16.8:1, 12.3:1 raised                                    |
+| `--color-text-muted`      | `#C9BFA9`                                                                                   | 9.7:1, 7.1:1 raised                                      |
+| `--color-text-off`        | `#C9BFA9`                                                                                   | 7.1:1 raised                                             |
+| `--color-outline`         | `#978C76`                                                                                   | 5.3:1, 3.9:1 raised                                      |
+| `--color-focus`           | `#FFF8E8`                                                                                   |                                                          |
+| `--color-action`          | `#FFC21F`                                                                                   |                                                          |
+| `--color-action-hover`    | `#FFD256`                                                                                   |                                                          |
+| `--color-action-active`   | `#E5AA08`                                                                                   |                                                          |
+| `--color-on-action`       | `#1B1710`                                                                                   | 11.0:1, 8.5:1 pressed                                    |
+| `--timer-color`           | `#1B1710`                                                                                   | 11.0:1 on the strip                                      |
+| `--timer-color-near-end`  | `#FFC21F`                                                                                   | on its own dark box                                      |
+| `--timer-words-near-end`  | `#1B1710`                                                                                   |                                                          |
+| `--timer-fill`            | `#FFC21F`                                                                                   |                                                          |
+| `--timer-fill-near-end`   | `#1B1710`                                                                                   |                                                          |
+| `--timer-color-muted`     | `#4A3D1C`                                                                                   |                                                          |
+| `--timer-color-off`       | `#4A3D1C`                                                                                   | 5.5:1 raised                                             |
+| `--timer-raised`          | `#F0B10A`                                                                                   |                                                          |
+| `--timer-pressed`         | `#E5AA08`                                                                                   |                                                          |
+| `--timer-outline`         | `#6B5A2C`                                                                                   | 4.1:1                                                    |
+| `--timer-action`          | `#1B1710`                                                                                   |                                                          |
+| `--timer-action-hover`    | `#3A3322`                                                                                   |                                                          |
+| `--timer-action-active`   | `#514730`                                                                                   |                                                          |
+| `--timer-on-action`       | `#FFC21F`                                                                                   |                                                          |
+| `--side-button-fill`      | `rgb(0 0 0 / 34%)`                                                                          |                                                          |
+| `--side-button-outline`   | `transparent`                                                                               |                                                          |
+| `--log-row-fill`          | `#353025`                                                                                   |                                                          |
+| `--dialog-backdrop`       | `#1B1710`                                                                                   |                                                          |
+| `--font-arabic`           | `"Alexandria Variable", "Segoe UI", Tahoma, sans-serif`                                     |                                                          |
+| `--font-latin`            | `"Alexandria Variable", "Segoe UI", Tahoma, sans-serif`                                     |                                                          |
+| `--font-digits`           | `"Alexandria Digits Variable", "Noto Sans Arabic Variable", "Segoe UI", Tahoma, sans-serif` | as in `refined`                                          |
+| `--font-name-weight`      | `600`                                                                                       |                                                          |
+| `--size-display-digits`   | `365px`                                                                                     | two digits keep 28 px on each side                       |
+| `--name-lift`             | `12px`                                                                                      |                                                          |
+| `--clock-size`            | `300px`                                                                                     |                                                          |
+| `--clock-colon-lift`      | `11.5%`                                                                                     |                                                          |
+| `--winner-size`           | `100px`                                                                                     |                                                          |
+| `--winner-size-two-lines` | `70px`                                                                                      |                                                          |
+| `--size-ladder-outline`   | `5px`                                                                                       |                                                          |
+| `--timer-padding`         | `8px`                                                                                       |                                                          |
+| `--size-key-outline`      | `1.5px`                                                                                     |                                                          |
+| `--clock-radius`          | `56px`                                                                                      |                                                          |
+| `--clock-radius-end`      | `0px`                                                                                       | it stands on the strip                                   |
+| `--ladder-radius`         | `0.3125em`                                                                                  | 20 px on the display, 5 px on the desk                   |
+| `--ladder-on`             | `board`                                                                                     |                                                          |
+| `--winner-align`          | `end`                                                                                       | beside the label, as in `refined`                        |
+| `--clock-fit`             | `stretch`                                                                                   |                                                          |
+| `--clock-lead`            | `64px`                                                                                      | the halves meet over the sign                            |
+
+| Token          | Signage                                                                                                                                                                                                                        | Use                                                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `--board-rows` | `[side-start header-start] 24px [label winner] 89.6px [name] 170px [banner-start] 112px [header-end score-start clock-start] 40px [banner-end] 320.4px [score-end badge] 152px [side-end] 4px [clock-end] 20px [ladder] 148px` | the side's color ends over the ladder, on a strip of the board's fill; the clock's block reaches 4 px into it, so no line shows |
 
 **`dark`:** the values for all, as they stand above.
 
@@ -707,6 +857,18 @@ made", "land A first"). The dark theme's colors, in one wide font.
 | `--field-fill`           | `#FFFFFF` |                       |
 | `--log-row-fill`         | `#DFE4EA` |                       |
 | `--dialog-backdrop`      | `#F3F5F8` |                       |
+| `--color-on-board`       | `#14181D` |                       |
+| `--color-on-board-dim`   | `#4A535E` |                       |
+| `--timer-words-near-end` | `#8A4B00` |                       |
+| `--timer-color-muted`    | `#4A535E` |                       |
+| `--timer-color-off`      | `#5C6570` |                       |
+| `--timer-raised`         | `#DFE4EA` |                       |
+| `--timer-pressed`        | `#F3F5F8` |                       |
+| `--timer-outline`        | `#6B7480` |                       |
+| `--timer-action`         | `#14181D` |                       |
+| `--timer-action-hover`   | `#323A44` |                       |
+| `--timer-action-active`  | `#4A535E` |                       |
+| `--timer-on-action`      | `#FFFFFF` |                       |
 
 **Settings: changed at run time, not CSS.** App settings with their defaults.
 
@@ -715,7 +877,7 @@ made", "land A first"). The dark theme's colors, in one wide font.
 | Near-end warning  | 15 s                                         | configurable                                                                                   |
 | Sides             | AO left, AKA right                           | swap in setup, to match the mat                                                                |
 | Language          | Arabic                                       | English                                                                                        |
-| Theme             | refined                                      | dark, light; the control window                                                                |
+| Theme             | refined                                      | signage, dark, light; the control window                                                       |
 | Display's theme   | refined                                      | the same; only an Admin sees and changes it                                                    |
 | Corners           | rounded                                      | square; both windows                                                                           |
 | Scoreboard digits | Western (0-9)                                | Eastern Arabic (٠-٩)                                                                           |

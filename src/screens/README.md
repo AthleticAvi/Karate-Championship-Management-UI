@@ -113,9 +113,17 @@ lint:css` fails a physical property, value or unit, a raw color, an absolute or 
   the bout form's `--color-outline` too.
 - **The board always has the display's theme:** `Stage.tsx` sets it on its own box. Another theme is a new
   board (`key` in `Scoreboard.tsx`), so a name is measured again in the new font.
-- **The header of a half is one grid,** which the name and the word winner share with the label, so a theme
-  places the word with `--winner-place`. The right half's runs the other way (`direction`), so one value
-  serves both.
+- **The parts of the board go by named lines,** `--board-rows` and `--half-columns`, never by a number: a
+  theme gives the lines ("The board's arrangement" in `[tokens]` of `README.md`). The right half runs the
+  other way (`direction`), so one list of columns serves both. It takes the rows anew instead of as a
+  subgrid: in a subgrid that runs the other way, Edge turns the names of the rows upside down too.
+- **What a part stands on is asked of the theme's own names,** with a style query such as
+  `@container style(--ladder-on: board)`: on the side's color, or on the board's own fill. A misspelled
+  name there matches nothing, and only a test tells.
+- **The side's color is a box of its own** (`::before` of the half), so a theme can make it a band or a
+  shape. The half itself has no background: a test that looks for what is behind a text must ask it.
+- **`isolation`, or a `z-index`, on a half changes how Edge draws every letter in the preview,** by a
+  shade: found by `npm run looks`.
 - **Every label from `t()`:** `const { t } = useTranslation()`, keys typed from the Arabic texts
   in `src/app/locales/`. `npm run lint` fails a literal in JSX text, in a label attribute of a DOM
   or SVG element, and in any prop of a component but those `unreadProps` in `eslint.config.js`

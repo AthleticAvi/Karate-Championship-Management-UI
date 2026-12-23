@@ -8,6 +8,7 @@ The composition root: the entry point and the router.
 - [owns] Owns
 - [contract] Contract
 - [may-call] May call
+- [theme] How to make a theme
 - [facts] Facts
 
 ## [purpose] Purpose
@@ -29,8 +30,7 @@ view of its own.
   list answers once the list has been read again.
 - `page.css`: what both windows' pages share: box sizing, the surface behind everything, the font
   of the active language and one line height for both.
-- `themes/`: a file per theme, every value of its look: see "How a theme is made" in `[tokens]` of
-  `README.md`. `corners.css`: square corners, over the
+- `themes/`: a file per theme, every value of its look: see `[theme]`. `corners.css`: square corners, over the
   rounded ones each theme gives.
 - `themeFonts.ts`: `loadThemeFonts`, which loads the fonts a window is about to draw with.
 - `theme.css`: the app's names, those in `[tokens]` of `README.md` and no other, each
@@ -89,6 +89,35 @@ it, so the build never holds the test packages.
 
 **Test fixtures:** made-up data sits in the layer whose types it builds, as `*Fixture.ts`. Only a
 test or another fixture may import one: the rule `no-fixtures-outside-tests`.
+
+## [theme] How to make a theme
+
+What a theme is, and what it may not change: "How a theme is made" in `[tokens]` of `README.md`. No
+component changes for one: it has a name to set, or needs one, with today's look as its value for all.
+
+1. **Pictures first:** `npm run looks -- --update` before any change.
+2. **The values** go into `src/design-system/base.css`, in generic words, then `themes/<name>.css` points
+   at them. Start from the nearest theme's file: every role, then the names of `theme.css` it changes.
+3. **The board** is `--board-rows` and `--half-columns`, the lines each part goes by, listed under "The
+   board's arrangement" in `[tokens]`. Start from a list in `base.css` and keep every name in it; the rows
+   add up to 1080 px. Then what a part stands on (`--names-on`, `--senshu-on`, `--ladder-on`) and the clock's
+   block (`--clock-*`, `--state-*`).
+4. **The timer strip** on the desk is a surface of its own: the `--timer-*` names.
+5. **The name** goes into `themes` in `src/business/settings.ts`, and its label under
+   `settings.themeNames` in both languages. A new font also needs its package's import in `base.css`.
+6. **The record:** tables headed with the theme's name in `[tokens]`, of only what differs from the value
+   for all. `npm run check:theme` names each one that is missing, with its value. The board's lines go
+   into a table of their own, or they stretch the others.
+7. **The tests** run through `themes`. Give the new one its entry in `winnerSizes`
+   (`Scoreboard.int.test.tsx`), `surfaces` and `round` (`look.int.test.tsx`), and `themeNames`
+   (`settings.int.test.tsx`).
+8. **Look at it:** `npm run looks -- --update -t " <name>"` draws the new theme into `.looks/<name>/`, and
+   `npm run looks` must then pass for the others.
+
+**Pictures of every theme.** `npm run looks` draws both windows in every theme and state
+(`looks.int.test.tsx`) and compares them with those in `.looks/`, which git ignores: they hold for one
+machine only. What differs is in `.looks/changed/`, with a picture of the difference. `-- --update` takes
+the pictures anew, and `-- -t "display refined"` takes some of them.
 
 ## [facts] Facts
 

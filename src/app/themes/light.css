@@ -47,8 +47,9 @@
   --role-font-latin: var(--base-font-family-latin);
   --role-font-digits: var(--base-font-family-arabic);
 
-  /* Corners when they are rounded: a small part inside a box, a box, one read at a distance. */
+  /* Corners when they are rounded: a small part inside a box, a box, one read at a distance, a mark. */
   --role-corner-small: var(--base-size-radius-sm);
   --role-corner: var(--base-size-radius-lg);
   --role-corner-display: var(--base-size-radius-xl);
+  --role-corner-mark: var(--base-size-radius-none);
 }

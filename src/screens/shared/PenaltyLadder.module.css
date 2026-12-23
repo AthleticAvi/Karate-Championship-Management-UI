@@ -14,6 +14,7 @@
   place-items: center;
   block-size: var(--size-ladder-height);
   border: var(--size-ladder-outline) solid var(--ink);
+  border-radius: var(--ladder-radius);
   color: var(--ink);
   font-family: var(--font-latin);
   font-size: var(--size-display-label);
