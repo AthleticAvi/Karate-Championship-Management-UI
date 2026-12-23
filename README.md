@@ -328,6 +328,8 @@ by him later. What is dated 2026-12-21 below is that proposal.
 - **The frame** (2026-12-21), once signed in: one bar, about 60 px, with the views at its start and
   the username, the role and signing out at its end; the current view gets everything under it. The
   current view is told by weight and a line, not color alone. Built in issue #19.
+- **A finished bout says how it ended** in its row of the list (2026-12-23): the word winner as a tag on the
+  winner's side, white with the side's color; draw, both disqualified or voided where the status stands.
 - **Buttons** (2026-12-21): the primary one is filled white, so it is never read as AKA or AO; a
   quiet one is outlined grey. One height, the smallest target, in both languages.
 - **A problem** (2026-12-21) is a white outline, a circled exclamation mark and a sentence. No

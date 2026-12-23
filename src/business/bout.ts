@@ -5,6 +5,7 @@ import type {
   GameStatus,
   PanelMember,
   PanelRole,
+  Result,
   SideName,
 } from "./game.ts";
 
@@ -16,7 +17,13 @@ export type Bout = {
   readonly status: GameStatus;
   readonly aka: Athlete | undefined;
   readonly ao: Athlete | undefined;
+  /** Also there before it is approved: `boutEnding` tells when it counts. */
+  readonly result: Pick<Result, "outcome" | "winner"> | undefined;
 };
+
+export type BoutEnding =
+  | { readonly kind: "won"; readonly winner: SideName }
+  | { readonly kind: "draw" | "bothDisqualified" | "voided" };
 
 export type BoutAthletes = {
   readonly akaId: string;
@@ -86,6 +93,24 @@ export function isInProgress(status: GameStatus): boolean {
     case "VOIDED":
       return false;
   }
+}
+
+/** How a finished bout ended: a result counts once it is approved. */
+export function boutEnding({
+  status,
+  result,
+}: Pick<Bout, "status" | "result">): BoutEnding | undefined {
+  if (status === "VOIDED") {
+    return { kind: "voided" };
+  }
+  if (status !== "APPROVED" || result === undefined) {
+    return undefined;
+  }
+  if (result.winner !== undefined) {
+    return { kind: "won", winner: result.winner };
+  }
+  // The backend gives a bout without a winner no other result.
+  return { kind: result.outcome === "DRAW" ? "draw" : "bothDisqualified" };
 }
 
 export type ArrangedBouts = {

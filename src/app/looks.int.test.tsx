@@ -333,6 +333,25 @@ test.for(
   },
 );
 
+const finished = {
+  status: "APPROVED",
+  aka: "2",
+  ao: "1",
+  panel: [],
+} as const;
+const aWin = {
+  outcome: "WIN",
+  winner: "AKA",
+  reason: "POINTS",
+  bothDisqualified: false,
+} as const;
+const aDraw = {
+  outcome: "DRAW",
+  winner: null,
+  reason: "HIKIWAKE",
+  bothDisqualified: false,
+} as const;
+
 test.for(themes)("other screens %s", async (theme, { network }) => {
   const { screen, settings, press, openSection, controlSession } =
     await openControlWindow(
@@ -342,7 +361,10 @@ test.for(themes)("other screens %s", async (theme, { network }) => {
         referees: [anAthlete("r1", "ماجد")],
         games: [
           { id: "g1", status: "NOT_STARTED", aka: "1", ao: "2", panel: [] },
-          { id: "g2", status: "APPROVED", aka: "2", ao: "1", panel: [] },
+          { ...finished, id: "g2", result: { ...aWin, winner: "AO" } },
+          { ...finished, id: "g3", result: aWin },
+          { ...finished, id: "g4", result: aDraw },
+          { ...finished, id: "g5", status: "VOIDED" },
         ],
       }),
     );
@@ -359,6 +381,8 @@ test.for(themes)("other screens %s", async (theme, { network }) => {
     await picture(`${theme}/${name}`);
   };
   await pictured("bouts", "بانتظار البدء");
+  await userEvent.click(screen.getByText(/^المنتهية/));
+  await pictured("bouts-finished", "تعادل");
   await openSection("اللاعبون");
   await pictured("setup-athletes", "أحمد علي");
   await press("المباريات");

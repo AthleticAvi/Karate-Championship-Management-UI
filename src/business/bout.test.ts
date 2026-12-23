@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import {
   arrangeBouts,
+  boutEnding,
   assignmentChanges,
   boutNames,
   boutOf,
@@ -15,7 +16,7 @@ import type { GameStatus } from "./game.ts";
 import { aGame } from "./gameFixture.ts";
 
 function aBout(id: string, status: GameStatus): Bout {
-  return { id, status, aka: undefined, ao: undefined };
+  return { id, status, aka: undefined, ao: undefined, result: undefined };
 }
 
 const before: BoutAssignments = {
@@ -36,6 +37,21 @@ test.each([
   ["VOIDED", false],
 ] as const)("isInProgress_%s_is%s", (status, isBusy) => {
   expect(isInProgress(status)).toBe(isBusy);
+});
+
+test.each([
+  ["APPROVED", "WIN", "AO", { kind: "won", winner: "AO" }],
+  ["APPROVED", "DRAW", undefined, { kind: "draw" }],
+  ["APPROVED", "NO_RESULT", undefined, { kind: "bothDisqualified" }],
+  // Voided whatever its result was, and a result not approved can still change.
+  ["VOIDED", "WIN", "AO", { kind: "voided" }],
+  ["DECIDED", "WIN", "AO", undefined],
+] as const)("boutEnding_%s_%s_%s", (status, outcome, winner, ending) => {
+  expect(boutEnding({ status, result: { outcome, winner } })).toEqual(ending);
+});
+
+test("boutEnding_approvedWithoutAResult_isUnknown", () => {
+  expect(boutEnding(aBout("1", "APPROVED"))).toBeUndefined();
 });
 
 test("arrangeBouts_newestFirst_putsTheNextToFightFirst", () => {

@@ -7,13 +7,15 @@ import classes from "./BoutSides.module.css";
 
 type BoutSidesProps = Pick<Bout, "aka" | "ao"> & {
   readonly leftSide: SideName;
+  /** The side to tag as the winner. */
+  readonly winner?: SideName | undefined;
 };
 
 /**
  * Who fights whom, each on their side's color with its marker and name. The sides follow the mat,
  * not the language, as on the display.
  */
-export function BoutSides({ aka, ao, leftSide }: BoutSidesProps) {
+export function BoutSides({ aka, ao, leftSide, winner }: BoutSidesProps) {
   const { t, i18n } = useTranslation();
   return (
     <span className={classes.sides} dir="ltr">
@@ -33,6 +35,11 @@ export function BoutSides({ aka, ao, leftSide }: BoutSidesProps) {
             <bdi className={classes.name}>
               {athlete?.name ?? t("bouts.unknownName")}
             </bdi>
+            {side === winner && (
+              <span className={classes.winner}>
+                {t("terms.meaning.winner")}
+              </span>
+            )}
           </span>
         );
       })}

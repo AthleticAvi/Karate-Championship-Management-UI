@@ -93,3 +93,9 @@
   color: var(--color-text-muted);
   font-size: var(--size-text-sm);
 }
+
+/* A bout nobody won says so as plainly as the tag of a winner does. */
+.status[data-ending="true"] {
+  color: var(--color-text);
+  font-weight: var(--font-strong-weight);
+}

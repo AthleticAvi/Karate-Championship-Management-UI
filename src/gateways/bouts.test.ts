@@ -25,6 +25,30 @@ test("listBouts_always_translatesEachSummary", async () => {
         ao: { colour: "blue", athlete: null },
         currentResult: null,
       },
+      {
+        id: "0",
+        status: "APPROVED",
+        aka: { colour: "red", athlete: null },
+        ao: { colour: "blue", athlete: null },
+        currentResult: {
+          outcome: "WIN",
+          winner: "AKA",
+          reason: "POINTS",
+          bothDisqualified: false,
+        },
+      },
+      {
+        id: "-1",
+        status: "APPROVED",
+        aka: { colour: "red", athlete: null },
+        ao: { colour: "blue", athlete: null },
+        currentResult: {
+          outcome: "DRAW",
+          winner: null,
+          reason: "HIKIWAKE",
+          bothDisqualified: false,
+        },
+      },
     ]),
   });
 
@@ -34,6 +58,21 @@ test("listBouts_always_translatesEachSummary", async () => {
       status: "FIGHTING",
       aka: { id: "a", name: undefined },
       ao: undefined,
+      result: undefined,
+    },
+    {
+      id: "0",
+      status: "APPROVED",
+      aka: undefined,
+      ao: undefined,
+      result: { outcome: "WIN", winner: "AKA" },
+    },
+    {
+      id: "-1",
+      status: "APPROVED",
+      aka: undefined,
+      ao: undefined,
+      result: { outcome: "DRAW", winner: undefined },
     },
   ]);
   expect(sent[0]?.path).toBe("/api/v1/kumite-games?page=0&size=100");
