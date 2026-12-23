@@ -50,6 +50,11 @@ export const STACK_TERMS = [
   "npm",
   "msw",
   "dependency-cruiser",
+  "astro",
+  "wix",
+  "openapi",
+  "i18next",
+  "stylelint",
 ];
 
 /** The terms found in the text, matched as whole words. */

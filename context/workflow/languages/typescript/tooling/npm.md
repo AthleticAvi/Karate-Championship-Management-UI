@@ -1,6 +1,6 @@
 # npm
 
-Applies when: the gate command, npm scripts, npm ci, a lock file, engines, ERESOLVE, a peer dependency range, overrides, legacy-peer-deps, an npm alias, npm ls invalid, two packages providing the same binary, prepare, git hooks from npm, running a .ts file with node, type stripping, a repo script needing Node types, npm audit, an advisory failing a build
+Applies when: the gate command, npm scripts, npm ci, a lock file, engines, ERESOLVE, CI not testing the engines minimum, a peer dependency range, overrides, legacy-peer-deps, an npm alias, npm ls invalid, two packages providing the same binary, prepare, git hooks from npm, running a .ts file with node, type stripping, a repo script needing Node types, npm audit, an advisory failing a build, npm audit fix --force installing an older major, a Node upgrade landing a new major, git worktree, node_modules missing in a worktree, symbolic link needs administrator, directory junction, mklink, rmdir in PowerShell deleting a junction's target, a deploy from a worktree that does not serve, a host's not-found page after a deploy
 Status: enforced
 Builds on: `tooling/static-analysis.md`, `git/hooks.md`
 
@@ -12,6 +12,7 @@ Builds on: `tooling/static-analysis.md`, `git/hooks.md`
 - [hooks] Hooks from npm
 - [single-file-tools] Repo scripts run by Node
 - [audit] The audit runs outside the gate
+- [worktrees] Installed packages in a second worktree
 - [verify] Verify
 - [sources] Sources
 
@@ -26,7 +27,11 @@ Builds on: `tooling/static-analysis.md`, `git/hooks.md`
 - Pin the formatter exactly: a patch release can change its output. Pinning every dependency,
   with `save-exact` in `.npmrc`, is a house choice that makes each upgrade a visible diff.
 - Set `engines.node` to the lowest version the repo's tools need, with `engine-strict` in
-  `.npmrc` so `npm install` refuses an older one. Keep CI's Node version file in step with it.
+  `.npmrc` so `npm install` refuses an older one. CI tests that minimum, and may add the current
+  major in a matrix. Raise `engines.node` only when a tool needs it.
+- An OS package manager may offer only the newest release line, so asking for a newer minor can
+  land a new major locally. That does not move CI: moving CI to it would stop testing the
+  minimum. Run the gate on the new major locally, or add it to the matrix.
 
 ## [peers] A peer range that excludes the version you need
 
@@ -85,6 +90,25 @@ Builds on: `tooling/static-analysis.md`, `git/hooks.md`
 - Run it as its own script and its own CI job, never inside `verify` or a hook. A new advisory
   appears without any change to the repo: inside the gate it would turn an unrelated commit red.
 - It checks `devDependencies` too, unless `NODE_ENV` is `production`.
+- A suggested fix that installs an older major of a direct dependency, as
+  `npm audit fix --force` often does, is not a fix. Record the advisory and wait for the
+  dependency's release.
+
+## [worktrees] Installed packages in a second worktree
+
+- A new git worktree has no `node_modules`. Run `npm ci` in it when its dependencies may change;
+  link the main checkout's folder when they will not.
+- **A worktree that builds or deploys gets its own `npm ci`.** Link packages only for read-only
+  work. A host's deploy CLI run from a worktree whose `node_modules` was a junction produced a
+  deployment that answered with the host's generic not-found page; the same code deployed from a
+  worktree with its own install served at once.
+- On Windows a symbolic link needs administrator rights or Developer Mode. A directory junction
+  does not: `cmd /c mklink /J node_modules <main>\node_modules`.
+- Remove the junction first with `cmd /c rmdir node_modules`, which removes the link and not the
+  target, then the worktree. `mklink` and `rmdir` are `cmd` built-ins: in PowerShell `rmdir` is
+  an alias of `Remove-Item`, which on a junction can delete the target's contents. Never remove
+  the junction with either. A recursive delete that follows the junction can empty the main checkout's packages.
+- A linked folder is shared: an install in one worktree changes all of them.
 
 ## [verify] Verify
 
@@ -106,3 +130,5 @@ Builds on: `tooling/static-analysis.md`, `git/hooks.md`
 - prettier.io/docs/install: an exact pin, because a patch release can change formatting.
 - Learned in practice, not from the docs: overrides reaching a peer, the alias that takes a
   reserved peer name, and two packages linking the same binary.
+- Learned in practice: a Node upgrade through an OS package manager landing a new major; an
+  audit fix that downgraded a direct dependency; a directory junction for a worktree's packages.

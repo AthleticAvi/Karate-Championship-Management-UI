@@ -1,6 +1,6 @@
 # Unattended mode
 
-Applies when: unattended mode, owner away, forbidden actions, when stuck, finishing a run, working inside an orchestrated run
+Applies when: unattended mode, owner away, forbidden actions, when stuck, finishing a run, working inside an orchestrated run, an exception to the bar for a stage, a first draft
 Status: enforced
 
 ## Index
@@ -39,6 +39,10 @@ Every change meets these, read from the files the router names for the stack:
 - The language and framework standards, and the scaffold: `[layering]` in the workflow README.
 - Tests that prove behaviour: `testing/`.
 - Review with `/code-review high` and `/security-review`, fix the findings, then open the PR.
+- The owner may lift parts of this bar for a stage, such as a first draft shown to a client, by
+  writing the exception, its scope and its end in the project's `CLAUDE.md`. Only the owner
+  grants it. Each PR under it states what it skipped. When the stage ends, the skipped work
+  becomes issues.
 
 ## [forbidden] Never do these
 
